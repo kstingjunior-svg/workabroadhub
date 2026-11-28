@@ -1645,27 +1645,39 @@ Crawl-delay: 1`);
   // Updates current_page in active_sessions without touching the session TTL.
   // Lightweight: no session.touch(), no users table write — page change only.
   app.post("/api/track", async (req: any, res) => {
-    const user = req.user;
-    const { event, ...meta } = req.body;
-
-    if (!event) return res.json({ ok: true });
-
-    await pool.query(
-      `INSERT INTO funnel_events (user_id, event, metadata)
-       VALUES ($1, $2, $3)`,
-      [user?.id || null, event, meta]
-    );
-
-    if (event === "view_service" && user?.id && meta.service) {
-      await pool.query(
-        `UPDATE users
-            SET interests = interests || $1
-          WHERE id = $2`,
-        [JSON.stringify({ service: meta.service }), user.id]
-      );
-    }
-
+    // 2026-11-28 AUDIT: (1) funnel_events.user_id is INTEGER but user ids are
+    // UUIDs, so every signed-in event threw; (2) there was no try/catch, so the
+    // request hung until the 30 s gateway timeout (54 × 502 in 2 days);
+    // (3) anonymous callers could store unbounded JSON. Now: answer first,
+    // record best-effort, pseudonymous user hash, payload capped.
     res.json({ ok: true });
+    try {
+      const body = req.body && typeof req.body === "object" ? req.body : {};
+      const event = String(body.event ?? "").slice(0, 80);
+      if (!event) return;
+      const { event: _e, ...rest } = body;
+      let meta: any = rest;
+      if (JSON.stringify(meta).length > 4000) meta = { truncated: true };
+      const uid = req.user?.claims?.sub ?? req.user?.id ?? null;
+      if (uid) {
+        const { createHash } = await import("crypto");
+        // same pseudonymous hash as /api/track-event (unique counts, no raw id)
+        meta = { ...meta, uh: createHash("sha256").update(`${process.env.SESSION_SECRET ?? "wah"}|${uid}`).digest("hex").slice(0, 16) };
+      }
+      const page = typeof rest.page === "string" ? rest.page.slice(0, 200) : null;
+      await pool.query(
+        `INSERT INTO funnel_events (user_id, event, metadata, page) VALUES (NULL, $1, $2, $3)`,
+        [event, meta, page],
+      );
+      if (event === "view_service" && uid && typeof rest.service === "string") {
+        await pool.query(
+          `UPDATE users SET interests = COALESCE(interests, '[]'::jsonb) || $1::jsonb WHERE id = $2`,
+          [JSON.stringify([{ service: rest.service.slice(0, 80) }]), String(uid)],
+        );
+      }
+    } catch (err: any) {
+      console.warn("[/api/track] not recorded:", err?.message);
+    }
   });
 
   // Presence cleanup — runs every minute, cutoff at 10 minutes.

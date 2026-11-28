@@ -81,3 +81,12 @@ describe("audit 2026-11-28: uploads and tokens", () => {
     expect(read("server/routes/email-admin.ts")).toMatch(/INSERT INTO password_reset_tokens[\s\S]{0,200}createHash\("sha256"\)/);
   });
 });
+
+describe("audit 2026-11-28: reliability", () => {
+  it("/api/track answers immediately, never passes a UUID into funnel_events.user_id, and catches errors", () => {
+    const h = handler(routes, 'app.post("/api/track"');
+    expect(h.indexOf("res.json({ ok: true })")).toBeLessThan(h.indexOf("INSERT INTO funnel_events"));
+    expect(h).toMatch(/VALUES \(NULL, \$1, \$2, \$3\)/);
+    expect(h).toMatch(/catch \(err/);
+  });
+});
