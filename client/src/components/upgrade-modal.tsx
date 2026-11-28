@@ -407,8 +407,9 @@ export function UpgradeModal() {
             {/* ── Monthly + Yearly side by side (prices from /api/plans) ── */}
             <div className="grid grid-cols-2 gap-3" role="radiogroup" aria-label="Choose a plan">
               {([
+                // 2026-11-28 (Tony): Yearly FIRST and pre-selected; Monthly second.
+                { id: "pro" as const, name: "Yearly", price: yearlyPrice, note: "365 days of access", badge: "Recommended" as string | null },
                 { id: "monthly" as const, name: "Monthly", price: monthlyPrice, note: "30 days of access", badge: null as string | null },
-                { id: "pro" as const, name: "Yearly", price: yearlyPrice, note: "365 days of access", badge: "Best value" },
               ]).map((p) => {
                 const on = selectedPlan === p.id;
                 const current = isCurrent(p.id === "pro" ? "yearly" : "monthly");

@@ -3289,10 +3289,8 @@ Crawl-delay: 1`);
       // Use getUserPlan as the single source of truth — handles active subscriptions,
       // expired plans, and admin-promoted accounts (users.plan column fallback).
       const planId = adminAccess ? "pro" : await storage.getUserPlan(userId);
-      // 2026-11 FREEMIUM (docs/architecture/FREEMIUM_RULES.md): free accounts may
-      // OPEN every country page. The premium part is opening a job portal, which
-      // is enforced by /api/go/job/:id — so free users get portal names as
-      // previews (locked: true, never a URL) instead of a whole-page 403.
+      // 2026-11-28 (Tony): country pages need a paid plan — see the paywalled
+      // response below. Portal URLs are additionally only served by /api/go/job/:id.
 
       const rawCode = String(req.params.code || "").trim();
       const codeLc  = rawCode.toLowerCase();
@@ -3427,9 +3425,26 @@ Crawl-delay: 1`);
 
       // NEVER expose the external URL in the API response (any plan). URLs are only
       // served via the secure /api/go/job/:id?type=portal endpoint, which checks the plan.
-      const safeJobLinks = (country.jobLinks || []).map(({ url: _url, ...rest }: any) =>
-        isPaidPlan ? rest : { ...rest, locked: true });
-      res.json({ ...country, jobLinks: safeJobLinks, viewerHasPremium: isPaidPlan });
+      // 2026-11-28 (Tony): country pages are PAID again. Free accounts get the
+      // country name and how much is behind the wall — NOT the portal names or
+      // the application guides (people copied the names into Google and applied
+      // there; plan revenue fell from ~KES 3,300/day to ~KES 1,000/day and
+      // Yearly sales stopped after the 24 Nov opening). 200 + paywalled:true,
+      // never a 403, so the client shows the plan screen without error loops.
+      if (!isPaidPlan) {
+        return res.json({
+          id: country.id, name: country.name, code: country.code, flagEmoji: country.flagEmoji,
+          isActive: country.isActive,
+          paywalled: true,
+          portalCount: (country.jobLinks || []).length,
+          guideCount: (country.guides || []).length,
+          jobLinks: [], guides: [],
+          scamAlerts: country.scamAlerts || [],   // safety warnings stay free
+          viewerHasPremium: false,
+        });
+      }
+      const safeJobLinks = (country.jobLinks || []).map(({ url: _url, ...rest }: any) => rest);
+      res.json({ ...country, jobLinks: safeJobLinks, viewerHasPremium: true });
     } catch (error) {
       console.error("Error fetching country:", error);
       res.status(500).json({ message: "Failed to fetch country" });

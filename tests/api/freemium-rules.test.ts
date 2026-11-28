@@ -85,15 +85,20 @@ describe("freemium — no automatic payment prompts", () => {
     }
   });
 
-  it("country pages are browsable by free accounts (no whole-page payment wall)", () => {
+  // 2026-11-28 (Tony): country pages are PAID again (portal names were being
+  // copied into Google; plan revenue fell ~70% after they were opened).
+  it("country pages need a paid plan: free accounts get no portals or guides", () => {
     const routes = fs.readFileSync(path.join(ROOT, "server/routes.ts"), "utf8");
     const start = routes.indexOf('app.get("/api/countries/:code"');
     const handler = routes.slice(start, routes.indexOf("app.get(", start + 10));
     expect(start).toBeGreaterThan(0);
-    expect(handler).not.toMatch(/status\(403\)[^;]*Payment required/);
+    expect(handler).toMatch(/if \(!isPaidPlan\) \{[\s\S]*?paywalled: true[\s\S]*?jobLinks: \[\], guides: \[\]/);
     expect(handler).toMatch(/url: _url/); // portal URLs never leave the server
     const page = fs.readFileSync(path.join(CLIENT, "pages/country.tsx"), "utf8");
-    expect(page).not.toMatch(/portals-upgrade-wall/);
+    expect(page).toMatch(/effectiveCountry\?\.paywalled[\s\S]{0,80}CountryPaywall/);
+    const wall = fs.readFileSync(path.join(CLIENT, "components/country-paywall.tsx"), "utf8");
+    expect(wall).toMatch(/useState<"yearly" \| "monthly">\("yearly"\)/);           // Yearly pre-selected
+    expect(wall.indexOf('id: "yearly"')).toBeLessThan(wall.indexOf('id: "monthly"')); // and listed first
   });
 
   it("only one global upgrade modal exists (no stacked prompts)", () => {
@@ -105,7 +110,7 @@ describe("freemium — no automatic payment prompts", () => {
 
 describe("freemium — central feature-access registry", () => {
   it("browsing is free; dashboard needs only an account", () => {
-    for (const f of ["home", "country_pages", "service_descriptions", "kenya_jobs_browse", "kazi_karibu_browse", "pricing_page"] as FeatureId[]) {
+    for (const f of ["home", "service_descriptions", "kenya_jobs_browse", "kazi_karibu_browse", "pricing_page"] as FeatureId[]) {
       expect(decideAccess(f, { authenticated: false })).toEqual({ allowed: true });
     }
     expect(decideAccess("dashboard", { authenticated: true, plan: "free" })).toEqual({ allowed: true });

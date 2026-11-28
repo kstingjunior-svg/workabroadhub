@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { CountryPaywall } from "@/components/country-paywall";
 import { useQuery, useMutation } from "@tanstack/react-query";
 import { useRoute, useLocation } from "wouter";
 import { usePageSeo } from "@/hooks/use-page-seo";
@@ -489,7 +490,7 @@ export default function Country() {
             <Lock className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
             <h2 className="text-xl font-semibold mb-2">This page is updating</h2>
             <p className="text-muted-foreground mb-6">
-              Please refresh in a minute. Country pages are free to browse.
+              Please refresh in a minute.
             </p>
             <div className="space-y-3">
               <Button className="w-full" onClick={() => window.location.reload()} data-testid="button-unlock-access">
@@ -624,6 +625,14 @@ export default function Country() {
           </CardContent>
         </Card>
       </div>
+    );
+  }
+
+  // 2026-11-28 (Tony): no plan → plan screen, before any portal or guide.
+  if (effectiveCountry?.paywalled) {
+    return (
+      <CountryPaywall code={code || ""} name={effectiveCountry.name || countryInfo?.name || "this country"}
+        flag={effectiveCountry.flagEmoji} portalCount={effectiveCountry.portalCount} guideCount={effectiveCountry.guideCount} />
     );
   }
 

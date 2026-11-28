@@ -45,7 +45,10 @@ export const FEATURES = {
   // ── Browsing: always free ──────────────────────────────────────────────────
   home:                 { access: "PUBLIC", label: "Home" },
   pricing_page:         { access: "PUBLIC", label: "Plans & pricing" },
-  country_pages:        { access: "PUBLIC", label: "Job destinations & country guides" },
+  // 2026-11-28 (Tony): PAID again. Opening any country (portals + application
+  // guides) needs Monthly KES 1,000 or Yearly KES 4,500 (Yearly shown first).
+  country_pages:        { access: "PREMIUM", tier: "any_paid", offer: "monthly_or_yearly", label: "country job portals & application guides",
+                          enforcedBy: "GET /api/countries/:code (paywalled:true, no portals/guides)" },
   service_descriptions: { access: "PUBLIC", label: "Service descriptions" },
   scam_wall:            { access: "PUBLIC", label: "Scam Wall" },
   nea_agency_search:    { access: "PUBLIC", label: "Agency licence search" },

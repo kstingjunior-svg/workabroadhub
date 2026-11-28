@@ -38,7 +38,7 @@ prompt or redirect to `/pricing` or `/payment`.
 
 ## 2. Access levels (shared/feature-access.ts)
 
-* **PUBLIC** — anyone: home, pricing (voluntary), job destinations / country guides, service
+* **PUBLIC** — anyone: home, pricing (voluntary), service
   descriptions, Scam Wall, agency licence search, Kenyan Jobs Section and Kazi Karibu listings.
 * **FREE** — any signed-in account: dashboard, profile & settings, application tracker view, and
   (since 2026-11-25, Tony's growth strategy) **employer contacts (Call/WhatsApp) and applying on
@@ -91,11 +91,14 @@ One global `UpgradeModal` (Monthly / Yearly / "Maybe later — keep browsing for
 either never logs out, redirects or blocks free areas. After a verified payment the user returns to
 the page where they tapped the feature (`?return=`), where the server re-checks access.
 
-## 6. Country / destination pages
-`GET /api/countries/:code` serves every signed-in account (2026-11 — it used to 403 free users and the
-whole page became "Access Required"). Free users receive the portal list as previews (`locked: true`,
-never a URL) with a "Premium" label; opening a portal goes through `GET /api/go/job/:id`, which checks
-the plan server-side and returns 403 → contextual prompt ("Unlock premium job links").
+## 6. Country / destination pages — PAID (2026-11-28, Tony)
+Opening any country needs a paid plan (any active paid tier). `GET /api/countries/:code` returns
+free accounts only the country name, flag, scam alerts and *counts* — `paywalled: true`,
+`jobLinks: []`, `guides: []` — never portal names, URLs or application guides (people were copying
+portal names into Google; plan revenue fell from ~KES 3,300/day to ~KES 1,000/day with no Yearly sales
+in the four days after the 24 Nov opening). The page shows `CountryPaywall`: **Yearly KES 4,500
+first and pre-selected**, Monthly KES 1,000 second. The same order applies in the global upgrade
+modal. Scam alerts stay free (safety). Portal URLs are additionally served only by `/api/go/job/:id`.
 
 ## 7. Standalone paid services
 CV services, verification scans and Assisted Apply keep their own per-order prices and checkout
