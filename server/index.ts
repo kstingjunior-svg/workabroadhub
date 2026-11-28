@@ -123,8 +123,11 @@ import { initWebSocketServer } from "./websocket";
 
 import { applyDdosProtection } from "./middleware/ddos-protection";
 import { failureMiddleware } from "./lib/failure-monitor";
+import { installAsyncRouteErrors } from "./lib/async-route-errors";
 
 const app = express();
+// 2026-11-28 audit: async handler failures → error handler (no more 30 s hangs).
+installAsyncRouteErrors(app);
 const httpServer = createServer(app);
 // 2026-11: count every API 5xx per route for the silent-failure monitor.
 app.use(failureMiddleware);
