@@ -8995,7 +8995,8 @@ Crawl-delay: 1`);
   // 2026-11-28 AUDIT: only the agency's approved claimant (or an admin) may
   // see its licence-renewal payments — before, any signed-in user could read
   // any agency's history, including the payer's phone number.
-  const canSeeAgencyPayments = async (userId: string, agencyId: string) => {
+  const canSeeAgencyPayments = async (userId: string | undefined, agencyId: string) => {
+    if (!userId) return false;
     if (await storage.isUserAdmin(userId).catch(() => false)) return true;
     const claim = await storage.getUserClaimForAgency(userId, agencyId).catch(() => undefined);
     return !!claim && claim.status === "approved";
@@ -9004,7 +9005,7 @@ Crawl-delay: 1`);
   app.get("/api/license-renewal/status/:paymentId", isAuthenticated, async (req: any, res) => {
     try {
       const payment = await storage.getLicenseRenewalPaymentById(req.params.paymentId);
-      if (!payment || !(await canSeeAgencyPayments(req.user.claims.sub, payment.agencyId))) {
+      if (!payment || !(await canSeeAgencyPayments(req.user?.claims?.sub ?? req.user?.id ?? req.session?.customUserId, payment.agencyId))) {
         return res.status(404).json({ message: "Payment not found" });
       }
       res.json({
@@ -9024,7 +9025,7 @@ Crawl-delay: 1`);
 
   app.get("/api/license-renewal/history/:agencyId", isAuthenticated, async (req: any, res) => {
     try {
-      if (!(await canSeeAgencyPayments(req.user.claims.sub, req.params.agencyId))) {
+      if (!(await canSeeAgencyPayments(req.user?.claims?.sub ?? req.user?.id ?? req.session?.customUserId, req.params.agencyId))) {
         return res.status(403).json({ message: "Not your agency" });
       }
       const payments = await storage.getLicenseRenewalPaymentsByAgency(req.params.agencyId);
@@ -14948,9 +14949,11 @@ Respond with ONLY a valid JSON object — no markdown, no extra text. Format:
     const TYPES: Record<string, string> = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".pdf": "application/pdf" };
     const ctype = TYPES[path.extname(safeFilename).toLowerCase()];
     res.setHeader("X-Content-Type-Options", "nosniff");
-    res.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
     // Anything that is not a known image/PDF is forced to download, never rendered.
     if (!ctype) return res.download(filePath, safeFilename);
+    // (Second-pass review: a CSP "sandbox" stops Chrome's PDF viewer, so it is
+    // applied to images only; PDFs render in the browser's isolated viewer.)
+    if (ctype !== "application/pdf") res.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
     res.sendFile(filePath, { headers: { "Content-Type": ctype } });
   });
 
