@@ -400,7 +400,7 @@ export function registerFraudIntelligenceRoutes(app: Express): void {
     limits:  { fileSize: 8 * 1024 * 1024, files: 50 },
     fileFilter: (_req, file, cb) => {
       const ok =
-        file.mimetype.startsWith("image/") ||
+        (file.mimetype.startsWith("image/") && file.mimetype !== "image/svg+xml") || // 2026-11-28 audit: no SVG (can carry script)
         file.mimetype === "application/pdf" ||
         file.mimetype === "application/msword" ||
         file.mimetype === "application/vnd.openxmlformats-officedocument.wordprocessingml.document";

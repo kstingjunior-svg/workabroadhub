@@ -6618,7 +6618,10 @@ Crawl-delay: 1`);
     });
   });
 
-  app.post("/api/mpesa/stkpush", isAuthenticated, requireVerifiedForPayment, async (req: any, res) => {
+  // 2026-11-28 AUDIT: admin-only. Unused by the app, but it let any signed-in
+  // user push an M-Pesa prompt for ANY amount to ANY phone, with no payment
+  // record (unattributed money, harassment vector).
+  app.post("/api/mpesa/stkpush", isAuthenticated, isAdmin, async (req: any, res) => {
     try {
       const userId = req.user?.claims?.sub;
       if (!userId) {
@@ -7916,7 +7919,9 @@ Crawl-delay: 1`);
   });
 
   // GET /api/admin/verify-payment/:code — look up a payment by M-Pesa code + matched user
-  app.get("/api/admin/verify-payment/:code", isAuthenticated, async (req: any, res) => {
+  // 2026-11-28 AUDIT (critical): was isAuthenticated only — any signed-in user
+  // could fetch another person's payment and FULL user row by M-Pesa code.
+  app.get("/api/admin/verify-payment/:code", isAuthenticated, isAdmin, async (req: any, res) => {
     try {
       const code = req.params.code;
 
@@ -7932,7 +7937,7 @@ Crawl-delay: 1`);
 
       const { data: user } = await supabase
         .from("users")
-        .select("*")
+        .select("id, email, first_name, last_name, phone, plan, created_at")
         .eq("phone", payment.phone)
         .single();
 
@@ -8975,10 +8980,19 @@ Crawl-delay: 1`);
     }
   });
 
+  // 2026-11-28 AUDIT: only the agency's approved claimant (or an admin) may
+  // see its licence-renewal payments — before, any signed-in user could read
+  // any agency's history, including the payer's phone number.
+  const canSeeAgencyPayments = async (userId: string, agencyId: string) => {
+    if (await storage.isUserAdmin(userId).catch(() => false)) return true;
+    const claim = await storage.getUserClaimForAgency(userId, agencyId).catch(() => undefined);
+    return !!claim && claim.status === "approved";
+  };
+
   app.get("/api/license-renewal/status/:paymentId", isAuthenticated, async (req: any, res) => {
     try {
       const payment = await storage.getLicenseRenewalPaymentById(req.params.paymentId);
-      if (!payment) {
+      if (!payment || !(await canSeeAgencyPayments(req.user.claims.sub, payment.agencyId))) {
         return res.status(404).json({ message: "Payment not found" });
       }
       res.json({
@@ -8998,6 +9012,9 @@ Crawl-delay: 1`);
 
   app.get("/api/license-renewal/history/:agencyId", isAuthenticated, async (req: any, res) => {
     try {
+      if (!(await canSeeAgencyPayments(req.user.claims.sub, req.params.agencyId))) {
+        return res.status(403).json({ message: "Not your agency" });
+      }
       const payments = await storage.getLicenseRenewalPaymentsByAgency(req.params.agencyId);
       res.json(payments);
     } catch (error) {
@@ -14893,7 +14910,10 @@ Respond with ONLY a valid JSON object — no markdown, no extra text. Format:
       destination: (_req, _file, cb) => cb(null, uploadDir),
       filename: (_req, file, cb) => {
         const unique = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-        cb(null, `${unique}${path.extname(file.originalname)}`);
+        // 2026-11-28 AUDIT (stored XSS against admins): extension from the
+        // checked MIME type, never from the uploader's file name.
+        const ext = ({ "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "application/pdf": ".pdf" } as Record<string, string>)[file.mimetype] ?? ".bin";
+        cb(null, `${unique}${ext}`);
       },
     }),
     limits: { fileSize: 10 * 1024 * 1024, files: 3 }, // 10MB per file, max 3 files
@@ -14913,7 +14933,13 @@ Respond with ONLY a valid JSON object — no markdown, no extra text. Format:
       return res.status(400).json({ message: "Invalid filename" });
     }
     if (!fs.existsSync(filePath)) return res.status(404).json({ message: "File not found" });
-    res.sendFile(filePath);
+    const TYPES: Record<string, string> = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".pdf": "application/pdf" };
+    const ctype = TYPES[path.extname(safeFilename).toLowerCase()];
+    res.setHeader("X-Content-Type-Options", "nosniff");
+    res.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
+    // Anything that is not a known image/PDF is forced to download, never rendered.
+    if (!ctype) return res.download(filePath, safeFilename);
+    res.sendFile(filePath, { headers: { "Content-Type": ctype } });
   });
 
   // Submit a claim for a specific agency (public-facing - any logged-in user)
@@ -22269,7 +22295,12 @@ Rules:
         destination: (_req, _file, cb) => cb(null, scamEvidenceDir),
         filename: (_req, file, cb) => {
           const unique = `${Date.now()}-${Math.random().toString(36).slice(2)}`;
-          cb(null, `${unique}${path.extname(file.originalname).toLowerCase()}`);
+          // 2026-11-28 AUDIT (stored XSS): the extension used to come from the
+          // uploader's file name, so "x.html" sent as image/jpeg was saved and
+          // served back as HTML on our domain. Extension now follows the
+          // checked MIME type only.
+          const ext = ({ "image/jpeg": ".jpg", "image/jpg": ".jpg", "image/png": ".png", "image/webp": ".webp" } as Record<string, string>)[file.mimetype] ?? ".bin";
+          cb(null, `${unique}${ext}`);
         },
       }),
       limits: { fileSize: 5 * 1024 * 1024, files: 5 }, // 5MB per file, max 5 files
@@ -22285,7 +22316,15 @@ Rules:
       const filePath = path.join(scamEvidenceDir, safeFilename);
       if (!filePath.startsWith(scamEvidenceDir + path.sep)) return res.status(400).json({ message: "Invalid filename" });
       if (!fs.existsSync(filePath)) return res.status(404).json({ message: "File not found" });
-      res.sendFile(filePath);
+      // 2026-11-28 AUDIT: only ever serve images, never let a browser run them
+      // (older uploads may still carry an uploader-chosen extension).
+      const IMG: Record<string, string> = { ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png", ".webp": "image/webp" };
+      const ctype = IMG[path.extname(safeFilename).toLowerCase()];
+      if (!ctype) return res.status(404).json({ message: "File not found" });
+      res.setHeader("Content-Type", ctype);
+      res.setHeader("X-Content-Type-Options", "nosniff");
+      res.setHeader("Content-Security-Policy", "default-src 'none'; sandbox");
+      res.sendFile(filePath, { headers: { "Content-Type": ctype } });
     });
 
     // POST /api/scam-reports/upload-evidence — upload evidence images (returns URLs)

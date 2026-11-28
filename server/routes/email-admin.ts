@@ -240,7 +240,8 @@ export function registerEmailAdminRoutes(
         );
         const inserted = await pool.query<{ id: string }>(
           `INSERT INTO password_reset_tokens (user_id, token, expires_at) VALUES ($1, $2, $3) RETURNING id`,
-          [user.id, token, expiresAt],
+          // 2026-11-28 audit: hashed, same as the user-facing flow.
+          [user.id, crypto.createHash("sha256").update(token).digest("hex"), expiresAt],
         );
         const tokenId = inserted.rows[0]?.id ?? null;
 

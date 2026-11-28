@@ -615,7 +615,9 @@ export function registerWriteFromScratchRoutes(app: Express): void {
         return res.json({ status: draft.status, transactionId: null });
       }
 
-      if (draft.mpesa_checkout_id && draft.mpesa_checkout_id !== paypalOrderId) {
+      // 2026-11-28 AUDIT: strict — a draft with no stored PayPal order used to
+      // accept ANY completed order id (e.g. a cheaper purchase).
+      if (!draft.mpesa_checkout_id || draft.mpesa_checkout_id !== paypalOrderId) {
         return res.status(400).json({
           error: "PayPal order mismatch — this draft was created with a different order.",
         });

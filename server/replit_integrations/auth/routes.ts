@@ -1222,7 +1222,8 @@ export function registerAuthRoutes(app: Express) {
         );
         const inserted = await pool.query<{ id: string }>(
           `INSERT INTO password_reset_tokens (user_id, token, expires_at) VALUES ($1, $2, $3) RETURNING id`,
-          [user.id, token, expiresAt],
+          // 2026-11-28 audit: store only a SHA-256 of the token (the email carries the raw one).
+          [user.id, crypto.createHash("sha256").update(token).digest("hex"), expiresAt],
         );
         tokenId = inserted.rows[0]?.id ?? null;
 
@@ -1390,8 +1391,11 @@ export function registerAuthRoutes(app: Express) {
       }
 
       const result = await pool.query(
+        // 2026-11-28 audit: hashed lookup only (links issued before this change,
+        // valid ≤1 h, need re-requesting — a raw fallback would let a DB reader
+        // submit the stored value itself).
         `SELECT id, user_id, expires_at, used_at FROM password_reset_tokens WHERE token = $1 LIMIT 1`,
-        [token],
+        [crypto.createHash("sha256").update(String(token)).digest("hex")],
       );
       const row = result.rows[0];
       if (!row) return res.status(400).json({ message: "This reset link is invalid. Request a new one." });

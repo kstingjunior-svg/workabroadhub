@@ -104,7 +104,7 @@ export function buildShareCardSvg(p: ShareCardProps): string {
     <g transform="translate(540, 700)">
       <rect x="-180" y="-40" width="360" height="80" rx="40" fill="#ffffff" fill-opacity="0.1" stroke="${accent}" stroke-width="3"/>
       <text x="0" y="15" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="36" font-weight="700" fill="#ffffff">
-        for ${country}
+        for ${escapeXml(country)}
       </text>
     </g>
   ` : ""}

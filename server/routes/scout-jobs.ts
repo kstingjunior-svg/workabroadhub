@@ -416,13 +416,18 @@ export function registerScoutJobsRoutes(app: Express): void {
       if (!paypalOrderId) return res.status(400).json({ error: "paypalOrderId required" });
 
       const { rows } = await pool.query(
-        `SELECT id, status FROM scout_jobs WHERE id = $1 LIMIT 1`,
+        `SELECT id, status, payment_id FROM scout_jobs WHERE id = $1 LIMIT 1`,
         [req.params.id],
       );
       const row = rows[0];
       if (!row) return res.status(404).json({ error: "Scout job not found" });
       if (row.status === "pending_review" || row.status === "active") {
         return res.json({ status: row.status, note: "Payment already captured." });
+      }
+      // 2026-11-28 AUDIT: the order must be the one WE created for this listing.
+      // Before, any completed PayPal order id (e.g. a cheaper purchase) would do.
+      if (!row.payment_id || String(row.payment_id) !== String(paypalOrderId)) {
+        return res.status(400).json({ error: "PayPal order does not match this listing." });
       }
 
       let capture;
