@@ -37,8 +37,8 @@ export function CountryPaywall({ code, name, flag, portalCount, guideCount }: {
           <div className="flex items-center gap-3 mb-4">
             <div className="h-11 w-11 rounded-xl bg-emerald-500/15 flex items-center justify-center"><Lock className="h-5 w-5 text-emerald-400" /></div>
             <div>
-              <h1 className="text-lg font-bold leading-tight">{flag ? `${flag} ` : ""}Unlock {name}</h1>
-              <p className="text-sm text-white/60">Members-only country access</p>
+              <h1 className="text-lg font-bold leading-tight !text-white">{flag ? `${flag} ` : ""}Unlock {name}</h1>
+              <p className="text-sm !text-white/60">Members-only country access</p>
             </div>
           </div>
 
