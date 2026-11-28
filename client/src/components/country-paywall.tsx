@@ -44,7 +44,10 @@ export function CountryPaywall({ code, name, flag, portalCount, guideCount }: {
 
           <ul className="space-y-2 mb-5 text-sm text-white/85">
             <li className="flex gap-2"><Check className="h-4 w-4 text-emerald-400 mt-0.5 flex-shrink-0" />{portals} for {name}, checked by our team</li>
-            <li className="flex gap-2"><Check className="h-4 w-4 text-emerald-400 mt-0.5 flex-shrink-0" />{guideCount && guideCount > 0 ? `${guideCount} step-by-step application guides` : "Step-by-step application guides"} — visa, documents, salaries</li>
+            {/* Only promise guides where they exist (13 of 19 countries had none — audit 2026-11-29). */}
+            {guideCount && guideCount > 0 ? (
+              <li className="flex gap-2"><Check className="h-4 w-4 text-emerald-400 mt-0.5 flex-shrink-0" />{guideCount} step-by-step application guide{guideCount === 1 ? "" : "s"} — visa, documents, salaries</li>
+            ) : null}
             <li className="flex gap-2"><Check className="h-4 w-4 text-emerald-400 mt-0.5 flex-shrink-0" />Every other country too, for the whole plan period</li>
           </ul>
 

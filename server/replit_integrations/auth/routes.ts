@@ -1,4 +1,5 @@
 import type { Express, Request, Response } from "express";
+import { setSessionUserId } from "../../lib/session-login";
 import bcrypt from "bcrypt";
 import crypto from "crypto";
 import { eq, sql } from "drizzle-orm";
@@ -38,16 +39,6 @@ function appBaseUrl(): string {
   return "https://workabroadhub.tech";
 }
 
-function setSessionUserId(req: Request, userId: string): Promise<void> {
-  return new Promise((resolve) => {
-    (req.session as any).customUserId = userId;
-    if (typeof req.session?.save === "function") {
-      req.session.save(() => resolve());
-    } else {
-      resolve();
-    }
-  });
-}
 
 // ─────────────────────────────────────────────────────────────────────────
 // 2026-10 (Tony: "sign up is everything" — ~50% of login attempts were
