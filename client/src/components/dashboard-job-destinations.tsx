@@ -78,6 +78,11 @@ function Flag({ iso, name, size = "lg" }: { iso: string; name: string; size?: "l
 export function DashboardJobDestinations() {
   const { data, isLoading, isError } = useDestinationStats();
   const st = (slug: string) => data?.countries?.[slug];
+  // Header totals cover exactly the destinations shown here (the DB also has
+  // countries with no dashboard card, e.g. Lithuania).
+  const shown = [...FEATURED, ...MORE].map((d) => st(d.slug)).filter(Boolean) as { portals: number }[];
+  const shownDest = shown.filter((x) => x.portals > 0).length;
+  const shownPortals = shown.reduce((a, x) => a + x.portals, 0);
 
   return (
     <section className="rounded-2xl bg-gradient-to-b from-[#071533] to-[#0b1f3f] p-4 sm:p-6 shadow-lg ring-1 ring-white/10" aria-labelledby="dest-heading" data-testid="section-destinations">
@@ -91,8 +96,8 @@ export function DashboardJobDestinations() {
       <ul className="mt-3 flex flex-wrap gap-2" aria-label="Why these portals">
         {!isLoading && !isError && data && (
           <>
-            <li className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/10"><Globe2 className="h-3.5 w-3.5 text-sky-300" />{data.totals.destinations} destinations</li>
-            <li className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/10"><BadgeCheck className="h-3.5 w-3.5 text-emerald-300" />{data.totals.portals} verified job portals</li>
+            <li className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/10"><Globe2 className="h-3.5 w-3.5 text-sky-300" />{shownDest} destinations</li>
+            <li className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/10"><BadgeCheck className="h-3.5 w-3.5 text-emerald-300" />{shownPortals} verified job portals</li>
           </>
         )}
         <li className="inline-flex items-center gap-1.5 rounded-full bg-white/5 px-3 py-1 text-xs font-semibold text-white ring-1 ring-white/10"><ShieldCheck className="h-3.5 w-3.5 text-cyan-300" />Official & trusted sites</li>
