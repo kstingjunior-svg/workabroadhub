@@ -51,4 +51,8 @@ describe("dashboard redesign", () => {
   it("Write-from-Scratch opens directly on the requested document type", () => {
     expect(read("client/src/pages/tools/write-from-scratch.tsx")).toMatch(/searchParams\.get\("type"\)/);
   });
+
+  it("does not share the ['/api/services'] cache slot (it crashed other pages)", () => {
+    expect(comp).not.toMatch(/queryKey:\s*\["\/api\/services"\]/);
+  });
 });

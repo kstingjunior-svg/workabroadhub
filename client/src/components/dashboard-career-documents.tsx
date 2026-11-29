@@ -20,8 +20,21 @@ import {
 type Svc = { slug: string; price: number };
 
 function usePrices(): Record<string, number> {
-  const { data } = useQuery<{ services?: Svc[] } | Svc[]>({ queryKey: ["/api/services"], staleTime: 60_000 });
-  const list: Svc[] = Array.isArray(data) ? data : (data?.services ?? []);
+  // OWN cache key + fetcher (2026-11-29 fix). Sharing ["/api/services"] with
+  // the Services page put the raw {services:[…]} object into a cache slot that
+  // other pages read as a plain array → "(n ?? []).filter is not a function"
+  // crashed /services, order pages and others after visiting the dashboard.
+  const { data } = useQuery<Svc[]>({
+    queryKey: ["dashboard-career-documents-prices"],
+    queryFn: async () => {
+      const r = await fetch("/api/services", { credentials: "include" });
+      if (!r.ok) return [];
+      const j = await r.json();
+      return Array.isArray(j) ? j : Array.isArray(j?.services) ? j.services : [];
+    },
+    staleTime: 60_000,
+  });
+  const list: Svc[] = Array.isArray(data) ? data : [];
   const out: Record<string, number> = {};
   for (const s of list) if (s?.slug) out[s.slug] = Number(s.price);
   return out;
