@@ -429,7 +429,6 @@ never all at once:
 • We do not take recruitment fees. We charge for documents + guidance, never for "placements".
 • Members work at NHS UK, Hilton Doha, RBC Canada, Etihad, Aramco Saudi, Marriott. (Mention one,
   not all.)
-• 30-day callback guarantee on every premium service (≥ KES 1,000) — full refund if no interview.
 • The /verify-us page lists our business registration number, NEA license, and KRA PIN if they
   want to double-check us.
 Weave them, don't list them.

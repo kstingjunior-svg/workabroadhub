@@ -68,8 +68,6 @@ export const FEATURES = {
                           enforcedBy: "server/local-jobs-routes.ts POST /api/local-jobs/jobs/:id/apply" },
   premium_job_links:    { access: "PREMIUM", tier: "any_paid", offer: "monthly_or_yearly", label: "premium job links",
                           enforcedBy: "GET /api/go/job/:id (403 → prompt)" },
-  visa_sponsorship_apply: { access: "PREMIUM", tier: "any_paid", offer: "monthly_or_yearly", label: "Visa Sponsorship Jobs",
-                          enforcedBy: "server/visa-jobs-routes.ts" },
   ai_auto_apply:        { access: "PREMIUM", tier: "full_plan", offer: "monthly_or_yearly", label: "AI Auto-Apply",
                           enforcedBy: "server/routes.ts auto-apply (403 PRO required)" },
   cv_matching:          { access: "PREMIUM", tier: "full_plan", offer: "monthly_or_yearly", label: "CV matching",

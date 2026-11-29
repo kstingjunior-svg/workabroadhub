@@ -29,6 +29,18 @@ describe("visa jobs page retired from navigation", () => {
     expect(app).toMatch(/path="\/apply\/:jobId">\{\(\) => <RedirectToDestinations \/>\}/);
     expect(read("client/src/pages/dashboard.tsx")).not.toContain("<DashboardBestMatch");
     expect(read("client/src/pages/my-account.tsx")).not.toContain('"/bulk-apply"');
+    // Server sample catalogue + Job Match (built on it) are gone too.
+    for (const p of ["server/visa-jobs-routes.ts", "server/services/jobMatchEmbeddings.ts", "client/src/pages/tools/job-match.tsx"]) {
+      expect(fs.existsSync(path.join(ROOT, p)), p).toBe(false);
+    }
+    const routes = read("server/routes.ts");
+    expect(routes).not.toContain('import("./visa-jobs-routes")');
+    expect(routes).not.toContain('"/api/jobs/match-my-cv"');
+    expect(app).toMatch(/path="\/tools\/job-match">\{\(\) => <RedirectToDestinations \/>\}/);
+    // No refund-callback promise left anywhere (nothing sold qualifies for it).
+    for (const p of ["client/src/pages/services.tsx", "client/src/pages/verify-us.tsx", "client/src/pages/guides/guide-page.tsx", "server/ai/nanjila.ts", "server/ai/system-catalogue.ts"]) {
+      expect(read(p), p).not.toMatch(/callback guarantee/i);
+    }
     // The live Auto-Apply tool still uses the bulk-apply API — it must stay.
     expect(read("server/routes.ts")).toContain('"/api/bulk-apply/generate"');
   });

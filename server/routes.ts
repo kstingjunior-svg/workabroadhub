@@ -22686,26 +22686,8 @@ Rules:
   const { registerServiceOrderRoutes } = await import("./service-order-routes");
   registerServiceOrderRoutes(app, isAuthenticated);
 
-  // ═══════════════════════════════════════════════════════════════════════════
-  // VISA-SPONSORED JOBS — server-authoritative catalog with Pro-gated apply
-  //   GET /api/visa-jobs          → public list (no applyUrl)
-  //   GET /api/visa-jobs/:id/apply → 302 redirect for Pro users / 403 otherwise
-  // (Wrapped with try/catch + logging so any module-load failure is visible.)
-  // ═══════════════════════════════════════════════════════════════════════════
-  // Liveness probe that doesn't depend on the dynamic-imported module — if this
-  // 404s on the live site, we know setupRoutes never reached this line.
-  console.log("🎯 [setupRoutes] About to register /api/visa-jobs-ping");
-  app.get("/api/visa-jobs-ping", (_req, res) => {
-    res.json({ ok: true, ts: new Date().toISOString() });
-  });
-  console.log("✅ [setupRoutes] /api/visa-jobs-ping registered");
-  try {
-    const { registerVisaJobsRoutes } = await import("./visa-jobs-routes");
-    registerVisaJobsRoutes(app, isAuthenticated);
-  } catch (err: any) {
-    console.error("[VisaJobs] ❌ Failed to register routes:", err?.message);
-    console.error(err?.stack);
-  }
+  // 2026-11-29: the sample visa-jobs catalogue (/api/visa-jobs) was retired —
+  // verified portals on Job Destinations replace it.
 
   // AI Routes — /api/ai/cv/check, /api/ai/jobs/generate, /api/ai/jobs/batch-generate, /api/ai/jobs/history, /api/ai/jobs/retry/:id
   const { default: aiRouter } = await import("./routes/ai");
@@ -23313,143 +23295,8 @@ Tone examples:
     message: { message: "You're going a bit fast — please wait a minute and try again." },
   });
 
-  // ───────────────────────────────────────────────────────────────────────────
-  // Job match — semantic similarity between candidate CV and the visa-jobs
-  // catalogue using OpenAI embeddings. See server/services/jobMatchEmbeddings.ts.
-  // ───────────────────────────────────────────────────────────────────────────
-  app.post("/api/jobs/match-my-cv", aiHotPathLimiter, async (req: any, res: Response) => {
-    try {
-      const cvText = String(req.body?.cvText ?? "").trim();
-      if (!cvText || cvText.length < 100) {
-        return res.status(400).json({ message: "Please paste at least 100 characters of your CV." });
-      }
-      const limit = Math.min(20, Math.max(1, Number(req.body?.limit ?? 10)));
-      const { VISA_JOBS } = await import("./visa-jobs-routes");
-      const { findMatchesForCv, rememberUserCvEmbedding } = await import("./services/jobMatchEmbeddings");
-      const matches = await findMatchesForCv(cvText, VISA_JOBS, limit);
-
-      // ── 2026-07 (Tony's report): CRITICAL monetisation gate ─────────────
-      // 2026-08 UPDATE: was reading users.plan directly, which is a stale
-      // column when subscriptions expire without a clean downgrade. Now
-      // uses storage.getUserPlan() — the same source of truth as
-      // /api/user/plan and every other paywall on the site. It validates
-      // the active subscription row (not just the plan column) and forces
-      // stale paid columns down to "free".
-      const userId = (req.session as any)?.customUserId as string | undefined;
-      const PAID = new Set(["trial", "basic", "monthly", "yearly", "pro", "pro_referral"]);
-      let userIsPaid = false;
-      if (userId) {
-        try {
-          const planId = await storage.getUserPlan(userId);
-          userIsPaid = !!planId && PAID.has(planId);
-        } catch { /* default false is the safe fallback */ }
-      }
-      const cleaned = matches.map((m) => userIsPaid
-        ? m
-        : { ...m, applyUrl: undefined, applyLocked: true });
-
-      // Persist the embedding for signed-in users so the dashboard
-      // "Today's Best Match" widget can run without a re-upload. Fire and
-      // forget — never block the response if the cache write fails.
-      if (userId) {
-        rememberUserCvEmbedding(userId, cvText).catch((err) => {
-          console.warn("[jobs/match-my-cv] cache write failed:", err?.message);
-        });
-      }
-
-      res.json({ matches: cleaned, signedIn: !!userId });
-    } catch (err: any) {
-      console.error("[jobs/match-my-cv]", err?.message);
-      res.status(500).json({ message: err?.message ?? "Could not run match." });
-    }
-  });
-
-  // ───────────────────────────────────────────────────────────────────────────
-  // Dashboard: "Today's Best Match" widget.
-  //
-  // Returns ONE personalized job match for signed-in users who have run
-  // /api/jobs/match-my-cv at least once (and thus have a cached embedding).
-  // For everyone else, returns a generic featured job from the catalogue so
-  // the widget never shows empty.
-  //
-  // applyUrl is stripped for non-Pro users — they see the match details but
-  // need to upgrade to actually click through. Pro/Monthly/Trial users get
-  // the live apply link.
-  // ───────────────────────────────────────────────────────────────────────────
-  app.get("/api/dashboard/best-match", async (req: any, res: Response) => {
-    try {
-      const { VISA_JOBS } = await import("./visa-jobs-routes");
-      const { findMatchesFromCachedEmbedding } = await import("./services/jobMatchEmbeddings");
-
-      const userId = (req.session as any)?.customUserId as string | undefined;
-
-      let personalized = false;
-      let topMatch: any = null;
-
-      if (userId) {
-        const matches = await findMatchesFromCachedEmbedding(userId, VISA_JOBS, 1).catch(() => null);
-        if (matches && matches.length > 0) {
-          personalized = true;
-          topMatch = matches[0];
-        }
-      }
-
-      // Fallback: rotate through the catalogue by day so a non-personalized
-      // visitor gets a different featured job every 24h instead of always
-      // seeing the same first row.
-      if (!topMatch) {
-        const dayIndex = Math.floor(Date.now() / (24 * 60 * 60 * 1000));
-        const featured = VISA_JOBS[dayIndex % VISA_JOBS.length];
-        topMatch = featured
-          ? { ...featured, score: 0, scorePct: 0 }
-          : null;
-      }
-
-      if (!topMatch) {
-        return res.json({ match: null, personalized: false, signedIn: !!userId, canApply: false });
-      }
-
-      // Is this user on a paid tier? (mirrors Student Visa paywall logic.)
-      // 2026-06: was ["pro", "monthly", "trial"] which excluded yearly + pro_referral.
-      // Now matches the unified PAID_TIERS allowlist used everywhere else.
-      let canApply = false;
-      if (userId) {
-        try {
-          const planId = await storage.getUserPlan(userId);
-          const PAID = new Set(["trial", "basic", "monthly", "yearly", "pro", "pro_referral"]);
-          canApply = !!planId && PAID.has(planId);
-        } catch {}
-      }
-
-      // Hide applyUrl from non-paid users to force them through the upgrade.
-      const safeMatch = canApply
-        ? topMatch
-        : { ...topMatch, applyUrl: undefined };
-
-      res.json({
-        match: safeMatch,
-        personalized,
-        signedIn: !!userId,
-        canApply,
-      });
-    } catch (err: any) {
-      console.error("[dashboard/best-match]", err?.message);
-      res.status(500).json({ message: err?.message ?? "Could not load best match." });
-    }
-  });
-
-  // Boot-time: ensure every job in the catalogue has an embedding.
-  // Fire-and-forget so it doesn't slow boot. First run on a fresh DB takes
-  // ~10 seconds; subsequent boots are no-op.
-  (async () => {
-    try {
-      const { VISA_JOBS } = await import("./visa-jobs-routes");
-      const { refreshJobEmbeddings } = await import("./services/jobMatchEmbeddings");
-      await refreshJobEmbeddings(VISA_JOBS);
-    } catch (err: any) {
-      console.warn("[job-match] boot-time refresh skipped:", err?.message);
-    }
-  })().catch(() => {});
+  // 2026-11-29: Job Match (/api/jobs/match-my-cv), dashboard Best Match and
+  // the boot-time embedding refresh were retired with the sample jobs catalogue.
 
   // ───────────────────────────────────────────────────────────────────────────
   // Community chat — country-based rooms with real-time delivery via

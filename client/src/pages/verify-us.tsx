@@ -71,7 +71,6 @@ const CREDENTIALS: Credential[] = [
 
 const REFUND_POLICY_HIGHLIGHTS = [
   "7-day money-back guarantee on all subscription plans — no questions asked",
-  "30-day callback guarantee on Premium services (KES 1,000+) — full refund if you don't get an interview callback",
   "Refunds processed back to your original M-Pesa or PayPal account within 3 business days",
 ];
 

@@ -161,7 +161,6 @@ const VisaAssistant = lazyWithRetry(() => import("@/pages/visa-assistant"));
 const UploadCV = lazyWithRetry(() => import("@/pages/upload-cv"));
 const AutoApply = lazyWithRetry(() => import("@/pages/tools/auto-apply"));
 const InterviewPractice = lazyWithRetry(() => import("@/pages/tools/interview-practice"));
-const JobMatch = lazyWithRetry(() => import("@/pages/tools/job-match"));
 const ErrorRoute = lazyWithRetry(() => import("@/pages/error"));
 const MyPayments = lazyWithRetry(() => import("@/pages/my-payments"));
 const PayPage = lazyWithRetry(() => import("@/pages/pay"));
@@ -421,7 +420,6 @@ const LazyDashboard = withSuspense(Dashboard);
 // with no Suspense boundary → React error #426 / "Just a small detour" page.
 const LazyWErrorRoute = withSuspense(ErrorRoute);
 const LazyWInterviewPractice = withSuspense(InterviewPractice);
-const LazyWJobMatch = withSuspense(JobMatch);
 const LazyPayment = withSuspense(Payment);
 const LazyPricing = withSuspense(Pricing);
 const LazyCountry = withSuspense(Country);
@@ -881,7 +879,7 @@ function AuthenticatedRoutes() {
       <Route path="/upload-cv" component={LazyUploadCV} />
       <Route path="/tools/auto-apply" component={LazyAutoApply} />
       <Route path="/tools/interview-practice" component={LazyWInterviewPractice} />
-      <Route path="/tools/job-match" component={LazyWJobMatch} />
+      <Route path="/tools/job-match">{() => <RedirectToDestinations />}</Route>
       <Route path="/tools" component={LazyToolsHub} />
       <Route path="/tools/ats-cv-checker" component={LazyATSCVChecker} />
       <Route path="/tools/cv-ai-builder" component={LazyCvAiBuilder} />
@@ -1134,7 +1132,7 @@ function Router() {
         <Route path="/upload-cv" component={LazyUploadCV} />
         <Route path="/tools/auto-apply" component={LazyAutoApply} />
       <Route path="/tools/interview-practice" component={LazyWInterviewPractice} />
-      <Route path="/tools/job-match" component={LazyWJobMatch} />
+      <Route path="/tools/job-match">{() => <RedirectToDestinations />}</Route>
         <Route path="/services" component={LazyServices} />
         {/* 2026-08 (P0 — Tony's anonymous-checkout directive): these two
             routes MUST be reachable by logged-out users so career-service

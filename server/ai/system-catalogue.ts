@@ -118,7 +118,7 @@ export const SYSTEM_CATALOGUE: CatalogueGroup[] = [
     entries: [
       { label: "Verify Us page",       path: "/verify-us",        purpose: "Show our own credentials: business reg, NEA license, KRA PIN, refund policy, contact details — for anti-scam-skeptic visitors" },
       { label: "About Us",             path: "/about",            purpose: "Who runs WorkAbroad Hub" },
-      { label: "Refund Policy",        path: "/refund-policy",    purpose: "7-day money-back + 30-day callback guarantee" },
+      { label: "Refund Policy",        path: "/refund-policy",    purpose: "7-day money-back guarantee on subscription plans" },
       { label: "Report a scam",        path: "/report-scam",      purpose: "User wants to warn other Kenyans about an agency / employer that scammed them" },
       { label: "Report fraud / abuse", path: "/report-abuse",     purpose: "Internal abuse reporting" },
     ],
