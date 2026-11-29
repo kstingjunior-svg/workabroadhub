@@ -1,4 +1,5 @@
 import express, { type Express } from "express";
+import { sendShell } from "./lib/seo-shell";
 import fs from "fs";
 import path from "path";
 
@@ -56,7 +57,7 @@ export function installBootGate(app: Express) {
         "Pragma": "no-cache",
         "Expires": "0",
       });
-      res.sendFile(indexHtml);
+      sendShell(res, indexHtml, req.path); // per-URL canonical/title (SEO)
     });
   });
   console.log("[bootGate] frontend served from first second of boot");
@@ -172,12 +173,13 @@ export function serveStatic(app: Express) {
 
   // SPA fallback: any non-API GET should return index.html so wouter handles
   // client-side routing. NEVER cache index.html — it points at the current JS.
-  app.use("*", (_req, res) => {
+  app.use("*", (req, res) => {
     res.set({
       "Cache-Control": "no-cache, no-store, must-revalidate",
       "Pragma": "no-cache",
       "Expires": "0",
     });
-    res.sendFile(path.resolve(distPath, "index.html"));
+    // 2026-11-29: per-URL canonical/title so crawlers don't fold every page into "/".
+    sendShell(res, path.resolve(distPath, "index.html"), req.originalUrl);
   });
 }
