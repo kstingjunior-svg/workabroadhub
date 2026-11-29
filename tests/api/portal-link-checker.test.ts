@@ -25,4 +25,12 @@ describe("portal link checker", () => {
     const src = fs.readFileSync(path.resolve(__dirname, "../../server/routes/portal-health.ts"), "utf8");
     expect((src.match(/isAuthenticated, isAdmin/g) || []).length).toBe(2);
   });
+
+  it("dead portals found on 2026-11-29 never return via the boot-time catalogue seed", () => {
+    const cat = fs.readFileSync(path.resolve(__dirname, "../../server/lib/country-portals.ts"), "utf8");
+    for (const dead of ["jobs.laimoon.com", "mt.indeed.com", "manpower.com.kw", "oteljobs.com.tr", "tr.neuvoo.com",
+      "countryCodes=TR", "tiptopjob.com", "www.lmra.bh", "manpower.gov.om", "musaned.hrsd.gov.sa", "ec.europa.eu/eures"]) {
+      expect(cat, dead).not.toContain(dead);
+    }
+  });
 });

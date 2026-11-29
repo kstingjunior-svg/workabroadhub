@@ -25,6 +25,8 @@ export interface PortalLink {
   order: number;
 }
 
+// 2026-11-29: dead links removed / moved links updated after the first automated
+// portal check (backup: job_links_backup_20261129). Keep in sync with job_links.
 export const COUNTRY_PORTALS: Record<string, PortalLink[]> = {
   uk: [
     { name: "NHS Jobs",          url: "https://www.jobs.nhs.uk",                                       description: "Official NHS recruitment — Health & Care Worker visa, top destination for Kenyan nurses", order: 1 },
@@ -34,7 +36,6 @@ export const COUNTRY_PORTALS: Record<string, PortalLink[]> = {
     { name: "CV-Library",        url: "https://www.cv-library.co.uk",                                  description: "Large UK CV-sharing board, visa-sponsor friendly",             order: 5 },
     { name: "Adzuna UK",         url: "https://www.adzuna.co.uk",                                      description: "Aggregator pulling listings from across the UK web",           order: 6 },
     { name: "Glassdoor UK",      url: "https://www.glassdoor.co.uk",                                   description: "Salaries + reviews + jobs — research employers before applying", order: 7 },
-    { name: "TipTopJob (Visa)",  url: "https://www.tiptopjob.com/search/jobs.asp?keywords=visa+sponsor&location=United+Kingdom", description: "Pre-filtered to visa-sponsoring UK roles",   order: 8 },
   ],
 
   canada: [
@@ -54,7 +55,6 @@ export const COUNTRY_PORTALS: Record<string, PortalLink[]> = {
     { name: "LinkedIn Jobs UAE", url: "https://www.linkedin.com/jobs/?location=United+Arab+Emirates",                     description: "Professional Gulf roles, recruiters source directly",             order: 4 },
     { name: "Indeed UAE",        url: "https://www.indeed.ae",                                                             description: "Indeed AE — Gulf coverage",                                       order: 5 },
     { name: "XpatJobs UAE",      url: "https://unitedarabemirates.xpatjobs.com",                                           description: "Expat-focused UAE roles",                                         order: 6 },
-    { name: "Laimoon",           url: "https://jobs.laimoon.com/uae",                                                      description: "UAE-focused aggregator — Kenya-friendly",                         order: 7 },
     { name: "Dubizzle Jobs",     url: "https://dubai.dubizzle.com/jobs/",                                                  description: "Classifieds-style UAE jobs",                                     order: 8 },
     // 2026-09 (Tony's job-portal audit): already live in job_links, added here so the
     // catalogue stays the single source of truth and any future reseed keeps it.
@@ -97,7 +97,7 @@ export const COUNTRY_PORTALS: Record<string, PortalLink[]> = {
   ],
 
   europe: [
-    { name: "EURES (EU Official)",   url: "https://eures.europa.eu/eures-services/eures-portal_en",       description: "Official EU Job Mobility Portal — best starting point for non-EU workers",  order: 1 },
+    { name: "EURES (EU Official)",   url: "https://europa.eu/eures/portal/jv-se/home?lang=en",       description: "Official EU Job Mobility Portal — best starting point for non-EU workers",  order: 1 },
     { name: "🇩🇪 Make it in Germany", url: "https://www.make-it-in-germany.com/en/jobs",                  description: "Official German immigration job portal — EU Blue Card listings",            order: 2 },
     { name: "🇩🇪 Arbeitsagentur",     url: "https://www.arbeitsagentur.de",                              description: "German Federal Employment Agency",                                          order: 3 },
     { name: "🇩🇪 Stepstone",          url: "https://www.stepstone.de",                                   description: "Largest German job board, English filter available",                        order: 4 },
@@ -138,10 +138,7 @@ export const COUNTRY_PORTALS: Record<string, PortalLink[]> = {
     { name: "Yenibiris.com",          url: "https://www.yenibiris.com",                                  description: "Popular Turkish job platform — broad coverage, easy Turkish + English filters",   order: 6 },
     { name: "SecretCV",               url: "https://www.secretcv.com",                                   description: "Executive + skilled roles across Turkey with anonymous CV features",              order: 7 },
     { name: "Glassdoor Turkey",       url: "https://www.glassdoor.com/Job/turkey-jobs-SRCH_IL.0,6_IN220.htm", description: "Turkish job listings with employer reviews + salary benchmarks",              order: 8 },
-    { name: "EURES Turkey",           url: "https://ec.europa.eu/eures/portal/jv-se/search?lang=en&countryCodes=TR", description: "European Employment Services portal — EU-adjacent listings in Turkey",       order: 9 },
     { name: "Turkish Airlines Careers", url: "https://careers.turkishairlines.com",                      description: "Major Turkish employer — cabin crew, ground handling, engineering, corporate",     order: 10 },
-    { name: "HotelJobs.com.tr",       url: "https://www.oteljobs.com.tr",                                description: "Turkish hotel-industry-specific board — Antalya, Bodrum, Istanbul resorts",       order: 11 },
-    { name: "Neuvoo Turkey",          url: "https://tr.neuvoo.com",                                      description: "Aggregator pulling Turkish listings from company sites + boards",                order: 12 },
   ],
 
   // ═══════════════════════════════════════════════════════════════════════
@@ -156,7 +153,7 @@ export const COUNTRY_PORTALS: Record<string, PortalLink[]> = {
     { name: "Indeed Ireland",            url: "https://ie.indeed.com",                                       description: "Indeed IE — search 'visa sponsorship' or 'critical skills' for eligible roles",       order: 4 },
     { name: "LinkedIn Jobs Ireland",     url: "https://www.linkedin.com/jobs/?location=Ireland",             description: "Professional Irish roles — many multinationals recruit Kenyans directly",             order: 5 },
     { name: "Nurse Recruitment Ireland", url: "https://www.threeq.com",                                      description: "Three Q agency — specialises in international nurses for HSE + private hospitals",    order: 6 },
-    { name: "EURES Ireland",             url: "https://ec.europa.eu/eures/portal/jv-se/search?lang=en&countryCodes=IE", description: "European Employment Services — verified Irish jobs open to international candidates", order: 7 },
+    { name: "EURES Ireland",             url: "https://europa.eu/eures/portal/jv-se/search?lang=en&countryCodes=IE", description: "European Employment Services — verified Irish jobs open to international candidates", order: 7 },
     { name: "Critical Skills List (Gov)",url: "https://enterprise.gov.ie/en/what-we-do/workplace-and-skills/employment-permits/employment-permit-eligibility/highly-skilled-eligible-occupations-list/", description: "Official Critical Skills Occupations List — these roles get fast-track visas", order: 8 },
     { name: "Recruit Ireland",           url: "https://www.recruitireland.com",                              description: "Recruit Ireland — general job listings with visa sponsorship filter",                order: 9 },
   ],
@@ -170,7 +167,7 @@ export const COUNTRY_PORTALS: Record<string, PortalLink[]> = {
     { name: "IND — Highly Skilled Migrant", url: "https://ind.nl/en/residence-permits/work/highly-skilled-migrant", description: "Official IND page — how the highly-skilled migrant sponsor system works",         order: 6 },
     { name: "Recognized Sponsor List (IND)", url: "https://ind.nl/en/public-register-recognised-sponsors",   description: "Search here for IND-approved employers — the ONLY companies that can sponsor you",     order: 7 },
     { name: "TogetherAbroad",            url: "https://www.togetherabroad.nl",                               description: "Netherlands expat jobs + relocation support",                                          order: 8 },
-    { name: "EURES Netherlands",         url: "https://ec.europa.eu/eures/portal/jv-se/search?lang=en&countryCodes=NL", description: "European Employment Services — verified NL jobs open internationally",       order: 9 },
+    { name: "EURES Netherlands",         url: "https://europa.eu/eures/portal/jv-se/search?lang=en&countryCodes=NL", description: "European Employment Services — verified NL jobs open internationally",       order: 9 },
     { name: "Undutchables",              url: "https://www.undutchables.nl",                                 description: "Recruiter specialising in placing multilingual international candidates in NL",         order: 10 },
   ],
 
@@ -178,7 +175,7 @@ export const COUNTRY_PORTALS: Record<string, PortalLink[]> = {
     { name: "Seek New Zealand",          url: "https://www.seek.co.nz",                                      description: "New Zealand's largest job board — care, farming, trades, engineering",                order: 1 },
     { name: "Trade Me Jobs",             url: "https://www.trademe.co.nz/a/jobs",                            description: "Trade Me — second-largest NZ job board with strong regional coverage",                 order: 2 },
     { name: "New Zealand Now (Gov)",     url: "https://www.newzealandnow.govt.nz/work-in-nz",                description: "Official NZ Government immigration + jobs portal — Skilled Migrant guide",             order: 3 },
-    { name: "Immigration NZ — Green List", url: "https://www.immigration.govt.nz/new-zealand-visas/preparing-a-visa-application/working-in-nz/hiring-migrant-workers/lists-of-occupations-in-demand/green-list-occupations", description: "Green List occupations — fast-track residence for these skills", order: 4 },
+    { name: "Immigration NZ — Green List", url: "https://www.immigration.govt.nz/work/requirements-for-work-visas/green-list-occupations-qualifications-and-skills/", description: "Green List occupations — fast-track residence for these skills", order: 4 },
     { name: "Indeed New Zealand",        url: "https://nz.indeed.com/jobs?q=visa+sponsorship",               description: "Indeed NZ pre-filtered to visa-sponsoring roles",                                     order: 5 },
     { name: "LinkedIn Jobs NZ",          url: "https://www.linkedin.com/jobs/?location=New+Zealand",         description: "Professional NZ roles — many employers accredited to sponsor visas",                  order: 6 },
     { name: "Kiwi Health Jobs",          url: "https://kiwihealthjobs.com",                                  description: "New Zealand's health sector jobs — Health New Zealand / Te Whatu Ora recruiter",       order: 7 },
@@ -207,9 +204,6 @@ export const COUNTRY_PORTALS: Record<string, PortalLink[]> = {
     { name: "LinkedIn Jobs Kuwait",      url: "https://www.linkedin.com/jobs/?location=Kuwait",              description: "Professional Kuwait roles, recruiters actively source international candidates",       order: 4 },
     { name: "Indeed Kuwait",             url: "https://kw.indeed.com",                                       description: "Indeed KW — Gulf coverage",                                                            order: 5 },
     { name: "PACI (Government)",         url: "https://www.paci.gov.kw",                                     description: "Public Authority for Civil Information — Kuwaiti government sites incl. Civil ID info", order: 6 },
-    { name: "Kuwait Airways Careers",    url: "https://www.kuwaitairways.com/en/about-us/careers",           description: "Major Kuwaiti employer — cabin crew, ground handling, engineering",                    order: 7 },
-    { name: "Manpower Kuwait",           url: "https://www.manpower.com.kw",                                 description: "Manpower Kuwait — staffing agency with African hires pipeline",                        order: 8 },
-    { name: "Laimoon Kuwait",            url: "https://jobs.laimoon.com/kuwait",                             description: "Kuwait-focused aggregator — Kenya-friendly",                                          order: 9 },
   ],
 
   oman: [
@@ -218,10 +212,8 @@ export const COUNTRY_PORTALS: Record<string, PortalLink[]> = {
     { name: "GulfTalent Oman",           url: "https://www.gulftalent.com/oman/jobs",                        description: "Mid-to-senior Gulf roles — Oman section",                                              order: 3 },
     { name: "LinkedIn Jobs Oman",        url: "https://www.linkedin.com/jobs/?location=Oman",                description: "Professional Oman roles — recruiters actively source Kenyan candidates",              order: 4 },
     { name: "Indeed Oman",               url: "https://om.indeed.com",                                       description: "Indeed OM — Gulf coverage",                                                            order: 5 },
-    { name: "Oman Manpower Ministry",    url: "https://www.manpower.gov.om",                                 description: "Ministry of Labour Oman — official work permit + labour law information",              order: 6 },
+    { name: "Oman Manpower Ministry",    url: "https://www.mol.gov.om",                                 description: "Ministry of Labour Oman — official work permit + labour law information",              order: 6 },
     { name: "Oman Air Careers",          url: "https://careers.omanair.com",                                 description: "Major Omani employer — cabin crew, ground handling, engineering",                      order: 7 },
-    { name: "Petroleum Development Oman", url: "https://www.pdo.co.om/en/careers",                           description: "PDO — Oman's largest employer in oil & gas, engineering roles for international staff", order: 8 },
-    { name: "Laimoon Oman",              url: "https://jobs.laimoon.com/oman",                               description: "Oman-focused aggregator — Kenya-friendly",                                            order: 9 },
   ],
 
   // ═══════════════════════════════════════════════════════════════════════
@@ -238,7 +230,6 @@ export const COUNTRY_PORTALS: Record<string, PortalLink[]> = {
     { name: "Indeed Qatar",           url: "https://qa.indeed.com",                                       description: "Indeed QA — Gulf coverage",                                                           order: 5 },
     { name: "Qatar Ministry of Labour", url: "https://www.mol.gov.qa",                                    description: "Official Qatari government body — work permit & sponsorship (Kafala) rules",         order: 6 },
     { name: "Qatar Airways Careers",  url: "https://careers.qatarairways.com",                            description: "Major Qatari employer — cabin crew, ground handling, hospitality, engineering",       order: 7 },
-    { name: "Laimoon Qatar",          url: "https://jobs.laimoon.com/qatar",                              description: "Qatar-focused aggregator — Kenya-friendly",                                           order: 8 },
   ],
 
   "saudi-arabia": [
@@ -247,9 +238,8 @@ export const COUNTRY_PORTALS: Record<string, PortalLink[]> = {
     { name: "GulfTalent Saudi Arabia",    url: "https://www.gulftalent.com/saudi-arabia/jobs",            description: "Mid-to-senior Gulf roles — Saudi Arabia section",                                     order: 3 },
     { name: "LinkedIn Jobs Saudi Arabia", url: "https://www.linkedin.com/jobs/?location=Saudi+Arabia",    description: "Professional Saudi roles — recruiters source internationally",                        order: 4 },
     { name: "Indeed Saudi Arabia",        url: "https://sa.indeed.com",                                   description: "Indeed SA — Gulf coverage",                                                           order: 5 },
-    { name: "Musaned (Saudi Gov)",        url: "https://musaned.hrsd.gov.sa",                             description: "Official Saudi Ministry of Human Resources platform for recruiting domestic/foreign workers — verify any recruiting agency here before paying anyone", order: 6 },
+    { name: "Musaned (Saudi Gov)",        url: "https://musaned.com.sa",                             description: "Official Saudi Ministry of Human Resources platform for recruiting domestic/foreign workers — verify any recruiting agency here before paying anyone", order: 6 },
     { name: "Saudia Careers",             url: "https://www.saudia.com/careers",                          description: "Major Saudi employer — cabin crew, ground handling, engineering",                     order: 7 },
-    { name: "Laimoon Saudi Arabia",       url: "https://jobs.laimoon.com/saudi-arabia",                   description: "Saudi-focused aggregator — Kenya-friendly",                                           order: 8 },
   ],
 
   bahrain: [
@@ -258,14 +248,12 @@ export const COUNTRY_PORTALS: Record<string, PortalLink[]> = {
     { name: "GulfTalent Bahrain",     url: "https://www.gulftalent.com/bahrain/jobs",                     description: "Mid-to-senior Gulf roles — Bahrain section",                                          order: 3 },
     { name: "LinkedIn Jobs Bahrain",  url: "https://www.linkedin.com/jobs/?location=Bahrain",             description: "Professional Bahrain roles",                                                          order: 4 },
     { name: "Indeed Bahrain",         url: "https://bh.indeed.com",                                       description: "Indeed BH — Gulf coverage",                                                           order: 5 },
-    { name: "LMRA (Bahrain Gov)",     url: "https://www.lmra.bh",                                         description: "Labour Market Regulatory Authority — official Bahraini body for work permits & sponsorship", order: 6 },
+    { name: "LMRA (Bahrain Gov)",     url: "https://lmra.gov.bh/en",                                         description: "Labour Market Regulatory Authority — official Bahraini body for work permits & sponsorship", order: 6 },
     { name: "Gulf Air Careers",       url: "https://www.gulfair.com/careers",                             description: "Major Bahraini employer — cabin crew, ground handling, engineering",                  order: 7 },
-    { name: "Laimoon Bahrain",        url: "https://jobs.laimoon.com/bahrain",                            description: "Bahrain-focused aggregator — Kenya-friendly",                                         order: 8 },
   ],
 
   malta: [
     { name: "Jobsplus (Malta Gov)",   url: "https://jobsplus.gov.mt",                                     description: "Malta's official national employment agency — government-verified listings",         order: 1 },
-    { name: "Indeed Malta",           url: "https://mt.indeed.com",                                       description: "Indeed MT — broad Maltese coverage",                                                  order: 2 },
     { name: "LinkedIn Jobs Malta",    url: "https://www.linkedin.com/jobs/?location=Malta",               description: "Professional Malta roles — hospitality, iGaming, finance, customer service",          order: 3 },
     { name: "Jobsinmalta.com",        url: "https://www.jobsinmalta.com",                                 description: "Malta's leading dedicated jobs board — strong hospitality & customer-service coverage", order: 4 },
     { name: "Identity Malta",         url: "https://identitymalta.com",                                   description: "Official Maltese agency for residence permits & the Single Work Authorisation",       order: 5 },
