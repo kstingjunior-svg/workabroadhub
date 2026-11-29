@@ -1290,7 +1290,12 @@ export default function Dashboard() {
       {/* ── TOP: Career Documents (2026-11-29 approved redesign) ──────────
           Wider than the column below so the 3-column card grid fits on
           desktop; one column on phones. Verification reminder stays first. */}
-      <div className="px-4 pt-5 max-w-6xl mx-auto space-y-4">
+      <div className="px-4 pt-5 max-w-6xl mx-auto space-y-3">
+        {/* 2026-11-29 (Tony): live count + live activity sit at the very top. */}
+        <div className="max-w-2xl mx-auto space-y-2">
+          <LiveActivityStrip />
+          <LiveActivityFeed inline />
+        </div>
         <VerificationBanner />
         <DashboardCareerDocuments />
       </div>
@@ -1298,11 +1303,6 @@ export default function Dashboard() {
       {/* ── MAIN CONTENT ───────────────────────────────────────────────── */}
       <div className="px-4 py-5 space-y-5 pb-28 max-w-2xl mx-auto">
 
-        {/* Compact live activity strip — shows real online count + total
-            registered members. Sits unobtrusively at the very top so users
-            always see proof the platform is active without it dominating
-            the page. Pulls from /api/public/stats every 30s. */}
-        <LiveActivityStrip />
 
 
         {/* ───────────────────────────────────────────────────────────────────
@@ -1312,8 +1312,6 @@ export default function Dashboard() {
             • Pro upsell card with KES 12/day framing — anchors the yearly plan
             • Replaces the buried "CV Services" + "Tools to Accelerate" sections
             ─────────────────────────────────────────────────────────────────── */}
-        {/* Live ticker — cycles "we just helped someone in {Kenyan city}…" */}
-        <LiveActivityFeed inline className="mb-3" />
         {/* Trial/Monthly/Yearly users see their countdown here so they never
             mistake "trial ended" for "the app forgot my payment" */}
         <PlanStatusBanner />
@@ -1404,6 +1402,10 @@ export default function Dashboard() {
             </Link>
           </div>
         </div>
+
+        {/* 2026-11-29 (Tony): Canada teaser ("Will Canada actually accept you?")
+            sits directly under Job Destinations. */}
+        <DashboardCanadaCard />
 
         {/* Agency alert + urgency banners for free users */}
         {!isPaid && (
@@ -2035,9 +2037,6 @@ export default function Dashboard() {
         {/* Retention #1: journey roadmap progress card — gives users a clear
             "what's next" anchor every time they open the dashboard. */}
         <DashboardJourneyCard />
-        {/* Canada Express Entry teaser — high-demand destination, surfaces
-            the CRS calculator / job portals / cost breakdown on rotation. */}
-        <DashboardCanadaCard />
         {/* Retention #2: salary teaser — rotates daily, anchors users to
             specific aspirations ("if I get hired as a nurse in UAE..."). */}
         <DashboardSalaryTeaser />

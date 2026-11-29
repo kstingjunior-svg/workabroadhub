@@ -150,8 +150,9 @@ export function DashboardCareerDocuments() {
 
   return (
     <div className="space-y-5" data-testid="dashboard-career-documents">
-      {/* ── Hero ─────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0b1f3f] via-[#102a52] to-[#16386b] px-5 py-6 sm:px-8 sm:py-7 shadow-md" aria-label="Get your documents in 3 minutes">
+      {/* ── ONE block: hero header + Career Documents (2026-11-29, Tony) ─── */}
+      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md" data-testid="career-documents-block">
+      <section className="relative overflow-hidden bg-gradient-to-r from-[#0b1f3f] via-[#102a52] to-[#16386b] px-5 py-6 sm:px-8 sm:py-7" aria-label="Get your documents in 3 minutes">
         <div className="absolute -left-10 -bottom-16 h-40 w-64 rounded-full bg-orange-500/30 blur-2xl" aria-hidden="true" />
         <div className="relative flex items-center gap-4 sm:gap-6">
           <div className="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-full border-4 border-white/90 bg-white/5">
@@ -171,7 +172,7 @@ export function DashboardCareerDocuments() {
       </section>
 
       {/* ── Career Documents ─────────────────────────────────────────────── */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-4 sm:p-6 shadow-sm dark:bg-white" aria-labelledby="career-docs-heading">
+      <section className="bg-white p-4 sm:p-6 dark:bg-white" aria-labelledby="career-docs-heading">
         <div className="mb-5 flex items-center gap-4">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-400 to-orange-600 shadow">
             <Files className="h-7 w-7 text-white" />
@@ -185,6 +186,7 @@ export function DashboardCareerDocuments() {
           {cards.map((c) => <DocCard key={c.id} c={c} />)}
         </div>
       </section>
+      </div>
 
       {/* ── Interview Coaching ───────────────────────────────────────────── */}
       <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0b1f3f] to-[#16386b] p-5 sm:p-7 shadow-md" aria-labelledby="interview-heading" data-testid="interview-coaching">
