@@ -42,10 +42,9 @@ describe("dashboard redesign", () => {
     expect(comp).toContain('price("ats_cover_bundle", 700)');
   });
 
-  it("interview coaching shows the real price and links to its order flow", () => {
-    expect(comp).toContain('price("interview_coaching", 1500)');
-    expect(comp).toContain('href="/services/order/interview_coaching"');
-    expect(comp).not.toMatch(/From KES 500/);
+  it("interview coaching section is not on the dashboard (removed 2026-11-29)", () => {
+    expect(comp).not.toMatch(/data-testid="interview-coaching"/);
+    expect(comp).not.toMatch(/Start Interview Coaching/);
   });
 
   it("Write-from-Scratch opens directly on the requested document type", () => {

@@ -14,7 +14,7 @@ import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import {
   Timer, Files, FileText, FilePen, FileStack, Mail, HeartPulse, Check, ArrowRight,
-  Flame, Crown, Mic, ShieldCheck, Zap, Download, Headset, Video, MessageSquare,
+  Flame, Crown, ShieldCheck, Zap, Download, Headset,
 } from "lucide-react";
 
 type Svc = { slug: string; price: number };
@@ -146,7 +146,6 @@ export function DashboardCareerDocuments() {
     },
   ];
 
-  const interviewPrice = price("interview_coaching", 1500);
 
   return (
     <div className="space-y-5" data-testid="dashboard-career-documents">
@@ -188,45 +187,8 @@ export function DashboardCareerDocuments() {
       </section>
       </div>
 
-      {/* ── Interview Coaching ───────────────────────────────────────────── */}
-      <section className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0b1f3f] to-[#16386b] p-5 sm:p-7 shadow-md" aria-labelledby="interview-heading" data-testid="interview-coaching">
-        <div className="absolute inset-x-0 bottom-0 h-1.5 bg-orange-500" aria-hidden="true" />
-        <div className="relative grid gap-5 md:grid-cols-[1fr_auto] md:items-center">
-          <div className="flex gap-4">
-            <div className="flex h-14 w-14 sm:h-16 sm:w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-violet-500 to-purple-700 shadow">
-              <Mic className="h-8 w-8 text-white" />
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm font-bold uppercase tracking-wide !text-orange-400">Career Preparation</p>
-              <h2 id="interview-heading" className="text-2xl sm:text-4xl font-extrabold !text-white">Interview Coaching</h2>
-              <p className="mt-1 text-sm sm:text-base text-slate-200">
-                Prepare confidently for your next job interview with role-specific questions, expert answers, practice sessions and professional guidance.
-              </p>
-              <ul className="mt-3 flex flex-wrap gap-2">
-                {["Practice Questions", "Model Answers", "Role-Specific Preparation", "Salary Negotiation Tips"].map((f) => (
-                  <li key={f} className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-semibold text-white">
-                    <Check className="h-3.5 w-3.5 text-orange-300" strokeWidth={3} />{f}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-          <div className="flex items-center gap-4 md:flex-col md:items-stretch">
-            <div className="hidden lg:flex items-center justify-center rounded-xl bg-white/10 p-3" aria-hidden="true">
-              <div className="flex items-center gap-2 rounded-lg bg-[#0b1f3f] px-4 py-3 ring-1 ring-white/20">
-                <Video className="h-6 w-6 text-white" /><MessageSquare className="h-6 w-6 text-orange-300" />
-              </div>
-            </div>
-            <div className="rounded-xl bg-white px-4 py-2 text-center shadow">
-              <p className="text-xs font-semibold text-slate-500">Price</p>
-              <p className="text-2xl font-extrabold text-orange-600" data-testid="interview-price">{kes(interviewPrice)}</p>
-            </div>
-            <Link href="/services/order/interview_coaching" className="flex h-11 flex-1 items-center justify-center gap-2 rounded-xl bg-orange-500 px-5 text-base font-bold text-white shadow hover:bg-orange-600 md:flex-none" data-testid="interview-cta">
-              Start Interview Coaching <ArrowRight className="h-4 w-4" />
-            </Link>
-          </div>
-        </div>
-      </section>
+      {/* Interview Coaching section removed from the dashboard (2026-11-29, Tony);
+          the service is still sold at /services/order/interview_coaching. */}
 
       {/* ── Trust strip ──────────────────────────────────────────────────── */}
       <section className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-4 dark:bg-white" aria-label="Why customers trust us">
