@@ -39,6 +39,27 @@ import type { Service } from "@shared/schema";
 import { getServiceSLA } from "@shared/sla-config";
 import { loadServices, getCachedServices, clearServicesCache } from "@/lib/services";
 
+// 2026-11-29: the two Write-from-Scratch products advertised on the dashboard
+// (KES 300 each, price enforced server-side in server/routes/write-from-scratch.ts).
+// They aren't rows in the services table, so they're added here and routed
+// through FREE_TOOL_ROUTES below (navigate, no /api/pay).
+const WRITE_FROM_SCRATCH_CARDS: Service[] = [
+  {
+    id: "write_cv", slug: "write_cv", code: "write_cv", name: "Write My CV",
+    description: "No CV yet? Answer a few questions and get a complete, professional CV written from scratch.",
+    price: 300, currency: "KES", isActive: true, order: 2, category: "CV & Documents", badge: null,
+    features: ["Written from your answers — no CV needed", "Professional, recruiter-friendly layout", "Word + PDF download", "Ready in minutes"],
+    isSubscription: false, subscriptionPeriod: null, flashSale: false, discountPercent: 0, saleStart: null, saleEnd: null,
+  } as unknown as Service,
+  {
+    id: "write_cover_letter", slug: "write_cover_letter", code: "write_cover_letter", name: "Cover Letter",
+    description: "A tailored cover letter for the job you're applying to, written from scratch.",
+    price: 300, currency: "KES", isActive: true, order: 3, category: "CV & Documents", badge: null,
+    features: ["Tailored to the role and country", "Sounds like you, not a template", "Word + PDF download", "Ready in minutes"],
+    isSubscription: false, subscriptionPeriod: null, flashSale: false, discountPercent: 0, saleStart: null, saleEnd: null,
+  } as unknown as Service,
+];
+
 const CATEGORIES = [
   { key: "All", label: "All Services" },
   { key: "CV & Documents", label: "CV & Docs" },
@@ -250,6 +271,8 @@ export default function Services() {
     bulk_agency_verify:  "/tools/bulk-agency-verify",
     cv_templates:        "/tools/cv-templates",
     write_from_scratch:  "/tools/write-from-scratch",
+    write_cv:            "/tools/write-from-scratch?type=cv",
+    write_cover_letter:  "/tools/write-from-scratch?type=cover_letter",
   };
 
   const { user } = useAuth();
@@ -429,7 +452,19 @@ export default function Services() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [services, highlightSlug]);
 
-  const filtered = (services ?? []).filter(
+  // Storefront list = live services + the two Write-from-Scratch products,
+  // in display order (retired services are already filtered out server-side).
+  const allServices: Service[] = services
+    ? [...services.filter((s) => !WRITE_FROM_SCRATCH_CARDS.some((w) => w.code === s.code)), ...WRITE_FROM_SCRATCH_CARDS]
+        .sort((a, b) => (a.price === 0 ? -1 : 0) - (b.price === 0 ? -1 : 0) || (a.order ?? 0) - (b.order ?? 0))
+    : [];
+  // Only show category tabs that actually have services; hide the row when
+  // everything sits in one category.
+  const visibleCategories = CATEGORIES.filter(
+    (c) => c.key === "All" || allServices.some((s) => s.category === c.key),
+  );
+
+  const filtered = allServices.filter(
     (s) => s && s.code && s.name && s.category &&
       (activeCategory === "All" || s.category === activeCategory)
   );
@@ -581,17 +616,18 @@ export default function Services() {
             The bits we'll handle for you.
           </h1>
           <p className="text-muted-foreground max-w-2xl mx-auto text-base">
-            CV, cover letter, SOP, agency verification — pick what you need, we'll
-            do it the way we'd do it for our own family. Mandazi-level pricing.
-            No hidden fees.
+            CV, cover letter, motivation letter, personal statement — pick what you
+            need, we'll do it the way we'd do it for our own family. Mandazi-level
+            pricing. No hidden fees.
           </p>
         </div>
 
+        {visibleCategories.length > 2 && (
         <div className="flex gap-2 overflow-x-auto pb-2 mb-8 scrollbar-hide">
-          {CATEGORIES.map((cat) => {
+          {visibleCategories.map((cat) => {
             const count = cat.key === "All"
-              ? (services?.length ?? 0)
-              : (services?.filter((s) => s.category === cat.key).length ?? 0);
+              ? allServices.length
+              : allServices.filter((s) => s.category === cat.key).length;
             return (
               <button
                 key={cat.key}
@@ -608,6 +644,7 @@ export default function Services() {
             );
           })}
         </div>
+        )}
 
         {isError ? (
           <div className="flex flex-col items-center justify-center py-20 gap-4">

@@ -193,12 +193,11 @@ function CountryServicesGrid() {
   // Hand-picked subset so the dashboard stays tight — these are the
   // services Kenyans applying abroad ask about most. Keep at 6.
   const FEATURED_SLUGS = [
+    // 2026-11-29: only services still on the storefront.
     "cv_fix_lite",
-    "ats_cv_optimization",
-    "cv_rewrite",
-    "cover_letter",
-    "interview_coaching",
-    "linkedin_optimization",
+    "ats_cover_bundle",
+    "motivation_letter",
+    "sop_writing",
   ];
 
   const featured = FEATURED_SLUGS

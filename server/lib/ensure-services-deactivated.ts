@@ -11,9 +11,10 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { pool } from "../db";
+import { RETIRED_SERVICE_SLUGS } from "@shared/retired-services";
 
 /** Slugs of services that must NEVER show in the public storefront. */
-const DEACTIVATED_SLUGS = [
+export const DEACTIVATED_SLUGS = [
   // 2026-09 (Tony's trust audit — round 1): remove per-CV upsells that
   // competed with the AI CV Builder + felt like we were selling
   // recruiter services rather than delivering them.
@@ -32,6 +33,9 @@ const DEACTIVATED_SLUGS = [
   // prices, on the same page. Retired in favour of the single KES 300
   // option inside Write from Scratch.
   "cover_letter",
+  // 2026-11-29 (Tony: "get rid of the services we are not using") —
+  // single source of truth in shared/retired-services.ts.
+  ...RETIRED_SERVICE_SLUGS,
 ];
 
 export async function ensureServicesDeactivated(): Promise<void> {

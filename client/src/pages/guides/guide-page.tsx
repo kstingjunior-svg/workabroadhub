@@ -37,6 +37,7 @@ import { LandingTrustStrip } from "@/components/landing-trust-strip";
 import { GUIDES, GUIDE_SLUGS } from "./country-guide-data";
 import { usePageHead } from "@/hooks/use-page-head";
 import NotFound from "@/pages/not-found";
+import { isRetiredService } from "@shared/retired-services";
 
 export default function GuidePage() {
   const [, params] = useRoute("/guides/:slug");
@@ -51,6 +52,8 @@ export default function GuidePage() {
   if (!guide) return <NotFound />;
 
   const canonical = `https://workabroadhub.tech/guides/${guide.slug}`;
+  // Hide recommendations for services retired from the storefront (2026-11-29).
+  const liveRecommended = guide.recommendedServices.filter((s) => !isRetiredService(s.slug));
 
   // Schema.org FAQPage — Google reads this and may show our FAQs directly
   // in SERP rich results, dramatically increasing CTR.
@@ -237,16 +240,17 @@ export default function GuidePage() {
         </section>
 
         {/* Recommended services — on-page monetisation */}
+        {liveRecommended.length > 0 && (
         <section>
           <h2 className="text-2xl font-bold mb-2 flex items-center gap-2">
             <Sparkles className="h-6 w-6 text-amber-500" />
             Services that get Kenyans to {guide.country} faster
           </h2>
           <p className="text-sm text-muted-foreground mb-4">
-            Tools we've built specifically for this path. All include the 30-day callback guarantee on premium services.
+            Services we've built specifically for this path.
           </p>
           <div className="grid sm:grid-cols-3 gap-3">
-            {guide.recommendedServices.map((s) => (
+            {liveRecommended.map((s) => (
               <Card key={s.slug} className="hover:shadow-md transition-shadow">
                 <CardContent className="p-4 space-y-2">
                   <div className="flex items-center gap-2 mb-1">
@@ -264,6 +268,7 @@ export default function GuidePage() {
             ))}
           </div>
         </section>
+        )}
 
         {/* Bottom CTA: open the country dashboard */}
         <section className="rounded-2xl border-2 border-primary/30 bg-gradient-to-br from-primary/5 to-blue-500/5 p-6 sm:p-8 text-center space-y-3">

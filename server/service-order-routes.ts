@@ -2701,10 +2701,18 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
 
         // Look up the canonical price BEFORE creating the order so we can
         // record it in the `amount` column (the old schema requires it).
-        const { rows: priceRows } = await pool.query<{ price: number }>(
-          `SELECT price FROM services WHERE slug = $1 OR code = $1 LIMIT 1`,
+        const { rows: priceRows } = await pool.query<{ price: number; is_active: boolean }>(
+          `SELECT price, is_active FROM services WHERE slug = $1 OR code = $1 LIMIT 1`,
           [slug],
         );
+        // 2026-11-29: services retired from the storefront can't take new
+        // orders via old links (guides, bookmarks). Existing orders are untouched.
+        if (priceRows[0] && priceRows[0].is_active === false) {
+          return res.status(410).json({
+            code: "SERVICE_RETIRED",
+            message: "This service is no longer offered. Please choose one of our current services.",
+          });
+        }
         const price = priceRows[0]?.price ?? 0;
 
         const { id: orderId, downloadToken } = await createOrder({

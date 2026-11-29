@@ -37,6 +37,7 @@ import type { ShareCardProps } from "@/components/share-success-card";
 import { captureRefFromUrl, getStoredRef, clearStoredRef } from "@/lib/referral";
 import { PhotoUploadField } from "@/components/photo-upload-field";
 import { DeliveryBanner, triggerDownload, type DeliveryBannerStage } from "@/components/delivery-banner";
+import { isRetiredService } from "@shared/retired-services";
 
 interface ServiceMeta {
   name: string;
@@ -335,6 +336,22 @@ export default function ServiceOrderFlow() {
     if (slug.startsWith("cover"))                             return "cover";
     if (slug.startsWith("sop") || slug.startsWith("motivation")) return "sop";
     return "generic";
+  }
+
+  // 2026-11-29: retired services (hidden from /services) can't be ordered via
+  // old links. Someone returning to an existing order (?order=…, PayPal
+  // return) still sees it.
+  const hasExistingOrder = typeof window !== "undefined" &&
+    /[?&](order|orderId|paypalReturn)=/.test(window.location.search);
+  if (match && isRetiredService(slug) && !hasExistingOrder) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center" data-testid="service-retired">
+        <AlertCircle className="h-10 w-10 text-muted-foreground mb-3" />
+        <h2 className="text-lg font-semibold">This service is no longer offered</h2>
+        <p className="text-sm text-muted-foreground mb-4 max-w-sm">We've focused on the services our clients use most. Take a look at what's available now.</p>
+        <Button onClick={() => navigate("/services")} data-testid="button-retired-browse">See current services</Button>
+      </div>
+    );
   }
 
   if (!match || !meta) {
