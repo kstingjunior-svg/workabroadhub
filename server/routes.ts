@@ -1519,6 +1519,13 @@ export async function registerRoutes(
   // 2026-11-29: real per-country portal counts for the Job Destinations section.
   const { registerDestinationStatsRoutes } = await import("./routes/destination-stats");
   registerDestinationStatsRoutes(app);
+  // 2026-11-29: weekly portal link checker + admin view.
+  const { registerPortalHealthRoutes } = await import("./routes/portal-health");
+  registerPortalHealthRoutes(app, isAuthenticated, isAdmin);
+  if (process.env.NODE_ENV === "production" && process.env.PORTAL_LINK_CHECK !== "off") {
+    const { startPortalLinkCheckScheduler } = await import("./lib/portal-link-checker");
+    startPortalLinkCheckScheduler();
+  }
 
   // LinkedIn Profile Optimizer — 2026-07 (Pro premium tool). Live AI
   // workspace that streams progress, scores, and rewrites. SSE endpoint

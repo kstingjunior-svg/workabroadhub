@@ -1,0 +1,28 @@
+// 2026-11-29: portal link checker classification + admin guard.
+import { describe, it, expect, vi } from "vitest";
+vi.mock("../../server/db", () => ({ pool: { query: vi.fn() } }));
+import { classify } from "../../server/lib/portal-link-checker";
+import fs from "fs";
+import path from "path";
+
+describe("portal link checker", () => {
+  it("classifies responses honestly", () => {
+    expect(classify(200)).toBe("ok");
+    expect(classify(301)).toBe("ok");
+    expect(classify(403)).toBe("blocked");   // site up, blocks bots
+    expect(classify(999)).toBe("blocked");   // LinkedIn
+    expect(classify(404)).toBe("broken");
+    expect(classify(410)).toBe("broken");
+    expect(classify(503)).toBe("error");
+    expect(classify(null)).toBe("error");
+  });
+  it("only moves last_verified when the link answered, never deletes/deactivates", () => {
+    const src = fs.readFileSync(path.resolve(__dirname, "../../server/lib/portal-link-checker.ts"), "utf8");
+    expect(src).toMatch(/last_verified = CASE WHEN \$5 THEN NOW\(\) ELSE last_verified END/);
+    expect(src).not.toMatch(/DELETE FROM job_links|SET is_active = false/i);
+  });
+  it("admin endpoints are admin-only", () => {
+    const src = fs.readFileSync(path.resolve(__dirname, "../../server/routes/portal-health.ts"), "utf8");
+    expect((src.match(/isAuthenticated, isAdmin/g) || []).length).toBe(2);
+  });
+});
