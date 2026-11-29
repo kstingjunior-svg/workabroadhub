@@ -142,7 +142,7 @@ export function DashboardJobDestinations() {
 
       {/* More destinations */}
       <h3 className="mt-6 mb-2 text-sm font-bold uppercase tracking-wide !text-slate-300">More destinations</h3>
-      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-9">
+      <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
         {MORE.map((d) => {
           const s = st(d.slug);
           return (
