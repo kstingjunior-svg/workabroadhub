@@ -157,6 +157,20 @@ export default function WriteFromScratchPage() {
   //   status = pending_payment → show the payment-waiting screen again;
   //     the existing 4-second poll picks up when M-Pesa confirms
   //   status = failed     → put them into the error state with a retry
+  // 2026-11-29 (dashboard redesign): /tools/write-from-scratch?type=cover_letter
+  // (or cv) opens that document's form directly — "Create My Cover Letter" and
+  // "Create My CV" on the dashboard skip the picker. Ignored when resuming a draft.
+  useEffect(() => {
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("draftId")) return;
+    const t = url.searchParams.get("type");
+    if (t === "cv" || t === "cover_letter" || t === "recruitment_cv" || t === "reference_letter") {
+      setDocType(t);
+      setForm({});
+      setState("fill");
+    }
+  }, []);
+
   useEffect(() => {
     const url = new URL(window.location.href);
     const id = url.searchParams.get("draftId");

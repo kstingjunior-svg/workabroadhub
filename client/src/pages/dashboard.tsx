@@ -24,9 +24,8 @@ import { trackDashboardAccess } from "@/lib/analytics";
 import { useUpgradeModal } from "@/contexts/upgrade-modal-context";
 import { LockedFeature } from "@/components/locked-feature";
 import { UrgencyBanner } from "@/components/urgency-banner";
-import { DashboardHeroCTA } from "@/components/dashboard-hero-cta";
 import { LiveActivityFeed, LiveActivityPanel } from "@/components/live-activity-feed";
-import { DashboardServicesGrid } from "@/components/dashboard-services-grid";
+import { DashboardCareerDocuments } from "@/components/dashboard-career-documents";
 import { DashboardProUpsell } from "@/components/dashboard-pro-upsell";
 import { PlanStatusBanner } from "@/components/plan-status-banner";
 import { DashboardJourneyCard } from "@/components/dashboard-journey-card";
@@ -1288,6 +1287,14 @@ export default function Dashboard() {
         </div>
       </header>
 
+      {/* ── TOP: Career Documents (2026-11-29 approved redesign) ──────────
+          Wider than the column below so the 3-column card grid fits on
+          desktop; one column on phones. Verification reminder stays first. */}
+      <div className="px-4 pt-5 max-w-6xl mx-auto space-y-4">
+        <VerificationBanner />
+        <DashboardCareerDocuments />
+      </div>
+
       {/* ── MAIN CONTENT ───────────────────────────────────────────────── */}
       <div className="px-4 py-5 space-y-5 pb-28 max-w-2xl mx-auto">
 
@@ -1297,9 +1304,6 @@ export default function Dashboard() {
             the page. Pulls from /api/public/stats every 30s. */}
         <LiveActivityStrip />
 
-        {/* Identity verification reminder — shows above all other banners for
-            unverified users. Self-hides for admins, verified users, and anons. */}
-        <VerificationBanner />
 
         {/* ───────────────────────────────────────────────────────────────────
             NEW DASHBOARD HERO + SERVICES GRID (Phase 1 conversion redesign)
@@ -1310,7 +1314,6 @@ export default function Dashboard() {
             ─────────────────────────────────────────────────────────────────── */}
         {/* Live ticker — cycles "we just helped someone in {Kenyan city}…" */}
         <LiveActivityFeed inline className="mb-3" />
-        <DashboardHeroCTA />
         {/* Trial/Monthly/Yearly users see their countdown here so they never
             mistake "trial ended" for "the app forgot my payment" */}
         <PlanStatusBanner />
@@ -1324,7 +1327,6 @@ export default function Dashboard() {
             tanking conversion. The retention widgets now live further down
             after the Student Visa hero — still visible for returning
             users, just no longer in the way for new ones. */}
-        <DashboardServicesGrid />
         <DashboardProUpsell />
 
         {/* ── JOB DESTINATIONS — 9-country grid ────────────────────────────

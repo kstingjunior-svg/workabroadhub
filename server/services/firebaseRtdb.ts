@@ -392,6 +392,14 @@ export const AMOUNT_SERVICE_MAP: Record<
     packName:        "CV / Motivation Letter",
     revenueCategory: "cv_services",
   },
+  // 2026-11-29: bundle repriced to KES 700 (799 kept for historical payments).
+  700: {
+    creditType:      "cv_services",
+    credits:         1,
+    expiryDays:      null,
+    packName:        "ATS + Cover Letter Bundle",
+    revenueCategory: "cv_services",
+  },
   799: {
     creditType:      "cv_services",
     credits:         1,
