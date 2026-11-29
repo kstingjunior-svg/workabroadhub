@@ -158,7 +158,6 @@ const TrustPage = lazyWithRetry(() => import("@/pages/trust"));
 const AutoApplyPage = lazyWithRetry(() => import("@/pages/autoapply"));
 const VisaCountry = lazyWithRetry(() => import("@/pages/visa-country"));
 const VisaAssistant = lazyWithRetry(() => import("@/pages/visa-assistant"));
-const BulkApply = lazyWithRetry(() => import("@/pages/bulk-apply"));
 const UploadCV = lazyWithRetry(() => import("@/pages/upload-cv"));
 const AutoApply = lazyWithRetry(() => import("@/pages/tools/auto-apply"));
 const InterviewPractice = lazyWithRetry(() => import("@/pages/tools/interview-practice"));
@@ -241,7 +240,6 @@ const BookmarksPage = lazyWithRetry(() => import("@/pages/bookmarks"));
 // 2026-06: /apply/:jobId pre-redirect prep page — wraps every "Apply" click
 // with a friendly heads-up about third-party app prompts + auto-bookmarks
 // the job so the user comes back to us between applications.
-const ApplyPage = lazyWithRetry(() => import("@/pages/apply"));
 const CalculatorPage = lazyWithRetry(() => import("@/pages/calculator"));
 // 2026-06 Canada Express Entry hub (production):
 //   /canada       — overview, programs, fees, draws
@@ -550,7 +548,6 @@ const LazyTrustPage  = withSuspense(TrustPage);
 const LazyAutoApplyPage = withSuspense(AutoApplyPage);
 const LazyVisaCountry = withSuspense(VisaCountry);
 const LazyVisaAssistant = withSuspense(VisaAssistant);
-const LazyBulkApply = withSuspense(BulkApply);
 const LazyUploadCV = withSuspense(UploadCV);
 const LazyAutoApply = withSuspense(AutoApply);
 const LazyForum = withSuspense(Forum);
@@ -596,7 +593,6 @@ const LazyJourneyPage = withSuspense(JourneyPage);
 const LazySalaryPage = withSuspense(SalaryPage);
 const LazyInterviewPage = withSuspense(InterviewPage);
 const LazyBookmarksPage = withSuspense(BookmarksPage);
-const LazyApplyPage = withSuspense(ApplyPage);
 const LazyCalculatorPage = withSuspense(CalculatorPage);
 const LazyCanadaPage = withSuspense(CanadaPage);
 const LazyCanadaCrsPage = withSuspense(CanadaCrsPage);
@@ -799,7 +795,7 @@ function AuthenticatedRoutes() {
       <Route path="/interview/:sessionId" component={LazyInterviewPage} />
       <Route path="/interview" component={LazyInterviewPage} />
       <Route path="/bookmarks" component={LazyBookmarksPage} />
-      <Route path="/apply/:jobId" component={LazyApplyPage} />
+      <Route path="/apply/:jobId">{() => <RedirectToDestinations />}</Route>
       <Route path="/calculator" component={LazyCalculatorPage} />
       {/* 2026-06 Canada Express Entry hub */}
       <Route path="/canada/crs" component={LazyCanadaCrsPage} />
@@ -881,7 +877,7 @@ function AuthenticatedRoutes() {
       <Route path="/trust" component={LazyTrustPage} />
       <Route path="/visa/:country" component={LazyVisaCountry} />
       <Route path="/visa-assistant" component={LazyVisaAssistant} />
-      <Route path="/bulk-apply" component={LazyBulkApply} />
+      <Route path="/bulk-apply">{() => <RedirectToDestinations />}</Route>
       <Route path="/upload-cv" component={LazyUploadCV} />
       <Route path="/tools/auto-apply" component={LazyAutoApply} />
       <Route path="/tools/interview-practice" component={LazyWInterviewPractice} />
@@ -1030,7 +1026,7 @@ function Router() {
             job hit 404. Making it public — the prep page renders fine
             without auth, and the Continue button still hits the paywall gate
             if the redirect endpoint requires payment. */}
-        <Route path="/apply/:jobId" component={LazyApplyPage} />
+        <Route path="/apply/:jobId">{() => <RedirectToDestinations />}</Route>
         <Route path="/admin/login" component={LazyAdminLogin} />
         <Route path="/admin" component={LazyAdminLogin} />
         <Route path="/referral-terms" component={LazyReferralTerms} />
@@ -1134,7 +1130,7 @@ function Router() {
         <Route path="/calculator" component={LazyCalculatorPage} />
         <Route path="/visa/:country" component={LazyVisaCountry} />
         <Route path="/visa-assistant" component={LazyVisaAssistant} />
-        <Route path="/bulk-apply" component={LazyBulkApply} />
+        <Route path="/bulk-apply">{() => <RedirectToDestinations />}</Route>
         <Route path="/upload-cv" component={LazyUploadCV} />
         <Route path="/tools/auto-apply" component={LazyAutoApply} />
       <Route path="/tools/interview-practice" component={LazyWInterviewPractice} />

@@ -69,7 +69,7 @@ const CREDIT_META: Record<
     label: "University Applications",
     icon: <GraduationCap className="h-5 w-5" />,
     color: "#5A6A7A",
-    route: "/bulk-apply",
+    route: "/student-visas",
   },
   employer_verification: {
     label: "Employer Verification",

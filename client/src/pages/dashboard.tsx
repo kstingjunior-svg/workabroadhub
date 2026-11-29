@@ -38,7 +38,6 @@ import { DashboardCalculatorCard } from "@/components/dashboard-calculator-card"
 import { DashboardCanadaCard } from "@/components/dashboard-canada-card";
 import { FounderNote } from "@/components/founder-note";
 import { WeveBeenWhereYouAre } from "@/components/weve-been-where-you-are";
-import { DashboardBestMatch } from "@/components/dashboard-best-match";
 // 2026-09 REMOVED — DashboardVisaJobsLocked killed trust ("we're selling
 // jobs, not helping you get them"). See comment at the former render site.
 // import { DashboardVisaJobsLocked } from "@/components/dashboard-visa-jobs-locked";
@@ -1878,13 +1877,7 @@ export default function Dashboard() {
           </div>
         </Link>
 
-        {/* ── TODAY'S BEST MATCH — personalized AI job recommendation ──────
-            For paid users who've previously run the CV job matcher, this
-            shows their #1 semantic match with a live apply link. For users
-            who haven't run the matcher yet, shows today's featured job
-            with a CTA to personalize. For non-Pro users, the apply link
-            is replaced with an upgrade prompt. Updates daily. */}
-        <DashboardBestMatch />
+        {/* 2026-11-29: Today's Best Match removed — it showed jobs from the retired sample catalogue. */}
 
         {/* ── STUDENT VISA HERO — third primary action widget ──────────────
             Founder ask: surface a big, prominent Student Visa entry point

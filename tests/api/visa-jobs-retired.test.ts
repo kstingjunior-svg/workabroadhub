@@ -18,4 +18,18 @@ describe("visa jobs page retired from navigation", () => {
     expect(app).toContain('window.location.replace("/dashboard#job-destinations")');
     expect(read("client/src/components/dashboard-job-destinations.tsx")).toContain('id="job-destinations"');
   });
+
+  it("cleanup: sample-job pages are deleted and their old URLs redirect", () => {
+    for (const p of ["client/src/pages/tools/visa-sponsorship-jobs.tsx", "client/src/pages/apply.tsx", "client/src/pages/bulk-apply.tsx",
+      "client/src/components/dashboard-visa-jobs-locked.tsx", "client/src/components/dashboard-best-match.tsx"]) {
+      expect(fs.existsSync(path.join(ROOT, p)), p).toBe(false);
+    }
+    const app = read("client/src/App.tsx");
+    expect(app).toMatch(/path="\/bulk-apply">\{\(\) => <RedirectToDestinations \/>\}/);
+    expect(app).toMatch(/path="\/apply\/:jobId">\{\(\) => <RedirectToDestinations \/>\}/);
+    expect(read("client/src/pages/dashboard.tsx")).not.toContain("<DashboardBestMatch");
+    expect(read("client/src/pages/my-account.tsx")).not.toContain('"/bulk-apply"');
+    // The live Auto-Apply tool still uses the bulk-apply API — it must stay.
+    expect(read("server/routes.ts")).toContain('"/api/bulk-apply/generate"');
+  });
 });
