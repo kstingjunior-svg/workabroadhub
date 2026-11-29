@@ -32,6 +32,16 @@ export const PRO_FEATURES = [
   "Priority WhatsApp response from a real career expert",
 ] as const;
 
+/**
+ * 2026-11-29 (Tony): shown FIRST on the checkout page. People arrive from
+ * "Unlock {country}" and must see what they came for. Still human-led
+ * wording (team-verified / advisor-written) to keep the consultation framing.
+ */
+export const CHECKOUT_HEADLINE_FEATURES = [
+  "Team-verified job portals for every destination country",
+  "Advisor-written application guides for every country",
+] as const;
+
 /** Rows for side-by-side comparison tables */
 export const PLAN_COMPARISON = [
   { label: "agency licence check",       free: "3 per day (self-service)",   pro: "Personal advisor verifies any agency" },

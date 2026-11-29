@@ -15,7 +15,7 @@ import { fireSuccessConfetti } from "@/lib/confetti";
 import type { UserSubscription } from "@shared/schema";
 import { trackPaymentStarted, trackPaymentCompleted, trackServerEvent } from "@/lib/analytics";
 import { formatPhone } from "@/lib/phone";
-import { PRO_FEATURES } from "@/lib/plan-features";
+import { PRO_FEATURES, CHECKOUT_HEADLINE_FEATURES } from "@/lib/plan-features";
 // 2026-06: Kenyan-friendly M-Pesa failure card with Paybill 4153025 escape hatch.
 // Wired into onError below so every STK push failure surfaces a clear next-step
 // + always-visible manual-pay instructions, not a toast that disappears in 5s.
@@ -1729,7 +1729,7 @@ export default function Payment() {
                   >
                     <p className="font-semibold text-blue-900 dark:text-blue-100">What you unlock:</p>
                     <ul className="text-blue-800 dark:text-blue-200 space-y-1">
-                      {PRO_FEATURES.map((item) => (
+                      {[...CHECKOUT_HEADLINE_FEATURES, ...PRO_FEATURES].map((item) => (
                         <li key={item} className="flex items-center gap-2">
                           <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" aria-hidden="true" />
                           <span>{item}</span>
