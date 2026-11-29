@@ -85,7 +85,9 @@ function WorkPermitHero({ countryCode }: { countryCode: string }) {
     queryFn: async () => {
       const res = await fetch("/api/services", { credentials: "include" });
       if (!res.ok) return [];
-      return res.json();
+      // Shared ["/api/services"] cache slot holds a plain ARRAY everywhere (2026-11-29).
+      const j = await res.json();
+      return Array.isArray(j) ? j : Array.isArray(j?.services) ? j.services : [];
     },
     staleTime: 5 * 60 * 1000,
     enabled: !!mapped,
@@ -171,7 +173,9 @@ function CountryServicesGrid() {
     queryFn: async () => {
       const res = await fetch("/api/services", { credentials: "include" });
       if (!res.ok) return [];
-      return res.json();
+      // Shared ["/api/services"] cache slot holds a plain ARRAY everywhere (2026-11-29).
+      const j = await res.json();
+      return Array.isArray(j) ? j : Array.isArray(j?.services) ? j.services : [];
     },
     staleTime: 5 * 60 * 1000,
   });

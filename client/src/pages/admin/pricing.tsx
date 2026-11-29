@@ -53,11 +53,13 @@ export default function AdminPricing() {
   const timers = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
   const [flashStates, setFlashStates] = useState<Record<string, FlashSaleState>>({});
 
-  const { data, isLoading } = useQuery<{ services: Service[] }>({
+  // 2026-11-29: the shared ["/api/services"] slot may already hold a plain
+  // array (Services page / country page) — accept both shapes.
+  const { data, isLoading } = useQuery<{ services: Service[] } | Service[]>({
     queryKey: ["/api/services"],
   });
 
-  const services: Service[] = data?.services ?? [];
+  const services: Service[] = Array.isArray(data) ? data : (data?.services ?? []);
 
   const updateMutation = useMutation({
     mutationFn: ({ code, price }: { code: string; price: number }) =>
