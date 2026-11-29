@@ -283,11 +283,8 @@ function JobCard({
               {/* 2026-06: freshness ping — rotates every 30 min via the
                   server-side shuffle so the same job feels alive. */}
               {job.freshnessLabel && (
-                <span className="flex items-center gap-1 text-emerald-700 dark:text-emerald-300 font-medium" data-testid={`freshness-${job.id}`}>
-                  <span className="relative flex h-1.5 w-1.5">
-                    <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
-                    <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-                  </span>
+                <span className="flex items-center gap-1 text-muted-foreground" data-testid={`freshness-${job.id}`}>
+                  {/* 2026-11-29: real "Added …" date — no pulsing "live" dot. */}
                   {job.freshnessLabel}
                 </span>
               )}

@@ -8,7 +8,8 @@
  *                                 within a (userId, 30-min) window so React
  *                                 Query / pagination don't flicker, but rolls
  *                                 over every 30 min so the order keeps changing
- *  2. computeDisplayPostedAt() — gives every job a believable "X hours ago"
+ *  2. computeDisplayPostedAt() — RETIRED 2026-11-29 (invented timestamps; see
+ *                                 withFreshness). Was: a believable "X hours ago"
  *                                 timestamp that rotates daily. We do this so
  *                                 seed jobs that are 6+ months old don't show
  *                                 the "posted 7 months ago" timestamp that
@@ -139,13 +140,28 @@ export function freshnessLabel(at: Date, now: Date = new Date()): string {
 export function withFreshness<T extends { id: string | number; createdAt?: Date | string | null }>(
   job: T,
 ): T & { displayPostedAt: Date; freshnessLabel: string; badge?: JobBadge | null } {
-  const at = computeDisplayPostedAt(job.id);
+  // 2026-11-29 (Tony, authentic-data policy): REAL dates only. This used to
+  // invent a "posted X hours ago" time per job per day (computeDisplayPostedAt)
+  // and random NEW TODAY / HOT JOB / FEW LEFT / EXPIRING SOON badges
+  // (computeBadge). Both are retired: the date is the job's real createdAt and
+  // no badge is shown without real data behind it.
+  const at = job.createdAt ? new Date(job.createdAt) : new Date(0);
   return {
     ...job,
     displayPostedAt: at,
-    freshnessLabel: freshnessLabel(at),
-    badge: computeBadge(job.id, at),
+    freshnessLabel: realAddedLabel(at),
+    badge: null,
   };
+}
+
+/** "Added today" / "Added 3 days ago" / "Added 16 May 2026" — from the real date. */
+export function realAddedLabel(at: Date, now: Date = new Date()): string {
+  if (!at.getTime()) return "";
+  const days = Math.floor((now.getTime() - at.getTime()) / DAY_MS);
+  if (days <= 0) return "Added today";
+  if (days === 1) return "Added yesterday";
+  if (days < 7) return `Added ${days} days ago`;
+  return `Added ${at.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}`;
 }
 
 // ─── BADGES ──────────────────────────────────────────────────────────────────
