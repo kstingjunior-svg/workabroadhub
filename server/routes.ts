@@ -1516,6 +1516,9 @@ export async function registerRoutes(
   // direct job lead; seekers browse + contact via /scout-jobs.
   const { registerScoutJobsRoutes } = await import("./routes/scout-jobs");
   registerScoutJobsRoutes(app);
+  // 2026-11-29: real per-country portal counts for the Job Destinations section.
+  const { registerDestinationStatsRoutes } = await import("./routes/destination-stats");
+  registerDestinationStatsRoutes(app);
 
   // LinkedIn Profile Optimizer — 2026-07 (Pro premium tool). Live AI
   // workspace that streams progress, scores, and rewrites. SSE endpoint

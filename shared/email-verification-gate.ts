@@ -85,6 +85,8 @@ export const EMAIL_VERIFICATION_ALLOWED_PREFIXES: readonly string[] = [
   "/api/document",
   "/api/deliverables",
   "/api/user/services",
+  // Public, count-only data for the dashboard's Job Destinations cards (2026-11-29)
+  "/api/public/destination-stats",
 ];
 
 export function isEmailVerificationExempt(path: string): boolean {
