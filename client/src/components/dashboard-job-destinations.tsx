@@ -115,7 +115,7 @@ export function DashboardJobDestinations() {
               className="group relative flex flex-col gap-3 overflow-hidden rounded-2xl bg-gradient-to-br from-[#0f2a55] to-[#0b1f3f] p-4 ring-1 ring-white/10 shadow-md transition hover:ring-emerald-400/60 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
               <div className="flex items-center gap-3">
                 <Flag iso={d.iso} name={d.name} />
-                <h3 className="min-w-0 flex-1 truncate text-lg font-extrabold !text-white">{d.name}</h3>
+                <h3 className="min-w-0 flex-1 text-base sm:text-lg font-extrabold leading-tight !text-white">{d.name}</h3>
                 {badge && <span className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold ring-1 ${badge.cls}`}>{badge.label}</span>}
               </div>
               <div className="flex items-end justify-between gap-3">
@@ -128,10 +128,10 @@ export function DashboardJobDestinations() {
                 <span className="rounded-full bg-violet-500/20 px-3 py-1 text-xs font-semibold text-violet-200 ring-1 ring-violet-400/30">{d.pathway}</span>
               </div>
               <div className="mt-auto flex items-center justify-between gap-2 border-t border-white/10 pt-3">
-                <span className="flex items-center gap-1.5 text-xs text-slate-400">
+                <span className="flex min-w-0 items-center gap-1.5 whitespace-nowrap text-[11px] sm:text-xs text-slate-400">
                   <CalendarCheck className="h-3.5 w-3.5" />{checked ? `Checked ${checked}` : "Verified portals"}
                 </span>
-                <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-500 px-3 py-1.5 text-sm font-bold text-[#06210f] transition group-hover:bg-emerald-400">
+                <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg bg-emerald-500 px-3 py-1.5 text-sm font-bold text-[#06210f] transition group-hover:bg-emerald-400">
                   Explore Jobs <ArrowRight className="h-4 w-4" />
                 </span>
               </div>
@@ -150,7 +150,7 @@ export function DashboardJobDestinations() {
               className="flex items-center gap-2.5 rounded-xl bg-white/5 p-2.5 ring-1 ring-white/10 transition hover:bg-white/10 hover:ring-emerald-400/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
               <Flag iso={d.iso} name={d.name} size="sm" />
               <span className="min-w-0">
-                <span className="block truncate text-sm font-bold text-white">{d.name}</span>
+                <span className="block text-sm font-bold leading-tight text-white break-words">{d.name}</span>
                 <span className="block text-[11px] text-slate-400" data-testid={`dest-count-${d.slug}`}>
                   {isLoading ? "…" : s ? `${s.portals} portal${s.portals === 1 ? "" : "s"}` : d.pathway}
                 </span>
