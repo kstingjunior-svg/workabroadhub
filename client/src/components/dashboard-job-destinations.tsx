@@ -9,6 +9,7 @@
  * Links are the existing /country/:slug pages (access rules unchanged).
  */
 import { Link } from "wouter";
+import { useEffect } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { ShieldCheck, BadgeCheck, CalendarCheck, Globe2, ArrowRight, Target, Search } from "lucide-react";
 
@@ -77,6 +78,12 @@ function Flag({ iso, name, size = "lg" }: { iso: string; name: string; size?: "l
 
 export function DashboardJobDestinations() {
   const { data, isLoading, isError } = useDestinationStats();
+  // /dashboard#job-destinations (e.g. from old visa-jobs links) scrolls here.
+  useEffect(() => {
+    if (window.location.hash !== "#job-destinations") return;
+    const t = setTimeout(() => document.getElementById("job-destinations")?.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
+    return () => clearTimeout(t);
+  }, []);
   const st = (slug: string) => data?.countries?.[slug];
   // Header totals cover exactly the destinations shown here (the DB also has
   // countries with no dashboard card, e.g. Lithuania).
@@ -85,7 +92,7 @@ export function DashboardJobDestinations() {
   const shownPortals = shown.reduce((a, x) => a + x.portals, 0);
 
   return (
-    <section className="rounded-2xl bg-gradient-to-b from-[#071533] to-[#0b1f3f] p-4 sm:p-6 shadow-lg ring-1 ring-white/10" aria-labelledby="dest-heading" data-testid="section-destinations">
+    <section id="job-destinations" className="scroll-mt-20 rounded-2xl bg-gradient-to-b from-[#071533] to-[#0b1f3f] p-4 sm:p-6 shadow-lg ring-1 ring-white/10" aria-labelledby="dest-heading" data-testid="section-destinations">
       {/* Header */}
       <div className="flex flex-col gap-1">
         <h2 id="dest-heading" className="flex items-center gap-2 text-2xl sm:text-3xl font-extrabold !text-white">

@@ -612,9 +612,9 @@ export default function VisitVisasPage() {
                 Explore career services <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
-            <Link href="/tools/visa-sponsorship-jobs">
+            <Link href="/dashboard#job-destinations">
               <Button size="lg" variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10 gap-2">
-                Visa-sponsoring jobs
+                Verified job portals
               </Button>
             </Link>
           </div>

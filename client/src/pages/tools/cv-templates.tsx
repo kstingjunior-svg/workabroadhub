@@ -231,7 +231,7 @@ export default function CVTemplates() {
           <div className="flex flex-wrap gap-2">
             <Link href="/tools/ats-cv-checker"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2">ATS CV Checker</span></Link>
             <span className="text-xs text-muted-foreground">·</span>
-            <Link href="/tools/visa-sponsorship-jobs"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2">Visa Sponsorship Jobs</span></Link>
+            <Link href="/dashboard#job-destinations"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2">Verified Job Portals</span></Link>
             <span className="text-xs text-muted-foreground">·</span>
             <Link href="/services"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2">Professional CV Writing</span></Link>
             <span className="text-xs text-muted-foreground">·</span>

@@ -27,8 +27,6 @@ const TOOLS = [
     body: "Check the dates and details, and get the official link to confirm it.", cta: "Screen Now" },
   { href: "/tools/offer-check", testid: "link-tool-offer-check", icon: Mail, tone: "green", price: "KES 300", title: "Screen an Offer Letter",
     body: "Understand your offer. See red flags in the terms and the sender before you sign.", cta: "Screen Now" },
-  { href: "/tools/visa-sponsorship-jobs", testid: "link-tool-jobs", icon: Briefcase, tone: "blue", price: null, title: "Find Visa Sponsorship Jobs",
-    body: "Discover overseas jobs that offer visa sponsorship.", cta: "Search Jobs" },
   { href: "/tools/ielts-verify", testid: "link-tool-ielts-verify", icon: FileCheck2, tone: "orange", price: "KES 300", title: "Check an IELTS Result",
     body: "Screen your Test Report Form for inconsistencies, with the official way to confirm it.", cta: "Check Now" },
 ] as const;

@@ -118,19 +118,6 @@ const TOOLS = [
     cta: "Verify Agencies",
     requiresAuth: false,
   },
-  {
-    id: "visa-sponsorship-jobs",
-    href: "/tools/visa-sponsorship-jobs",
-    icon: Briefcase,
-    iconBg: "bg-teal-100 dark:bg-teal-900/30",
-    iconColor: "text-teal-600 dark:text-teal-400",
-    label: "Visa Sponsorship Jobs",
-    badge: "Live Feed",
-    badgeColor: "bg-teal-100 text-teal-700 dark:bg-teal-900/30 dark:text-teal-300",
-    description: "Browse verified overseas jobs offering visa sponsorship. Filter by country and job category. All listings are curated to include Kenyan-qualified workers.",
-    cta: "Browse Jobs",
-    requiresAuth: false,
-  },
   // 2026-06: Kenya Careers Phase 1 — local-employer recruitment portal.
   // Sits next to Visa Sponsorship Jobs because they're the two job-browsing
   // entry points (overseas vs in-country). Free to browse, no auth required.

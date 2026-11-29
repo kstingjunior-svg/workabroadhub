@@ -293,7 +293,12 @@ const ATSCVChecker = lazyWithRetry(() => import("@/pages/tools/ats-cv-checker"))
 // 2026-09: CV Builder & Revamp — six-pass AI pipeline with score guarantee.
 const CvAiBuilder = lazyWithRetry(() => import("@/pages/tools/cv-ai-builder"));
 const JobScamChecker = lazyWithRetry(() => import("@/pages/tools/job-scam-checker"));
-const VisaSponsorshipJobs = lazyWithRetry(() => import("@/pages/tools/visa-sponsorship-jobs"));
+// 2026-11-29 (Tony): the static sample-jobs page is no longer promoted; old links
+// (blog posts, bookmarks) go to the verified country portals instead.
+function RedirectToDestinations() {
+  if (typeof window !== "undefined") window.location.replace("/dashboard#job-destinations");
+  return null;
+}
 const CVTemplates = lazyWithRetry(() => import("@/pages/tools/cv-templates"));
 const JobApplicationAssistant = lazyWithRetry(() => import("@/pages/tools/job-application-assistant"));
 const ToolReport = lazyWithRetry(() => import("@/pages/tools/tool-report"));
@@ -656,7 +661,6 @@ const LazyToolsHub = withSuspense(ToolsHub);
 const LazyATSCVChecker = withSuspense(ATSCVChecker);
 const LazyCvAiBuilder = withSuspense(CvAiBuilder);
 const LazyJobScamChecker = withSuspense(JobScamChecker);
-const LazyVisaSponsorshipJobs = withSuspense(VisaSponsorshipJobs);
 const LazyCVTemplates = withSuspense(CVTemplates);
 const LazyJobApplicationAssistant = withSuspense(JobApplicationAssistant);
 const LazyToolReport = withSuspense(ToolReport);
@@ -886,7 +890,7 @@ function AuthenticatedRoutes() {
       <Route path="/tools/ats-cv-checker" component={LazyATSCVChecker} />
       <Route path="/tools/cv-ai-builder" component={LazyCvAiBuilder} />
       <Route path="/tools/job-scam-checker" component={LazyJobScamChecker} />
-      <Route path="/tools/visa-sponsorship-jobs" component={LazyVisaSponsorshipJobs} />
+      <Route path="/tools/visa-sponsorship-jobs">{() => <RedirectToDestinations />}</Route>
       <Route path="/tools/bulk-agency-verify" component={LazyBulkAgencyVerify} />
       <Route path="/tools/visa-check" component={LazyVisaCheck} />
       <Route path="/tools/offer-check" component={LazyOfferCheck} />
@@ -1049,7 +1053,7 @@ function Router() {
         <Route path="/tools/ats-cv-checker" component={LazyATSCVChecker} />
       <Route path="/tools/cv-ai-builder" component={LazyCvAiBuilder} />
         <Route path="/tools/job-scam-checker" component={LazyJobScamChecker} />
-        <Route path="/tools/visa-sponsorship-jobs" component={LazyVisaSponsorshipJobs} />
+        <Route path="/tools/visa-sponsorship-jobs">{() => <RedirectToDestinations />}</Route>
         <Route path="/tools/bulk-agency-verify" component={LazyBulkAgencyVerify} />
       <Route path="/tools/visa-check" component={LazyVisaCheck} />
       <Route path="/tools/offer-check" component={LazyOfferCheck} />

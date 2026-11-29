@@ -95,7 +95,7 @@ async function scoreApplicationReadiness(userId: string): Promise<ReadinessScore
     return {
       score:      10,
       factors:    [{ label: "No applications submitted yet", contribution: 10, direction: "down" }],
-      nextAction: "Submit your first application via /tools/visa-sponsorship-jobs.",
+      nextAction: "Pick a country in Job Destinations (/dashboard#job-destinations) and apply through its verified job portals.",
     };
   }
   const score = clamp(Math.round(Math.min(active * 15 + 40, 100)), 0, 100);

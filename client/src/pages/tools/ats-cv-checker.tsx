@@ -903,7 +903,7 @@ export default function ATSCVChecker() {
         <div className="flex flex-wrap gap-2">
           <Link href="/tools/cv-templates"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2">Free CV Templates</span></Link>
           <span className="text-xs text-muted-foreground">·</span>
-          <Link href="/tools/visa-sponsorship-jobs"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2">Visa Sponsorship Jobs</span></Link>
+          <Link href="/dashboard#job-destinations"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2">Verified Job Portals</span></Link>
           <span className="text-xs text-muted-foreground">·</span>
           <Link href="/tools/job-scam-checker"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2">Job Scam Checker</span></Link>
           <span className="text-xs text-muted-foreground">·</span>

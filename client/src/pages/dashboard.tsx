@@ -2189,25 +2189,8 @@ export default function Dashboard() {
           </div>
         </Link>
 
-        {/* BULK APPLY */}
-        <Link href="/tools/visa-sponsorship-jobs">
-          <div className="bg-gradient-to-br from-blue-600 to-indigo-700 rounded-2xl p-5 shadow-lg cursor-pointer hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] transition-all duration-200" data-testid="card-bulk-apply">
-            <div className="flex items-center gap-4">
-              <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center flex-shrink-0">
-                <Zap className="h-6 w-6 text-white" />
-              </div>
-              <div className="flex-1">
-                <div className="flex items-center gap-2 mb-1 flex-wrap">
-                  <span className="font-bold text-white">Bulk Apply to Jobs</span>
-                  <span className="px-2 py-0.5 bg-yellow-400 text-yellow-900 text-[10px] font-bold rounded-full">NEW</span>
-                  <span className="px-2 py-0.5 bg-white/20 text-white text-[10px] font-bold rounded-full">BASIC/PRO</span>
-                </div>
-                <p className="text-sm text-blue-100">AI cover letters for multiple jobs in minutes</p>
-              </div>
-              <ArrowRight className="h-5 w-5 text-white/70 flex-shrink-0" />
-            </div>
-          </div>
-        </Link>
+        {/* 2026-11-29: "Bulk Apply to Jobs" card removed — it was built on the static
+            sample jobs list, which is no longer promoted. */}
 
         {/* AI VISA ASSISTANT */}
         <Link href="/visa-assistant">

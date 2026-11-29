@@ -274,7 +274,7 @@ If you're serious about applying abroad in the next 90 days:
 1. Rewrite your CV using the rules above.
 2. Run it through the [free ATS checker](/tools/ats-cv-checker) — score it against 3 different jobs you want.
 3. If you're getting below 70% consistently, invest in the [KES 200 CV Revamp](/services) — it pays for itself with one interview.
-4. Look for verified [visa-sponsoring jobs](/tools/visa-sponsorship-jobs) so you don't waste applications on employers who won't sponsor Kenyans.
+4. Look for sponsoring employers on [verified job portals for your country](/dashboard#job-destinations) so you don't waste applications on employers who won't sponsor Kenyans.
 
 Kenyans get overseas jobs every day. The applicants who succeed aren't smarter or more qualified — they just present their skills in a format the target market can actually read.
 `,
@@ -472,7 +472,7 @@ This is the hard part. UK employers won't hire from Kenya unless they can't find
 Where to look:
 - **NHS Jobs** (jobs.nhs.uk) — the primary UK healthcare portal. Filter by "Certificate of Sponsorship offered"
 - **UK Government official sponsor list** — search "UK Home Office register of sponsors" for the current PDF. Filter for companies in your industry.
-- **[WorkAbroad Hub Visa Sponsorship Jobs](/tools/visa-sponsorship-jobs)** — curated list of verified sponsors currently hiring Kenyans
+- **[WorkAbroad Hub Job Destinations](/dashboard#job-destinations)** — verified, regularly-checked job portals for each country, for Kenyans
 
 Avoid: unsolicited WhatsApp messages promising UK jobs. Real UK employers do not recruit Kenyans via WhatsApp cold-outreach — they post through official channels.
 
@@ -537,7 +537,7 @@ The Skilled Worker Visa process is bureaucratic but well-documented. Most applic
 - **[CV Revamp KES 200](/services)** — get your CV rewritten in UK format
 - **[Cover Letter KES 149](/services)** — custom letter for each UK role you apply to
 - **[Verify the employer's Sponsor Licence](/nea-agencies)** — although this is for NEA agencies, the same skepticism applies to UK "sponsors" contacting you via WhatsApp
-- **[Visa Sponsorship Jobs tool](/tools/visa-sponsorship-jobs)** — curated list of verified UK sponsors currently hiring Kenyans
+- **[UK job portals](/dashboard#job-destinations)** — verified, regularly-checked UK job portals (incl. NHS Jobs) for Kenyans
 
 ## Final word
 
@@ -1207,7 +1207,7 @@ If you're 22 with a fresh degree, focus first on getting 2-3 years of solid Keny
 ## Getting help
 
 - **[Free ATS CV Check](/tools/ats-cv-checker)** — see how your CV scores against real overseas job descriptions
-- **[Visa Sponsorship Jobs](/tools/visa-sponsorship-jobs)** — live list of overseas employers currently sponsoring Kenyans
+- **[Job Destinations](/dashboard#job-destinations)** — verified, regularly-checked job portals for each destination country
 - **[Country hubs](/services)** — deep guides for USA, Canada, UK, Australia, UAE, Europe, and 9 other countries
 - **[Career services from KES 200](/services)** — CV rewrite, cover letter, LinkedIn optimisation
 
@@ -1310,7 +1310,7 @@ Where to look:
 - **NHS Jobs** (jobs.nhs.uk) — filter by "sponsorship offered"
 - **Care home group websites** — HC-One, Bupa, Sanctuary Care, Care UK
 - **Indeed UK** — search "care worker visa sponsorship"
-- **[WorkAbroad Hub Visa Sponsorship Jobs](/tools/visa-sponsorship-jobs)** — curated Kenya-friendly UK sponsors
+- **[WorkAbroad Hub UK job portals](/dashboard#job-destinations)** — verified, regularly-checked UK job portals
 
 Interview process is usually a phone/video call. Employer decides if they'll sponsor you.
 
@@ -1395,7 +1395,7 @@ After ILR + 1 more year = British citizenship application eligibility.
 1. **Get your IELTS scheduled** — book British Council Nairobi for the next available Saturday (usually 3-6 weeks out).
 2. **Apply for your Certificate of Good Conduct** now via eCitizen — it takes 2-3 weeks.
 3. **Update your CV to UK format** — see our [CV writing guide](/blog/how-to-write-cv-overseas-jobs-kenya). Consider our [KES 200 CV Revamp](/services) if you want expert help.
-4. **Start applying to real UK sponsors** — 30-50 applications is realistic before you get 1-2 offers. Use jobs.nhs.uk, indeed.co.uk, and our [visa sponsorship jobs tool](/tools/visa-sponsorship-jobs).
+4. **Start applying to real UK sponsors** — 30-50 applications is realistic before you get 1-2 offers. Use jobs.nhs.uk, indeed.co.uk, and our [verified UK job portals](/dashboard#job-destinations).
 5. **Save aggressively** — target KES 350,000 minimum before your visa fees + flight + first UK month.
 
 ## Getting help
@@ -1810,7 +1810,7 @@ WorkAbroad Hub has a dedicated [Certificate of Good Conduct guide page](/good-co
 
 - **[Free ATS CV Checker](/tools/ats-cv-checker)** — start with a strong CV
 - **[Visa Guides by country](/visa-guides)** — see what other documents your target country needs
-- **[Verified overseas jobs](/tools/visa-sponsorship-jobs)** — find employers who sponsor Kenyans
+- **[Verified job portals](/dashboard#job-destinations)** — country-by-country portals where sponsoring employers advertise
 
 ## Final word
 

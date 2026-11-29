@@ -245,7 +245,7 @@ export default function Services() {
     job_match:           "/tools/job-match",
     interview_practice:  "/tools/interview-practice",
     job_application_assistant: "/tools/job-application-assistant",
-    visa_sponsorship_jobs: "/tools/visa-sponsorship-jobs",
+    visa_sponsorship_jobs: "/dashboard#job-destinations",
     auto_apply:          "/tools/auto-apply",
     bulk_agency_verify:  "/tools/bulk-agency-verify",
     cv_templates:        "/tools/cv-templates",

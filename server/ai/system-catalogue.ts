@@ -39,7 +39,7 @@ export const SYSTEM_CATALOGUE: CatalogueGroup[] = [
       { label: "Visa Document Verifier",       path: "/tools/visa-check",           purpose: "User has a visa / e-visa / visa approval PDF and wants it cross-checked against the official country registry format. FREE. Mention it proactively whenever a user mentions a visa, MOFA/MOI stamp, or consulate/embassy letter." },
       { label: "Job Scam Checker",             path: "/tools/job-scam-checker",     purpose: "User got a job offer or saw a posting and isn't sure if it's a scam" },
       { label: "IELTS Verifier",               path: "/tools/ielts-verify",         purpose: "User has an IELTS TRF (Test Report Form) and wants to check if it's genuine before submitting to an employer. Free 2/day, Pro unlimited. Anti-scam tool for TRF fraud." },
-      { label: "Visa Sponsorship Jobs feed",   path: "/tools/visa-sponsorship-jobs", purpose: "User just wants to browse real overseas jobs with visa sponsorship — entry-level + skilled" },
+      { label: "Job Destinations (verified portals)", path: "/dashboard#job-destinations", purpose: "User wants to look for overseas jobs — pick a country to open its verified, regularly-checked job portals (paid plan)" },
       { label: "Free CV Templates",            path: "/tools/cv-templates",         purpose: "User doesn't have a CV yet and needs a starting template" },
       { label: "NEA Agency Verifier",          path: "/nea-agencies",               purpose: "User wants to check if a Kenyan recruitment agency is licensed — critical anti-scam tool" },
       { label: "Scam Wall (community reports)", path: "/scam-wall",                 purpose: "User wants to see scam reports from other Kenyans to learn the red flags" },
