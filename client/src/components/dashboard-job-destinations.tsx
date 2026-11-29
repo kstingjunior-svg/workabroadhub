@@ -81,11 +81,28 @@ export function DashboardJobDestinations() {
   // /dashboard#job-destinations (e.g. from old visa-jobs links) scrolls here.
   useEffect(() => {
     if (window.location.hash !== "#job-destinations") return;
-    // Content above (banners, career documents) loads in over ~1-2 s, so scroll
-    // again after it settles.
-    const go = () => document.getElementById("job-destinations")?.scrollIntoView({ behavior: "smooth", block: "start" });
-    const t1 = setTimeout(go, 400), t2 = setTimeout(go, 1500), t3 = setTimeout(go, 3000);
-    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
+    // Content above (banners, career documents, live feed) loads in over a few
+    // seconds and pushes this section down, so keep re-aligning (instantly)
+    // until the layout settles — and stop the moment the user scrolls.
+    let stopped = false;
+    const stop = () => { stopped = true; };
+    const opts = { passive: true } as AddEventListenerOptions;
+    window.addEventListener("wheel", stop, opts);
+    window.addEventListener("touchstart", stop, opts);
+    window.addEventListener("keydown", stop);
+    const started = Date.now();
+    const tick = setInterval(() => {
+      const el = document.getElementById("job-destinations");
+      if (stopped || !el || Date.now() - started > 6000) { if (stopped || Date.now() - started > 6000) clearInterval(tick); return; }
+      const top = el.getBoundingClientRect().top;
+      if (Math.abs(top - 80) > 4) el.scrollIntoView({ block: "start" });
+    }, 250);
+    return () => {
+      clearInterval(tick);
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", stop);
+      window.removeEventListener("keydown", stop);
+    };
   }, []);
   const st = (slug: string) => data?.countries?.[slug];
   // Header totals cover exactly the destinations shown here (the DB also has
