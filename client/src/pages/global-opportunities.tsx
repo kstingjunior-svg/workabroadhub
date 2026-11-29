@@ -635,16 +635,6 @@ export default function GlobalOpportunitiesPage() {
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
             {[
               {
-                badge: "MOST POPULAR",
-                badgeColor: "bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-400",
-                icon: "📨",
-                title: "Bulk Apply to Jobs",
-                desc: "AI-generated cover letters for multiple jobs in minutes.",
-                link: "/bulk-apply",
-                linkLabel: "Start bulk applying →",
-                testId: "tool-bulk-apply",
-              },
-              {
                 badge: "3 FREE / DAY",
                 badgeColor: "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-400",
                 icon: "🤖",

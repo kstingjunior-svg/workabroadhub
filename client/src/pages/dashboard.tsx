@@ -599,16 +599,6 @@ function SupportTeamSection({ isPro, onUpgrade }: { isPro: boolean; onUpgrade: (
 /* ── Bottom Services Grid ── */
 const BOTTOM_SERVICES = [
   {
-    badge: "MOST POPULAR",
-    badgeColor: "bg-[#1A2530] text-white",
-    icon: "📨",
-    title: "Bulk Apply to Jobs",
-    desc: "AI-generated cover letters for multiple jobs in minutes. Apply to 8 jobs with one click.",
-    meta: ["🎯 Pro Plan included", "⚡ 2 min setup"],
-    href: "/bulk-apply",
-    cta: "Start bulk applying →",
-  },
-  {
     badge: "3 FREE / DAY",
     badgeColor: "bg-[#4A7C59] text-white",
     icon: "🤖",

@@ -81,8 +81,11 @@ export function DashboardJobDestinations() {
   // /dashboard#job-destinations (e.g. from old visa-jobs links) scrolls here.
   useEffect(() => {
     if (window.location.hash !== "#job-destinations") return;
-    const t = setTimeout(() => document.getElementById("job-destinations")?.scrollIntoView({ behavior: "smooth", block: "start" }), 400);
-    return () => clearTimeout(t);
+    // Content above (banners, career documents) loads in over ~1-2 s, so scroll
+    // again after it settles.
+    const go = () => document.getElementById("job-destinations")?.scrollIntoView({ behavior: "smooth", block: "start" });
+    const t1 = setTimeout(go, 400), t2 = setTimeout(go, 1500), t3 = setTimeout(go, 3000);
+    return () => { clearTimeout(t1); clearTimeout(t2); clearTimeout(t3); };
   }, []);
   const st = (slug: string) => data?.countries?.[slug];
   // Header totals cover exactly the destinations shown here (the DB also has
