@@ -115,7 +115,7 @@ const SERVICE_META: Record<string, ServiceMeta> = {
 
 type Stage = "upload" | "paying" | "processing" | "done" | "failed" | "awaiting_review";
 
-export default function ServiceOrderFlow() {
+function ServiceOrderFlowInner() {
   const [match, params] = useRoute<{ slug: string }>("/services/order/:slug");
   const [, navigate] = useLocation();
   const { toast } = useToast();
@@ -336,22 +336,6 @@ export default function ServiceOrderFlow() {
     if (slug.startsWith("cover"))                             return "cover";
     if (slug.startsWith("sop") || slug.startsWith("motivation")) return "sop";
     return "generic";
-  }
-
-  // 2026-11-29: retired services (hidden from /services) can't be ordered via
-  // old links. Someone returning to an existing order (?order=…, PayPal
-  // return) still sees it.
-  const hasExistingOrder = typeof window !== "undefined" &&
-    /[?&](order|orderId|paypalReturn)=/.test(window.location.search);
-  if (match && isRetiredService(slug) && !hasExistingOrder) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center" data-testid="service-retired">
-        <AlertCircle className="h-10 w-10 text-muted-foreground mb-3" />
-        <h2 className="text-lg font-semibold">This service is no longer offered</h2>
-        <p className="text-sm text-muted-foreground mb-4 max-w-sm">We've focused on the services our clients use most. Take a look at what's available now.</p>
-        <Button onClick={() => navigate("/services")} data-testid="button-retired-browse">See current services</Button>
-      </div>
-    );
   }
 
   if (!match || !meta) {
@@ -1519,4 +1503,32 @@ export default function ServiceOrderFlow() {
       />
     </>
   );
+}
+
+/**
+ * 2026-11-30: wrapper. The inner page has hooks below its early "not found"
+ * return, so switching service in the same tab (e.g. from a retired service's
+ * page to an active one) changed the hook count → React error #310. Keying the
+ * inner page by slug remounts it per service, and the retired-service notice
+ * lives here, outside the inner page's hooks.
+ */
+export default function ServiceOrderFlow() {
+  const [match, params] = useRoute<{ slug: string }>("/services/order/:slug");
+  const [, navigate] = useLocation();
+  const slug = (params?.slug ?? "").toLowerCase();
+  // Retired services (hidden from /services) can't be ordered via old links.
+  // Someone returning to an existing order (?order=…, PayPal return) still sees it.
+  const hasExistingOrder = typeof window !== "undefined" &&
+    /[?&](order|orderId|paypalReturn)=/.test(window.location.search);
+  if (match && isRetiredService(slug) && !hasExistingOrder) {
+    return (
+      <div className="min-h-screen flex flex-col items-center justify-center p-6 text-center" data-testid="service-retired">
+        <AlertCircle className="h-10 w-10 text-muted-foreground mb-3" />
+        <h2 className="text-lg font-semibold">This service is no longer offered</h2>
+        <p className="text-sm text-muted-foreground mb-4 max-w-sm">We've focused on the services our clients use most. Take a look at what's available now.</p>
+        <Button onClick={() => navigate("/services")} data-testid="button-retired-browse">See current services</Button>
+      </div>
+    );
+  }
+  return <ServiceOrderFlowInner key={slug} />;
 }

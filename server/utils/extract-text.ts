@@ -409,11 +409,11 @@ export async function extractTextFromBuffer(
       return { text: raw, method: "pdf-raw-fallback" };
     }
 
-    // Attempt 3: Tesseract OCR — handles scanned / image-only PDFs
-    const ocrText = await tryOCR(buffer, filename);
-    if (ocrText.length >= MIN_CV_LENGTH && isReadableText(ocrText)) {
-      return { text: ocrText, method: "tesseract-ocr" };
-    }
+    // Attempt 3 (Tesseract OCR) skipped for PDFs — 2026-11-30: tesseract.js
+    // can't read PDF bytes ("Pdf reading is not supported"), so it always
+    // failed here after spinning up a worker (seconds of wasted wait + error
+    // logs). Scanned PDFs go straight to the OpenAI extract below, which is
+    // what already did 100% of the work. See tryOCR's comment.
 
     // Attempt 4: OpenAI file-upload native PDF extract — the reliable
     // fallback for scanned contracts / mixed-script docs where Tesseract
