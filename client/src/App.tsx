@@ -232,6 +232,7 @@ const AdminNameGuard = lazyWithRetry(() => import("@/pages/admin/name-guard"));
 const AdminKaziKaribu = lazyWithRetry(() => import("@/pages/admin/kazi-karibu"));
 const AdminLocalJobs = lazyWithRetry(() => import("@/pages/admin/local-jobs"));
 const AdminPlatformStats = lazyWithRetry(() => import("@/pages/admin/platform-stats"));
+const AdminCvFunnel = lazyWithRetry(() => import("@/pages/admin/cv-funnel"));
 const JourneyPage = lazyWithRetry(() => import("@/pages/journey"));
 const SalaryPage = lazyWithRetry(() => import("@/pages/salary"));
 const InterviewPage = lazyWithRetry(() => import("@/pages/interview"));
@@ -587,6 +588,7 @@ const LazyAdminNameGuard = withSuspense(AdminNameGuard);
 const LazyAdminKaziKaribu = withSuspense(AdminKaziKaribu);
 const LazyAdminLocalJobs = withSuspense(AdminLocalJobs);
 const LazyAdminPlatformStats = withSuspense(AdminPlatformStats);
+const LazyAdminCvFunnel = withSuspense(AdminCvFunnel);
 const LazyJourneyPage = withSuspense(JourneyPage);
 const LazySalaryPage = withSuspense(SalaryPage);
 const LazyInterviewPage = withSuspense(InterviewPage);
@@ -787,6 +789,7 @@ function AuthenticatedRoutes() {
       <Route path="/admin/kazi-karibu" component={LazyAdminKaziKaribu} />
       <Route path="/admin/local-jobs" component={LazyAdminLocalJobs} />
       <Route path="/admin/platform-stats" component={LazyAdminPlatformStats} />
+      <Route path="/admin/cv-funnel" component={LazyAdminCvFunnel} />
       <Route path="/journey/:country" component={LazyJourneyPage} />
       <Route path="/journey" component={LazyJourneyPage} />
       <Route path="/salary" component={LazySalaryPage} />

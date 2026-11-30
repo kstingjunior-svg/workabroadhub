@@ -427,11 +427,28 @@ export function registerToolsRoutes(
         // Best-effort housekeeping — never blocks the response.
         pool.query(`DELETE FROM ats_check_jobs WHERE created_at < NOW() - INTERVAL '24 hours'`).catch(() => {});
 
-        res.status(202).json({ jobId, status: "processing" });
+        // 2026-11-30 (CV conversion brief, Part 5): keep the uploaded CV for 7
+        // days behind a secret ref so "Revamp my CV" never asks for it again.
+        let cvRef: string | null = null;
+        try {
+          const { createCheck } = await import("./lib/cv-funnel");
+          ({ cvRef } = await createCheck({
+            id: jobId,
+            file: req.file,
+            userId: userId ?? null,
+            visitorId: (req.body as any)?.visitorId ?? null,
+            ip: req.ip,
+          }));
+        } catch (e: any) {
+          console.warn("[ATS Check] cv_checks insert failed (funnel only):", e?.message);
+        }
+
+        res.status(202).json({ jobId, status: "processing", cvRef });
 
         // Everything below runs AFTER the response has already been sent.
         // It writes its outcome to ats_check_jobs instead of to `res`.
         runAtsAnalysis({ jobId, cvText, userId, isLoggedIn, req }).catch((err: any) => {
+          import("./lib/cv-funnel").then((m) => m.markCheckError(jobId)).catch(() => {});
           const { message } = categorizeAtsError(err);
           pool.query(
             `UPDATE ats_check_jobs SET status = 'error', error_message = $2, updated_at = NOW() WHERE id = $1`,
@@ -646,6 +663,21 @@ export function registerToolsRoutes(
       aiResult.grade = aiResult.score >= 90 ? "Excellent" : aiResult.score >= 80 ? "Good" : aiResult.score >= 65 ? "Average" : aiResult.score >= 50 ? "Below Average" : "Poor";
     }
 
+    // 2026-11-30 (CV conversion brief, Parts 2-4): score band, A/B variant and
+    // honest findings (grouped from the REAL weaknesses / missing keywords)
+    // for EVERY user — anonymous and free users included — so the results page
+    // can say exactly what's wrong and what the revamp fixes.
+    let funnel: { band: string; findings: any[]; issuesCount: number; variant: string } | null = null;
+    try {
+      const { finalizeCheck } = await import("./lib/cv-funnel");
+      funnel = await finalizeCheck(jobId, aiResult, { deliveredCv: !!deliveryMatch, userId: userId ?? null });
+    } catch (e: any) {
+      console.warn("[ATS] finalizeCheck failed (funnel only):", e?.message);
+    }
+    const funnelFields = funnel
+      ? { checkId: jobId, band: funnel.band, variant: funnel.variant, findings: funnel.findings, issuesCount: funnel.issuesCount }
+      : {};
+
     let finalResult: any;
 
     // Gate: unauthenticated users get score + summary only
@@ -732,6 +764,8 @@ export function registerToolsRoutes(
         };
       }
     }
+
+    finalResult = { ...finalResult, ...funnelFields };
 
     await pool.query(
       `UPDATE ats_check_jobs SET status = 'done', result = $2, updated_at = NOW() WHERE id = $1`,

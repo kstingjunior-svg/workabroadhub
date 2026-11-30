@@ -1,6 +1,9 @@
 import { defineConfig } from 'vitest/config';
+import path from 'path';
 
 export default defineConfig({
+  // Same @shared alias the server uses at runtime (module-alias in server/index.ts).
+  resolve: { alias: { '@shared': path.resolve(__dirname, 'shared') } },
   test: {
     globals: true,
     environment: 'node',

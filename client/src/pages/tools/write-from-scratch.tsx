@@ -160,6 +160,11 @@ export default function WriteFromScratchPage() {
   // 2026-11-29 (dashboard redesign): /tools/write-from-scratch?type=cover_letter
   // (or cv) opens that document's form directly — "Create My Cover Letter" and
   // "Create My CV" on the dashboard skip the picker. Ignored when resuming a draft.
+  // 2026-11-30 (CV conversion brief, Part 6): "Complete your job application
+  // package" after a CV Revamp opens ?type=cover_letter&fromOrder=<id> — the
+  // form is pre-filled from the revamped CV so the customer only adds the job.
+  const [sourceOrderId, setSourceOrderId] = useState<string | null>(null);
+  const [prefilling, setPrefilling] = useState(false);
   useEffect(() => {
     const url = new URL(window.location.href);
     if (url.searchParams.get("draftId")) return;
@@ -168,6 +173,18 @@ export default function WriteFromScratchPage() {
       setDocType(t);
       setForm({});
       setState("fill");
+    }
+    const fromOrder = url.searchParams.get("fromOrder");
+    if (t === "cover_letter" && fromOrder && /^[0-9a-f-]{36}$/i.test(fromOrder)) {
+      setSourceOrderId(fromOrder);
+      let token = "";
+      try { token = sessionStorage.getItem(`wah_cl_prefill:${fromOrder}`) || localStorage.getItem(`wah_download_token:${fromOrder}`) || ""; } catch { /* ignore */ }
+      setPrefilling(true);
+      fetch(`/api/cv-funnel/cover-letter-prefill?orderId=${encodeURIComponent(fromOrder)}${token ? `&token=${encodeURIComponent(token)}` : ""}`, { credentials: "include" })
+        .then((r) => (r.ok ? r.json() : null))
+        .then((j) => { if (j?.fields && typeof j.fields === "object") setForm((prev) => ({ ...j.fields, ...prev })); })
+        .catch(() => {})
+        .finally(() => setPrefilling(false));
     }
   }, []);
 
@@ -290,6 +307,7 @@ export default function WriteFromScratchPage() {
         // input (guest users, or logged-in users overriding). If empty, the
         // server auto-uses their registered phone from users.phone.
         phone: phone.trim() || undefined,
+        sourceOrderId: sourceOrderId ?? undefined,
       });
       const j = await res.json();
 
@@ -353,6 +371,7 @@ export default function WriteFromScratchPage() {
       const res = await apiRequest("POST", "/api/write-from-scratch/paypal-init", {
         docType,
         input: buildInput(docType, form),
+        sourceOrderId: sourceOrderId ?? undefined,
       });
       const j = await res.json();
       if (!res.ok) {
@@ -567,6 +586,13 @@ export default function WriteFromScratchPage() {
           />
         )}
 
+        {state === "fill" && meta && sourceOrderId && (
+          <div className="mb-4 rounded-xl border border-emerald-300 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-800 p-3 text-sm text-emerald-900 dark:text-emerald-200" data-testid="cover-letter-prefill-banner">
+            {prefilling
+              ? "Filling this in from your revamped CV…"
+              : "We've filled this in from your revamped CV. Check the details, then add the employer and job title."}
+          </div>
+        )}
         {state === "fill" && meta && (
           <FillView
             meta={meta}

@@ -265,6 +265,23 @@ async function runGenerationForDraft(draftId: string): Promise<GenerationOutcome
   };
 }
 
+
+/**
+ * 2026-11-30 (CV conversion brief, Part 6): cover letters bought from the
+ * "Complete your job application package" cross-sell after a CV Revamp carry
+ * the revamp order id, so the admin funnel can count cross-sell revenue.
+ * Best-effort; never blocks the purchase.
+ */
+function tagSourceOrder(draftId: string, req: Request): void {
+  const src = String((req.body as any)?.sourceOrderId ?? "");
+  if (!/^[0-9a-f-]{36}$/i.test(src)) return;
+  pool.query(
+    `UPDATE write_from_scratch_drafts d SET source_order_id = $2
+      WHERE d.id = $1 AND EXISTS (SELECT 1 FROM service_orders o WHERE o.id::text = $2 AND o.paid_at IS NOT NULL)`,
+    [draftId, src],
+  ).catch(() => {});
+}
+
 export function registerWriteFromScratchRoutes(app: Express): void {
   /* ─── POST /api/write-from-scratch/init ─────────────────────────────── */
   app.post("/api/write-from-scratch/init", async (req: Request, res: Response) => {
@@ -347,6 +364,7 @@ export function registerWriteFromScratchRoutes(app: Express): void {
         [userId, docType, JSON.stringify(input), price, payerPhone, parentDraftId, contactEmail],
       );
       const draftId = created[0].id as string;
+      tagSourceOrder(draftId, req);
 
       // ── Kick off STK push ────────────────────────────────────────────
       if (!isMpesaAvailable()) {
@@ -528,7 +546,7 @@ export function registerWriteFromScratchRoutes(app: Express): void {
             [userId, docType, JSON.stringify(input), contactEmail],
           );
           return res.json({
-            draftId: rows[0].id,
+            draftId: (tagSourceOrder(rows[0].id, req), rows[0].id),
             status: "paid",
             paypalOrderId: null,
             approvalUrl: null,
@@ -547,6 +565,7 @@ export function registerWriteFromScratchRoutes(app: Express): void {
         [userId, docType, JSON.stringify(input), price, parentDraftId, contactEmail],
       );
       const draftId = created[0].id as string;
+      tagSourceOrder(draftId, req);
 
       let order;
       try {

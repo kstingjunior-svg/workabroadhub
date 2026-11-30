@@ -38,6 +38,7 @@ import { captureRefFromUrl, getStoredRef, clearStoredRef } from "@/lib/referral"
 import { PhotoUploadField } from "@/components/photo-upload-field";
 import { DeliveryBanner, triggerDownload, type DeliveryBannerStage } from "@/components/delivery-banner";
 import { isRetiredService } from "@shared/retired-services";
+import { CV_REF_STORAGE_KEY, trackCvFunnel, CoverLetterCrossSell } from "@/components/cv-assessment-conversion";
 
 interface ServiceMeta {
   name: string;
@@ -130,6 +131,37 @@ function ServiceOrderFlowInner() {
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const [cvFile, setCvFile] = useState<File | null>(null);
+  // 2026-11-30 (CV conversion brief, Part 5): the CV from the free ATS check,
+  // stored server-side for 7 days. When set, no upload is needed — the order
+  // is created with cvRef and the server loads the file itself.
+  const [storedCv, setStoredCv] = useState<{ ref: string; fileName: string; fileSize: number | null; score: number | null; issuesCount: number | null } | null>(null);
+  useEffect(() => {
+    if (!meta?.needsCv) return;
+    const url = new URL(window.location.href);
+    let ref = url.searchParams.get("cvRef");          // reminder links (bearer token)
+    const fromReminder = /^reminder\d$/.test(url.searchParams.get("from") ?? "");
+    if (!ref && url.searchParams.get("reuse") === "1") {
+      try { ref = sessionStorage.getItem(CV_REF_STORAGE_KEY); } catch { /* ignore */ }
+    }
+    if (!ref) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const csrf = await fetchCsrfToken().catch(() => "");
+        const r = await fetch("/api/cv-check/lookup", {
+          method: "POST", credentials: "include",
+          headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+          body: JSON.stringify({ cvRef: ref }),
+        });
+        const j = await r.json().catch(() => ({}));
+        if (cancelled || !j?.found || !j.hasFile) return;
+        setStoredCv({ ref: ref!, fileName: j.fileName || "your CV", fileSize: j.fileSize ?? null, score: j.score ?? null, issuesCount: j.issuesCount ?? null });
+        if (fromReminder) trackCvFunnel(ref, "reminder_click", { from: url.searchParams.get("from") });
+      } catch { /* fall back to normal upload */ }
+    })();
+    return () => { cancelled = true; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [jobDescription, setJobDescription] = useState("");
   const [targetCountry, setTargetCountry] = useState("");
   const [extraInput, setExtraInput] = useState("");
@@ -460,7 +492,7 @@ function ServiceOrderFlowInner() {
   }
 
   async function handleSubmit() {
-    if (meta.needsCv && !cvFile) {
+    if (meta.needsCv && !cvFile && !storedCv) {
       toast({ title: "Upload your CV", description: "We need your CV to generate the document.", variant: "destructive" });
       return;
     }
@@ -508,6 +540,7 @@ function ServiceOrderFlowInner() {
       const csrf = await fetchCsrfToken();
       const form = new FormData();
       if (cvFile) form.append("cv", cvFile);
+      else if (storedCv) form.append("cvRef", storedCv.ref);
       if (jobDescription) form.append("jobDescription", jobDescription);
       if (targetCountry)  form.append("targetCountry", targetCountry);
       if (extraInput)     form.append("extraInput", extraInput);
@@ -641,6 +674,7 @@ function ServiceOrderFlowInner() {
             return; // swallow — the inline red text IS the user-visible error
           }
         }
+        if (data?.code === "CV_REF_EXPIRED") setStoredCv(null);   // show the uploader again
         throw new Error(data?.message || "Could not create order.");
       }
 
@@ -1088,7 +1122,27 @@ function ServiceOrderFlowInner() {
                 </div>
               )}
 
-              {meta.needsCv && (
+              {meta.needsCv && storedCv && !cvFile && (
+                <div className="rounded-xl border-2 border-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 p-4" data-testid="stored-cv">
+                  <p className="text-xs font-bold tracking-wide text-emerald-700 dark:text-emerald-300">USING THE CV YOU JUST CHECKED</p>
+                  <div className="mt-2 flex items-center gap-2 text-sm">
+                    <FileText className="h-5 w-5 text-emerald-600 shrink-0" />
+                    <span className="font-medium break-all">{storedCv.fileName}</span>
+                    {storedCv.fileSize ? <span className="text-muted-foreground shrink-0">({Math.round(storedCv.fileSize / 1024)} KB)</span> : null}
+                  </div>
+                  {storedCv.score != null && (
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      Scored {storedCv.score}/100{storedCv.issuesCount ? ` · ${storedCv.issuesCount} issue${storedCv.issuesCount === 1 ? "" : "s"} to fix` : ""} — no need to upload it again.
+                    </p>
+                  )}
+                  <button type="button" onClick={() => { setStoredCv(null); setTimeout(() => fileInputRef.current?.click(), 50); }}
+                    className="mt-2 text-xs underline text-muted-foreground hover:text-foreground" data-testid="button-replace-stored-cv">
+                    Use a different CV instead
+                  </button>
+                </div>
+              )}
+
+              {meta.needsCv && !(storedCv && !cvFile) && (
                 <div>
                   <Label className="block mb-2">Your CV (PDF or Word)</Label>
                   <div
@@ -1348,6 +1402,7 @@ function ServiceOrderFlowInner() {
                 </Button>
                 <Button variant="outline" size="sm" className="w-full sm:w-auto" onClick={() => navigate("/my-documents")}>See all my documents</Button>
               </div>
+              {slug === "cv_fix_lite" && <CoverLetterCrossSell orderId={orderId} downloadToken={downloadToken} />}
             </CardContent>
           )}
 
@@ -1424,6 +1479,7 @@ function ServiceOrderFlowInner() {
                   See all my documents
                 </Button>
               </div>
+              {slug === "cv_fix_lite" && <CoverLetterCrossSell orderId={orderId} downloadToken={downloadToken} />}
             </CardContent>
           )}
 

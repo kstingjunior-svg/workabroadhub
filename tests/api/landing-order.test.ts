@@ -14,12 +14,13 @@ describe("landing page order + career services cards", () => {
     expect(services).toBeGreaterThan(report);
     expect(toolkit).toBeGreaterThan(services);
   });
-  it("cards: CV Revamp 200, Write My CV 300, Cover Letter 300, SoP 999 with live routes", () => {
+  it("Part 1: new heading + three cards with live routes; SoP no longer a headline card", () => {
     const c = read("client/src/components/landing-career-services.tsx");
-    expect(c).toMatch(/title: "CV Revamp", price: 200[\s\S]*?to: "\/services\/order\/cv_fix_lite"/);
-    expect(c).toMatch(/title: "Write My CV", price: 300[\s\S]*?to: "\/tools\/write-from-scratch\?type=cv"/);
-    expect(c).toMatch(/title: "Cover Letter", price: 300[\s\S]*?to: "\/tools\/write-from-scratch\?type=cover_letter"/);
-    expect(c).toMatch(/title: "SoP \/ Personal Statement", price: 999[\s\S]*?to: "\/services\/order\/sop_writing"/);
+    expect(c).toContain("Get Your CV Professionally Prepared in");
+    expect(c).toMatch(/title: "REVAMP YOUR CV", price: 200[\s\S]*?cta: "IMPROVE MY CV", to: "\/services\/order\/cv_fix_lite"/);
+    expect(c).toMatch(/title: "WRITE MY CV FROM SCRATCH", price: 300[\s\S]*?cta: "CREATE MY CV", to: "\/tools\/write-from-scratch\?type=cv"/);
+    expect(c).toMatch(/title: "WRITE MY COVER LETTER", price: 300[\s\S]*?cta: "GET MY COVER LETTER", to: "\/tools\/write-from-scratch\?type=cover_letter"/);
+    expect(c).not.toContain("sop_writing");
     expect(read("server/routes/write-from-scratch.ts")).toMatch(/const PRICE_KES = 300;/);
   });
 });

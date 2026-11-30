@@ -2612,6 +2612,26 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
         // Endpoint returns in <1s regardless of file format.
         let cvText: string | null = null;
         let cvRawFile: { base64: string; mime: string; filename: string } | null = null;
+        // 2026-11-30 (CV conversion brief, Part 5): "Revamp my CV" from the free
+        // ATS check sends cvRef instead of a file — reuse the CV they already
+        // uploaded. Needs the secret only their browser (or their reminder
+        // link) has; any other caller gets "please upload your CV".
+        let funnelCheckId: string | null = null;
+        if (config.needsCv && !(req as any).file && req.body?.cvRef) {
+          try {
+            const { loadFileForRef } = await import("./lib/cv-funnel");
+            const stored = await loadFileForRef(req.body.cvRef);
+            if (stored) {
+              (req as any).file = { buffer: stored.buffer, mimetype: stored.mimetype, originalname: stored.originalname, size: stored.buffer.length };
+              funnelCheckId = stored.checkId;
+            } else {
+              return res.status(400).json({ code: "CV_REF_EXPIRED", message: "We no longer have the CV from your check (we keep it for 7 days). Please upload it again." });
+            }
+          } catch (e: any) {
+            console.warn("[ServiceOrder] cvRef load failed:", e?.message);
+            return res.status(400).json({ message: "Please upload your CV file." });
+          }
+        }
         if (config.needsCv) {
           const extracted = await extractCvOrError(req);
           if (!extracted.ok) return res.status(400).json({ message: extracted.error });
@@ -2733,6 +2753,9 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
         });
 
         console.log(`[ServiceOrder] Created orderId=${orderId} slug=${slug} price=${price} mode=${isGuest ? "GUEST" : "USER"} cvLen=${cvText?.length ?? 0} deferred=${cvRawFile ? "yes" : "no"} in ${Date.now() - t0}ms`);
+        if (funnelCheckId) {
+          import("./lib/cv-funnel").then((m) => m.linkOrder(funnelCheckId!, String(orderId))).catch(() => {});
+        }
         res.json({
           orderId,
           serviceName: config.name,

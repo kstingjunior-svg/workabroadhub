@@ -1522,6 +1522,11 @@ export async function registerRoutes(
   // 2026-11-29: weekly portal link checker + admin view.
   const { registerPortalHealthRoutes } = await import("./routes/portal-health");
   registerPortalHealthRoutes(app, isAuthenticated, isAdmin);
+
+  // 2026-11-30: CV check → revenue funnel (stored CV reuse, events, reminders, admin analytics).
+  const { registerCvFunnelRoutes } = await import("./routes/cv-funnel");
+  registerCvFunnelRoutes(app, isAuthenticated, isAdmin);
+  import("./lib/cv-funnel").then((m) => m.startCvFunnelJobs()).catch((e) => console.warn("[cv-funnel] jobs not started:", e?.message));
   if (process.env.NODE_ENV === "production" && process.env.PORTAL_LINK_CHECK !== "off") {
     const { startPortalLinkCheckScheduler } = await import("./lib/portal-link-checker");
     startPortalLinkCheckScheduler();

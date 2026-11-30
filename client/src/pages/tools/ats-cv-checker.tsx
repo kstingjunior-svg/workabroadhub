@@ -9,12 +9,11 @@ import { Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, fetchCsrfToken } from "@/lib/queryClient";
-import { FreemiumGate } from "@/components/freemium-gate";
-import { UpgradePrompt } from "@/components/upgrade-prompt";
 import { SeoHead, buildArticleSchema, buildFaqSchema } from "@/components/seo-head";
 import { trackPageView } from "@/lib/analytics";
 import { ReportShareBar } from "@/components/report-share-bar";
-import { CvFixLiteInstantPayModal } from "@/components/cv-fix-lite-instant-pay";
+import { CvAssessmentConversion, CV_REF_STORAGE_KEY } from "@/components/cv-assessment-conversion";
+import { bandFor, TONE_CLASSES, type Finding, type Variant } from "@shared/cv-score-bands";
 import {
   FileText,
   Upload,
@@ -42,7 +41,7 @@ const ATS_FAQS = [
   { q: "What is an ATS and why does it matter for overseas jobs?", a: "ATS (Applicant Tracking System) is software used by 99% of large employers in the UK, Canada, UAE, and Australia to filter CVs before a human reads them. A CV that fails ATS parsing is rejected automatically, even if you are qualified. Our checker analyses your CV against ATS criteria so you can fix issues before applying." },
   { q: "How does the ATS CV checker score my CV?", a: "The checker uses GPT-4o AI to parse your CV and evaluate keyword density, formatting compatibility, section headings, file structure, and layout. It generates a score from 0–100 and flags specific weaknesses with suggestions to fix them." },
   { q: "What file formats does the ATS CV checker accept?", a: "You can upload PDF or Word (.docx) files. Keep your file under 5MB. Avoid scanned PDFs or image-based CVs — these cannot be parsed by ATS systems or our checker." },
-  { q: "Is my CV data kept private?", a: "Your CV is processed securely for analysis only and is not stored or shared. We do not retain your document after the analysis is complete." },
+  { q: "Is my CV data kept private?", a: "Yes. Your CV is never shared or sold. We keep the file securely for 7 days only so you can revamp it without uploading it again — only your browser has the private link to it — and then it is deleted automatically." },
   { q: "What score do I need to pass ATS for overseas jobs?", a: "A score of 70 or above is generally considered ATS-safe. Scores below 50 indicate serious formatting or keyword issues that are likely to cause rejection. Our service helps you target a score of 75+ before applying." },
 ];
 
@@ -68,6 +67,13 @@ interface ATSResult {
   // Rendered by <ATSFullReport /> for paid users. Null on free tier or
   // when parse failed.
   report?: import("@/components/ats-full-report").ATSFullReportData | null;
+  // 2026-11-30 CV conversion funnel (server: lib/cv-funnel finalizeCheck).
+  checkId?: string;
+  band?: string;
+  variant?: Variant;
+  findings?: Finding[];
+  issuesCount?: number;
+  _cvRef?: string | null;   // client-only: secret ref returned by the 202
 }
 
 function ScoreRing({ score, grade }: { score: number; grade: string }) {
@@ -77,7 +83,9 @@ function ScoreRing({ score, grade }: { score: number; grade: string }) {
   // Matches the label logic + FAQ ("70+ is ATS-safe" — slight buffer to 68).
   // Removed red tier: alarming red rings scare users off improving; amber
   // still signals "needs work" without doom.
-  const color = score >= 68 ? "#10b981" : "#f59e0b";
+  // 2026-11-30 (CV conversion brief): ring colour follows the score band
+  // (red < 50, orange 50-65, amber 66-69, blue 70-79, green 80+).
+  const color = TONE_CLASSES[bandFor(score).tone].ring;
 
   return (
     <div className="relative h-36 w-36 mx-auto">
@@ -125,7 +133,8 @@ export default function ATSCVChecker() {
   const [dragOver, setDragOver] = useState(false);
   const [reportId, setReportId] = useState<string | null>(null);
   const [returnedFromLogin, setReturnedFromLogin] = useState(false);
-  const [instantPayOpen, setInstantPayOpen] = useState(false);
+  // Secret ref to the CV stored for this check (Part 5: revamp without re-upload).
+  const [cvRef, setCvRef] = useState<string | null>(null);
   // 2026-08 Phase 2 optional inputs — power the deep report.jobMatch and
   // report.countryReadiness sections. Empty strings = general scan.
   const [jobDescription, setJobDescription] = useState<string>("");
@@ -166,6 +175,7 @@ export default function ATSCVChecker() {
       const form = new FormData();
       form.append("cv", file);
       if (forceAnalyze) form.append("forceAnalyze", "true");
+      try { const vid = localStorage.getItem("wah_visitor_id"); if (vid) form.append("visitorId", vid); } catch { /* ignore */ }
       // 2026-08 Phase 2 — pass through the optional deep-report inputs.
       // Both are ignored server-side when blank / too short.
       if (jobDescription.trim().length >= 40) form.append("jobDescription", jobDescription.trim());
@@ -215,7 +225,7 @@ export default function ATSCVChecker() {
       // instead of holding one request open (that long hold is exactly
       // what was causing the "mystery" failures: Render's edge proxy has
       // its own ~30s timeout that no amount of client patience can extend).
-      const { jobId } = await res.json();
+      const { jobId, cvRef: newCvRef } = await res.json();
       const POLL_INTERVAL_MS = 2000;
       const MAX_WAIT_MS = 120_000; // generous — a real gpt-4o run rarely exceeds 45s
       const startedAt = Date.now();
@@ -237,11 +247,15 @@ export default function ATSCVChecker() {
         }
         // status === "done"
         const { status: _status, ...result } = pollBody;
-        return result as ATSResult;
+        return { ...result, _cvRef: newCvRef ?? null } as ATSResult;
       }
     },
-    onSuccess: (data) => {
+    onSuccess: (data: ATSResult) => {
       setWrongDoc(null);
+      setCvRef(data._cvRef ?? null);
+      try { if (data._cvRef) sessionStorage.setItem(CV_REF_STORAGE_KEY, data._cvRef); } catch { /* ignore */ }
+      const { _cvRef: _omit, ...cacheable } = data;
+      data = cacheable as ATSResult;
       setResult(data);
       setReportId(null);
       setReturnedFromLogin(false);
@@ -482,7 +496,7 @@ export default function ATSCVChecker() {
             </Button>
 
             <p className="text-xs text-center text-muted-foreground">
-              Your CV is processed by AI and not stored on our servers.
+              Your CV is analysed by AI and kept privately for 7 days so you can revamp it without re-uploading — then deleted.
             </p>
           </CardContent>
         </Card>
@@ -501,243 +515,75 @@ export default function ATSCVChecker() {
         {/* Results */}
         {result && (
           <div className="space-y-4" data-testid="section-ats-results">
-            {/* Score card */}
-            <Card>
-              <CardContent className="p-6 text-center">
-                <ScoreRing score={result.score} grade={result.grade} />
-                <p className={`text-sm font-semibold mt-3 ${scoreColor}`}>
-                  {result.score >= 90 ? "Excellent — recruiter-ready" : result.score >= 68 ? "ATS-safe — small tweaks lift you to top 10%" : "Below ATS-safe — several fixes needed"}
-                </p>
-                {result.summary && (
-                  <p className="text-xs text-muted-foreground mt-2 max-w-xs mx-auto">{result.summary}</p>
-                )}
-                {/* Delivered-CV guarantee badge — proves the platform stands
-                    behind what it sold. Renders when the uploaded CV is one
-                    we previously delivered via a paid service. */}
-                {result.deliveredCv && (
-                  <div
-                    className="mt-4 inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-left max-w-md mx-auto"
-                    data-testid="badge-delivered-cv-honoured"
-                  >
+            {/* CV we delivered — show the honoured score, no sales pitch. */}
+            {result.deliveredCv ? (
+              <Card>
+                <CardContent className="p-6 text-center">
+                  <ScoreRing score={result.score} grade={result.grade} />
+                  {result.summary && <p className="text-xs text-muted-foreground mt-2 max-w-xs mx-auto">{result.summary}</p>}
+                  <div className="mt-4 inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-left max-w-md mx-auto" data-testid="badge-delivered-cv-honoured">
                     <CheckCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <div className="text-[11px] leading-snug text-emerald-800 dark:text-emerald-200">
                       <strong>We recognise this CV</strong> — we delivered it on{" "}
-                      {new Date(result.deliveredCv.at).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}
-                      . Our checker measured it at <strong>{result.deliveredCv.score}%</strong> on delivery, so the same file always shows the same score here.
-                    </div>
-                  </div>
-                )}
-              </CardContent>
-            </Card>
-
-            {/* Ask Nanjila — turns the one-off check into a coaching conversation */}
-            <div className="flex justify-center">
-              <AskNanjilaButton
-                topic="cv"
-                summary={`score ${result.score}/100`}
-                variant="outline"
-              />
-            </div>
-
-            {/* Share bar — shown as soon as report is generated */}
-            {reportId && !result.locked && (
-              <ReportShareBar toolName="ats" reportId={reportId} />
-            )}
-
-            {/* ── TRIPWIRE OFFER: KES 99 CV Fix Lite ─────────────────────
-                Highest-leverage conversion moment on the whole platform.
-                User has just seen their score (and any sub-70 score
-                creates a real felt problem). Closing the loop INSIDE the
-                free tool, while the pain is fresh, converts dramatically
-                better than asking them to navigate to /services later.
-                Hidden once user is paid (no need to upsell). */}
-            {!result.locked && !isPaid && result.score < 90 && !result.deliveredCv && (
-              <Card className="border-2 border-amber-300 dark:border-amber-700 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 dark:from-amber-950/40 dark:via-orange-950/40 dark:to-yellow-950/40 shadow-md">
-                <CardContent className="p-5 sm:p-6">
-                  <div className="flex flex-col sm:flex-row items-start gap-4">
-                    <div className="shrink-0 w-12 h-12 rounded-2xl bg-amber-500 flex items-center justify-center text-white text-2xl">
-                      ⚡
-                    </div>
-                    <div className="flex-1 min-w-0 space-y-3">
-                      <div>
-                        <div className="flex items-center gap-2 flex-wrap mb-1">
-                          <Badge className="bg-amber-500 text-white border-0">Most Popular</Badge>
-                          <Badge variant="outline" className="border-emerald-400 text-emerald-700 dark:text-emerald-300">
-                            ⏱ Delivered in 3 minutes
-                          </Badge>
-                        </div>
-                        <h3 className="text-lg font-bold leading-tight">
-                          Fix everything we found — for KES 200
-                        </h3>
-                        <p className="text-sm text-muted-foreground leading-relaxed mt-1">
-                          Your CV scored {result.score}/100. CV Revamp rewrites the formatting,
-                          fixes grammar, and restructures it to pass ATS — delivered in 3 minutes.
-                        </p>
-                      </div>
-
-                      <div className="grid grid-cols-2 gap-2 text-xs">
-                        {["Grammar & spelling fix", "Professional formatting", "Structure improvement", "Word & PDF delivery"].map((f) => (
-                          <div key={f} className="flex items-center gap-1.5">
-                            <CheckCircle className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />
-                            <span>{f}</span>
-                          </div>
-                        ))}
-                      </div>
-
-                      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 pt-1">
-                        <button
-                          onClick={() => setInstantPayOpen(true)}
-                          className="flex-1 inline-flex items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-sm py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition-all"
-                          data-testid="button-tripwire-cv-fix"
-                        >
-                          🎯 Fix My CV for KES 200
-                          <ChevronRight className="h-4 w-4" />
-                        </button>
-                        <Link href="/services" className="text-xs text-center sm:text-left text-muted-foreground hover:text-foreground transition-colors px-2 py-2"
-                          data-testid="link-tripwire-see-all">
-                          See all options →
-                        </Link>
-                      </div>
+                      {new Date((result.deliveredCv as any).at).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}
+                      . Our checker measured it at <strong>{(result.deliveredCv as any).score}%</strong> on delivery, so the same file always shows the same score here.
                     </div>
                   </div>
                 </CardContent>
               </Card>
+            ) : (
+              /* 2026-11-30 (CV conversion brief): score band + honest findings +
+                 benefits + one-tap revamp reusing this CV — for everyone. */
+              <CvAssessmentConversion result={result} cvRef={cvRef} />
             )}
 
-            {/* Locked state — branched: unauthenticated users see the sign-in
-                CTA, signed-in free users see the KES 99 fix-it tripwire (the
-                conversion moment). Previously this card showed the same
-                'Sign In for Full Report' CTA to BOTH groups, which 404'd for
-                signed-in users hitting /api/login and felt nonsensical. */}
-            {result.locked ? (
-              !user ? (
-                /* 2026-10 (Tony's monetisation ask): anonymous users used to
-                   see ONLY the "Sign In" CTA. That left all organic search
-                   traffic — who've just felt the pain of a sub-90 score —
-                   with no path to pay. Now they get BOTH: Fix my CV right
-                   now (KES 99 guest checkout) as the primary tripwire,
-                   plus Sign In as the free alternative. Order matches
-                   intent — someone with a bad score mostly wants it
-                   fixed, not to open an account first. */
-                <div className="space-y-3">
-                  <Card className="border-2 border-amber-300 dark:border-amber-700 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 dark:from-amber-950/40 dark:via-orange-950/40 dark:to-yellow-950/40 shadow-md">
-                    <CardContent className="p-5 sm:p-6 space-y-4">
-                      <div className="flex items-start gap-3">
-                        <div className="shrink-0 w-12 h-12 rounded-2xl bg-amber-500 flex items-center justify-center text-white text-2xl">⚡</div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-center gap-2 flex-wrap mb-1">
-                            <Badge className="bg-amber-500 text-white border-0">Most Popular</Badge>
-                            <Badge variant="outline" className="border-emerald-400 text-emerald-700 dark:text-emerald-300">
-                              ⏱ Delivered in 3 minutes
-                            </Badge>
-                          </div>
-                          <h3 className="text-lg font-bold leading-tight">
-                            Fix my CV now — KES 200
-                          </h3>
-                          <p className="text-sm text-muted-foreground leading-relaxed mt-1">
-                            Your CV scored {result.score}/100. Our writers restructure the
-                            formatting, fix grammar, and rewrite weak sections so it passes
-                            ATS — delivered in 3 minutes. No account needed to pay.
-                          </p>
-                        </div>
-                      </div>
-                      {/* Anonymous users go through the full guest-friendly
-                          order flow at /services/order/cv_fix_lite which
-                          already collects name/email/phone for guest
-                          checkouts. The instant-pay modal above assumes an
-                          authenticated session, so routing anon users
-                          there would just stall them on an empty profile. */}
-                      <Link
-                        href="/services/order/cv_fix_lite?from=ats-checker"
-                        className="inline-flex w-full items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-sm py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition-all"
-                        data-testid="button-anon-cv-fix"
-                      >
-                        🎯 Fix My CV for KES 200
-                        <ChevronRight className="h-4 w-4" />
-                      </Link>
-                    </CardContent>
-                  </Card>
-                  <Card className="border-blue-200 bg-blue-50 dark:bg-blue-900/10 dark:border-blue-800">
-                    <CardContent className="p-5 text-center space-y-2">
-                      <h3 className="text-sm font-semibold">Or sign in free to see the full report</h3>
-                      <p className="text-xs text-muted-foreground">{result.message ?? "Unlock strengths, weaknesses, missing keywords and suggestions — no charge."}</p>
-                      <Link href="/login?next=/tools/ats-cv-checker">
-                        <Button variant="outline" className="w-full" data-testid="button-sign-in-for-full">
-                          Sign In (free)
-                          <ChevronRight className="h-4 w-4 ml-1" />
-                        </Button>
-                      </Link>
-                    </CardContent>
-                  </Card>
-                </div>
-              ) : (
-                <Card className="border-2 border-amber-300 dark:border-amber-700 bg-gradient-to-br from-amber-50 via-orange-50 to-yellow-50 dark:from-amber-950/40 dark:via-orange-950/40 dark:to-yellow-950/40 shadow-md">
-                  <CardContent className="p-5 sm:p-6 space-y-4">
-                    <div className="flex items-start gap-3">
-                      <div className="shrink-0 w-12 h-12 rounded-2xl bg-amber-500 flex items-center justify-center text-white text-2xl">⚡</div>
-                      <div className="flex-1 min-w-0">
-                        <div className="flex items-center gap-2 flex-wrap mb-1">
-                          <Badge className="bg-amber-500 text-white border-0">Most Popular</Badge>
-                          <Badge variant="outline" className="border-emerald-400 text-emerald-700 dark:text-emerald-300">
-                            ⏱ Delivered in 3 minutes
-                          </Badge>
-                        </div>
-                        <h3 className="text-lg font-bold leading-tight">
-                          Get a human review — advisor fixes what we found
-                        </h3>
-                        <p className="text-sm text-muted-foreground leading-relaxed mt-1">
-                          Your CV scored {result.score}/100. CV Revamp gives you the full report PLUS rewrites the
-                          formatting, fixes grammar, and restructures it to pass ATS — delivered in 3 minutes.
-                        </p>
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => setInstantPayOpen(true)}
-                      className="inline-flex w-full items-center justify-center gap-2 bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-bold text-sm py-3 px-4 rounded-xl shadow-md hover:shadow-lg transition-all"
-                      data-testid="button-locked-cv-fix"
-                    >
-                      🎯 Fix My CV for KES 200
-                      <ChevronRight className="h-4 w-4" />
-                    </button>
-                  </CardContent>
-                </Card>
-              )
+            {result.summary && !result.deliveredCv && (
+              <p className="text-xs text-muted-foreground text-center max-w-md mx-auto">{result.summary}</p>
+            )}
+
+            <div className="flex justify-center">
+              <AskNanjilaButton topic="cv" summary={`score ${result.score}/100`} variant="outline" />
+            </div>
+
+            {reportId && !result.locked && <ReportShareBar toolName="ats" reportId={reportId} />}
+
+            {result.locked && !user ? (
+              <Card className="border-blue-200 bg-blue-50 dark:bg-blue-900/10 dark:border-blue-800">
+                <CardContent className="p-5 text-center space-y-2">
+                  <h3 className="text-sm font-semibold">Want the detailed report too?</h3>
+                  <p className="text-xs text-muted-foreground">Sign in free to see your strengths and the full breakdown — no charge.</p>
+                  <Link href="/login?next=/tools/ats-cv-checker">
+                    <Button variant="outline" className="w-full" data-testid="button-sign-in-for-full">
+                      Sign In (free) <ChevronRight className="h-4 w-4 ml-1" />
+                    </Button>
+                  </Link>
+                </CardContent>
+              </Card>
             ) : returnedFromLogin ? (
               <Card className="border-green-200 bg-green-50 dark:bg-green-900/10 dark:border-green-800">
                 <CardContent className="p-6 text-center space-y-3">
                   <CheckCircle className="h-8 w-8 mx-auto text-green-500" />
                   <h3 className="font-semibold text-green-800 dark:text-green-300">You're signed in!</h3>
-                  <p className="text-sm text-muted-foreground">
-                    Re-upload your CV above to get your full report — including strengths, weaknesses, missing keywords, and improvement suggestions.
-                  </p>
-                  <Button
-                    variant="outline"
-                    className="w-full border-green-400 text-green-700 dark:text-green-400"
-                    onClick={() => fileRef.current?.click()}
-                    data-testid="button-reupload-cv"
-                  >
-                    <Upload className="h-4 w-4 mr-2" />
-                    Re-upload CV for Full Report
+                  <p className="text-sm text-muted-foreground">Re-upload your CV above to get your full report.</p>
+                  <Button variant="outline" className="w-full border-green-400 text-green-700 dark:text-green-400" onClick={() => fileRef.current?.click()} data-testid="button-reupload-cv">
+                    <Upload className="h-4 w-4 mr-2" /> Re-upload CV for Full Report
                   </Button>
                 </CardContent>
               </Card>
             ) : (
               <>
-                {/* Strengths */}
                 {result.strengths && result.strengths.length > 0 && (
                   <Card>
                     <CardHeader className="pb-2">
                       <CardTitle className="text-sm flex items-center gap-2">
-                        <CheckCircle className="h-4 w-4 text-green-500" />
-                        Strengths ({result.strengths.length})
+                        <CheckCircle className="h-4 w-4 text-green-500" /> Strengths ({result.strengths.length})
                       </CardTitle>
                     </CardHeader>
                     <CardContent>
                       <ul className="space-y-2">
                         {result.strengths.map((s, i) => (
                           <li key={i} className="flex items-start gap-2 text-sm" data-testid={`strength-${i}`}>
-                            <CheckCircle className="h-4 w-4 text-green-500 shrink-0 mt-0.5" />
-                            <span>{s}</span>
+                            <CheckCircle className="h-4 w-4 text-green-500 shrink-0 mt-0.5" /><span>{s}</span>
                           </li>
                         ))}
                       </ul>
@@ -745,57 +591,27 @@ export default function ATSCVChecker() {
                   </Card>
                 )}
 
-                {/* Weaknesses, Keywords & Suggestions — locked for free users */}
-                {isPaid ? (
+                {/* Paid plans keep the complete deep report. */}
+                {isPaid && (
                   <>
-                    {result.weaknesses && result.weaknesses.length > 0 && (
-                      <Card>
-                        <CardHeader className="pb-2">
-                          <CardTitle className="text-sm flex items-center gap-2">
-                            <XCircle className="h-4 w-4 text-red-500" />
-                            Weaknesses ({result.weaknesses.length})
-                          </CardTitle>
-                        </CardHeader>
-                        <CardContent>
-                          <ul className="space-y-2">
-                            {result.weaknesses.map((w, i) => (
-                              <li key={i} className="flex items-start gap-2 text-sm" data-testid={`weakness-${i}`}>
-                                <XCircle className="h-4 w-4 text-red-500 shrink-0 mt-0.5" />
-                                <span>{w}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </CardContent>
-                      </Card>
-                    )}
-
                     {result.missingKeywords && result.missingKeywords.length > 0 && (
                       <Card>
                         <CardHeader className="pb-2">
-                          <CardTitle className="text-sm flex items-center gap-2">
-                            <AlertCircle className="h-4 w-4 text-amber-500" />
-                            Missing Keywords
-                          </CardTitle>
+                          <CardTitle className="text-sm flex items-center gap-2"><AlertCircle className="h-4 w-4 text-amber-500" /> Missing Keywords</CardTitle>
                         </CardHeader>
                         <CardContent>
                           <div className="flex flex-wrap gap-2">
                             {result.missingKeywords.map((k, i) => (
-                              <Badge key={i} variant="outline" className="text-xs border-amber-300 text-amber-700 dark:border-amber-700 dark:text-amber-300" data-testid={`keyword-${i}`}>
-                                {k}
-                              </Badge>
+                              <Badge key={i} variant="outline" className="text-xs border-amber-300 text-amber-700 dark:border-amber-700 dark:text-amber-300" data-testid={`keyword-${i}`}>{k}</Badge>
                             ))}
                           </div>
                         </CardContent>
                       </Card>
                     )}
-
                     {result.suggestions && result.suggestions.length > 0 && (
                       <Card>
                         <CardHeader className="pb-2">
-                          <CardTitle className="text-sm flex items-center gap-2">
-                            <Star className="h-4 w-4 text-blue-500" />
-                            Suggestions
-                          </CardTitle>
+                          <CardTitle className="text-sm flex items-center gap-2"><Star className="h-4 w-4 text-blue-500" /> Suggestions</CardTitle>
                         </CardHeader>
                         <CardContent>
                           <ul className="space-y-2">
@@ -809,71 +625,9 @@ export default function ATSCVChecker() {
                         </CardContent>
                       </Card>
                     )}
-
-                    {/* 2026-08: Full Report from ATS Career Intelligence Engine 3.0.
-                        Renders 14+ deep sections (Executive Summary, Employability
-                        breakdown, Recruiter Review, First Impression, Career Story,
-                        Risk Report, Interview Readiness with likely questions,
-                        Career Enhancement Recommendations, Action Plan, One-Click
-                        Improvements, Final Verdict). Renders nothing when
-                        result.report is null (free tier / parse failure). */}
                     {result.report && <ATSFullReport report={result.report} />}
                   </>
-                ) : (
-                  <FreemiumGate
-                    title="Human Review of Your Full CV"
-                    description={`Your CV has ${result.weaknesses?.length || 0} weaknesses and ${result.missingKeywords?.length || 0} missing keywords. Upgrade to see every issue and how to fix it.`}
-                    ctaText="Get Human Review"
-                    blurHeight={160}
-                  >
-                    <div className="space-y-3">
-                      {result.weaknesses && result.weaknesses.length > 0 && (
-                        <Card>
-                          <CardContent className="p-4">
-                            <p className="text-sm font-medium text-red-600 mb-2">⚠ {result.weaknesses.length} weaknesses found</p>
-                            <ul className="space-y-1.5">
-                              {result.weaknesses.slice(0, 2).map((w, i) => (
-                                <li key={i} className="flex items-start gap-2 text-sm">
-                                  <XCircle className="h-4 w-4 text-red-400 shrink-0 mt-0.5" />
-                                  <span className="text-muted-foreground">{w}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </CardContent>
-                        </Card>
-                      )}
-                    </div>
-                  </FreemiumGate>
                 )}
-
-                {/* Post-result upgrade prompt for free users */}
-                {!isPaid && user && (
-                  <UpgradePrompt
-                    triggerType="tool_used"
-                    title="Your ATS report is ready — unlock it all"
-                    description="Premium members see full weakness breakdown, all missing keywords, and AI suggestions to boost their score."
-                    compact
-                  />
-                )}
-
-                {/* Step 8 CTA — link to professional CV service */}
-                <Card className="border-blue-200 bg-blue-50 dark:bg-blue-900/10 dark:border-blue-800">
-                  <CardContent className="p-4 flex items-center gap-3">
-                    <div className="h-10 w-10 bg-blue-600 rounded-xl flex items-center justify-center shrink-0">
-                      <Sparkles className="h-5 w-5 text-white" />
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm font-semibold">Improve Your CV Automatically</p>
-                      <p className="text-xs text-muted-foreground">Our AI writers will rewrite your CV for international markets.</p>
-                    </div>
-                    <Link href="/service-order/cv_rewrite">
-                      <Button size="sm" className="shrink-0" data-testid="button-optimize-cv">
-                        Optimise
-                        <ChevronRight className="h-4 w-4 ml-1" />
-                      </Button>
-                    </Link>
-                  </CardContent>
-                </Card>
               </>
             )}
           </div>
@@ -913,13 +667,6 @@ export default function ATSCVChecker() {
         </div>
       </div>
 
-      {/* ── Instant-pay modal — opens when user taps "Fix My CV for KES 200" ── */}
-      <CvFixLiteInstantPayModal
-        open={instantPayOpen}
-        onOpenChange={setInstantPayOpen}
-        cvFile={file}
-        score={result?.score}
-      />
     </div>
   );
 }
