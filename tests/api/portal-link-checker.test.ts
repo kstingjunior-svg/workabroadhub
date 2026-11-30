@@ -47,3 +47,21 @@ describe("portal link checker", () => {
     }
   });
 });
+
+describe("admin portal health page (2026-11-30)", () => {
+  const read = (p: string) => fs.readFileSync(path.resolve(__dirname, "../..", p), "utf8");
+  it("Country Job Portals tab is the default and uses the admin endpoints", () => {
+    const page = read("client/src/pages/admin/portal-health.tsx");
+    expect(page).toContain('useState<"country" | "verified" | "submissions">("country")');
+    expect(page).toContain("<CountryPortalCheck />");
+    const comp = read("client/src/components/admin/country-portal-check.tsx");
+    expect(comp).toContain('queryKey: ["/api/admin/portal-health"]');
+    expect(comp).toContain('"/api/admin/portal-health/run"');
+  });
+  it("endpoints stay admin-only and refuse a second concurrent run", () => {
+    const r = read("server/routes/portal-health.ts");
+    expect(r).toMatch(/app\.get\("\/api\/admin\/portal-health", isAuthenticated, isAdmin/);
+    expect(r).toMatch(/app\.post\("\/api\/admin\/portal-health\/run", isAuthenticated, isAdmin/);
+    expect(r).toContain("isPortalCheckRunning()) return res.status(409)");
+  });
+});

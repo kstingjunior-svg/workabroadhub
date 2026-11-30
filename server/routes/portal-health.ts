@@ -5,7 +5,7 @@
  */
 import type { Express, RequestHandler } from "express";
 import { pool } from "../db";
-import { runPortalLinkCheck } from "../lib/portal-link-checker";
+import { runPortalLinkCheck, isPortalCheckRunning } from "../lib/portal-link-checker";
 
 export function registerPortalHealthRoutes(app: Express, isAuthenticated: RequestHandler, isAdmin: RequestHandler): void {
   app.get("/api/admin/portal-health", isAuthenticated, isAdmin, async (_req, res) => {
@@ -22,10 +22,11 @@ export function registerPortalHealthRoutes(app: Express, isAuthenticated: Reques
           ORDER BY j.consecutive_failures DESC, c.code, j.name`,
       ),
     ]);
-    res.json({ summary, attention, needsAttention: attention.filter((a: any) => a.consecutive_failures >= 2).length });
+    res.json({ summary, attention, needsAttention: attention.filter((a: any) => a.consecutive_failures >= 2).length, running: isPortalCheckRunning() });
   });
 
   app.post("/api/admin/portal-health/run", isAuthenticated, isAdmin, async (_req, res) => {
+    if (isPortalCheckRunning()) return res.status(409).json({ started: false, message: "A check is already running." });
     runPortalLinkCheck().catch((e) => console.error("[portal-check] manual run failed:", e?.message));
     res.status(202).json({ started: true, message: "Portal check started — results in about a minute." });
   });

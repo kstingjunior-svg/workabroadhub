@@ -27,6 +27,7 @@ import {
   deleteSubmission,
   type SubmittedPortal,
 } from "@/lib/firebase-portals";
+import { CountryPortalCheck } from "@/components/admin/country-portal-check";
 
 // ── Status config ──────────────────────────────────────────────────────────────
 const STATUS_CFG: Record<string, { label: string; icon: typeof CheckCircle; cls: string }> = {
@@ -459,7 +460,7 @@ function SubmissionsTab() {
 
 // ── Page ───────────────────────────────────────────────────────────────────────
 export default function AdminPortalHealthPage() {
-  const [tab, setTab] = useState<"verified" | "submissions">("verified");
+  const [tab, setTab] = useState<"country" | "verified" | "submissions">("country");
   const { portals: submissions } = useAllSubmissions();
   const pendingCount = submissions.filter(s => s.status === "pending_review").length;
 
@@ -468,12 +469,24 @@ export default function AdminPortalHealthPage() {
       <div>
         <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Portal Health Monitor</h1>
         <p className="text-sm text-muted-foreground mt-1">
-          Manage verified portals and review community-submitted suggestions
+          Weekly link checks for country job portals, verified portals and community suggestions
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 border-b border-gray-200 dark:border-gray-700">
+      <div className="flex gap-1 border-b border-gray-200 dark:border-gray-700 overflow-x-auto">
+        <button
+          onClick={() => setTab("country")}
+          className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
+            tab === "country"
+              ? "border-teal-600 text-teal-600"
+              : "border-transparent text-muted-foreground hover:text-gray-700 dark:hover:text-gray-300"
+          }`}
+          data-testid="tab-country"
+        >
+          <ShieldCheck className="inline h-4 w-4 mr-1.5 -mt-0.5" />
+          Country Job Portals
+        </button>
         <button
           onClick={() => setTab("verified")}
           className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
@@ -505,7 +518,7 @@ export default function AdminPortalHealthPage() {
         </button>
       </div>
 
-      {tab === "verified" ? <VerifiedPortalsTab /> : <SubmissionsTab />}
+      {tab === "country" ? <CountryPortalCheck /> : tab === "verified" ? <VerifiedPortalsTab /> : <SubmissionsTab />}
     </div>
   );
 }

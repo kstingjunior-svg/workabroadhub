@@ -69,6 +69,7 @@ export async function checkUrl(url: string): Promise<{ status: CheckStatus; http
 }
 
 let running = false;
+export function isPortalCheckRunning(): boolean { return running; }
 
 export async function runPortalLinkCheck(): Promise<{ checked: number; ok: number; blocked: number; broken: number; error: number; needsAttention: number } | null> {
   if (running) return null;
