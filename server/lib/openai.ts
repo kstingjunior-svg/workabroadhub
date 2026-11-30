@@ -93,14 +93,18 @@ export async function openAIHealthProbe(): Promise<{ ok: boolean; reason?: strin
   }
 }
 
-export async function askGPT(prompt: string): Promise<string> {
+export async function askGPT(
+  prompt: string,
+  opts: { model?: string; temperature?: number; system?: string; maxTokens?: number } = {},
+): Promise<string> {
   const res = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
+    model: opts.model ?? "gpt-4o-mini",
     messages: [
-      { role: "system", content: "You are a professional career assistant." },
+      { role: "system", content: opts.system ?? "You are a professional career assistant." },
       { role: "user", content: prompt },
     ],
-    temperature: 0.4,
+    temperature: opts.temperature ?? 0.4,
+    ...(opts.maxTokens ? { max_tokens: opts.maxTokens } : {}),
   });
   return res.choices[0].message.content ?? "";
 }

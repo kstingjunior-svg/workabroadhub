@@ -316,7 +316,7 @@ MANDATORY QUALITY LIFTS (in this order):
      {strong action verb} + {what} + {measurable outcome or scale}
    Bad:  "Responsible for customer service"
    Good: "Handled 60+ customer enquiries daily across 3 channels, resolving 92% on first contact"
-   If the original bullet gives NO number, keep it factual but rewrite for impact — do NOT invent a number. Where genuinely useful use "[add number]" so the user can drop in a real figure.
+   If the original bullet gives NO number, keep it factual but rewrite for impact (scope, frequency, responsibility level) — do NOT invent a number and do NOT write a placeholder.
 
 3. KEYWORDS — from the candidate's own current job title and industry, weave in the 10-15 keywords a recruiter's ATS actually searches for in that field. Do NOT stuff — every keyword must fit naturally inside a real sentence.
 
@@ -343,9 +343,8 @@ STRICT RULES:
     (b) If the input CV has NO data for an optional section (Certifications,
         Languages, Awards, References), OMIT the entire section — do not
         emit an empty header with a placeholder underneath.
-  The only exception is a metric where the user genuinely didn't provide a
-  number (e.g. "Managed [add number] client accounts") — that placeholder
-  is allowed because the user is expected to fill it in before submitting.
+  There are NO exceptions (2026-11-30): never write "[add number]" either —
+  customers send this file straight to employers.
 
 8. USER PREFERENCES ARE NOT FABRICATION. If the user provides preferences in the "USER-SUPPLIED PREFERENCES" block (target salary, availability, languages, willingness to relocate, certifications, achievements, must-mention experiences), you MUST include every one of them in the appropriate section of the final CV. These are the user's own truthful additions, not invented facts. Ignoring them is a defect.
 
@@ -1453,7 +1452,16 @@ async function processOrder(orderId: string): Promise<void> {
     // preferences as authoritative instructions, not decorative context.
     let userMessage = "";
     if (config.needsCv && order.cv_text) userMessage += `Here is the user's CV:\n\n${order.cv_text.slice(0, 6000)}\n\n`;
-    if (order.target_country) userMessage += `TARGET COUNTRY (include country-appropriate conventions in the output): ${order.target_country}\n\n`;
+    if (order.target_country) {
+      userMessage += `TARGET COUNTRY (include country-appropriate conventions in the output): ${order.target_country}\n\n`;
+      // 2026-11-30: concrete, current conventions for that destination.
+      try {
+        const { countryConventionsBlock } = await import("./lib/country-cv-conventions");
+        const kind = /cover|motivation/.test(String(order.service_slug ?? "")) ? "cover_letter" : "cv";
+        const block = countryConventionsBlock(order.target_country, kind);
+        if (block) userMessage += `${block.trim()}\n\n`;
+      } catch { /* conventions are an enhancement — never block generation */ }
+    }
     if (order.job_description) userMessage += `TARGET JOB / ROLE the candidate is applying for (tailor the CV to match these keywords + requirements):\n${order.job_description.slice(0, 2000)}\n\n`;
     if (order.extra_input) {
       userMessage += `╔════════════════════════════════════════════════════════════╗
@@ -1541,6 +1549,14 @@ CRITICAL LENGTH REQUIREMENT — READ CAREFULLY (do not violate):
       return completion.choices[0]?.message?.content?.trim() ?? "";
     };
 
+    // 2026-11-30 speed (Tony's 98 s order): score the ORIGINAL CV while the
+    // rewrite is being written instead of afterwards.
+    const jdForScore = order.job_description ?? undefined;
+    const beforeScorePromise: Promise<any> | null =
+      (isCvRevamp || isCvHeavy) && String(order.cv_text ?? "").trim().length >= 200
+        ? import("./lib/cv-ai/ats-scorer").then((m) => m.scoreCv(String(order.cv_text).trim(), jdForScore)).catch(() => null)
+        : null;
+
     let output = await runCompletion();
     if (!output) {
       await updateOrderStatus(orderId, "failed", { error_message: "AI returned empty response" });
@@ -1554,6 +1570,13 @@ CRITICAL LENGTH REQUIREMENT — READ CAREFULLY (do not violate):
       const { stripAiTells } = await import("./ai/human-voice");
       output = stripAiTells(output);
     } catch { /* non-critical — output is still usable if the scrubber load fails */ }
+    // 2026-11-30: strip template gaps ("[Add …]", "[add number]") — 7 of 76 recent revamps shipped with them.
+    try {
+      const { cleanPlaceholders } = await import("./lib/document-placeholders");
+      const c = cleanPlaceholders(output);
+      if (c.removed) console.log(`[placeholders] orderId=${orderId} removed ${c.removed}`);
+      output = c.text;
+    } catch { /* non-critical */ }
 
     // ── 2026-08 v3 SPLIT CAREER ENHANCEMENT REPORT ──────────────────────────
     // Stage 21 of the Elite Career Intelligence Engine unconditionally appends
@@ -1636,6 +1659,8 @@ CRITICAL LENGTH REQUIREMENT — READ CAREFULLY (do not violate):
             try {
               const { stripAiTells } = await import("./ai/human-voice");
               cleanedRetry = stripAiTells(retryOutput);
+              const { cleanPlaceholders } = await import("./lib/document-placeholders");
+              cleanedRetry = cleanPlaceholders(cleanedRetry).text;
             } catch { /* ignore */ }
 
             const retryRatio = cleanedRetry.length / inputLen;
@@ -1690,6 +1715,11 @@ CRITICAL LENGTH REQUIREMENT — READ CAREFULLY (do not violate):
     // delay 4 hours than deliver a <70 CV that a customer will screenshot
     // and complain about publicly. Only runs for CV services (skip cover
     // letter / SoP / motivation which have different scoring criteria).
+    // 2026-11-30 speed: score the rewrite in parallel with the preflight check.
+    const outputForEarlyScore = output;
+    const earlyBestScorePromise: Promise<any> | null = beforeScorePromise
+      ? import("./lib/cv-ai/ats-scorer").then((m) => m.scoreCv(outputForEarlyScore, jdForScore)).catch(() => null)
+      : null;
     if (isCvRevamp || isCvHeavy) {
       try {
         const { preflightScoreCV } = await import("./lib/ats-preflight");
@@ -1750,23 +1780,35 @@ CRITICAL LENGTH REQUIREMENT — READ CAREFULLY (do not violate):
         if (inputCv.length >= 200) {
           const { scoreCv } = await import("./lib/cv-ai/ats-scorer");
           const { TARGET_LIFT, MAX_ATTEMPTS, liftFeedback, buildCompareRecord } = await import("./lib/cv-score-compare");
-          const jd = order.job_description ?? undefined;
-          const before = await scoreCv(inputCv, jd);
+          const jd = jdForScore;
+          const before = (beforeScorePromise ? await beforeScorePromise : null) ?? await scoreCv(inputCv, jd);
           let bestText = output;
-          let best = await scoreCv(output, jd);
+          let best = (earlyBestScorePromise && output === outputForEarlyScore ? await earlyBestScorePromise : null) ?? await scoreCv(output, jd);
           let attempts = 1;
-          while (before.score > 0 && best.score > 0 && best.score < Math.min(100, before.score + TARGET_LIFT) && attempts < MAX_ATTEMPTS) {
-            attempts++;
-            let retry = await runCompletion(liftFeedback(before, best));
-            if (!retry) break;
-            try { const { stripAiTells } = await import("./ai/human-voice"); retry = stripAiTells(retry); } catch { /* ignore */ }
-            const m = retry.match(REPORT_DIVIDER_RE);
-            if (m && m.index !== undefined && m.index > 0) retry = retry.slice(0, m.index).trimEnd();
-            // Same length guard as above — never trade content for points.
-            if (inputLen > 800 && retry.length / inputLen < 0.65) continue;
-            const sc = await scoreCv(retry, jd);
-            console.log(`[ats-compare] orderId=${orderId} attempt ${attempts}: ${sc.score} (best ${best.score}, original ${before.score})`);
-            if (sc.score > best.score) { best = sc; bestText = retry; }
+          if (before.score > 0 && best.score > 0 && best.score < Math.min(100, before.score + TARGET_LIFT) && MAX_ATTEMPTS > 1) {
+            // 2026-11-30 speed: the extra attempts run in PARALLEL (was one
+            // after another, ~30 s each). Same feedback, independent drafts;
+            // the best MEASURED one wins — scores are never adjusted.
+            const feedback = liftFeedback(before, best);
+            const results = await Promise.all(Array.from({ length: MAX_ATTEMPTS - 1 }, async (_x, k) => {
+              try {
+                let retry = await runCompletion(feedback);
+                if (!retry) return null;
+                try { const { stripAiTells } = await import("./ai/human-voice"); retry = stripAiTells(retry); } catch { /* ignore */ }
+                try { const { cleanPlaceholders } = await import("./lib/document-placeholders"); retry = cleanPlaceholders(retry).text; } catch { /* ignore */ }
+                const m = retry.match(REPORT_DIVIDER_RE);
+                if (m && m.index !== undefined && m.index > 0) retry = retry.slice(0, m.index).trimEnd();
+                // Same length guard as above — never trade content for points.
+                if (inputLen > 800 && retry.length / inputLen < 0.65) return null;
+                const sc = await scoreCv(retry, jd);
+                console.log(`[ats-compare] orderId=${orderId} attempt ${k + 2}: ${sc.score} (best ${best.score}, original ${before.score})`);
+                return { sc, retry };
+              } catch { return null; }
+            }));
+            attempts = MAX_ATTEMPTS;
+            for (const r of results) {
+              if (r && r.sc.score > best.score) { best = r.sc; bestText = r.retry; }
+            }
           }
           if (before.score > 0 && best.score > 0) {
             output = bestText;

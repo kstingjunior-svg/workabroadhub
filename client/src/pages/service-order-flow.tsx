@@ -984,6 +984,7 @@ function ServiceOrderFlowInner() {
         orderId={orderId}
         serviceName={serviceName || meta.name}
         errorMessage={errorMsg}
+        downloadToken={downloadToken}
       />
 
       <div className="min-h-screen bg-background py-8 px-4">
@@ -1190,6 +1191,23 @@ function ServiceOrderFlowInner() {
               {meta.needsCv && /^(cv_|ats_cv|ats_cover_bundle)/.test(slug) && (
                 <div className="rounded-xl border border-teal-200/60 dark:border-teal-900/40 bg-teal-50/30 dark:bg-teal-950/10 p-4">
                   <PhotoUploadField value={photoBlob} onChange={setPhotoBlob} />
+                </div>
+              )}
+
+              {/* 2026-11-30: optional destination for CV services so the CV follows
+                  that country's current conventions (UK: no photo/DOB; Gulf:
+                  personal details; Canada: "resume"; Germany: CEFR languages…). */}
+              {!meta.needsCountry && meta.needsCv && /^(cv_|ats_cv|ats_cover_bundle)/.test(slug) && (
+                <div>
+                  <Label htmlFor="country-optional">Which country are you applying to? <span className="text-muted-foreground font-normal">(optional)</span></Label>
+                  <Input
+                    id="country-optional"
+                    placeholder="e.g. UK, Canada, UAE, Saudi Arabia, Germany"
+                    value={targetCountry}
+                    onChange={(e) => setTargetCountry(e.target.value)}
+                    data-testid="input-target-country-optional"
+                  />
+                  <p className="text-xs text-muted-foreground mt-1">We'll format your CV the way employers in that country expect.</p>
                 </div>
               )}
 

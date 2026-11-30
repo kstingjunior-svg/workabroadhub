@@ -55,7 +55,7 @@ export async function triggerDownload(url: string, filename: string): Promise<vo
   const res = await fetch(url, { credentials: "include" });
   if (!res.ok) {
     if (res.status === 401 || res.status === 403) {
-      throw new Error("You may need to sign in again. Open My Documents in the menu to retry.");
+      throw new Error("We couldn't confirm it's you on this device. Use the download link in your email, or sign in and open My Documents.");
     }
     // 2026-08 (Tony's live 429 fix): DO NOT tell the user to "refresh and
     // try again" on 429 — refreshing bumps the guest download counter,
@@ -100,6 +100,8 @@ export async function triggerDownload(url: string, filename: string): Promise<vo
 export type DeliveryBannerStage = "idle" | "processing" | "done" | "failed";
 
 interface DeliveryBannerProps {
+  /** Guest download token (required when the customer is not signed in). */
+  downloadToken?: string | null;
   stage: DeliveryBannerStage;
   orderId: string | null;
   serviceName: string;
@@ -109,7 +111,12 @@ interface DeliveryBannerProps {
 
 const DOWNLOADED_KEY_PREFIX = "wah_dl_done:"; // localStorage key per orderId
 
-export function DeliveryBanner({ stage, orderId, serviceName, errorMessage }: DeliveryBannerProps) {
+export function DeliveryBanner({ stage, orderId, serviceName, errorMessage, downloadToken }: DeliveryBannerProps) {
+  // 2026-11-30 (Tony's live order 437aaf9e): guest orders can only be
+  // downloaded with their token. The banner's buttons used to omit it, so any
+  // customer not signed in got 401 "You may need to sign in again" even though
+  // the document was ready — while the page's own buttons worked.
+  const tokenQ = downloadToken ? `?token=${encodeURIComponent(downloadToken)}` : "";
   const [downloadedPdf, setDownloadedPdf]   = useState(false);
   const [downloadedDocx, setDownloadedDocx] = useState(false);
   const [dismissed, setDismissed]           = useState(false);
@@ -231,7 +238,7 @@ export function DeliveryBanner({ stage, orderId, serviceName, errorMessage }: De
                 try {
                   const svcSlug = service.replace(/\s+/g, "-");
                   await triggerDownload(
-                    `/api/services/order/${orderId}/download/pdf`,
+                    `/api/services/order/${orderId}/download/pdf${tokenQ}`,
                     neutralDocName(svcSlug, "pdf"),
                   );
                   setDownloadedPdf(true);
@@ -261,7 +268,7 @@ export function DeliveryBanner({ stage, orderId, serviceName, errorMessage }: De
                 try {
                   const svcSlug = service.replace(/\s+/g, "-");
                   await triggerDownload(
-                    `/api/services/order/${orderId}/download/docx`,
+                    `/api/services/order/${orderId}/download/docx${tokenQ}`,
                     neutralDocName(svcSlug, "docx"),
                   );
                   setDownloadedDocx(true);

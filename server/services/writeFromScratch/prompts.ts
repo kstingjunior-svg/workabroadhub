@@ -11,8 +11,9 @@
  * convert straight to .docx and .pdf without a second parsing pass.
  *
  * The AI must NEVER fabricate specific employers, dates, or credentials.
- * Missing information should be honestly labelled ("[Add previous employer
- * here]") rather than made up.
+ * 2026-11-30: missing information is now OMITTED cleanly (no "[Add …]"
+ * placeholders — 23 of 27 delivered CVs had them). Destination-country
+ * conventions come from server/lib/country-cv-conventions.ts.
  *
  * 2026-07: rewritten to pull in server/ai/human-voice.ts. Users were
  * telling Tony our documents felt generic and obviously AI. The shared
@@ -21,6 +22,7 @@
  */
 
 import { HUMAN_VOICE_RULES, roleVerticalContext } from "../../ai/human-voice";
+import { countryConventionsBlock } from "../../lib/country-cv-conventions";
 
 export interface CvInput {
   fullName: string;
@@ -65,8 +67,13 @@ ${HUMAN_VOICE_RULES}
 
 STRUCTURAL RULES:
 - Never invent specific employers, exact dates, or credentials the user did
-  not provide. If information is missing, leave a clearly-labelled placeholder
-  like "[Add previous employer here]" or "[Add month/year]". Do NOT guess.
+  not provide. If information is missing, LEAVE IT OUT cleanly: write the role
+  without an employer, drop an empty line, skip an empty section. NEVER write
+  square-bracket placeholders such as "[Add employer]", "[Dates]",
+  "[Location]", "[add number]" or "[Company address]" — the customer sends
+  this document straight to employers, so it must read as finished.
+- Quality bar: the document must look like the work of a senior professional
+  CV writer — polished, complete, specific, current hiring conventions.
 - Kenyan English tone: professional, direct, no American slang.
 - Output MUST be plain text with "# " for the top title, "## " for section
   headings, "### " for sub-sections. Blank lines between paragraphs.
@@ -82,7 +89,7 @@ export function buildCvPrompt(input: CvInput): string {
 
 ${roleVerticalContext(input.role)}
 
-Task: Write a clean, ATS-friendly one-page CV in Kenyan English tailored for
+Task: Write a clean, ATS-friendly CV (1-2 pages) tailored for
 ${input.targetCountry ? `a ${input.role} role in ${input.targetCountry}` : `a ${input.role} role in the East African or overseas job market`}.
 
 This CV competes against 200+ others for the same job. It has to sound like
@@ -91,7 +98,7 @@ vertical voice cues above.
 
 Structure (use these exact section headings):
 # ${input.fullName}
-${input.location ? `${input.location}` : "[Location]"}${input.phone ? ` · ${input.phone}` : ""}${input.email ? ` · ${input.email}` : ""}
+${[input.location, input.phone, input.email].filter(Boolean).join(" · ")}
 
 ## Professional Summary
 (2 to 3 sentences. Open with a specific fact from the candidate's life that
@@ -103,17 +110,17 @@ experience". Something warm and concrete a hiring manager will remember.)
 verifiable and specific to the vertical, not generic soft skills.)
 
 ## Work Experience
-(Chronological, most recent first. For each role: employer name on one
-line, then 2 to 3 bullets using the achievement shape "{verb} + {number} +
-{what} + {timeframe}". Place a "[Add employer]" placeholder if the user did
-not name one, but still write realistic bullets in the correct vertical
-voice. NO responsibility-list bullets.)
+(Chronological, most recent first. For each role: "Employer, Role, Years"
+on one line (if the user gave no employer, write "Role, Years" — never a
+placeholder), then 3 to 4 bullets using the achievement shape "{verb} + {what}
++ {result or scale}". Only use numbers the user gave; otherwise describe scope
+in words. NO responsibility-list bullets.)
 
 ## Education
 (One-liner per qualification.)
 
 ## Certifications & Languages
-(If the user provided any; otherwise leave a labelled placeholder.)
+(Only if the user provided any. If none were given, OMIT this whole section.)
 
 INPUT:
 - Full name: ${input.fullName}
@@ -123,6 +130,7 @@ INPUT:
 - Education (from user): ${input.education ?? "[not provided]"}
 - Extras (from user): ${input.extras ?? "[none]"}
 - Target country: ${input.targetCountry ?? "unspecified"}
+${countryConventionsBlock(input.targetCountry, "cv")}
 
 Write the CV now.`.trim();
 }
@@ -144,10 +152,10 @@ Open with a real detail from the candidate's life that maps to this job.
 
 Structure:
 # Cover Letter, ${input.fullName}
-${input.location ? `${input.location}` : "[Location]"}${input.phone ? ` · ${input.phone}` : ""}${input.email ? ` · ${input.email}` : ""}
+${[input.location, input.phone, input.email].filter(Boolean).join(" · ")}
 
 ## To
-${input.employerName ?? "[Hiring Manager]"}${input.employerName ? "\n[Company address]" : ""}
+Hiring Manager${input.employerName ? `\n${input.employerName}` : ""}
 
 ## Re
 ${input.jobTitle ?? input.role}${input.jobSource ? ` (advert seen on ${input.jobSource})` : ""}
@@ -174,6 +182,7 @@ INPUT:
 - Employer: ${input.employerName ?? "[not specified]"}
 - Target country: ${input.targetCountry ?? "unspecified"}
 - Job source: ${input.jobSource ?? "[not specified]"}
+${countryConventionsBlock(input.targetCountry, "cover_letter")}
 
 Write the cover letter now.`.trim();
 }
@@ -203,22 +212,21 @@ achievement shape and vertical voice cues above.
 
 Structure:
 # Recruitment CV, ${input.fullName}
-Applying via: ${input.agencyName ?? "[Kenyan licensed recruitment agency]"}
-Destination: ${input.destinationCountry}
+${input.agencyName ? `Applying via: ${input.agencyName}\n` : ""}Destination: ${input.destinationCountry}
 
 ## Personal Data
 (Bullet-style lines: Full name, Age, Nationality: Kenyan, Marital status,
-Religion, Height, Languages spoken. Use "[Add ...]" placeholders where the
-user did not tell us.)
+Religion, Height, Languages spoken. Include ONLY the lines the user told us;
+omit the rest. Never write placeholders.)
 
 ## Contact
-${input.phone ?? "[Add phone]"}${input.email ? ` · ${input.email}` : ""}${input.location ? ` · ${input.location}` : ""}
+${[input.phone, input.email, input.location].filter(Boolean).join(" · ")}
 
 ## Position Applied For
 ${input.role}
 
 ## Work Experience
-(Chronological, most recent first. Use "[Add employer]" if unknown.)
+(Chronological, most recent first. If an employer is unknown write "Role, Years" — never a placeholder.)
 
 ## Skills
 (Practical skills, cooking cuisines, childcare age ranges, driving licence
@@ -240,6 +248,7 @@ INPUT:
 - Extras: ${input.extras ?? "[none]"}
 - Destination: ${input.destinationCountry}
 - Agency: ${input.agencyName ?? "[not specified]"}
+${countryConventionsBlock(input.destinationCountry, "cv")}
 
 Write the recruitment CV now.`.trim();
 }
@@ -270,7 +279,7 @@ Structure:
 ${input.employerName}
 ${input.employerTitle}
 ${input.employerCompany}${input.employerCountry ? `\n${input.employerCountry}` : ""}
-Date: [Add date]
+Date: ${new Date().toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" })}
 
 ## To Whom It May Concern
 

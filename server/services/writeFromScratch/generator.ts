@@ -15,6 +15,7 @@
  */
 
 import { askGPT } from "../../lib/openai";
+import { cleanPlaceholders } from "../../lib/document-placeholders";
 import { stripAiTells } from "../../ai/human-voice";
 import {
   buildCvPrompt,
@@ -64,7 +65,17 @@ export async function generateDocument(
     // "Furthermore", and the marketing filler GPT still slips in even
     // when told not to. Post-processor is deliberately lightweight so
     // it can't damage user-supplied specifics.
-    body = stripAiTells((await askGPT(prompt)).trim());
+    // 2026-11-30 (Tony: "high-end, professional documents"): paid documents
+    // are written by gpt-4o (was gpt-4o-mini), as a senior recruiter, and
+    // every template gap ("[Add employer]", "[Dates]"…) is stripped before
+    // delivery — 23 of 27 recent CVs had shipped with them.
+    const raw = await askGPT(prompt, {
+      model: "gpt-4o",
+      temperature: 0.45,
+      maxTokens: 3000,
+      system: "You are a senior international recruiter and professional CV writer with 15+ years placing candidates in the UK, Europe, North America, Australia and the Gulf. You write polished, complete, employer-ready documents in current hiring conventions. You never leave template gaps or placeholders and never invent facts.",
+    });
+    body = cleanPlaceholders(stripAiTells(raw.trim())).text;
   } catch (err: any) {
     // OpenAI errors have distinctive shapes; boil them down to friendly codes.
     const msg = String(err?.message ?? err ?? "");
