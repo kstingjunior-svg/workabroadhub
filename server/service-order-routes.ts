@@ -1422,6 +1422,25 @@ async function processOrder(orderId: string): Promise<void> {
       return;
     }
 
+    // 2026-11-30: never generate a CV service from an EMPTY CV. When the
+    // upload couldn't be read (e.g. order f74c0e42, Sept: a scanned file),
+    // the AI used to return a blank template of "[Candidate Name]",
+    // "[Skill 1]"… and it was delivered as a paid CV. Stop, flag, and ask
+    // the customer for a readable copy instead.
+    if (config.needsCv && String(order.cv_text ?? "").trim().length < 150) {
+      await pool.query(
+        `UPDATE service_orders
+            SET status = 'failed', needs_human_review = true, updated_at = NOW(),
+                error_message = COALESCE(error_message,'') ||
+                  E'\n[processOrder ' || to_char(NOW(),'YYYY-MM-DD HH24:MI:SS') || '] CV text missing/unreadable — not generated; customer asked to re-upload.'
+          WHERE id = $1`,
+        [orderId],
+      );
+      console.warn(`[ServiceOrder] ${orderId}: no readable CV text (${String(order.cv_text ?? "").trim().length} chars) — not generating a blank template`);
+      notifyOrderFailed(orderId, "we couldn't read the CV you uploaded — please reply with your CV as a Word document or a text-based PDF").catch(() => {});
+      return;
+    }
+
     // ── manualOnly tier (Work Permit Pro etc.) — skip AI entirely ──────────
     // Mark the order as 'processing' so the user UI shows "we're on it",
     // but set delivery_status='needs_human_review' so the admin queue

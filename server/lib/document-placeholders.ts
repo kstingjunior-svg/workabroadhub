@@ -71,11 +71,11 @@ export function cleanPlaceholders(text: string): { text: string; removed: number
   if (!text) return { text, removed: 0 };
   let removed = 0;
   const lines = text.split("\n").map((line) => {
-    if (!/\[[^\]\n]{1,80}\]/.test(line)) return line;
+    if (!/\[[^\]\n]{1,160}\]/.test(line)) return line;
     // "increased sales by [add number]%" → "increased sales" (drop the whole quantity phrase).
     line = line.replace(/\s*\b(?:by|of|to|over|around|about|approximately|nearly|up to)?\s*\[(?:(?:add|insert|enter)[^\]]*)?(?:number|figure|%|percent(?:age)?|amount|metric)(?: or (?:metric|percentage|number))?\]\s*(?:%|percent)?/gi, () => { removed++; return " "; });
     // Leave markdown links "[label](url)" alone.
-    const out = line.replace(/\[([^\]\n]{1,80})\](?!\()/g, (_m, inner) => {
+    const out = line.replace(/\[([^\]\n]{1,160})\](?!\()/g, (_m, inner) => {
       const r = replaceBracket(inner);
       if (r !== inner.trim()) removed++;
       return r;

@@ -22,7 +22,7 @@ export async function runPlaceholderBackfill(): Promise<{ checked: number; clean
   for (const t of TARGETS) {
     const { rows } = await pool.query<{ id: string; body: string }>(
       `SELECT id::text AS id, ${t.col} AS body FROM ${t.table}
-        WHERE ${t.where} AND ${t.col} ~ '\\[[^\\]\\n]{1,80}\\]' LIMIT 500`,
+        WHERE ${t.where} AND ${t.col} ~ '\\[[^\\]\\n]{1,160}\\]' LIMIT 500`,
     );
     for (const r of rows) {
       checked++;

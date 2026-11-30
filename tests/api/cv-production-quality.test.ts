@@ -83,6 +83,13 @@ describe("quality model + country conventions", () => {
   });
 });
 
+describe("no blank-template CVs", () => {
+  it("CV services refuse to generate without readable CV text", () => {
+    const so = read("server/service-order-routes.ts");
+    expect(so).toMatch(/config\.needsCv && String\(order\.cv_text \?\? ""\)\.trim\(\)\.length < 150/);
+  });
+});
+
 describe("revamp speed", () => {
   it("original CV scored during generation; retries run in parallel", () => {
     const so = read("server/service-order-routes.ts");
