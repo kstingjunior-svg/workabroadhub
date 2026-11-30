@@ -741,13 +741,14 @@ export default function Landing() {
         </section>
 
 
+        {/* CAREER SERVICES — 2026-11-30 (Tony): moved ABOVE the toolkit. 16,900+
+            free CV checks but few revamps — paid documents come first now. */}
+        <LandingCareerServices />
+
         {/* JOB-SEEKER TOOLKIT — 2026-11 redesign (components/landing-toolkit.tsx) */}
         <LandingToolkit />
 
         {/* 2026-11 (Tony): AutoApply Agent promo removed from the homepage for now — no one has used it yet. The tool itself is still at /autoapply. */}
-
-        {/* CAREER SERVICES — 2026-11 light redesign (components/landing-career-services.tsx) */}
-        <LandingCareerServices />
 
         {/* ── FINAL CTA — closing argument before the trust footer (Phase 3) ─
             Limited-slots urgency, dual payment buttons, social-proof line. */}

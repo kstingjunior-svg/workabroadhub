@@ -7,11 +7,13 @@
  *   lg ≥ 1024px      Free card large on the left, three paid cards in a row
  *
  * Prices and routes are the live ones: CV Health Check (free ATS checker),
- * CV Revamp KES 200 (cv_fix_lite), Write from Scratch KES 300 (own page),
- * SoP KES 999 (sop_writing). Anonymous checkout — no sign-up wall.
+ * CV Revamp KES 200 (cv_fix_lite), Write My CV + Cover Letter KES 300 each
+ * (Write from Scratch, price enforced server-side), SoP KES 999 (sop_writing).
+ * Anonymous checkout — no sign-up wall. 2026-11-30: Cover Letter card added,
+ * paid cards 2×2; section now sits above the toolkit on the landing page.
  */
 import { Link, useLocation } from "wouter";
-import { ArrowRight, Clock, FileCheck2, Gift, GraduationCap, PenLine, ShieldCheck, Star, Tag, Wand2, Zap } from "lucide-react";
+import { ArrowRight, Clock, FileCheck2, Gift, GraduationCap, Mail, PenLine, ShieldCheck, Star, Tag, Wand2, Zap } from "lucide-react";
 
 const PAID = [
   {
@@ -21,10 +23,16 @@ const PAID = [
     cta: "Get my CV revamped", to: "/services/order/cv_fix_lite",
   },
   {
-    key: "write_from_scratch", title: "Write from Scratch", price: 300, icon: PenLine, badge: null,
-    blurb: "No CV to upload? Just tell us who you are. Covers CV/Resume, Cover Letter, Recruitment CV & Reference Letter — KES 300 each.",
+    key: "write_cv", title: "Write My CV", price: 300, icon: PenLine, badge: null,
+    blurb: "No CV yet? Answer a few questions and get a complete, professional CV written from scratch. Word + PDF.",
     save: null,
-    cta: "Choose & write from scratch", to: "/tools/write-from-scratch",
+    cta: "Write my CV", to: "/tools/write-from-scratch?type=cv",
+  },
+  {
+    key: "cover_letter", title: "Cover Letter", price: 300, icon: Mail, badge: null,
+    blurb: "A cover letter tailored to the job and country you're applying to — sounds like you, not a template.",
+    save: null,
+    cta: "Write my cover letter", to: "/tools/write-from-scratch?type=cover_letter",
   },
   {
     key: "sop_writing", title: "SoP / Personal Statement", price: 999, icon: GraduationCap, badge: null,
@@ -75,7 +83,7 @@ export function LandingCareerServices() {
           </Link>
 
           {/* Paid cards */}
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 sm:grid-cols-2">
             {PAID.map((s) => {
               const Icon = s.icon;
               return (
