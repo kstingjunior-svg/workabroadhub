@@ -17,19 +17,40 @@
  * Never invents anything — it only removes gaps.
  */
 
-const INSTRUCTION = /^(add|insert|enter|include|your|tbd|tbc|n\/a|dates?|month|year|location|city|company( name| address)?|employer( name)?|institute( name)?|institution( name)?|school( name)?|candidate( name)?|phone( number)?|email( address)?|address|name|number|x+|\.\.\.|…)\b/i;
+// Starts like an instruction to the customer → placeholder.
+const INSTRUCTION = /^(add|insert|enter|include|your|my|tbd|tbc|n\/a|confirm|fill|x+|\.\.\.|…)\b/i;
+// Reads like a note about missing input → placeholder.
+const MISSING_NOTE = /\b(not (provided|given|specified)|were provided|if (any|available|applicable)|none specified|here)\b/i;
+// Generic template vocabulary. A bracket made ONLY of these words (plus small
+// numbers, e.g. "Skill 4") is a gap; anything with a real name, year, URL or
+// unusual word ("[DB Schenker Careers]", "[2014 – 2015]", "[Fluent]") is real
+// content and is kept (brackets removed).
+const GENERIC = new Set((
+  "a an the of or and to in with for if any applicable available specific relevant most recent previous current future other " +
+  "additional strongest measurable main key type kind name full company employer organization organisation institution institute " +
+  "provider university college school high educational education degree degrees certificate certification certifications certifying " +
+  "issuing body field study position title role job date dates start end year years month months graduation completion city country " +
+  "province state postal code address location phone telephone mobile number email e-mail linkedin url profile portfolio github personal " +
+  "website signature skill skills language languages nationality metric metrics percentage percent result results outcome outcomes " +
+  "benefit benefits impact achievement achievements task tasks process processes strategy initiative aspect stakeholders stakeholder " +
+  "team department industry responsibility responsibilities goal goals coursework details detail needed quality efficiency project " +
+  "accomplish achieve membership grade status none specified candidate hiring manager reference referee contact confirm " +
+  "kenyan licensed recruitment agency"
+).split(" "));
 const KEEP_WORDS: Record<string, string> = { "hiring manager": "Hiring Manager", "hiring team": "Hiring Team" };
+
+function isGenericPlaceholder(t: string): boolean {
+  const words = t.toLowerCase().replace(/[(),/:;.&+–—-]/g, " ").split(/\s+/).filter(Boolean);
+  if (!words.length || words.every((w) => /^\d+$/.test(w))) return false;
+  return words.every((w) => GENERIC.has(w) || /^\d{1,2}$/.test(w));
+}
 
 function replaceBracket(inner: string): string {
   const t = inner.trim();
   const lower = t.toLowerCase();
   if (KEEP_WORDS[lower]) return KEEP_WORDS[lower];
-  if (INSTRUCTION.test(t)) return "";
-  // Real content someone wrapped in brackets (URL, email, a name) → unwrap.
-  if (/[@.\/]|https?:/.test(t) || /^[A-Z][a-z]+(?: [A-Z][a-z]+)*$/.test(t)) return t;
-  // Anything else that reads like an instruction to the user → drop.
-  if (/\b(here|if (any|available|applicable)|details|optional|e\.g\.)\b/i.test(t)) return "";
-  return t;
+  if (INSTRUCTION.test(t) || MISSING_NOTE.test(t) || isGenericPlaceholder(t)) return "";
+  return t; // real content someone wrapped in brackets → unwrap
 }
 
 /** Tidy separators/punctuation left behind after removing a placeholder. */
@@ -52,7 +73,7 @@ export function cleanPlaceholders(text: string): { text: string; removed: number
   const lines = text.split("\n").map((line) => {
     if (!/\[[^\]\n]{1,80}\]/.test(line)) return line;
     // "increased sales by [add number]%" → "increased sales" (drop the whole quantity phrase).
-    line = line.replace(/\s*\b(?:by|of|to|over|around|about|approximately|nearly|up to)?\s*\[(?:add|insert|enter)[^\]]*(?:number|figure|%|percent|amount)[^\]]*\]\s*(?:%|percent)?/gi, () => { removed++; return ""; });
+    line = line.replace(/\s*\b(?:by|of|to|over|around|about|approximately|nearly|up to)?\s*\[(?:(?:add|insert|enter)[^\]]*)?(?:number|figure|%|percent(?:age)?|amount|metric)(?: or (?:metric|percentage|number))?\]\s*(?:%|percent)?/gi, () => { removed++; return " "; });
     // Leave markdown links "[label](url)" alone.
     const out = line.replace(/\[([^\]\n]{1,80})\](?!\()/g, (_m, inner) => {
       const r = replaceBracket(inner);

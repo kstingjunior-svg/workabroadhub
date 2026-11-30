@@ -1527,6 +1527,14 @@ export async function registerRoutes(
   const { registerCvFunnelRoutes } = await import("./routes/cv-funnel");
   registerCvFunnelRoutes(app, isAuthenticated, isAdmin);
   import("./lib/cv-funnel").then((m) => m.startCvFunnelJobs()).catch((e) => console.warn("[cv-funnel] jobs not started:", e?.message));
+  // 2026-11-30 (Tony: "2"): clean "[Add employer]"-style gaps from documents
+  // already delivered, originals backed up first. Idempotent; production only.
+  if (process.env.NODE_ENV === "production") {
+    setTimeout(() => {
+      import("./lib/placeholder-backfill").then((m) => m.runPlaceholderBackfill())
+        .catch((e) => console.warn("[placeholder-backfill] failed:", e?.message));
+    }, 90_000).unref?.();
+  }
   if (process.env.NODE_ENV === "production" && process.env.PORTAL_LINK_CHECK !== "off") {
     const { startPortalLinkCheckScheduler } = await import("./lib/portal-link-checker");
     startPortalLinkCheckScheduler();

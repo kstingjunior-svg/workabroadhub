@@ -33,6 +33,18 @@ describe("placeholder clean-up", () => {
     const good = "# Jane\nNairobi\n\n## Work Experience\n### ABC Hotel\n* Did things\n\n## Skills\nCooking";
     expect(cleanPlaceholders(good)).toEqual({ text: good, removed: 0 });
   });
+  it("real-world snippets from delivered documents: gaps removed, real content kept", () => {
+    const gaps = ["[Add employer]","[Month, Year]","[City, Country]","[University Name]","[Most Recent Company Name]","[Your Phone Number]","[Skill 4]","[percentage or metric]","[dates to confirm]","[Kenyan licensed recruitment agency]","[No certifications were provided in the input]","[LinkedIn URL (if applicable)]","[Graduation Year]","[strongest achievements or skills]"];
+    const real = ["[DB Schenker Careers]","[03/2018 – 09/2024]","[Fluent]","[Class B2]","[Said Mwinyi]","[Kenya School of Government]","[jobs.lu]","[NEMA]"];
+    for (const g of gaps) expect(cleanPlaceholders(`Worked at X ${g} today`).text, g).not.toContain(g.slice(1, -1));
+    for (const r of real) expect(cleanPlaceholders(`Worked at ${r} today`).text, r).toContain(r.slice(1, -1));
+  });
+  it("backfill backs up originals before cleaning delivered documents", () => {
+    const b = read("server/lib/placeholder-backfill.ts");
+    expect(b.indexOf("INSERT INTO document_placeholder_backup")).toBeLessThan(b.indexOf("UPDATE ${t.table} SET"));
+    expect(b).toContain('await client.query("BEGIN")');
+    expect(read("server/routes.ts")).toContain("runPlaceholderBackfill");
+  });
   it("unwraps real content in brackets", () => {
     expect(cleanPlaceholders("LinkedIn: [linkedin.com/in/jane]").text).toBe("LinkedIn: linkedin.com/in/jane");
   });
