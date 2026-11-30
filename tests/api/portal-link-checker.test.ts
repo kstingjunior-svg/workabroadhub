@@ -1,7 +1,7 @@
 // 2026-11-29: portal link checker classification + admin guard.
 import { describe, it, expect, vi } from "vitest";
 vi.mock("../../server/db", () => ({ pool: { query: vi.fn() } }));
-import { classify } from "../../server/lib/portal-link-checker";
+import { classify, isBotStallHost } from "../../server/lib/portal-link-checker";
 import fs from "fs";
 import path from "path";
 
@@ -31,6 +31,19 @@ describe("portal link checker", () => {
     for (const dead of ["jobs.laimoon.com", "mt.indeed.com", "manpower.com.kw", "oteljobs.com.tr", "tr.neuvoo.com",
       "countryCodes=TR", "tiptopjob.com", "www.lmra.bh", "manpower.gov.om", "musaned.hrsd.gov.sa", "ec.europa.eu/eures"]) {
       expect(cat, dead).not.toContain(dead);
+    }
+  });
+
+  it("2026-11-30: bot-stalling hosts tolerated; Kenya-blocked / non-job sites removed; moved URLs updated", () => {
+    expect(isBotStallHost("https://www.naukrigulf.com/jobs-in-qatar")).toBe(true);
+    expect(isBotStallHost("https://eures.praca.gov.pl")).toBe(true);
+    expect(isBotStallHost("https://www.bayt.com/en/qatar/")).toBe(false);
+    const cat = fs.readFileSync(path.resolve(__dirname, "../../server/lib/country-portals.ts"), "utf8");
+    for (const dead of ["irishjobs.ie", "www.jobs.ie", "paci.gov.kw", "mol.gov.qa", "kiwihealthjobs.com", "werk.nl/werkzoekenden"]) {
+      expect(cat, dead).not.toContain(dead);
+    }
+    for (const live of ["https://www.publicjobs.ie", "https://www.werk.nl/nl/werk-zoeken", "https://jobs.tewhatuora.govt.nz"]) {
+      expect(cat, live).toContain(live);
     }
   });
 });

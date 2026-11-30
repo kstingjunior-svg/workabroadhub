@@ -32,6 +32,14 @@ export function classify(status: number | null, err?: string | null): CheckStatu
   return "error";
 }
 
+const BOT_STALL_HOSTS = ["naukrigulf.com", "eures.praca.gov.pl"];
+export function isBotStallHost(url: string): boolean {
+  try {
+    const h = new URL(url).hostname.replace(/^www\./, "");
+    return BOT_STALL_HOSTS.some((b) => h === b || h.endsWith("." + b));
+  } catch { return false; }
+}
+
 export async function checkUrl(url: string): Promise<{ status: CheckStatus; http: number | null; error: string | null }> {
   const attempt = async (method: "HEAD" | "GET") => {
     const r = await fetch(url, {
@@ -50,6 +58,12 @@ export async function checkUrl(url: string): Promise<{ status: CheckStatus; http
     return { status: classify(http), http, error: null };
   } catch (e: any) {
     const msg = String(e?.cause?.code || e?.name || e?.message || "fetch failed").slice(0, 200);
+    // Some sites stall or drop automated requests but load fine for real
+    // visitors (confirmed in a browser from Kenya, 2026-11-30). Treat a
+    // timeout/socket drop from them as "blocked" (reachable), not broken.
+    if (isBotStallHost(url) && /timeout|socket|abort/i.test(msg)) {
+      return { status: "blocked", http: null, error: msg };
+    }
     return { status: "error", http: null, error: msg };
   }
 }
