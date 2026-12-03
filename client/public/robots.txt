@@ -22,7 +22,6 @@ Disallow: /agency-portal
 Allow: /tools/
 Allow: /tools/ats-cv-checker
 Allow: /tools/job-scam-checker
-Allow: /tools/visa-sponsorship-jobs
 Allow: /tools/cv-templates
 Allow: /country/
 Allow: /nea-agencies
