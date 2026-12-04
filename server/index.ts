@@ -594,6 +594,9 @@ app.use(
           // long-polling fallback iframe. Without this, the presence /
           // realtime features break silently in Chrome.
           "https://*.firebaseio.com",
+          // 2026-12: embedded Google Maps of our Business Profile on /contact.
+          "https://www.google.com",
+          "https://maps.google.com",
         ],
         workerSrc: ["'self'", "blob:"],
         objectSrc: ["'none'"],

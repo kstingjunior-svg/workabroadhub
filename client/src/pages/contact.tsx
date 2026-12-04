@@ -61,6 +61,11 @@ const hours = [
   { day: "Public Holidays",  time: "Closed" },
 ];
 
+// Google Business Profile links (2026-12).
+const GOOGLE_MAPS_URL = "https://maps.google.com/?cid=9044192683484182066";
+const GOOGLE_MAPS_EMBED_URL = "https://maps.google.com/maps?q=WorkAbroad%20Hub%2C%20Kahawa%20Wendani%2C%20Nairobi&z=15&output=embed";
+const GOOGLE_REVIEW_URL = "https://g.page/r/CTL2QtNTbYN9EBE/review";
+
 export default function ContactPage() {
   usePageSeo({
     title:       "Contact WorkAbroad Hub — Support, Media, Partnerships | Nairobi, Kenya",
@@ -158,18 +163,46 @@ export default function ContactPage() {
           <div
             className="rounded-3xl p-8 text-center transition-all duration-300 hover:-translate-y-1 cursor-pointer"
             style={{ background: "#fff", border: "1px solid #E2DDD5" }}
-            onClick={() => window.open("https://maps.google.com/?q=Nairobi,Kenya", "_blank")}
+            onClick={() => window.open(GOOGLE_MAPS_URL, "_blank", "noopener")}
             data-testid="card-contact-location"
             onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = "#8B7A66"; (e.currentTarget as HTMLElement).style.boxShadow = "0 8px 24px rgba(0,0,0,0.06)"; }}
             onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = "#E2DDD5"; (e.currentTarget as HTMLElement).style.boxShadow = "none"; }}
           >
             <div className="rounded-full flex items-center justify-center mx-auto mb-5 text-4xl" style={{ width: 72, height: 72, background: "#F9F8F6" }}>📍</div>
             <h3 className="text-2xl font-medium mb-2" style={{ fontFamily: "'Crimson Pro', Georgia, serif", color: "#1A2530" }}>Location</h3>
-            <p className="font-medium mb-1" style={{ color: "#1A2530" }}>Nairobi, Kenya</p>
+            <p className="font-medium mb-1" style={{ color: "#1A2530" }}>Kahawa Wendani, Nairobi</p>
             <p className="text-sm mb-5" style={{ color: "#7A8A9A" }}>Consultations are conducted online via WhatsApp</p>
             <span className="inline-block rounded-full px-6 py-2.5 font-medium text-sm" style={{ border: "1.5px solid #D1CEC8", color: "#3A4A5A", background: "transparent" }}>
               View on Map →
             </span>
+          </div>
+        </div>
+
+        {/* ── Map + Google reviews (2026-12, Google Business Profile) ── */}
+        <div className="rounded-3xl overflow-hidden mb-10" style={{ background: "#fff", border: "1px solid #E2DDD5" }} data-testid="section-contact-map">
+          <iframe
+            title="WorkAbroad Hub on Google Maps"
+            src={GOOGLE_MAPS_EMBED_URL}
+            className="w-full block"
+            style={{ height: 300, border: 0 }}
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+            data-testid="iframe-contact-map"
+          />
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-5">
+            <p className="text-sm text-center sm:text-left" style={{ color: "#5A6A7A" }}>
+              Used WorkAbroad Hub? Your honest review helps other job seekers find safe help.
+            </p>
+            <div className="flex gap-3 shrink-0">
+              <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" data-testid="link-contact-directions"
+                 className="rounded-full px-5 py-2 text-sm font-medium" style={{ border: "1.5px solid #D1CEC8", color: "#3A4A5A" }}>
+                Open in Google Maps
+              </a>
+              <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer" data-testid="link-contact-google-review"
+                 className="rounded-full px-5 py-2 text-sm font-medium text-white" style={{ background: "#1A2530" }}>
+                Review us on Google
+              </a>
+            </div>
           </div>
         </div>
 
