@@ -85,6 +85,7 @@ const navItems = [
   { href: "/admin/bookings", label: "Bookings", icon: Calendar },
   { href: "/admin/agency-ratings", label: "Agency Ratings", icon: Star },
   { href: "/admin/visitor-analytics", label: "Visitor Analytics", icon: Activity },
+  { href: "/admin/nanjila-voice", label: "Nanjila Voice", icon: Activity },
   { href: "/admin/cv-funnel", label: "CV Check → Revenue", icon: Activity },
   { href: "/admin/portal-health", label: "Portal Health", icon: Activity },
   { href: "/admin/countries", label: "Countries", icon: Globe },

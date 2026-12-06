@@ -23080,26 +23080,89 @@ Tone examples:
   // Both exempt from CSRF (external Twilio callbacks / no-session callers)
   // ═══════════════════════════════════════════════════════════════════════════
   // POST /api/whatsapp/voice — generate voice and stream MP3 back to caller
-  app.post("/api/whatsapp/voice", async (req: any, res) => {
+  // 2026-12-06: was unauthenticated + CSRF-exempt — anyone could turn any
+  // text into ElevenLabs speech on our account. Now admin-only (testing).
+  app.post("/api/whatsapp/voice", isAuthenticated, isAdmin, async (req: any, res) => {
     const text: string = (req.body?.text || "").trim();
     if (!text) return res.status(400).json({ message: "text is required" });
-
-    if (!process.env.ELEVENLABS_API_KEY) {
-      return res.status(503).json({ message: "Voice generation not configured — ELEVENLABS_API_KEY missing." });
-    }
-
     try {
-      const { generateVoiceFile } = await import("./lib/elevenlabs");
-      const filename = await generateVoiceFile(text);
-      const filepath = `/tmp/${filename}`;
-
-      const fs = await import("fs");
+      const { synthesizeToBuffer, voiceDisabledReason } = await import("./lib/nanjila-voice");
+      const off = voiceDisabledReason();
+      if (off) return res.status(503).json({ message: `Nanjila's voice is unavailable: ${off}` });
+      const audio = await synthesizeToBuffer(text, "admin_test");
       res.set("Content-Type", "audio/mpeg");
       res.set("Cache-Control", "no-store");
-      fs.createReadStream(filepath).pipe(res);
+      res.send(audio);
     } catch (err: any) {
-      console.error("[ElevenLabs] TTS error:", err.message);
-      res.status(500).json({ message: "Voice generation failed. Please try again." });
+      console.error("[nanjila-voice] admin TTS error:", err.message);
+      res.status(502).json({ message: "Voice generation failed." });
+    }
+  });
+
+  // ── Nanjila voice: serve audio (content-addressed, cached) ────────────────
+  // Only texts the SERVER registered (Nanjila's own replies/phrases) have a
+  // hash, so this can't be used to synthesise arbitrary text. Supports HTTP
+  // Range requests (required by iOS Safari for <audio>).
+  app.get("/api/nanjila/voice/:file", async (req: any, res) => {
+    const hash = String(req.params.file || "").replace(/\.mp3$/, "");
+    try {
+      const { getSpeechAudio } = await import("./lib/nanjila-voice");
+      const audio = await getSpeechAudio(hash);
+      if (!audio) return res.status(503).json({ message: "Voice unavailable" });
+      res.set("Content-Type", "audio/mpeg");
+      res.set("Accept-Ranges", "bytes");
+      // Content-addressed: the same URL always means the same audio.
+      res.set("Cache-Control", "public, max-age=31536000, immutable");
+      const range = String(req.headers.range || "");
+      const m = /^bytes=(\d*)-(\d*)$/.exec(range);
+      if (m) {
+        const size = audio.length;
+        let startB = m[1] === "" ? Math.max(0, size - Number(m[2] || 0)) : Number(m[1]);
+        let endB = m[1] !== "" && m[2] !== "" ? Number(m[2]) : size - 1;
+        if (startB >= size || startB > endB) { res.set("Content-Range", `bytes */${size}`); return res.status(416).end(); }
+        endB = Math.min(endB, size - 1);
+        res.status(206);
+        res.set("Content-Range", `bytes ${startB}-${endB}/${size}`);
+        res.set("Content-Length", String(endB - startB + 1));
+        return res.end(audio.subarray(startB, endB + 1));
+      }
+      res.set("Content-Length", String(audio.length));
+      return res.end(audio);
+    } catch (e: any) {
+      console.warn("[nanjila-voice] serve failed:", e?.message);
+      res.status(503).json({ message: "Voice unavailable" });
+    }
+  });
+
+  if (process.env.NODE_ENV === "production") {
+    import("./lib/nanjila-voice").then((m) => m.startVoiceMaintenance()).catch(() => {});
+  }
+
+  // ── Nanjila voice: admin monitor + cache pre-warm ─────────────────────────
+  app.get("/api/admin/nanjila-voice", isAuthenticated, isAdmin, async (_req: any, res) => {
+    try {
+      const { voiceAdminStatus } = await import("./lib/nanjila-voice");
+      res.set("Cache-Control", "no-store");
+      res.json(await voiceAdminStatus());
+    } catch (e: any) {
+      res.status(500).json({ message: e?.message ?? "failed" });
+    }
+  });
+  app.post("/api/admin/nanjila-voice/prewarm", isAuthenticated, isAdmin, async (_req: any, res) => {
+    try {
+      const { registerSpeech, getSpeechAudio, voiceDisabledReason } = await import("./lib/nanjila-voice");
+      const { NANJILA_PHRASES } = await import("./lib/nanjila-phrases");
+      const off = voiceDisabledReason();
+      if (off) return res.status(503).json({ message: `Voice unavailable: ${off}` });
+      const results: Array<{ key: string; ok: boolean; audioUrl: string | null }> = [];
+      for (const [key, text] of Object.entries(NANJILA_PHRASES)) {
+        const url = await registerSpeech(text, key, { pinned: true });
+        const ok = url ? Boolean(await getSpeechAudio(url.split("/").pop()!.replace(/\.mp3$/, ""))) : false;
+        results.push({ key, ok, audioUrl: url });
+      }
+      res.json({ results });
+    } catch (e: any) {
+      res.status(500).json({ message: e?.message ?? "failed" });
     }
   });
 
@@ -23722,26 +23785,9 @@ Tone examples:
           session.messages.push({ role: "user", content: "I uploaded my CV for analysis" });
           session.messages.push({ role: "assistant", content: reply });
 
-          let audioUrl: string | null = null;
-          if (process.env.ELEVENLABS_API_KEY) {
-            try {
-              const { generateVoiceFile } = await import("./lib/elevenlabs");
-              const ttsText = reply
-                .replace(/[*_~`]/g, "")             // strip markdown bold/italic/code
-                .replace(/^[•\-–]\s*/gm, "")         // strip bullet points
-                .replace(/\p{Extended_Pictographic}/gu, "") // strip ALL emojis (no more "smiling face")
-                .replace(/[\u{1F1E6}-\u{1F1FF}]/gu, "")     // strip flag regional indicators
-                .replace(/[‍️︎]/g, "")                       // strip ZWJ + variation selectors
-                .replace(/[•·●◦▪▫►▶]/g, "")                 // strip bullet glyphs TTS reads as "bullet"
-                .replace(/\n{2,}/g, ". ")           // double newlines → sentence pause
-                .replace(/\n/g, ", ")               // single newlines → comma pause
-                .replace(/\s{2,}/g, " ")            // collapse spaces
-                .trim()
-                .substring(0, 4000);               // ElevenLabs supports up to 5000 chars
-              const filename = await generateVoiceFile(ttsText);
-              if (filename) audioUrl = `/audio/${filename}`;
-            } catch {}
-          }
+          // 2026-12-06: Nanjila's ElevenLabs voice (central config + cache).
+          const { registerSpeech } = await import("./lib/nanjila-voice");
+          const audioUrl = await registerSpeech(reply, "cv_analysis");
           return res.json({ text: reply, sessionId, jobMatches: relevantMatches, audioUrl });
         } catch (analysisErr: any) {
           // 2026-09 (Tony's Nanjila-can't-read-CVs report): this catch was
@@ -23769,18 +23815,29 @@ Tone examples:
       }
 
       // ── Text Chat ───────────────────────────────────────────────────────────
-      if (!userMessage) {
-        // Voice greeting — generate audio for the initial hello
-        const greetingText = "Hello! I'm Nanjila from WorkAbroad Hub. I can help with overseas jobs, NEA agency verification, CV analysis, and more. How can I assist you today?";
-        let audioUrl: string | null = null;
-        if (process.env.ELEVENLABS_API_KEY) {
-          try {
-            const { generateVoiceFile } = await import("./lib/elevenlabs");
-            const filename = await generateVoiceFile(greetingText);
-            if (filename) audioUrl = `/audio/${filename}`;
-          } catch {}
+      // ── Fixed intros (quick-action chips) — cached audio, kept in context ──
+      const introKey = String(req.body.intro ?? "");
+      if (!userMessage && introKey) {
+        const { NANJILA_PHRASES, INTRO_KEYS } = await import("./lib/nanjila-phrases");
+        if ((INTRO_KEYS as readonly string[]).includes(introKey)) {
+          const text = NANJILA_PHRASES[`intro_${introKey}` as keyof typeof NANJILA_PHRASES];
+          // Keep the AI's context: she "said" this, so follow-ups make sense.
+          session.messages.push({ role: "assistant", content: text });
+          const { registerSpeech } = await import("./lib/nanjila-voice");
+          const audioUrl = await registerSpeech(text, `intro_${introKey}`, { pinned: true });
+          return res.json({ text, sessionId, audioUrl, isIntro: true });
         }
-        return res.json({ text: "Hello! 😊 I'm Nanjila from WorkAbroad Hub.\n\nI can help with overseas jobs, NEA agency verification, CV analysis, and more. How can I assist you today?", sessionId, audioUrl, isGreeting: true });
+      }
+
+      if (!userMessage) {
+        // Welcome — first-time vs returning visitor; audio is pinned in cache.
+        const { NANJILA_PHRASES } = await import("./lib/nanjila-phrases");
+        const returning = String(req.body.returning ?? "") === "1";
+        const key = returning ? "welcome_returning" : "welcome_first";
+        const text = NANJILA_PHRASES[key];
+        const { registerSpeech } = await import("./lib/nanjila-voice");
+        const audioUrl = await registerSpeech(text, key, { pinned: true });
+        return res.json({ text, sessionId, audioUrl, isGreeting: true });
       }
 
       session.messages.push({ role: "user", content: userMessage });
@@ -23955,26 +24012,9 @@ If your instinct says "3,500", STOP and re-read the SERVICES block above.`;
 
       session.messages.push({ role: "assistant", content: reply });
 
-      let audioUrl: string | null = null;
-      if (process.env.ELEVENLABS_API_KEY) {
-        try {
-          const { generateVoiceFile } = await import("./lib/elevenlabs");
-          const ttsText = reply
-            .replace(/[*_~`]/g, "")                                  // markdown
-            .replace(/^[•\-–]\s*/gm, "")                              // bullets
-            .replace(/\p{Extended_Pictographic}/gu, "")               // ALL emojis
-            .replace(/[\u{1F1E6}-\u{1F1FF}]/gu, "")                   // flag regional indicators
-            .replace(/[‍️︎]/g, "")                                     // ZWJ + variation selectors
-            .replace(/[•·●◦▪▫►▶]/g, "")                               // bullet glyphs TTS reads as "bullet"
-            .replace(/\n{2,}/g, ". ")
-            .replace(/\n/g, ", ")
-            .replace(/\s{2,}/g, " ")
-            .trim()
-            .substring(0, 4000);
-          const filename = await generateVoiceFile(ttsText);
-          if (filename) audioUrl = `/audio/${filename}`;
-        } catch {}
-      }
+      // 2026-12-06: Nanjila's ElevenLabs voice (central config + cache).
+      const { registerSpeech } = await import("./lib/nanjila-voice");
+      const audioUrl = await registerSpeech(reply, "reply");
 
       res.json({ text: reply, sessionId, audioUrl });
     } catch (err: any) {

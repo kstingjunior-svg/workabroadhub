@@ -11,7 +11,6 @@ const CSRF_EXEMPT = new Set([
   "/api/callback",
   "/api/logout",
   "/api/whatsapp/webhook",
-  "/api/whatsapp/voice",
   "/api/whatsapp/status",
   "/api/payments/mpesa/callback",
   "/api/payments/paypal/webhook",

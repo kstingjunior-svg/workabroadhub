@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import nanjilaAvatarUrl from "@assets/generated_images/nanjila_avatar.png";
 import { fetchCsrfToken } from "@/lib/queryClient";
 import { AiDisclaimer } from "@/components/ai-disclaimer";
+import { playVoice, stopVoice, setMuted, subscribeVoice } from "@/lib/nanjila-voice-player";
 
 const WHATSAPP_NUMBER = "254111467601"; // WorkAbroad Hub support WhatsApp
 // (was Twilio sandbox "14155238886" — real users tapping the link had no way through)
@@ -76,61 +77,9 @@ function formatText(text: string | null | undefined): string {
   return out;
 }
 
-// ── Browser Speech Synthesis fallback ────────────────────────────────────────
-// Used when ElevenLabs audio is unavailable (quota, network, or cold start).
-// Picks a warm female English voice and matches Nanjila's pacing.
-function speakWithBrowser(
-  text: string,
-  onStart: () => void,
-  onEnd: () => void,
-): void {
-  if (!("speechSynthesis" in window)) { onEnd(); return; }
-
-  // Strip markdown/HTML AND every Unicode emoji so the TTS doesn't read out
-  // "smiling face" or "envelope". Covers all standard emoji blocks:
-  // emoticons, symbols, dingbats, transport, flags, supplemental, etc.
-  const clean = text
-    .replace(/<[^>]*>/g, " ")
-    .replace(/\*\*?([^*]+)\*\*?/g, "$1")
-    .replace(/#{1,6}\s/g, "")
-    // Extended_Pictographic catches almost all emojis natively
-    .replace(/\p{Extended_Pictographic}/gu, "")
-    // Variation selectors + ZWJ that often trail emoji sequences
-    .replace(/[‍️︎]/g, "")
-    // Regional indicators (flag emoji) — pairs of letters
-    .replace(/[\u{1F1E6}-\u{1F1FF}]/gu, "")
-    // Bullet/list characters that some TTS reads as "bullet"
-    .replace(/[•·●◦▪▫►▶]/g, "")
-    .replace(/\s+/g, " ")
-    .trim()
-    .slice(0, 500); // browser TTS performance degrades beyond ~500 chars
-
-  window.speechSynthesis.cancel(); // stop any previous speech
-
-  const utt = new SpeechSynthesisUtterance(clean);
-  utt.lang = "en-US";
-  utt.pitch = 1.05;   // slightly higher — warmer female tone
-  utt.rate = 0.95;    // slightly slower — clear and calm
-  utt.volume = 1;
-
-  // Prefer a known-female English voice; fall back to browser default
-  const voices = window.speechSynthesis.getVoices();
-  const preferred = voices.find(v =>
-    v.lang.startsWith("en") && (
-      v.name.includes("Samantha") ||       // macOS
-      v.name.includes("Google US English") ||
-      v.name.includes("Microsoft Zira") || // Windows
-      v.name.includes("Karen") ||          // macOS AU
-      v.name.toLowerCase().includes("female")
-    )
-  );
-  if (preferred) utt.voice = preferred;
-
-  utt.onstart = onStart;
-  utt.onend = onEnd;
-  utt.onerror = onEnd;
-  window.speechSynthesis.speak(utt);
-}
+// 2026-12-06: no browser speechSynthesis fallback — Nanjila speaks only with
+// her ElevenLabs voice (see lib/nanjila-voice-player). If audio can't play,
+// the text caption stays and nothing else speaks.
 
 // ── Message Bubble ───────────────────────────────────────────────────────────
 function MessageBubble({
@@ -143,43 +92,14 @@ function MessageBubble({
   onPlayStateChange?: (playing: boolean) => void;
 }) {
   const isNanjila = msg.role === "nanjila";
-  const [playing, setPlaying] = useState(false);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
+  const [playingUrl, setPlayingUrl] = useState<string | null>(null);
+  useEffect(() => subscribeVoice((st) => setPlayingUrl(st.playingUrl)), []);
+  const playing = Boolean(msg.audioUrl) && playingUrl === msg.audioUrl;
 
   function toggleAudio() {
-    if (playing) {
-      // Stop whatever is currently playing
-      if (audioRef.current) {
-        audioRef.current.pause();
-        audioRef.current.currentTime = 0;
-      }
-      window.speechSynthesis?.cancel();
-      setPlaying(false);
-      onPlayStateChange?.(false);
-      return;
-    }
-
-    if (msg.audioUrl) {
-      // ElevenLabs audio available — prefer it
-      if (!audioRef.current) {
-        audioRef.current = new Audio(msg.audioUrl);
-        audioRef.current.onended = () => { setPlaying(false); onPlayStateChange?.(false); };
-      }
-      audioRef.current.play().then(() => {
-        setPlaying(true);
-        onPlayStateChange?.(true);
-      }).catch(() => {
-        // Autoplay blocked — fall through to browser TTS
-        speakWithBrowser(msg.text, () => { setPlaying(true); onPlayStateChange?.(true); }, () => { setPlaying(false); onPlayStateChange?.(false); });
-      });
-    } else {
-      // No ElevenLabs audio — use browser speech synthesis
-      speakWithBrowser(
-        msg.text,
-        () => { setPlaying(true); onPlayStateChange?.(true); },
-        () => { setPlaying(false); onPlayStateChange?.(false); },
-      );
-    }
+    if (playing) { stopVoice(); onPlayStateChange?.(false); return; }
+    // User tapped → plays even when auto-voice is muted.
+    playVoice(msg.audioUrl, true).then((r) => onPlayStateChange?.(r === "playing"));
   }
 
   return (
@@ -256,8 +176,8 @@ function MessageBubble({
             })}
           </div>
         )}
-        {/* Audio controls — shown for all Nanjila messages */}
-        {isNanjila && (
+        {/* Replay — only when this message has Nanjila's voice audio */}
+        {isNanjila && msg.audioUrl && (
           <button
             onClick={toggleAudio}
             className="flex items-center gap-1.5 text-xs text-teal-600 hover:text-teal-800 transition-colors px-1 mt-0.5"
@@ -272,7 +192,7 @@ function MessageBubble({
                 <path d="M8 5v14l11-7z" />
               </svg>
             )}
-            {playing ? "Pause" : "🎧 Listen again"}
+            {playing ? "Stop" : "🎧 Replay"}
           </button>
         )}
       </div>
@@ -344,7 +264,15 @@ export default function NanjilaChatWidget() {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   const hasGreeted = useRef(false);
-  const greetingAudioRef = useRef<HTMLAudioElement | null>(null);
+  // 2026-12-06: one shared voice player (no overlap, mute, interrupt).
+  const [voiceMuted, setVoiceMuted] = useState(false);
+  const [voiceBlocked, setVoiceBlocked] = useState(false);
+  useEffect(() => subscribeVoice((st) => { setIsSpeaking(Boolean(st.playingUrl)); setVoiceMuted(st.muted); }), []);
+  async function speak(url: string | null | undefined) {
+    if (!url) return;
+    const r = await playVoice(url);
+    setVoiceBlocked(r === "blocked");
+  }
 
   useEffect(() => { setOpen(false); }, [location]);
 
@@ -403,7 +331,11 @@ export default function NanjilaChatWidget() {
         const csrfToken = await fetchCsrfToken();
         const fd = new FormData();
         fd.append("sessionId", newSessionId);
-        // no message → backend returns greeting + audio
+        // Returning visitor → shorter "welcome back" (both are cached audio).
+        let returning = false;
+        try { returning = localStorage.getItem("nanjila_greeted") === "1"; localStorage.setItem("nanjila_greeted", "1"); } catch {}
+        if (returning) fd.append("returning", "1");
+        // no message → backend returns the welcome + its audio URL
         const res = await fetch("/api/nanjila/chat", {
           method: "POST",
           headers: csrfToken ? { "X-CSRF-Token": csrfToken } : {},
@@ -422,25 +354,8 @@ export default function NanjilaChatWidget() {
 
         setGreetingLoading(false);
         setMessages([greetingMsg]);
-
-        // Auto-play voice immediately — ElevenLabs first, browser speech fallback
-        if (data.audioUrl) {
-          try {
-            const audio = new Audio(data.audioUrl);
-            greetingAudioRef.current = audio;
-            audio.onplay = () => setIsSpeaking(true);
-            audio.onended = () => setIsSpeaking(false);
-            audio.onpause = () => setIsSpeaking(false);
-            audio.onerror = () => setIsSpeaking(false);
-            await audio.play();
-          } catch {
-            // Autoplay blocked — try browser TTS
-            speakWithBrowser(greetingMsg.text, () => setIsSpeaking(true), () => setIsSpeaking(false));
-          }
-        } else {
-          // No ElevenLabs audio — use browser speech synthesis
-          speakWithBrowser(greetingMsg.text, () => setIsSpeaking(true), () => setIsSpeaking(false));
-        }
+        // Her voice only — if unavailable or blocked, the caption stays.
+        void speak(greetingMsg.audioUrl);
       } catch {
         setGreetingLoading(false);
         setMessages([{
@@ -452,38 +367,49 @@ export default function NanjilaChatWidget() {
       }
     })();
 
-    return () => {
-      // Stop greeting audio if widget is closed
-      if (greetingAudioRef.current) {
-        greetingAudioRef.current.pause();
-        greetingAudioRef.current = null;
-      }
-    };
+    return () => { stopVoice(); };
   }, [open]);
 
-  // Stop all audio when chat is closed
+  // Stop her voice when the chat is closed / dismissed
   useEffect(() => {
-    if (!open) {
-      if (greetingAudioRef.current) {
-        greetingAudioRef.current.pause();
-        greetingAudioRef.current = null;
-      }
-      window.speechSynthesis?.cancel();
-      setIsSpeaking(false);
-    }
+    if (!open) stopVoice();
   }, [open]);
+
+  // ── Intro chips (fixed phrases, cached audio) ──────────────────────────────
+  const sendIntro = useCallback(async (intro: "jobs" | "cv" | "visa" | "offer", label: string) => {
+    if (loading) return;
+    stopVoice();
+    setMessages((prev) => [...prev, { id: `u_${Date.now()}`, role: "user", text: label, timestamp: new Date() }]);
+    setLoading(true);
+    try {
+      const csrfToken = await fetchCsrfToken();
+      const fd = new FormData();
+      fd.append("sessionId", sessionId);
+      fd.append("intro", intro);
+      const res = await fetch("/api/nanjila/chat", {
+        method: "POST",
+        headers: csrfToken ? { "X-CSRF-Token": csrfToken } : {},
+        body: fd,
+        credentials: "include",
+      });
+      const data = await res.json();
+      const msg: ChatMessage = { id: `n_${Date.now()}`, role: "nanjila", text: data.text || "", audioUrl: data.audioUrl || null, timestamp: new Date() };
+      setMessages((prev) => [...prev, msg]);
+      void speak(msg.audioUrl);
+    } catch {
+      setMessages((prev) => [...prev, { id: `e_${Date.now()}`, role: "nanjila", text: "Oops — something went wrong. Please try again. 🙏", timestamp: new Date() }]);
+    } finally {
+      setLoading(false);
+    }
+  }, [sessionId, loading]);
 
   // ── Send message ────────────────────────────────────────────────────────────
   const sendMessage = useCallback(async (text: string, file?: File) => {
     if (!text.trim() && !file) return;
     if (loading) return;
 
-    // Stop any ongoing greeting audio
-    if (greetingAudioRef.current) {
-      greetingAudioRef.current.pause();
-      greetingAudioRef.current = null;
-      setIsSpeaking(false);
-    }
+    // Interrupt Nanjila — the user is talking now.
+    stopVoice();
 
     if (text.trim()) {
       setMessages(prev => [...prev, {
@@ -529,33 +455,8 @@ export default function NanjilaChatWidget() {
         timestamp: new Date(),
       }]);
 
-      // Auto-play Nanjila's voice reply — ElevenLabs first, browser speech fallback
-      // (cast: TS narrows greetingAudioRef.current to `null` here because the
-      // earlier guard above also sets it to null and nothing in between
-      // reassigns it *syntactically* — but the `await`s above let other
-      // effects/handlers set it to a real HTMLAudioElement in the meantime)
-      const activeGreetingAudio = greetingAudioRef.current as HTMLAudioElement | null;
-      if (activeGreetingAudio) {
-        activeGreetingAudio.pause();
-        greetingAudioRef.current = null;
-      }
-      if (data.audioUrl) {
-        try {
-          const audio = new Audio(data.audioUrl);
-          greetingAudioRef.current = audio;
-          audio.onplay = () => setIsSpeaking(true);
-          audio.onended = () => { setIsSpeaking(false); greetingAudioRef.current = null; };
-          audio.onpause = () => setIsSpeaking(false);
-          audio.onerror = () => { setIsSpeaking(false); greetingAudioRef.current = null; };
-          await audio.play();
-        } catch {
-          // Autoplay blocked — try browser TTS
-          speakWithBrowser(data.text, () => setIsSpeaking(true), () => setIsSpeaking(false));
-        }
-      } else {
-        // No ElevenLabs audio — use browser speech synthesis
-        speakWithBrowser(data.text, () => setIsSpeaking(true), () => setIsSpeaking(false));
-      }
+      // Speak the reply in her voice (no device-voice fallback).
+      void speak(data.audioUrl || null);
     } catch {
       setMessages(prev => [...prev, {
         id: `e_${Date.now()}`,
@@ -665,24 +566,12 @@ export default function NanjilaChatWidget() {
     //       cleanly and silently fails ("Listening..." shows but zero
     //       words are captured — exactly what Tony reported).
     try {
-      // Stop the greeting if it's playing
-      if (greetingAudioRef.current) {
-        greetingAudioRef.current.pause();
-        greetingAudioRef.current.currentTime = 0;
-        greetingAudioRef.current = null;
-      }
-      // Stop ANY <audio> element currently playing in the widget
-      // (e.g. a replayed Nanjila message)
-      document.querySelectorAll("audio").forEach((el) => {
-        try { el.pause(); el.currentTime = 0; } catch {}
-      });
-      // Stop the browser Speech Synthesis TTS fallback
-      if ("speechSynthesis" in window) {
-        try { window.speechSynthesis.cancel(); } catch {}
-      }
+      stopVoice();
+      // Also stop any other <audio> element in the widget, just in case.
+      document.querySelectorAll("audio").forEach((el) => { try { el.pause(); el.currentTime = 0; } catch {} });
       setIsSpeaking(false);
     } catch (err: any) {
-      console.warn("[Nanjila][mic] couldn't silence TTS cleanly:", err?.message);
+      console.warn("[Nanjila][mic] couldn't silence audio cleanly:", err?.message);
     }
 
     // Tiny breather so the audio pipeline is fully released before we
@@ -910,6 +799,22 @@ export default function NanjilaChatWidget() {
               <SpeakingWaves active={isSpeaking} />
             </div>
 
+            {/* Mute / unmute Nanjila's voice (remembered on this browser) */}
+            <button
+              onClick={() => setMuted(!voiceMuted)}
+              className="text-white/70 hover:text-white transition-colors flex-shrink-0 mr-2"
+              data-testid="nanjila-mute-btn"
+              aria-label={voiceMuted ? "Unmute Nanjila" : "Mute Nanjila"}
+              aria-pressed={voiceMuted}
+              title={voiceMuted ? "Unmute Nanjila" : "Mute Nanjila"}
+            >
+              {voiceMuted ? (
+                <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zM19 12c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>
+              ) : (
+                <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+              )}
+            </button>
+
             {/* Close */}
             <button
               onClick={() => setOpen(false)}
@@ -965,6 +870,41 @@ export default function NanjilaChatWidget() {
                 onPlayStateChange={setIsSpeaking}
               />
             ))}
+            {/* Browser refused to auto-play her voice → offer a tap (captions stay). */}
+            {voiceBlocked && !voiceMuted && (() => {
+              const last = [...messages].reverse().find((m) => m.role === "nanjila" && m.audioUrl);
+              return last ? (
+                <button
+                  onClick={() => { setVoiceBlocked(false); playVoice(last.audioUrl, true); }}
+                  className="mb-3 ml-9 text-xs px-3 py-1.5 rounded-full border border-teal-200 bg-teal-50 text-teal-700 hover:bg-teal-100"
+                  data-testid="nanjila-tap-to-hear"
+                >
+                  🔊 Tap to hear Nanjila
+                </button>
+              ) : null;
+            })()}
+
+            {/* Quick intros — fixed phrases with cached audio */}
+            {!loading && !greetingLoading && messages.length === 1 && messages[0].id === "greeting" && (
+              <div className="flex flex-wrap gap-1.5 mb-3 ml-9" data-testid="nanjila-intro-chips">
+                {([
+                  ["jobs", "🌍 Find jobs abroad"],
+                  ["cv", "📄 CV services"],
+                  ["visa", "🛂 Check a visa"],
+                  ["offer", "✉️ Check a job offer"],
+                ] as const).map(([key, label]) => (
+                  <button
+                    key={key}
+                    onClick={() => sendIntro(key, label)}
+                    className="text-xs px-3 py-1.5 rounded-full border border-teal-200 bg-white text-teal-700 hover:bg-teal-50"
+                    data-testid={`nanjila-intro-${key}`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+
             {loading && <TypingIndicator />}
             <div ref={messagesEndRef} />
           </div>
