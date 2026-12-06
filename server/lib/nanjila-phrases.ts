@@ -8,9 +8,9 @@
  */
 export const NANJILA_PHRASES = {
   welcome_first:
-    "Hello! I'm Nanjila from WorkAbroad Hub. 😊\n\nI can help you find overseas jobs, check whether a recruitment agency is licensed, improve your CV, and screen visas and job offers before you pay anyone. How can I help you today?",
+    "Hello, and welcome to WorkAbroad Hub! I'm Nanjila, your career assistant. 😊\n\nI can help you find overseas jobs, check whether a recruitment agency is licensed, improve your CV, and screen visas and job offers before you pay anyone.\n\nYou can talk to me with your voice — just tap Talk to Nanjila — or type your question below. I'm here for you!",
   welcome_returning:
-    "Welcome back! It's Nanjila. 😊\n\nWhat shall we work on today? Jobs abroad, your CV, or checking an agency, a visa or a job offer?",
+    "Welcome back! It's Nanjila. 😊\n\nWhat shall we work on today? Jobs abroad, your CV, or checking an agency, a visa or a job offer? Talk to me or type — I'm listening.",
   intro_jobs:
     "Let's find you a job abroad. 🌍\n\nTell me which country you're aiming for and what work you do, and I'll point you to verified job portals for it. You always apply directly to the employer, and never pay a recruitment fee before checking the agency's licence.",
   intro_cv:

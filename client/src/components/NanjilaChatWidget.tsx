@@ -272,11 +272,59 @@ export default function NanjilaChatWidget() {
   const [voiceMuted, setVoiceMuted] = useState(false);
   const [voiceBlocked, setVoiceBlocked] = useState(false);
   useEffect(() => subscribeVoice((st) => { setIsSpeaking(Boolean(st.playingUrl)); setVoiceMuted(st.muted); }), []);
+  const openRef = useRef(false);
+  useEffect(() => { openRef.current = open; }, [open]);
   async function speak(url: string | null | undefined) {
-    if (!url) return;
+    if (!url || !openRef.current) return;
     const r = await playVoice(url);
     setVoiceBlocked(r === "blocked");
+    if (r === "blocked") armWake(url);
   }
+
+  // ── 2026-12-06 (Tony): Nanjila wakes up by herself ─────────────────────────
+  // On a visitor's first page of the visit she opens and greets them without
+  // being clicked. Browsers refuse sound until the visitor has touched the
+  // page once, so when autoplay is refused her greeting plays on the
+  // visitor's FIRST tap / key press anywhere — that first tap wakes her and
+  // does not close her. After that, tapping outside the chat closes her.
+  const wakeUrlRef = useRef<string | null>(null);
+  const wokeAtRef = useRef(0);
+  function armWake(url: string) {
+    wakeUrlRef.current = url;
+  }
+  useEffect(() => {
+    function onFirstGesture() {
+      const url = wakeUrlRef.current;
+      if (!url) return;
+      wakeUrlRef.current = null;
+      wokeAtRef.current = Date.now();
+      // play() must start inside the gesture → call synchronously.
+      void playVoice(url).then((r) => setVoiceBlocked(r === "blocked"));
+    }
+    document.addEventListener("pointerdown", onFirstGesture, true);
+    document.addEventListener("keydown", onFirstGesture, true);
+    return () => {
+      document.removeEventListener("pointerdown", onFirstGesture, true);
+      document.removeEventListener("keydown", onFirstGesture, true);
+    };
+  }, []);
+
+  // Auto-open once per visit (browser tab session), not on admin pages and
+  // not if the visitor already closed her during this visit.
+  useEffect(() => {
+    let already = false;
+    try { already = sessionStorage.getItem("nanjila_autoopened") === "1"; } catch {}
+    if (already) return;
+    if (/^\/(admin|login|signup|auth|checkout|pay)/.test(window.location.pathname)) return;
+    const t = setTimeout(() => {
+      try { sessionStorage.setItem("nanjila_autoopened", "1"); } catch {}
+      setOpen(true);
+    }, 1500);
+    return () => clearTimeout(t);
+  }, []);
+
+  // Closing her stops any pending wake-up greeting too.
+  useEffect(() => { if (!open) wakeUrlRef.current = null; }, [open]);
 
   useEffect(() => { setOpen(false); }, [location]);
 
@@ -313,6 +361,8 @@ export default function NanjilaChatWidget() {
 
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
+      // The tap that woke her up (unlocked her voice) doesn't close her.
+      if (Date.now() - wokeAtRef.current < 1500) return;
       if (open && containerRef.current && !containerRef.current.contains(e.target as Node)) {
         setOpen(false);
       }
@@ -880,15 +930,17 @@ export default function NanjilaChatWidget() {
   return (
     <div
       ref={containerRef}
-      className="fixed bottom-8 right-8 z-[999] flex flex-col items-end"
+      className="fixed bottom-4 right-3 sm:bottom-8 sm:right-8 z-[999] flex flex-col items-end"
       data-testid="nanjila-chat-widget"
     >
       {open && (
         <div
-          className="mb-4 flex flex-col rounded-[20px] overflow-hidden bg-[#F0F2F5]"
+          className="mb-3 sm:mb-4 flex flex-col rounded-[20px] overflow-hidden bg-[#F0F2F5]"
           style={{
-            width: 360,
-            height: 520,
+            // Fits small phones: never wider than the screen or taller than
+            // the space above the bubble.
+            width: "min(360px, calc(100vw - 24px))",
+            height: "min(520px, calc(100dvh - 120px))",
             boxShadow: "0 12px 48px rgba(0,0,0,0.20)",
             animation: "nanjilaSlideUp 0.25s ease-out",
           }}
