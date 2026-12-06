@@ -2084,16 +2084,20 @@ Crawl-delay: 1`);
   // ── GET /api/public/stats — real platform metrics (no auth required) ───────
   // Used by banners and the landing page. Cached 5 min to keep it light.
   // Returns ONLY real database counts — no hardcoded or simulated numbers.
-  // 2026-12-06: HTTP fallback for the live "people browsing now" count when a
-  // browser can't hold the /ws/presence-count WebSocket. Pinging also counts
-  // the visitor (deduped by the same per-browser visitorId as the WS channel).
+  // 2026-12-06: live "people browsing now" — HTTP fallback for browsers that
+  // can't hold the /ws/presence-count WebSocket. A ping is a heartbeat for
+  // this browser's visitorId (same id as the WS channel → never double-
+  // counted) and returns the ONE global count from shared storage.
   app.get("/api/public/presence", async (req, res) => {
     try {
-      const { touchHttpVisitor, getVisitorCount } = await import("./lib/presence");
+      const { touchVisitor, getLiveVisitorCount, isValidVisitorId } = await import("./lib/live-visitors");
       const vid = String(req.query.vid ?? "");
-      if (/^[A-Za-z0-9_-]{8,100}$/.test(vid)) touchHttpVisitor(vid);
+      if (isValidVisitorId(vid)) {
+        const ip = String((req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || req.ip || "unknown");
+        await touchVisitor(vid, ip);
+      }
       res.set("Cache-Control", "no-store");
-      res.json({ total: getVisitorCount() });
+      res.json({ total: await getLiveVisitorCount() });
     } catch {
       res.status(503).json({ total: null });
     }
@@ -2201,7 +2205,10 @@ Crawl-delay: 1`);
         // Defined metrics (preferred names for new UI)
         ...ps,
         definitions: METRIC_DEFINITIONS,
-        // ↓ ONE number for "online now" — same as admin Live Sessions.
+        // 2026-12-06: the ONE public "people browsing now" number (shared
+        // Redis/Postgres presence, all visitors). Every public surface uses this.
+        liveVisitors: await (await import("./lib/live-visitors")).getLiveVisitorCount(),
+        // ↓ Signed-in users online (admin metric) — NOT the public counter.
         activeNow: onlineNow,
         activeAuthenticated: onlineNow,
         // Diagnostic-only: the in-memory tracker (includes anonymous sessions)

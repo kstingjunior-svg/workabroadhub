@@ -442,9 +442,9 @@ export default function Landing() {
                     </div>
                     <span style={{ color: '#2A3A4A' }}>
                       <strong style={{ color: '#1A2530' }} data-testid="visitor-count">
-                        {liveVisitorCount ?? publicStats?.activeNow ?? fbVisitors ?? '…'}
+                        {liveVisitorCount ?? (publicStats as any)?.liveVisitors ?? '…'}
                       </strong>{' '}
-                      {(liveVisitorCount ?? publicStats?.activeNow ?? fbVisitors ?? 0) === 1 ? 'person' : 'people'} browsing now
+                      {(liveVisitorCount ?? (publicStats as any)?.liveVisitors ?? 0) === 1 ? 'person' : 'people'} browsing now
                     </span>
                   </div>
 

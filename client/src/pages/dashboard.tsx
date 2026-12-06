@@ -1,3 +1,4 @@
+import { useLiveVisitorCount } from "@/hooks/use-live-visitor-count";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -345,7 +346,6 @@ function CreditsWidget({ userId }: { userId: string | number | undefined }) {
 
 /* ── Real-Time Stats Bar ── */
 function RealTimeStatsBar() {
-  const visitors = useActiveVisitors();
   const feed = useLatestSignupFeed();
 
   // Use the real DB member count — same source the landing page uses.
@@ -358,9 +358,11 @@ function RealTimeStatsBar() {
   });
   const totalMembers = publicStats?.totalUsers ?? 0;
 
-  // Prefer the server-side session count (unified with admin dashboard).
-  // Fall back to Firebase visitor list (which is browser-side only) then to 1.
-  const onlineCount = Math.max(publicStats?.activeNow ?? visitors.length, 1);
+  // 2026-12-06: the ONE global "people browsing now" number — the same
+  // shared count the landing pages show (was signed-in users only, or the
+  // Firebase visitor list, so the dashboard showed a different number).
+  const liveCount = useLiveVisitorCount();
+  const onlineCount = Math.max(liveCount ?? (publicStats as any)?.liveVisitors ?? 1, 1);
 
   return (
     <div

@@ -33,7 +33,8 @@ export function LiveActivityStrip() {
 
   // Prefer the live WebSocket count; fall back to REST snapshot only until
   // the first message arrives (typically <200ms).
-  const online = liveOnline ?? data?.activeNow ?? 0;
+  // 2026-12-06: same single global source as every other page.
+  const online = liveOnline ?? (data as any)?.liveVisitors ?? 0;
   const total = data?.totalUsers ?? 0;
 
   // Show even before first load — gives the bar a stable height so the page

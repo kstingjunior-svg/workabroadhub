@@ -18,11 +18,14 @@ import {
   getPaidOnlineSnapshot,
   getOnlineCount,
   getPaidOnlineCount,
-  attachVisitor,
-  detachVisitor,
-  subscribeVisitorCount,
-  getVisitorCount,
 } from "./lib/presence";
+import {
+  touchVisitor,
+  getLiveVisitorCount,
+  isValidVisitorId,
+  startLiveVisitorSweeper,
+  HEARTBEAT_MS,
+} from "./lib/live-visitors";
 import { reportRejection } from "./lib/sentry";
 
 // ── Stats provider ────────────────────────────────────────────────────────────
@@ -240,8 +243,16 @@ export function initWebSocketServer(httpServer: Server, sessionParser?: RequestH
   //
   // Per-IP cap of 5 concurrent connections prevents trivial abuse (someone
   // trying to inflate the count by spamming connections from one machine).
+  // 2026-12-06: the count now comes from SHARED storage (Redis, Postgres
+  // fallback) — see server/lib/live-visitors.ts. This socket only (a) records
+  // heartbeats for its visitor and (b) pushes the global count to the
+  // browser. Every server instance reads the same store, so every page and
+  // every instance shows the same number, and restarts don't reset it.
+  //
+  // Per-IP socket cap per instance (abuse guard). Generous: Kenyan carriers
+  // put many real users behind one shared IP.
   const ipConnectionCount = new Map<string, number>();
-  const VISITOR_MAX_PER_IP = 5;
+  const VISITOR_MAX_SOCKETS_PER_IP = 60;
   visitorWss = new WebSocketServer({ noServer: true });
   visitorWss.on("connection", (ws: WebSocket, req: IncomingMessage) => {
     const ip = String(
@@ -249,61 +260,85 @@ export function initWebSocketServer(httpServer: Server, sessionParser?: RequestH
       req.socket.remoteAddress || "unknown"
     );
     const ipCount = (ipConnectionCount.get(ip) ?? 0) + 1;
-    if (ipCount > VISITOR_MAX_PER_IP) {
+    if (ipCount > VISITOR_MAX_SOCKETS_PER_IP) {
       ws.close(1008, "too_many_connections");
       return;
     }
     ipConnectionCount.set(ip, ipCount);
 
-    let attachedVisitorId: string | null = null;
+    let visitorId: string | null = null;
+    let lastTouch = 0;
+    const touch = () => {
+      if (!visitorId) return;
+      const now = Date.now();
+      if (now - lastTouch < 5_000) return; // ignore heartbeat spam
+      lastTouch = now;
+      touchVisitor(visitorId, ip)
+        .then(() => scheduleVisitorBroadcast())
+        .catch(() => { /* logged inside */ });
+    };
 
     ws.on("message", (raw) => {
       try {
         const msg = JSON.parse(raw.toString());
-        if (msg.type === "identify" && typeof msg.visitorId === "string" && msg.visitorId.length > 0 && msg.visitorId.length < 100) {
-          if (attachedVisitorId) return;  // already attached this connection
-          // `msg` is untyped JSON; the `typeof` check above already
-          // guarantees visitorId is a non-empty string at runtime.
-          attachedVisitorId = msg.visitorId as string;
-          attachVisitor(attachedVisitorId);
+        if (msg?.type === "identify" && !visitorId && isValidVisitorId(msg.visitorId)) {
+          visitorId = msg.visitorId;
+          touch();
+        } else if (msg?.type === "hb") {
+          touch();
         }
       } catch { /* ignore malformed */ }
     });
 
-    // Send the current count immediately so the page renders without waiting
-    ws.send(JSON.stringify({ type: "presence_count", total: getVisitorCount(), timestamp: Date.now() }));
+    // Server-side keepalive so this visitor stays counted even if the client
+    // tab is throttled and skips a heartbeat, as long as the socket is open.
+    const keepalive = setInterval(() => {
+      if (ws.readyState === WebSocket.OPEN) { lastTouch = 0; touch(); }
+    }, HEARTBEAT_MS);
+
+    // Send the current global count immediately.
+    getLiveVisitorCount()
+      .then((total) => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "presence_count", total, timestamp: Date.now() })); })
+      .catch(() => {});
 
     ws.on("close", () => {
-      if (attachedVisitorId) detachVisitor(attachedVisitorId);
+      clearInterval(keepalive);
+      // No explicit removal: other tabs of the same browser may be open on
+      // another instance. The entry expires PRESENCE_TTL_MS after the last
+      // heartbeat (≤ 45 s).
       const cur = ipConnectionCount.get(ip) ?? 0;
       if (cur <= 1) ipConnectionCount.delete(ip);
       else ipConnectionCount.set(ip, cur - 1);
     });
     ws.on("error", () => { /* close handler will clean up */ });
   });
-  console.log("[WS] Public presence-count server started on /ws/presence-count");
+  console.log("[WS] Public presence-count server started on /ws/presence-count (shared store)");
 
-  // Coalesced broadcast: when any visitor joins or leaves, push the new total
-  // to all subscribers within 200 ms so a rapid burst doesn't fan out 100×.
+  // Broadcast the GLOBAL count to this instance's sockets whenever it
+  // changes. Polled every 3 s (catches joins/expiries recorded by OTHER
+  // instances) plus a fast push 300 ms after a local heartbeat.
+  let lastBroadcastTotal = -1;
   let visitorBroadcastTimer: NodeJS.Timeout | null = null;
-  const broadcastVisitorCount = () => {
-    if (!visitorWss) return;
-    const payload = JSON.stringify({
-      type: "presence_count",
-      total: getVisitorCount(),
-      timestamp: Date.now(),
-    });
+  const broadcastVisitorCount = async (force = false) => {
+    if (!visitorWss || visitorWss.clients.size === 0) return;
+    const total = await getLiveVisitorCount();
+    if (!force && total === lastBroadcastTotal) return;
+    lastBroadcastTotal = total;
+    const payload = JSON.stringify({ type: "presence_count", total, timestamp: Date.now() });
     visitorWss.clients.forEach((c) => {
       if (c.readyState === WebSocket.OPEN) c.send(payload);
     });
   };
-  subscribeVisitorCount(() => {
+  function scheduleVisitorBroadcast() {
     if (visitorBroadcastTimer) return;
     visitorBroadcastTimer = setTimeout(() => {
       visitorBroadcastTimer = null;
-      broadcastVisitorCount();
-    }, 200);
-  });
+      broadcastVisitorCount().catch(() => {});
+    }, 300);
+  }
+  const pollTimer = setInterval(() => { broadcastVisitorCount().catch(() => {}); }, 3_000);
+  (pollTimer as any).unref?.();
+  startLiveVisitorSweeper();
 
   // ── Real-time presence broadcaster ──────────────────────────────────────
   //

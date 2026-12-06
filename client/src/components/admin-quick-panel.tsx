@@ -1,4 +1,5 @@
 import { useEffect, useState, useCallback } from "react";
+import { useLiveVisitorCount } from "@/hooks/use-live-visitor-count";
 import { ref, get, onValue } from "firebase/database";
 import { rtdb } from "@/lib/firebase";
 
@@ -10,6 +11,7 @@ interface PanelStats {
 }
 
 export function AdminQuickPanel() {
+  const liveVisitors = useLiveVisitorCount(); // same global count as the public pages
   const [open, setOpen] = useState(false);
   const [stats, setStats] = useState<PanelStats | null>(null);
 
@@ -42,6 +44,7 @@ export function AdminQuickPanel() {
       ).filter((v) => v.joined > cutoff);
 
       setStats({
+        // 2026-12-06: replaced below with the shared global live count.
         activeVisitors: visitors.length,
         totalSignups: Object.keys(data.signups || {}).length,
         lastUpdated: new Date().toLocaleTimeString(),
@@ -117,7 +120,7 @@ export function AdminQuickPanel() {
 
       {stats ? (
         <div style={{ fontSize: 13, lineHeight: "2", color: "#2A3A4A" }}>
-          <div>👥 <strong>Active Visitors:</strong> {stats.activeVisitors}</div>
+          <div>👥 <strong>Active Visitors:</strong> {liveVisitors ?? stats.activeVisitors}</div>
           <div>📝 <strong>Total Signups:</strong> {stats.totalSignups}</div>
           <div>🕐 <strong>Last Updated:</strong> {stats.lastUpdated}</div>
           <div>
