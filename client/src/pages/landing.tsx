@@ -32,6 +32,20 @@ import { useVerifiedSuccessStories } from "@/lib/firebase-success-stories";
 import SubmitForReviewModal from "@/components/submit-for-review-modal";
 import { useAuth } from "@/hooks/use-auth";
 
+
+// 2026-12-06: the illustrative "Sample Agency Verification" card had fixed
+// dates (expires 15 Jan 2026) — once that passed it showed an EXPIRED date
+// next to "Active & Licensed". Dates now roll with the calendar: issued ~6
+// months ago, expires 1 year after issue, so the sample is always consistent.
+const SAMPLE_LICENCE = (() => {
+  const now = new Date();
+  const issued = new Date(now.getFullYear(), now.getMonth() - 6, 15);
+  const expires = new Date(issued.getFullYear() + 1, issued.getMonth(), 15);
+  const fmt = (d: Date) => d.toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  const mm = String(issued.getMonth() + 1).padStart(2, "0");
+  return { issued: fmt(issued), expires: fmt(expires), number: `RA/${issued.getFullYear()}/${mm}/123` };
+})();
+
 export default function Landing() {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -940,15 +954,15 @@ export default function Landing() {
                     </div>
                     <div className="flex justify-between py-2 border-b">
                       <span className="text-muted-foreground">License No.</span>
-                      <code className="px-2 py-1 bg-muted rounded text-xs">RA/2024/01/123</code>
+                      <code className="px-2 py-1 bg-muted rounded text-xs">{SAMPLE_LICENCE.number}</code>
                     </div>
                     <div className="flex justify-between py-2 border-b">
                       <span className="text-muted-foreground">Issued</span>
-                      <span className="font-medium">15 Jan 2024</span>
+                      <span className="font-medium">{SAMPLE_LICENCE.issued}</span>
                     </div>
                     <div className="flex justify-between py-2 border-b">
                       <span className="text-muted-foreground">Expires</span>
-                      <span className="font-medium text-emerald-600">15 Jan 2026</span>
+                      <span className="font-medium text-emerald-600">{SAMPLE_LICENCE.expires}</span>
                     </div>
                     <div className="flex justify-between py-2">
                       <span className="text-muted-foreground">Status</span>
@@ -1048,7 +1062,7 @@ export default function Landing() {
                 {t("landing.whyChooseUs")}
               </h2>
               <p className="text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
-                Thousands of Africans trust us to guide their overseas job search. Here's what makes us different.
+                Thousands of Kenyans use WorkAbroad Hub to plan their overseas job search. Here's what makes us different.
               </p>
             </div>
             

@@ -6,10 +6,10 @@
  *   Reduces decision paralysis by showing the platform is a simple,
  *   structured 3-step path. Reinforces the "verify-first" framing
  *   established by the hero CTA. Ends with a social-proof line
- *   ("147 verified job seekers guided last month") so the strip
+ *   (plain promises — no unverifiable counts) so the strip
  *   doubles as trust signal + process map.
  */
-import { Shield, FileText, Send, Star } from "lucide-react";
+import { Shield, FileText, Send } from "lucide-react";
 
 // 2026-06: rewritten to sound like a Kenyan friend, not a faceless startup.
 // No "AI", no "ATS" jargon, no "Simple 3-step process" template-speak.
@@ -85,15 +85,12 @@ export function LandingHowItWorks() {
           ))}
         </div>
 
-        {/* Social proof footer — 5 stars + count */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 text-sm text-gray-600 dark:text-gray-400 text-center">
-          <div className="flex items-center gap-0.5" aria-label="5 star rating">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <Star key={i} className="h-4 w-4 fill-amber-400 text-amber-400" />
-            ))}
-          </div>
+        {/* 2026-12-06: replaced "★★★★★ 147+ verified job seekers guided last month"
+            — the records show ~70 paying customers in the last 30 days and the
+            stars implied a rating we don't have. Plain, always-true promises instead. */}
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 text-sm text-gray-600 dark:text-gray-400 text-center" data-testid="how-it-works-promise">
           <span>
-            <strong className="text-gray-900 dark:text-white">147+ verified</strong> Kenyan job seekers guided last month
+            <strong className="text-gray-900 dark:text-white">Free to start</strong> · No recruitment fees · You apply directly to employers
           </span>
         </div>
       </div>

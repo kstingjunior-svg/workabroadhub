@@ -55,7 +55,12 @@ function StatCard({
   animationEnabled: boolean;
 }) {
   const count = useCountUp(target, 1400, animationEnabled);
-  const display = target === undefined ? null : target === 0 ? "—" : count;
+  // 2026-12-06: the count-up starts at 0 and only runs once the section is
+  // scrolled into view, so anyone who hadn't scrolled there yet (and search
+  // engines / link previews) saw "0 Members". Show the real number until the
+  // animation is actually running.
+  const shown = animationEnabled && count > 0 ? count : target;
+  const display = target === undefined ? null : target === 0 ? "—" : shown;
 
   return (
     <div className="flex flex-col items-center text-center gap-2 px-4 py-6" data-testid={`stat-${label.toLowerCase().replace(/\s+/g, "-")}`}>
