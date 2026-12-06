@@ -377,6 +377,11 @@ export function initWebSocketServer(httpServer: Server, sessionParser?: RequestH
     // DO NOT destroy the socket; another listener needs it.
     if (!path.startsWith("/ws/")) return;
 
+    // 2026-12-06: a client that drops mid-handshake (flaky mobile data) emits
+    // 'error' on the raw socket; without a listener that can surface as a
+    // failed upgrade. Swallow it and let the socket close cleanly.
+    socket.on("error", () => { try { socket.destroy(); } catch { /* ignore */ } });
+
     let target: WebSocketServer | null = null;
     if (path === "/ws/analytics")       target = wss;
     else if (path === "/ws/user")       target = userWss;

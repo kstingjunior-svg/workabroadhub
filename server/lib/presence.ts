@@ -242,7 +242,40 @@ export function detachVisitor(visitorId: string): void {
   }
 }
 
+// 2026-12-06: HTTP fallback for browsers whose WebSocket can't connect
+// (some in-app browsers / networks; ~1 in 40 upgrades fail at the proxy).
+// They ping GET /api/public/presence every ~25 s; a visitor counts while
+// their last ping is < HTTP_VISITOR_TTL_MS old. Same visitorId as the WS
+// channel, so nobody is ever counted twice.
+const HTTP_VISITOR_TTL_MS = 70_000;
+const httpVisitors = new Map<string, number>(); // visitorId -> last ping ms
+
+function pruneHttpVisitors(): void {
+  const cutoff = Date.now() - HTTP_VISITOR_TTL_MS;
+  for (const [id, seen] of httpVisitors) {
+    if (seen < cutoff) {
+      httpVisitors.delete(id);
+      if (!visitorTabs.has(id)) notifyVisitor("visitor_leave");
+    }
+  }
+}
+const pruneTimer = setInterval(pruneHttpVisitors, 15_000);
+(pruneTimer as any).unref?.();
+
+/** Record an HTTP heartbeat from a visitor without a live WebSocket. */
+export function touchHttpVisitor(visitorId: string): void {
+  pruneHttpVisitors();
+  const known = visitorTabs.has(visitorId) || httpVisitors.has(visitorId);
+  httpVisitors.set(visitorId, Date.now());
+  if (!known) notifyVisitor("visitor_join");
+}
+
 /** Distinct browsers (anonymous + authenticated) currently on the site. */
 export function getVisitorCount(): number {
-  return visitorTabs.size;
+  let httpOnly = 0;
+  const cutoff = Date.now() - HTTP_VISITOR_TTL_MS;
+  for (const [id, seen] of httpVisitors) {
+    if (seen >= cutoff && !visitorTabs.has(id)) httpOnly++;
+  }
+  return visitorTabs.size + httpOnly;
 }

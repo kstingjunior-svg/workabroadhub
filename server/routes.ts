@@ -2084,6 +2084,21 @@ Crawl-delay: 1`);
   // ── GET /api/public/stats — real platform metrics (no auth required) ───────
   // Used by banners and the landing page. Cached 5 min to keep it light.
   // Returns ONLY real database counts — no hardcoded or simulated numbers.
+  // 2026-12-06: HTTP fallback for the live "people browsing now" count when a
+  // browser can't hold the /ws/presence-count WebSocket. Pinging also counts
+  // the visitor (deduped by the same per-browser visitorId as the WS channel).
+  app.get("/api/public/presence", async (req, res) => {
+    try {
+      const { touchHttpVisitor, getVisitorCount } = await import("./lib/presence");
+      const vid = String(req.query.vid ?? "");
+      if (/^[A-Za-z0-9_-]{8,100}$/.test(vid)) touchHttpVisitor(vid);
+      res.set("Cache-Control", "no-store");
+      res.json({ total: getVisitorCount() });
+    } catch {
+      res.status(503).json({ total: null });
+    }
+  });
+
   app.get("/api/public/stats", async (_req, res) => {
     try {
       const now = new Date();

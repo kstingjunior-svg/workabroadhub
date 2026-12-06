@@ -53,8 +53,12 @@ async function fetchGeo(): Promise<GeoData> {
     // 2026-07: removed https://ipapi.co/json/ geolocation lookup so we
     // never collect user IP / location. Cleaner Data Safety story for
     // Play Store review — no "Location" category needs declaring.
-    // Falling back to null returns country=null everywhere the caller uses it.
-    return null as any;
+    // 2026-12-06 FIX: this used to `return null`, and init() then read
+    // geo.country → TypeError → the visitor was NEVER registered and the
+    // live "active visitors" list never subscribed (console: "Presence init
+    // failed: Cannot read properties of null (reading 'country')").
+    // Return empty location fields instead — still no IP/location lookup.
+    return { country: "", city: "", region: "" };
     // @ts-ignore — deadcode after the early return above, kept for reference.
     const res = await fetch("about:blank", { signal: AbortSignal.timeout(1) });
     const data = await res.json();
@@ -143,7 +147,7 @@ export function useFirebasePresence() {
               .filter(([, v]) => v.joined > cutoff)
               .map(([id, v]) => ({
                 id,
-                country: v.country || "Kenya",
+                country: v.country || "",
                 city: v.city || "",
                 region: v.region || "",
                 joined: v.joined,

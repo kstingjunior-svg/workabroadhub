@@ -41,30 +41,55 @@ export function useLiveVisitorCount(): number | null {
     const proto = window.location.protocol === "https:" ? "wss" : "ws";
 
     let ws: WebSocket | null = null;
+    let wsOpen = false;
     let reconnectTimer: number | null = null;
+    let pollTimer: number | null = null;
     let closedIntentionally = false;
-    // 2026-08 FIX (Tony's live audit): if the WS server is unreachable (e.g.
-    // Render proxy misconfig), the old fixed 5s retry created 16+ console
-    // errors per minute per visitor. Now we exponential-backoff up to 5 min
-    // and stop entirely after 10 failed attempts — the "live count" widget
-    // just shows nothing rather than spamming errors forever.
+    // Exponential backoff (capped at 2 min) so a broken network never spams
+    // errors, but the FIRST retry is fast: most failures are one-off proxy
+    // hiccups (~1 in 40 upgrades) and succeed on the next try.
     let attempts = 0;
-    const MAX_ATTEMPTS = 10;
-    let openedOnce = false;
+
+    // 2026-12-06: HTTP fallback. While the WebSocket isn't open, poll
+    // /api/public/presence every 25 s — this both shows the number AND counts
+    // this visitor (same visitorId, so never double-counted). Browsers that
+    // block WebSockets (some in-app browsers) used to see no number at all.
+    async function poll() {
+      try {
+        const res = await fetch(`/api/public/presence?vid=${encodeURIComponent(visitorId)}`, { cache: "no-store" });
+        if (res.ok) {
+          const j = await res.json();
+          if (typeof j?.total === "number") setCount(j.total);
+        }
+      } catch { /* offline — try again next tick */ }
+    }
+    function startPolling() {
+      if (pollTimer != null || closedIntentionally) return;
+      void poll();
+      pollTimer = window.setInterval(poll, 25_000);
+    }
+    function stopPolling() {
+      if (pollTimer != null) { window.clearInterval(pollTimer); pollTimer = null; }
+    }
 
     function connect() {
-      if (attempts >= MAX_ATTEMPTS) return;
+      if (closedIntentionally) return;
       attempts++;
       try {
         ws = new WebSocket(`${proto}://${window.location.host}/ws/presence-count`);
       } catch {
+        startPolling();
         scheduleReconnect();
         return;
       }
+      // If the socket hasn't opened within 4 s, show the number via HTTP meanwhile.
+      const openGuard = window.setTimeout(() => { if (!wsOpen) startPolling(); }, 4000);
 
       ws.onopen = () => {
-        openedOnce = true;
-        attempts = 0; // reset backoff on successful connect
+        window.clearTimeout(openGuard);
+        wsOpen = true;
+        attempts = 0;
+        stopPolling();
         try { ws?.send(JSON.stringify({ type: "identify", visitorId })); } catch { /* ignore */ }
       };
       ws.onmessage = (evt) => {
@@ -76,7 +101,10 @@ export function useLiveVisitorCount(): number | null {
         } catch { /* malformed */ }
       };
       ws.onclose = () => {
+        window.clearTimeout(openGuard);
+        wsOpen = false;
         if (closedIntentionally) return;
+        startPolling();
         scheduleReconnect();
       };
       ws.onerror = () => { /* close handler will reconnect */ };
@@ -84,18 +112,27 @@ export function useLiveVisitorCount(): number | null {
 
     function scheduleReconnect() {
       if (reconnectTimer) window.clearTimeout(reconnectTimer);
-      // If we've never successfully opened, back off aggressively — most
-      // likely a server-side outage, not flaky 3G. If we DID open before,
-      // treat this as a transient hiccup and reconnect faster.
-      const base = openedOnce ? 5000 : 15000;
-      const delay = Math.min(300000, base * Math.pow(2, Math.max(0, attempts - 1)));
+      // 1.5 s, 3 s, 6 s, 12 s … capped at 2 min.
+      const delay = Math.min(120_000, 1500 * Math.pow(2, Math.max(0, attempts - 1)));
       reconnectTimer = window.setTimeout(connect, delay);
     }
+
+    // Phones drop sockets when the tab is backgrounded — reconnect as soon as
+    // the visitor comes back instead of waiting out the backoff.
+    const onVisible = () => {
+      if (document.visibilityState !== "visible" || wsOpen || closedIntentionally) return;
+      if (reconnectTimer) { window.clearTimeout(reconnectTimer); reconnectTimer = null; }
+      attempts = 0;
+      connect();
+    };
+    document.addEventListener("visibilitychange", onVisible);
 
     connect();
     return () => {
       closedIntentionally = true;
+      document.removeEventListener("visibilitychange", onVisible);
       if (reconnectTimer) window.clearTimeout(reconnectTimer);
+      stopPolling();
       try { ws?.close(); } catch { /* ignore */ }
     };
   }, []);
