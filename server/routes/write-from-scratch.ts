@@ -355,6 +355,21 @@ export function registerWriteFromScratchRoutes(app: Express): void {
         });
       }
 
+      // 2026-12-06: M-Pesa only works with Kenyan Safaricom lines. A customer
+      // with a UAE number (+971…) retried 6 times and got "Could not send the
+      // M-Pesa prompt" each time. Reject up front and point to PayPal/card.
+      {
+        const d = payerPhone.replace(/\D/g, "");
+        const isKe = /^0[17]\d{8}$/.test(d) || /^[17]\d{8}$/.test(d) || /^254[17]\d{8}$/.test(d);
+        if (!isKe) {
+          return res.status(400).json({
+            error: "M-Pesa only works with Kenyan Safaricom numbers (07… or 01…). Outside Kenya? Use \"Pay with PayPal\" below — it accepts any Visa or Mastercard.",
+            needsPhone: true,
+            notKenyanPhone: true,
+          });
+        }
+      }
+
       // ── Create draft row ─────────────────────────────────────────────
       const { rows: created } = await pool.query(
         `INSERT INTO write_from_scratch_drafts

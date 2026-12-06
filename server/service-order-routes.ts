@@ -1132,6 +1132,14 @@ function getConfig(slug: string): ServiceConfig | null {
  * without triggering AI generation. If this returns true, the only
  * correct way to purchase is the order flow.
  */
+
+// 2026-12-06: Postgres text columns reject NUL (0x00). Some uploaded CVs
+// (old .doc / odd PDFs) extract with NUL bytes → INSERT failed with
+// "invalid byte sequence for encoding UTF8: 0x00" and the customer got a 500.
+function stripNul<T extends string | null | undefined>(v: T): T {
+  return (typeof v === "string" ? v.replace(/\u0000/g, "") : v) as T;
+}
+
 export function isAiDeliveredSlug(slug: string): boolean {
   const cfg = SERVICE_CONFIGS[String(slug || "").toLowerCase()];
   if (!cfg) return false;
@@ -1280,15 +1288,15 @@ async function createOrder(args: {
       args.slug,             // used for both service_id and service_slug
       args.serviceName,
       args.amount ?? 0,
-      args.cvText,
-      args.jobDescription,
-      args.targetCountry,
-      args.extraInput,
+      stripNul(args.cvText),
+      stripNul(args.jobDescription),
+      stripNul(args.targetCountry),
+      stripNul(args.extraInput),
       referrer,
       args.photoDataUrl ?? null,
       args.cvRawFile?.base64 ?? null,
       args.cvRawFile?.mime ?? null,
-      args.cvRawFile?.filename ?? null,
+      stripNul(args.cvRawFile?.filename ?? null),
       extractionStatus,
       // Guest checkout fields — null when userId is present
       args.guestName ?? null,
@@ -1342,7 +1350,7 @@ async function maybeBackfillCvText(orderId: string): Promise<void> {
                 cv_raw_base64 = NULL,
                 updated_at = NOW()
           WHERE id = $1`,
-        [orderId, text],
+        [orderId, stripNul(text)],
       );
       console.log(`[ServiceOrder] Background extraction SUCCESS orderId=${orderId} method=${method} chars=${text.length}`);
     } else {

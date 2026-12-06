@@ -324,6 +324,15 @@ export async function extractTextFast(
   mimeType:  string,
   filename?: string,
 ): Promise<ExtractionResult> {
+  const r = await extractTextFastRaw(buffer, mimeType, filename);
+  return r && typeof r.text === "string" ? { ...r, text: r.text.replace(/\u0000/g, "") } : r;
+}
+
+async function extractTextFastRaw(
+  buffer:    Buffer,
+  mimeType:  string,
+  filename?: string,
+): Promise<ExtractionResult> {
   const mime = (mimeType  ?? "").toLowerCase();
   const name = (filename  ?? "").toLowerCase();
 
@@ -366,7 +375,18 @@ export async function extractTextFast(
   return { text: "", method: "unknown-fast-empty" };
 }
 
+// 2026-12-06: strip NUL bytes — Postgres text columns reject 0x00 and the
+// order INSERT 500'd for a paying customer.
 export async function extractTextFromBuffer(
+  buffer:    Buffer,
+  mimeType:  string,
+  filename?: string,
+): Promise<ExtractionResult> {
+  const r = await extractTextFromBufferRaw(buffer, mimeType, filename);
+  return r && typeof r.text === "string" ? { ...r, text: r.text.replace(/\u0000/g, "") } : r;
+}
+
+async function extractTextFromBufferRaw(
   buffer:    Buffer,
   mimeType:  string,
   filename?: string,

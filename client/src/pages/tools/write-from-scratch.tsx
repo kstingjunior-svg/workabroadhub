@@ -315,6 +315,15 @@ export default function WriteFromScratchPage() {
         // If the server told us it needs a phone (no phone on file, guest
         // user, whatever) — flip the UI into "collect phone" mode instead of
         // just toasting an error the user can't act on.
+        if (j.notKenyanPhone) {
+          setNeedsPhone(true);
+          toast({
+            title: "M-Pesa needs a Kenyan number",
+            description: j.error,
+            variant: "destructive",
+          });
+          return;
+        }
         if (j.needsPhone) {
           setNeedsPhone(true);
           toast({

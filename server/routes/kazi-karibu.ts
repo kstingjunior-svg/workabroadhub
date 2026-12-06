@@ -1209,7 +1209,8 @@ export function registerKaziKaribuRoutes(
           city:       string | null;
           country:    string | null;
         }>(
-          `SELECT first_name, last_name, email, phone, city, country
+          // 2026-12-06: users has no "city" column (every interest click 500'd).
+          `SELECT first_name, last_name, email, phone, NULL::text AS city, country
              FROM users WHERE id = $1 LIMIT 1`,
           [userId],
         );
