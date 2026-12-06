@@ -2084,22 +2084,62 @@ Crawl-delay: 1`);
   // ── GET /api/public/stats — real platform metrics (no auth required) ───────
   // Used by banners and the landing page. Cached 5 min to keep it light.
   // Returns ONLY real database counts — no hardcoded or simulated numbers.
-  // 2026-12-06: live "people browsing now" — HTTP fallback for browsers that
-  // can't hold the /ws/presence-count WebSocket. A ping is a heartbeat for
-  // this browser's visitorId (same id as the WS channel → never double-
-  // counted) and returns the ONE global count from shared storage.
-  app.get("/api/public/presence", async (req, res) => {
+  // ── Visitor analytics (2026-12-06) ─────────────────────────────────────
+  // Single source of truth: server/lib/live-visitors.ts (write side) and
+  // server/lib/visitor-analytics.ts (read side). Public endpoints expose only
+  // the three approved aggregates; breakdowns are admin-only.
+  const clientIp = (req: any) =>
+    String((req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || req.ip || "unknown");
+  const sessionUserId = (req: any): string | null =>
+    req.session?.customUserId ?? req.user?.claims?.sub ?? req.user?.id ?? null;
+
+  // Issue a server-signed visitor id (stored in the browser's localStorage).
+  app.get("/api/public/visitor-id", async (req, res) => {
+    const { issueVisitorId, allowIdIssue } = await import("./lib/live-visitors");
+    if (!(await allowIdIssue(clientIp(req)))) return res.status(429).json({ error: "Too many requests" });
+    res.set("Cache-Control", "no-store");
+    res.json({ visitorId: issueVisitorId() });
+  });
+
+  // HTTP heartbeat fallback for browsers that can't hold the WebSocket.
+  app.get("/api/public/presence", async (req: any, res) => {
     try {
-      const { touchVisitor, getLiveVisitorCount, isValidVisitorId } = await import("./lib/live-visitors");
+      const { touchVisitor, isValidVisitorId } = await import("./lib/live-visitors");
+      const { getPublicVisitorMetrics } = await import("./lib/visitor-analytics");
       const vid = String(req.query.vid ?? "");
       if (isValidVisitorId(vid)) {
-        const ip = String((req.headers["x-forwarded-for"] as string)?.split(",")[0]?.trim() || req.ip || "unknown");
-        await touchVisitor(vid, ip);
+        await touchVisitor(vid, clientIp(req), { userId: sessionUserId(req), path: String(req.query.path ?? "") });
       }
+      const m = await getPublicVisitorMetrics();
       res.set("Cache-Control", "no-store");
-      res.json({ total: await getLiveVisitorCount() });
+      res.json({ total: m.live, ...m });
     } catch {
       res.status(503).json({ total: null });
+    }
+  });
+
+  // Public aggregate metrics: live, today's unique visitors, registered members.
+  app.get("/api/public/visitor-metrics", async (_req, res) => {
+    try {
+      const { getPublicVisitorMetrics } = await import("./lib/visitor-analytics");
+      res.set("Cache-Control", "no-store");
+      res.json(await getPublicVisitorMetrics());
+    } catch {
+      res.status(503).json({ error: "unavailable" });
+    }
+  });
+
+  // Admin-only full analytics.
+  app.get("/api/admin/visitor-analytics", isAuthenticated, isAdmin, async (req: any, res) => {
+    try {
+      const { getAdminVisitorAnalytics } = await import("./lib/visitor-analytics");
+      res.set("Cache-Control", "no-store");
+      res.json(await getAdminVisitorAnalytics({
+        from: String(req.query.from ?? ""), to: String(req.query.to ?? ""), granularity: String(req.query.granularity ?? "day"),
+      }));
+    } catch (e: any) {
+      console.error("[visitor-analytics] admin", e?.message);
+      res.status(500).json({ error: "Could not load visitor analytics" });
     }
   });
 

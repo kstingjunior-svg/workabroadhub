@@ -28,6 +28,7 @@ import { AuthModal } from "@/components/auth-modal";
 import { useToast } from "@/hooks/use-toast";
 import { useFirebasePresence } from "@/hooks/use-firebase-presence";
 import { useLiveVisitorCount } from "@/hooks/use-live-visitor-count";
+import { PublicVisitorCounters } from "@/components/public-visitor-counters";
 import { useVerifiedSuccessStories } from "@/lib/firebase-success-stories";
 import SubmitForReviewModal from "@/components/submit-for-review-modal";
 import { useAuth } from "@/hooks/use-auth";
@@ -433,27 +434,10 @@ export default function Landing() {
               {/* Stats rows — stack on mobile, inline on sm+ */}
               <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-y-2 sm:gap-x-6 text-sm mb-3">
 
-                {/* LIVE badge + visitor count — full-width row on mobile */}
-                <div className="flex items-center justify-between sm:justify-start gap-3 w-full sm:w-auto">
-                  <div className="flex items-center gap-2">
-                    <div className="flex items-center gap-2 font-semibold text-xs uppercase tracking-widest" style={{ color: '#4A6A5E' }}>
-                      <span className="inline-block h-2 w-2 rounded-full animate-pulse" style={{ background: '#4A6A5E' }} />
-                      LIVE
-                    </div>
-                    <span style={{ color: '#2A3A4A' }}>
-                      <strong style={{ color: '#1A2530' }} data-testid="visitor-count">
-                        {liveVisitorCount ?? (publicStats as any)?.liveVisitors ?? '…'}
-                      </strong>{' '}
-                      {(liveVisitorCount ?? (publicStats as any)?.liveVisitors ?? 0) === 1 ? 'person' : 'people'} browsing now
-                    </span>
-                  </div>
-
-                  {/* Total members — right-aligned on mobile, separate item on sm+ */}
-                  <span className="text-xs sm:hidden" style={{ color: '#5C6A7A' }}>
-                    <strong style={{ color: '#1A2530' }}>
-                      {publicStats?.totalUsers?.toLocaleString() ?? '…'}
-                    </strong>{' '}members
-                  </span>
+                {/* 2026-12-06: Live now · Visitors today · Registered members —
+                    all from the server's single source of truth. */}
+                <div className="w-full sm:w-auto">
+                  <PublicVisitorCounters />
                 </div>
 
                 {/* Latest signup activity — full-width on mobile */}
@@ -468,51 +452,12 @@ export default function Landing() {
                   ) : null;
                 })()}
 
-                {/* Total members — hidden on mobile (shown inline above), visible sm+ */}
-                <span className="hidden sm:inline text-xs" style={{ color: '#5C6A7A' }}>
-                  Total members:{' '}
-                  <strong style={{ color: '#1A2530' }}>
-                    {publicStats?.totalUsers?.toLocaleString() ?? '…'}
-                  </strong>
-                </span>
               </div>
 
-              {/* Visitor location chips — fewer on mobile */}
-              {visitorList.length > 0 && (
-                <div className="flex flex-wrap gap-1.5 sm:gap-2">
-                  {visitorList.slice(0, typeof window !== 'undefined' && window.innerWidth < 640 ? 6 : 12).map((v) => {
-                    const isMe = v.id === myVisitorId;
-                    const location = v.city ? `${v.city}, ${v.country}` : v.country;
-                    return (
-                      <div
-                        key={v.id}
-                        className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 py-1 text-[0.7rem] sm:text-xs"
-                        style={{
-                          background: isMe ? '#E3EDE9' : '#F4F2EE',
-                          border: `1px solid ${isMe ? '#4A6A5E' : '#E2DDD5'}`,
-                          color: '#2A3A4A',
-                        }}
-                        data-testid={`visitor-chip-${v.id}`}
-                      >
-                        <span className="inline-block h-1.5 w-1.5 rounded-full flex-shrink-0" style={{ background: '#4A6A5E' }} />
-                        📍 {location}
-                        {v.currentPage && v.currentPage !== 'Home' && (
-                          <span className="hidden sm:inline" style={{ color: '#7A8A9A' }}>· {v.currentPage}</span>
-                        )}
-                        {isMe && <span style={{ color: '#4A6A5E', fontWeight: 600 }}>(You)</span>}
-                      </div>
-                    );
-                  })}
-                  {visitorList.length > 12 && (
-                    <div
-                      className="flex items-center px-2 sm:px-2.5 py-1 text-[0.7rem] sm:text-xs"
-                      style={{ background: '#F4F2EE', border: '1px solid #E2DDD5', color: '#5C6A7A' }}
-                    >
-                      +{visitorList.length - 12} more
-                    </div>
-                  )}
-                </div>
-              )}
+              {/* 2026-12-06: removed the public "visitor chips" (other visitors'
+                  location + current page from the Firebase tracker) — individual
+                  visitor info is not shown publicly, and the live number now has
+                  one source (PublicVisitorCounters above). */}
             </div>
 
             {/* Two-column trust panel — sharp corners, ministry look.

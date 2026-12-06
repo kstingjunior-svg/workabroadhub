@@ -21,11 +21,11 @@ import {
 } from "./lib/presence";
 import {
   touchVisitor,
-  getLiveVisitorCount,
   isValidVisitorId,
-  startLiveVisitorSweeper,
+  startLiveVisitorJobs,
   HEARTBEAT_MS,
 } from "./lib/live-visitors";
+import { getPublicVisitorMetrics } from "./lib/visitor-analytics";
 import { reportRejection } from "./lib/sentry";
 
 // ── Stats provider ────────────────────────────────────────────────────────────
@@ -267,13 +267,20 @@ export function initWebSocketServer(httpServer: Server, sessionParser?: RequestH
     ipConnectionCount.set(ip, ipCount);
 
     let visitorId: string | null = null;
+    let path: string | null = null;
     let lastTouch = 0;
-    const touch = () => {
+    // Signed-in visitors are identified from their SESSION (cookie on the
+    // upgrade request) — never from anything the browser claims.
+    let userIdPromise: Promise<string | null> | null = null;
+    const resolveUser = () => (userIdPromise ??= sessionUserIdFromUpgrade(req));
+    const touch = (force = false) => {
       if (!visitorId) return;
       const now = Date.now();
-      if (now - lastTouch < 5_000) return; // ignore heartbeat spam
+      if (!force && now - lastTouch < 5_000) return; // ignore heartbeat spam
       lastTouch = now;
-      touchVisitor(visitorId, ip)
+      const vid = visitorId;
+      resolveUser()
+        .then((userId) => touchVisitor(vid, ip, { userId, path }))
         .then(() => scheduleVisitorBroadcast())
         .catch(() => { /* logged inside */ });
     };
@@ -281,11 +288,12 @@ export function initWebSocketServer(httpServer: Server, sessionParser?: RequestH
     ws.on("message", (raw) => {
       try {
         const msg = JSON.parse(raw.toString());
+        if (typeof msg?.path === "string") path = msg.path.slice(0, 200);
         if (msg?.type === "identify" && !visitorId && isValidVisitorId(msg.visitorId)) {
           visitorId = msg.visitorId;
-          touch();
+          touch(true);
         } else if (msg?.type === "hb") {
-          touch();
+          touch(msg?.nav === true); // route change → record the new section now
         }
       } catch { /* ignore malformed */ }
     });
@@ -293,12 +301,12 @@ export function initWebSocketServer(httpServer: Server, sessionParser?: RequestH
     // Server-side keepalive so this visitor stays counted even if the client
     // tab is throttled and skips a heartbeat, as long as the socket is open.
     const keepalive = setInterval(() => {
-      if (ws.readyState === WebSocket.OPEN) { lastTouch = 0; touch(); }
+      if (ws.readyState === WebSocket.OPEN) touch(true);
     }, HEARTBEAT_MS);
 
-    // Send the current global count immediately.
-    getLiveVisitorCount()
-      .then((total) => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "presence_count", total, timestamp: Date.now() })); })
+    // Send the current metrics immediately.
+    getPublicVisitorMetrics()
+      .then((m) => { if (ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify(metricsPayload(m))); })
       .catch(() => {});
 
     ws.on("close", () => {
@@ -317,14 +325,15 @@ export function initWebSocketServer(httpServer: Server, sessionParser?: RequestH
   // Broadcast the GLOBAL count to this instance's sockets whenever it
   // changes. Polled every 3 s (catches joins/expiries recorded by OTHER
   // instances) plus a fast push 300 ms after a local heartbeat.
-  let lastBroadcastTotal = -1;
+  let lastBroadcastKey = "";
   let visitorBroadcastTimer: NodeJS.Timeout | null = null;
   const broadcastVisitorCount = async (force = false) => {
     if (!visitorWss || visitorWss.clients.size === 0) return;
-    const total = await getLiveVisitorCount();
-    if (!force && total === lastBroadcastTotal) return;
-    lastBroadcastTotal = total;
-    const payload = JSON.stringify({ type: "presence_count", total, timestamp: Date.now() });
+    const m = await getPublicVisitorMetrics();
+    const key = `${m.live}|${m.today}|${m.registered}`;
+    if (!force && key === lastBroadcastKey) return;
+    lastBroadcastKey = key;
+    const payload = JSON.stringify(metricsPayload(m));
     visitorWss.clients.forEach((c) => {
       if (c.readyState === WebSocket.OPEN) c.send(payload);
     });
@@ -338,7 +347,7 @@ export function initWebSocketServer(httpServer: Server, sessionParser?: RequestH
   }
   const pollTimer = setInterval(() => { broadcastVisitorCount().catch(() => {}); }, 3_000);
   (pollTimer as any).unref?.();
-  startLiveVisitorSweeper();
+  startLiveVisitorJobs();
 
   // ── Real-time presence broadcaster ──────────────────────────────────────
   //
@@ -619,4 +628,29 @@ export function getConnectedClients(): number {
 
 export function getConnectedUserCount(): number {
   return userConnections.size;
+}
+
+
+// ── Visitor presence helpers (2026-12-06) ───────────────────────────────────
+function metricsPayload(m: { live: number; today: number; registered: number | null; date: string; asOf: string; stale: boolean }) {
+  // `total` kept for older cached clients that only read the live number.
+  return { type: "presence_count", total: m.live, live: m.live, today: m.today, registered: m.registered, date: m.date, asOf: m.asOf, stale: m.stale, timestamp: Date.now() };
+}
+
+/** Run the app's session middleware on a WebSocket upgrade request and return
+ *  the signed-in user id (email/code login or OIDC), or null for anonymous. */
+async function sessionUserIdFromUpgrade(req: IncomingMessage): Promise<string | null> {
+  try {
+    if (!String(req.headers.cookie ?? "").includes("connect.sid")) return null;
+    const { getSessionParser } = await import("./replit_integrations/auth/replitAuth");
+    const parser = getSessionParser();
+    await new Promise<void>((resolve) => {
+      try { parser(req as any, {} as any, () => resolve()); } catch { resolve(); }
+      setTimeout(resolve, 3000); // never hang the socket on a slow session store
+    });
+    const s: any = (req as any).session;
+    return s?.customUserId ?? s?.passport?.user?.claims?.sub ?? null;
+  } catch {
+    return null;
+  }
 }

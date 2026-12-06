@@ -1,29 +1,43 @@
-# Live "people browsing now" counter
+# Visitor analytics — live visitors, today's visitors, registered users
 
-One global number for the whole site (every landing page, dashboard, admin quick panel).
+One backend source of truth for three distinct metrics, shown identically on the public site and the admin dashboard.
 
-## How it works
-- **Store (shared):** Redis sorted set `live:visitors` — member = visitorId, score = last heartbeat (ms).
-  Count = members seen in the last **45 s** (`PRESENCE_TTL_MS`). Expired members are trimmed on every read.
-  **Fallback:** Postgres table `live_visitors` (migration `0074`) if Redis is unreachable. There is no in-memory counter.
-- **Identity:** one `visitorId` per browser (`localStorage.wah_visitor_id`, validated `^[A-Za-z0-9_-]{8,100}$`). Several tabs = 1 visitor.
-- **Heartbeat:** every 15 s over the `/ws/presence-count` WebSocket (`{type:"hb"}`), plus a server-side keepalive while the socket is open.
-  If the WebSocket can't connect, the browser polls `GET /api/public/presence?vid=…` every 15 s (also a heartbeat).
-- **Real-time:** each server instance re-reads the shared count every 3 s (and 300 ms after a local heartbeat) and pushes it to its sockets when it changes.
-- **Abuse guard:** max 60 distinct visitorIds per IP per 45 s window (generous for carrier CGNAT).
-- **Client:** `useLiveVisitorCount()` — one connection per tab shared by all components; exponential backoff (1.5 s → 2 min), instant reconnect on tab focus.
+| Metric | Definition | Storage / source |
+|---|---|---|
+| **Live visitors** (measured) | Browsers with a heartbeat in the last **60 s** (heartbeat every **20 s**). One browser = one visitor, however many tabs. | Redis sorted sets `live:visitors`, `live:auth`, `live:sec:{jobs,cv,visa,agencies,other}` (score = last heartbeat ms). Fallback: Postgres `live_visitors`. |
+| **Today's visitors** (measured) | Distinct browsers seen since 00:00 **Africa/Nairobi**. | Postgres `visitor_daily` — PK `(day, visitor_id)` makes duplicates impossible; each day keeps its own rows (history). |
+| **Registered users** (measured) | Accounts not deleted, not deactivated, not staff/test (`MEMBER_SQL`). | `users` table via `getPublicStats().registeredMembers` — same figure everywhere (public, admin overview, analytics). |
+| **Conversion rate** (calculated) | New registrations ÷ unique visitors × 100, same Nairobi day/range. Weekly/monthly uniques are distinct browsers over the period. | Computed in `server/lib/visitor-analytics.ts`. |
 
-Code: `server/lib/live-visitors.ts`, `server/websocket.ts` (presence-count channel), `GET /api/public/presence` and `liveVisitors` in `/api/public/stats` (`server/routes.ts`), `client/src/hooks/use-live-visitor-count.ts`. Tests: `tests/api/live-visitors.test.ts`.
+## Identity & security
+- `GET /api/public/visitor-id` issues a **signed** id `v1.<uuid>.<hmac>` (HMAC-SHA256 with `VISITOR_ID_SECRET`, falls back to `SESSION_SECRET`). Forged ids are rejected. Issue rate: 300/IP/hour.
+- Legacy unsigned UUIDs (tabs opened before this release) are accepted until **2027-01-06**.
+- Per-IP cap: 60 distinct visitor ids per 60 s window (generous for carrier CGNAT).
+- Signed-in status comes from the **server session** (cookie on the WebSocket upgrade / HTTP request), never from the client.
+- New tables are server-only with RLS enabled and no policies (Supabase anon/authenticated roles can't read them). Public endpoints return only the three aggregates; breakdowns are admin-only.
 
-Note: "Signed-in users online now" on the admin dashboard is a different, deliberately separate metric (active_sessions).
+## Endpoints
+- `WS /ws/presence-count` — `identify {visitorId, path}`, `hb {path, nav?}`; server pushes `{live, today, registered, date, asOf, stale}`.
+- `GET /api/public/presence?vid&path` — HTTP heartbeat fallback (returns the same metrics).
+- `GET /api/public/visitor-metrics` — public aggregates.
+- `GET /api/admin/visitor-analytics?from&to&granularity=day|week|month` — admin only.
+- Admin page: **/admin/visitor-analytics**.
+
+## Background jobs (every instance, idempotent)
+- Minute sampler → `live_visitor_samples` (PK on the minute → no duplicates across instances). Kept 400 days.
+- Cleanup of expired `live_visitors` rows every 60 s. Redis sets are trimmed on every read.
+
+## Migrations
+- `0074_live_visitors.sql`, `0075_visitor_analytics.sql`.
 
 ## Environment
-- `REDIS_URL` — already set on Render (`[Redis] connected` at boot). Nothing new required.
-- Without Redis the Postgres fallback is used automatically.
+- `REDIS_URL` (already set on Render). Optional `VISITOR_ID_SECRET` (else `SESSION_SECRET`).
 
-## Testing consistency
-1. Open the landing page and the dashboard in two browsers (or one normal + one incognito window): both show the same number, and it goes up by 2.
-2. Open 3 tabs in the same browser: the number goes up by 1 only.
-3. Close a browser: it drops within ~45 s on every page.
-4. `curl https://workabroadhub.tech/api/public/presence` before and after a deploy: the number carries over (no reset to 0).
-5. Redis check: `ZCOUNT live:visitors (<now_ms-45000> +inf` equals the number shown.
+## Manual checks
+1. Open the homepage in two different browsers: "people browsing now" and "visitors today" both rise by 2; the admin page shows the same numbers.
+2. Open 3 tabs in one browser and navigate around: live rises by 1 only; today by 1 only.
+3. Close a browser: live drops within ~60 s; today does not drop.
+4. Deploy/restart: numbers carry over (no reset).
+5. `/api/public/visitor-metrics` equals the homepage and admin headline figures.
+
+Tests: `tests/api/live-visitors.test.ts` (1/2/10/50/100/500 simulated visitors, tabs, navigation, closures, short disconnects, signed-in split, Nairobi midnight rollover, forged ids, IP cap, Redis outage, restarts/instances).

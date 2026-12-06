@@ -1,4 +1,4 @@
-import { useLiveVisitorCount } from "@/hooks/use-live-visitor-count";
+import { useVisitorMetrics } from "@/hooks/use-live-visitor-count";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAuth } from "@/hooks/use-auth";
 import { Skeleton } from "@/components/ui/skeleton";
@@ -356,13 +356,14 @@ function RealTimeStatsBar() {
     staleTime: 30_000,          // refresh every 30 s so the live count stays current
     refetchInterval: 30_000,
   });
-  const totalMembers = publicStats?.totalUsers ?? 0;
+  const visitorMetrics = useVisitorMetrics();
+  // Same authoritative registered-member figure as the homepage + admin.
+  const totalMembers = visitorMetrics.registered ?? publicStats?.totalUsers ?? 0;
 
   // 2026-12-06: the ONE global "people browsing now" number — the same
   // shared count the landing pages show (was signed-in users only, or the
   // Firebase visitor list, so the dashboard showed a different number).
-  const liveCount = useLiveVisitorCount();
-  const onlineCount = Math.max(liveCount ?? (publicStats as any)?.liveVisitors ?? 1, 1);
+  const onlineCount = Math.max(visitorMetrics.live ?? (publicStats as any)?.liveVisitors ?? 1, 1);
 
   return (
     <div

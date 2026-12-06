@@ -22,6 +22,7 @@
  * amount. Delivery is derived from the fulfilment record, not from payment.
  */
 import type { Express, Request, Response } from "express";
+import { MEMBER_SQL } from "../lib/platform-stats";
 import { pool } from "../db";
 import {
   canTransitionRefund, validateRefundAmount, validateRefundCompletion, orderRef, PLAN_IDS,
@@ -161,10 +162,12 @@ export function registerFinanceAdminRoutes(app: Express): void {
                count(*) FILTER (WHERE l.created_at >= ${MONTH0}) AS month_n,
                coalesce(sum(amount),0)::numeric AS all_time
           FROM finance_ledger l WHERE ${REVENUE_SQL}`),
+      // 2026-12-06: same authoritative member definition as the public site and
+      // Visitor Analytics (was counting deleted, deactivated and test accounts).
       pool.query(`SELECT count(*) AS total,
-                         count(*) FILTER (WHERE created_at >= ${DAY0}) AS today,
-                         count(*) FILTER (WHERE created_at >= now() - interval '7 days') AS week
-                    FROM users`),
+                         count(*) FILTER (WHERE u.created_at >= ${DAY0}) AS today,
+                         count(*) FILTER (WHERE u.created_at >= now() - interval '7 days') AS week
+                    FROM users u WHERE ${MEMBER_SQL}`),
       pool.query(`SELECT plan, count(*) AS n FROM user_subscriptions
                    WHERE status = 'active' AND end_date > now()
                      AND plan IN ('monthly','yearly','pro','pro_referral','trial','basic')
