@@ -69,6 +69,23 @@ export default function AdminNanjilaVoice() {
               <Stat label="Cached clips" value={n(data.cache?.ready)} hint={`${n(data.cache?.pinned)} permanent phrases · ${(Number(data.cache?.bytes ?? 0) / 1048576).toFixed(1)} MB`} />
             </div>
 
+            {data.listening && (
+              <div className="space-y-2">
+                <h3 className="font-semibold">Listening (speech-to-text)</h3>
+                <p className="text-xs text-muted-foreground">
+                  {data.listening.enabled
+                    ? `On · ElevenLabs ${data.listening.modelId}`
+                    : `Off — ${data.listening.disabledReason}. The chat uses the browser's own recogniser instead (Chrome/Edge/Android only).`}
+                </p>
+                <div className="grid gap-3 grid-cols-2 lg:grid-cols-4">
+                  <Stat label="Spoken turns this month" value={n(data.listening.turns)} testId="listen-turns" />
+                  <Stat label="Audio minutes used" value={(Number(data.listening.secondsUsed ?? 0) / 60).toFixed(1)} hint={`Limit ${(Number(data.listening.secondsLimit ?? 0) / 60).toFixed(0)} min (NANJILA_STT_MONTHLY_SECONDS)`} testId="listen-minutes" />
+                  <Stat label="Minutes remaining" value={(Number(data.listening.secondsRemaining ?? 0) / 60).toFixed(1)} />
+                  <Stat label="Listening errors" value={n(data.listening.errors)} hint={`${n(data.listening.limitBlocks)} blocked by the monthly limit`} />
+                </div>
+              </div>
+            )}
+
             <div className="rounded-xl border bg-card p-4 space-y-3">
               <div className="flex flex-wrap items-center gap-3">
                 <h3 className="font-semibold">Fixed phrases</h3>

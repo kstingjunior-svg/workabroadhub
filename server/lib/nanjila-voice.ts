@@ -314,13 +314,14 @@ export async function voiceAdminStatus() {
               COUNT(*) FILTER (WHERE status = 'limit')::int AS limited,
               COUNT(*) FILTER (WHERE status = 'disabled')::int AS disabled
          FROM nanjila_tts_usage
-        WHERE at >= date_trunc('month', now() AT TIME ZONE 'Africa/Nairobi') AT TIME ZONE 'Africa/Nairobi'`,
+        WHERE kind <> 'stt' AND at >= date_trunc('month', now() AT TIME ZONE 'Africa/Nairobi') AT TIME ZONE 'Africa/Nairobi'`,
     ),
     pool.query(`SELECT at, kind, error FROM nanjila_tts_usage WHERE status = 'error' ORDER BY at DESC LIMIT 10`),
     pool.query(`SELECT COUNT(*)::int AS entries, COUNT(*) FILTER (WHERE pinned)::int AS pinned, COUNT(*) FILTER (WHERE audio IS NOT NULL)::int AS ready, COALESCE(SUM(bytes),0)::bigint AS bytes FROM nanjila_tts_cache`),
     elevenLabsSubscription(true),
-    pool.query(`SELECT kind, COUNT(*) FILTER (WHERE status='generated')::int AS generated, COUNT(*) FILTER (WHERE status='cache_hit')::int AS cache_hits FROM nanjila_tts_usage WHERE at > now() - interval '30 days' GROUP BY kind ORDER BY 2 DESC`),
+    pool.query(`SELECT kind, COUNT(*) FILTER (WHERE status='generated')::int AS generated, COUNT(*) FILTER (WHERE status='cache_hit')::int AS cache_hits FROM nanjila_tts_usage WHERE kind <> 'stt' AND at > now() - interval '30 days' GROUP BY kind ORDER BY 2 DESC`),
   ]);
+  const listening = await import("./nanjila-listen").then((m) => m.listenAdminStatus()).catch(() => null);
   const m = month.rows[0] ?? {};
   const used = Number(m.chars ?? 0);
   const estCost = c.usdPer1kChars != null ? Math.round((used / 1000) * c.usdPer1kChars * 100) / 100 : null;
@@ -342,6 +343,7 @@ export async function voiceAdminStatus() {
     cache: { entries: Number(cache.rows[0]?.entries ?? 0), pinned: Number(cache.rows[0]?.pinned ?? 0), ready: Number(cache.rows[0]?.ready ?? 0), bytes: Number(cache.rows[0]?.bytes ?? 0) },
     byKind30d: byKind.rows,
     recentErrors: recentErrors.rows,
+    listening,
   };
 }
 

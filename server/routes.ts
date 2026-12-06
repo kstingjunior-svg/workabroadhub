@@ -23134,6 +23134,50 @@ Tone examples:
     }
   });
 
+  // ── Nanjila listening: one spoken turn → text (ElevenLabs Scribe) ──────────
+  // The ElevenLabs key stays here. Per-IP limit + 30 s / 2 MB per clip +
+  // monthly audio cap (server/lib/nanjila-listen.ts). 503 {fallback:true}
+  // tells the widget to use the browser's own speech recognition instead.
+  const listenLimiter = rateLimit({
+    windowMs: 60_000,
+    max: 20,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { message: "You're going a bit fast — please wait a minute and try again." },
+  });
+  app.get("/api/nanjila/listen/status", async (_req: any, res: Response) => {
+    try {
+      const { listenDisabledReason } = await import("./lib/nanjila-listen");
+      res.set("Cache-Control", "no-store");
+      res.json({ enabled: listenDisabledReason() === null });
+    } catch { res.json({ enabled: false }); }
+  });
+  const listenUpload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 2 * 1024 * 1024, files: 1 } });
+  app.post("/api/nanjila/listen", listenLimiter, (req: any, res: any, next: any) => {
+    listenUpload.single("audio")(req, res, (err: any) => {
+      if (err) return res.status(413).json({ ok: false, reason: "too_large", message: "Recording too large — please keep it short." });
+      next();
+    });
+  }, async (req: any, res: Response) => {
+    try {
+      const { transcribe } = await import("./lib/nanjila-listen");
+      const f = req.file;
+      if (!f?.buffer) return res.status(400).json({ ok: false, reason: "empty", message: "No audio received" });
+      const mime = String(f.mimetype || "audio/webm").toLowerCase();
+      if (!/^(audio|video)\//.test(mime)) return res.status(415).json({ ok: false, reason: "error", message: "Unsupported audio" });
+      const out = await transcribe(f.buffer, mime, Number(req.body?.durationMs) || 0);
+      res.set("Cache-Control", "no-store");
+      if (out.ok === true) return res.json(out);
+      const reason = (out as { reason: string }).reason;
+      const status = reason === "disabled" || reason === "limit" || reason === "error" ? 503
+        : reason === "too_large" ? 413 : reason === "too_long" ? 400 : 200;
+      return res.status(status).json({ ...out, fallback: status === 503 });
+    } catch (e: any) {
+      console.warn("[nanjila-listen] route failed:", e?.message);
+      res.status(503).json({ ok: false, reason: "error", message: "Couldn't transcribe", fallback: true });
+    }
+  });
+
   if (process.env.NODE_ENV === "production") {
     import("./lib/nanjila-voice").then((m) => m.startVoiceMaintenance()).catch(() => {});
   }

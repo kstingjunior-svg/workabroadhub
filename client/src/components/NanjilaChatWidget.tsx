@@ -3,7 +3,11 @@ import { useLocation } from "wouter";
 import nanjilaAvatarUrl from "@assets/generated_images/nanjila_avatar.png";
 import { fetchCsrfToken } from "@/lib/queryClient";
 import { AiDisclaimer } from "@/components/ai-disclaimer";
-import { playVoice, stopVoice, setMuted, subscribeVoice } from "@/lib/nanjila-voice-player";
+import { playVoice, stopVoice, setMuted, subscribeVoice, voiceState, waitVoiceEnd } from "@/lib/nanjila-voice-player";
+import {
+  MAX_TURN_MS, type TurnHandle, browserRecognizer, canRecord, isIOS, micErrorMessage,
+  recognizeOnce, recordTurn, serverListeningAvailable, transcribeTurn, watchForSpeech,
+} from "@/lib/nanjila-listener";
 
 const WHATSAPP_NUMBER = "254111467601"; // WorkAbroad Hub support WhatsApp
 // (was Twilio sandbox "14155238886" — real users tapping the link had no way through)
@@ -404,9 +408,10 @@ export default function NanjilaChatWidget() {
   }, [sessionId, loading]);
 
   // ── Send message ────────────────────────────────────────────────────────────
-  const sendMessage = useCallback(async (text: string, file?: File) => {
-    if (!text.trim() && !file) return;
-    if (loading) return;
+  // Returns the reply's audio URL (used by the hands-free conversation loop).
+  const sendMessage = useCallback(async (text: string, file?: File): Promise<string | null> => {
+    if (!text.trim() && !file) return null;
+    if (loading) return null;
 
     // Interrupt Nanjila — the user is talking now.
     stopVoice();
@@ -455,8 +460,10 @@ export default function NanjilaChatWidget() {
         timestamp: new Date(),
       }]);
 
-      // Speak the reply in her voice (no device-voice fallback).
-      void speak(data.audioUrl || null);
+      // Speak the reply in her voice (no device-voice fallback). In a
+      // hands-free conversation the loop plays it (so it can listen after).
+      if (!convoOn.current) void speak(data.audioUrl || null);
+      return data.audioUrl || null;
     } catch {
       setMessages(prev => [...prev, {
         id: `e_${Date.now()}`,
@@ -464,9 +471,10 @@ export default function NanjilaChatWidget() {
         text: "Oops — something went wrong. Please try again. 🙏",
         timestamp: new Date(),
       }]);
+      return null;
     } finally {
       setLoading(false);
-      setTimeout(() => inputRef.current?.focus(), 100);
+      if (!convoOn.current) setTimeout(() => inputRef.current?.focus(), 100);
     }
   }, [sessionId, loading]);
 
@@ -518,8 +526,7 @@ export default function NanjilaChatWidget() {
   const levelFrameRef = useRef<number | null>(null);
 
   useEffect(() => {
-    const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
-    setMicSupported(Boolean(SR));
+    setMicSupported(canRecord() || Boolean(browserRecognizer()));
   }, []);
 
   function stopLevelMeter() {
@@ -545,7 +552,143 @@ export default function NanjilaChatWidget() {
     setListening(false);
   }
 
+  // ── 2026-12-06: ElevenLabs listening (works on iPhone/Firefox too) ────────
+  // Tap mic → record → tap again → transcript lands in the box to review and
+  // send (same behaviour as before, better ears). Falls back to the browser
+  // recognizer when server listening is off.
+  const [transcribing, setTranscribing] = useState(false);
+  const turnRef = useRef<TurnHandle | null>(null);
+
   async function toggleMic() {
+    if (convo !== "off") return;
+    if (listening) {
+      if (turnRef.current) { turnRef.current.stop(); return; }
+      stopListening(); return;
+    }
+    setMicError(null);
+    if (!canRecord() || !(await serverListeningAvailable())) return toggleBrowserMic();
+    stopVoice();
+    try {
+      const h = await recordTurn({ autoEnd: false, noSpeechMs: MAX_TURN_MS, onLevel: (l) => setMicLevel(l) });
+      turnRef.current = h;
+      setListening(true);
+      const clip = await h.result;
+      turnRef.current = null;
+      setListening(false);
+      if (!clip) return;
+      setTranscribing(true);
+      const out = await transcribeTurn(clip);
+      setTranscribing(false);
+      if ("text" in out) {
+        setInput((prev) => (prev.trim() ? `${prev.trim()} ${out.text}` : out.text));
+        setTimeout(() => inputRef.current?.focus(), 50);
+      } else {
+        setMicError(out.fallback ? "Voice typing switched to your browser's recogniser — tap the mic again." : out.error);
+      }
+    } catch (err: any) {
+      turnRef.current = null;
+      setListening(false);
+      setTranscribing(false);
+      setMicError(micErrorMessage(err));
+    }
+  }
+
+  // ── 2026-12-06: hands-free conversation ("Talk to Nanjila") ─────────────
+  // Loop: listen (ends on a natural pause) → send → she answers aloud →
+  // listen again. Talking over her interrupts (barge-in) on devices where
+  // the mic can run during playback; on iPhone tap the bar to interrupt.
+  // Two silent turns in a row end the conversation.
+  const [convo, setConvo] = useState<"off" | "listening" | "thinking" | "speaking">("off");
+  const convoOn = useRef(false);
+  const convoTurn = useRef<TurnHandle | null>(null);
+  const convoSr = useRef<{ stop(): void } | null>(null);
+  const bargeStop = useRef<(() => void) | null>(null);
+  const [convoHint, setConvoHint] = useState<string>("");
+
+  function endConversation() {
+    convoOn.current = false;
+    try { convoTurn.current?.cancel(); } catch {}
+    try { convoSr.current?.stop(); } catch {}
+    try { bargeStop.current?.(); } catch {}
+    convoTurn.current = null; convoSr.current = null; bargeStop.current = null;
+    stopVoice();
+    setMicLevel(0);
+    setConvo("off");
+    setConvoHint("");
+  }
+
+  async function listenOnce(): Promise<string | null> {
+    setConvo("listening");
+    if (canRecord() && (await serverListeningAvailable())) {
+      const h = await recordTurn({ autoEnd: true, silenceMs: 1300, noSpeechMs: 9000, onLevel: (l) => setMicLevel(l) });
+      convoTurn.current = h;
+      const clip = await h.result;
+      convoTurn.current = null;
+      if (!clip || !convoOn.current) return null;
+      setConvo("thinking");
+      const out = await transcribeTurn(clip);
+      if ("text" in out) return out.text;
+      if (!out.fallback) { setConvoHint(out.error); return null; }
+    }
+    // Fallback: browser recogniser for one utterance.
+    if (!browserRecognizer()) { setConvoHint("Voice conversation isn't supported in this browser."); return null; }
+    const sr = recognizeOnce((t) => setConvoHint(t));
+    convoSr.current = sr;
+    const t = await sr.result;
+    convoSr.current = null;
+    return t;
+  }
+
+  async function startConversation() {
+    if (convoOn.current) { endConversation(); return; }
+    if (listening) stopListening();
+    setMicError(null);
+    // Ask for the mic inside the tap (needed on iOS / Safari).
+    try { const probe = await navigator.mediaDevices.getUserMedia({ audio: true }); probe.getTracks().forEach((t) => t.stop()); }
+    catch (err: any) { setMicError(micErrorMessage(err)); return; }
+    stopVoice();
+    convoOn.current = true;
+    let empty = 0;
+    while (convoOn.current) {
+      setConvoHint("");
+      let heard: string | null = null;
+      try { heard = await listenOnce(); } catch (err: any) { setMicError(micErrorMessage(err)); break; }
+      if (!convoOn.current) break;
+      if (!heard) {
+        empty += 1;
+        if (empty >= 2) break;
+        setConvoHint("I'm still listening…");
+        continue;
+      }
+      empty = 0;
+      setConvo("thinking");
+      setConvoHint("");
+      const audioUrl = await sendMessage(heard);
+      if (!convoOn.current) break;
+      if (audioUrl && !voiceState().muted) {
+        setConvo("speaking");
+        const r = await playVoice(audioUrl);
+        if (r === "blocked") setVoiceBlocked(true);
+        if (r === "playing") {
+          let interrupted = false;
+          if (!isIOS()) {
+            bargeStop.current = await watchForSpeech(() => { interrupted = true; stopVoice(); });
+          }
+          await waitVoiceEnd(audioUrl);
+          try { bargeStop.current?.(); } catch {}
+          bargeStop.current = null;
+          void interrupted;
+        }
+      }
+    }
+    endConversation();
+  }
+
+  // End the conversation when the chat closes or the page changes.
+  useEffect(() => { if (!open) endConversation(); }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => endConversation(), []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  async function toggleBrowserMic() {
     if (listening) { stopListening(); return; }
     setMicError(null);
     const SR: any = (window as any).SpeechRecognition || (window as any).webkitSpeechRecognition;
@@ -902,6 +1045,15 @@ export default function NanjilaChatWidget() {
                     {label}
                   </button>
                 ))}
+                {micSupported && (
+                  <button
+                    onClick={startConversation}
+                    className="text-xs px-3 py-1.5 rounded-full border border-teal-600 bg-teal-600 text-white hover:bg-teal-700"
+                    data-testid="nanjila-intro-talk"
+                  >
+                    🎙️ Talk to Nanjila
+                  </button>
+                )}
               </div>
             )}
 
@@ -924,8 +1076,49 @@ export default function NanjilaChatWidget() {
             </div>
           )}
 
+          {/* ── Hands-free conversation bar ───────────────────────────────────── */}
+          {convo !== "off" && (
+            <div
+              className="flex-shrink-0 border-t border-teal-200 bg-teal-50 px-3 py-2.5 flex items-center gap-3"
+              data-testid="nanjila-convo-bar"
+              data-state={convo}
+              onClick={() => { if (convo === "speaking") stopVoice(); }}
+              role={convo === "speaking" ? "button" : undefined}
+            >
+              <div className={`w-2.5 h-2.5 rounded-full ${convo === "listening" ? "bg-red-500 animate-pulse" : convo === "speaking" ? "bg-emerald-500 animate-pulse" : "bg-amber-400"}`} />
+              <div className="flex-1 min-w-0">
+                <p className="text-xs font-semibold text-teal-900">
+                  {convo === "listening" ? "Listening… just talk" : convo === "thinking" ? "Nanjila is thinking…" : "Nanjila is speaking"}
+                </p>
+                <p className="text-[10px] text-teal-700 truncate">
+                  {convoHint || (convo === "speaking" ? (isIOS() ? "Tap here to interrupt" : "Start talking to interrupt") : convo === "listening" ? "I'll reply when you pause" : "")}
+                </p>
+              </div>
+              {convo === "listening" && (
+                <div className="flex items-end gap-0.5 h-5" aria-hidden="true">
+                  {[0.5, 0.75, 1, 0.75, 0.5].map((f, i) => (
+                    <div key={i} className="w-1 rounded-full bg-red-500 transition-all duration-75" style={{ height: `${Math.max(3, Math.min(20, (micLevel * f) / 2))}px` }} />
+                  ))}
+                </div>
+              )}
+              <button
+                onClick={(e) => { e.stopPropagation(); endConversation(); }}
+                className="text-xs font-semibold px-3 py-1.5 rounded-full bg-white border border-teal-300 text-teal-800 hover:bg-teal-100"
+                data-testid="nanjila-convo-end"
+              >
+                End
+              </button>
+            </div>
+          )}
+
+          {transcribing && convo === "off" && (
+            <div className="flex-shrink-0 bg-teal-50 border-t border-teal-200 px-3 py-2 text-xs text-teal-800" data-testid="nanjila-transcribing">
+              Writing down what you said…
+            </div>
+          )}
+
           {/* ── Live listening indicator with waveform ───────────────────────── */}
-          {listening && (
+          {listening && convo === "off" && (
             <div className="flex-shrink-0 bg-red-50 border-t border-red-200 px-3 py-2 flex items-center gap-3">
               <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
               <span className="text-xs font-medium text-red-700">Listening…</span>
@@ -996,8 +1189,25 @@ export default function NanjilaChatWidget() {
                   while listening. */}
               {micSupported && (
                 <button
+                  onClick={startConversation}
+                  disabled={greetingLoading || (loading && convo === "off")}
+                  className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all mb-0.5 disabled:opacity-40 ${
+                    convo !== "off" ? "bg-teal-600 text-white" : "bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200"
+                  }`}
+                  title={convo !== "off" ? "End conversation" : "Talk to Nanjila — hands-free conversation"}
+                  aria-label={convo !== "off" ? "End voice conversation" : "Start voice conversation"}
+                  aria-pressed={convo !== "off"}
+                  data-testid="nanjila-talk-btn"
+                >
+                  <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
+                    <path d="M7 10h2v4H7zm4-3h2v10h-2zm4 2h2v6h-2zM3 11h2v2H3zm16 0h2v2h-2z" />
+                  </svg>
+                </button>
+              )}
+              {micSupported && (
+                <button
                   onClick={toggleMic}
-                  disabled={loading || greetingLoading}
+                  disabled={loading || greetingLoading || transcribing || convo !== "off"}
                   className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all mb-0.5 disabled:opacity-40 ${
                     listening
                       ? "bg-red-500 text-white animate-pulse"

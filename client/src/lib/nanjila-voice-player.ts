@@ -49,6 +49,18 @@ export function setMuted(muted: boolean): void {
   emit({ muted });
 }
 
+/** Resolves when `url` is no longer playing (ended, stopped or interrupted). */
+export function waitVoiceEnd(url: string): Promise<void> {
+  return new Promise((resolve) => {
+    let unsub: () => void = () => {};
+    let started = false;
+    unsub = subscribeVoice((s) => {
+      if (s.playingUrl === url) started = true;
+      else if (started || s.playingUrl !== url) { queueMicrotask(() => unsub()); resolve(); }
+    });
+  });
+}
+
 /**
  * Play one of Nanjila's audio clips.
  * @param userInitiated true when the user tapped play/replay (plays even if muted).
