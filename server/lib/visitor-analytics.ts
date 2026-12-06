@@ -73,12 +73,12 @@ export interface AdminVisitorAnalytics {
   generatedAt: string;
   trackingStartedOn: string | null;
   live: LiveBreakdown & { stale?: boolean };
-  today: { date: string; unique: number; authenticated: number; anonymous: number; newRegistrations: number; conversionRate: number | null };
-  yesterday: { date: string; unique: number; newRegistrations: number; conversionRate: number | null };
+  today: { date: string; unique: number; authenticated: number; anonymous: number; newRegistrations: number; trackedRegistrations: number; conversionRate: number | null };
+  yesterday: { date: string; unique: number; newRegistrations: number; trackedRegistrations: number; conversionRate: number | null };
   registered: { total: number | null; newToday: number; newYesterday: number; last7: number; prev7: number; growth7Pct: number | null };
   range: { from: string; to: string; granularity: "day" | "week" | "month" };
-  series: Array<{ period: string; uniqueVisitors: number; authenticatedVisitors: number; newRegistrations: number; conversionRate: number | null; tracked: boolean }>;
-  totals: { uniqueVisitors: number; newRegistrations: number; conversionRate: number | null };
+  series: Array<{ period: string; uniqueVisitors: number; authenticatedVisitors: number; newRegistrations: number; trackedRegistrations: number; conversionRate: number | null; tracked: boolean }>;
+  totals: { uniqueVisitors: number; newRegistrations: number; trackedRegistrations: number; conversionRate: number | null };
   hourlyToday: Array<{ hour: number; newVisitors: number; avgLive: number | null; peakLive: number | null }>;
   liveTrend: Array<{ at: string; live: number; authenticated: number }>;
   sectionsToday: Record<string, number>;
@@ -86,9 +86,17 @@ export interface AdminVisitorAnalytics {
 
 const rate = (regs: number, visitors: number) => (visitors > 0 ? Math.round((regs / visitors) * 10000) / 100 : null);
 
-async function newRegistrationsOn(day: string): Promise<number> {
-  const { rows } = await pool.query(`SELECT COUNT(*)::int AS n FROM users u WHERE ${MEMBER_SQL} AND ${USER_DAY_SQL} = $1::date`, [day]);
-  return Number(rows[0]?.n ?? 0);
+async function newRegistrationsOn(day: string, since: Date | null): Promise<{ all: number; tracked: number }> {
+  // `tracked` = registrations made while visitor tracking was running, so the
+  // conversion rate never divides a full day's sign-ups by a partial day's
+  // visitors (2026-12-06 demo caught 44 ÷ 8 = 550 % on the launch day).
+  const { rows } = await pool.query(
+    `SELECT COUNT(*)::int AS n,
+            COUNT(*) FILTER (WHERE $2::timestamptz IS NOT NULL AND u.created_at >= ($2::timestamptz AT TIME ZONE 'UTC'))::int AS t
+       FROM users u WHERE ${MEMBER_SQL} AND ${USER_DAY_SQL} = $1::date`,
+    [day, since],
+  );
+  return { all: Number(rows[0]?.n ?? 0), tracked: Number(rows[0]?.t ?? 0) };
 }
 
 export async function getAdminVisitorAnalytics(opts: { from?: string; to?: string; granularity?: string }): Promise<AdminVisitorAnalytics> {
@@ -102,13 +110,17 @@ export async function getAdminVisitorAnalytics(opts: { from?: string; to?: strin
   if (Date.parse(to) - Date.parse(from) > 1100 * 86400000) from = addDays(to, -1100);
   const gran = (["day", "week", "month"].includes(String(opts.granularity)) ? opts.granularity : "day") as "day" | "week" | "month";
 
-  const [live, startRow, todayRow, yRow, regToday, regY, reg7, ps, hourly, samples, seriesRows, totalsRow, sections] = await Promise.all([
+  // When visitor tracking began — conversion only counts registrations made
+  // after this moment (see newRegistrationsOn).
+  const startRow = await pool.query(`SELECT MIN(day)::text AS d, MIN(first_seen) AS ts FROM visitor_daily`);
+  const trackingSince: Date | null = startRow.rows[0]?.ts ? new Date(startRow.rows[0].ts) : null;
+
+  const [live, todayRow, yRow, regToday, regY, reg7, ps, hourly, samples, seriesRows, totalsRow, sections] = await Promise.all([
     getLiveBreakdown(),
-    pool.query(`SELECT MIN(day)::text AS d FROM visitor_daily`),
     pool.query(`SELECT COUNT(*)::int AS n, COUNT(*) FILTER (WHERE user_id IS NOT NULL)::int AS a FROM visitor_daily WHERE day = $1::date`, [todayDay]),
     pool.query(`SELECT COUNT(*)::int AS n FROM visitor_daily WHERE day = $1::date`, [yDay]),
-    newRegistrationsOn(todayDay),
-    newRegistrationsOn(yDay),
+    newRegistrationsOn(todayDay, trackingSince),
+    newRegistrationsOn(yDay, trackingSince),
     pool.query(
       `SELECT COUNT(*) FILTER (WHERE ${USER_DAY_SQL} > $1::date - 7)::int AS last7,
               COUNT(*) FILTER (WHERE ${USER_DAY_SQL} <= $1::date - 7 AND ${USER_DAY_SQL} > $1::date - 14)::int AS prev7
@@ -131,18 +143,21 @@ export async function getAdminVisitorAnalytics(opts: { from?: string; to?: strin
                 COUNT(DISTINCT visitor_id) FILTER (WHERE user_id IS NOT NULL)::int AS av
            FROM visitor_daily WHERE day BETWEEN $1::date AND $2::date GROUP BY 1),
        r AS (
-         SELECT date_trunc($3, ${USER_DAY_SQL})::date AS p, COUNT(*)::int AS nr
+         SELECT date_trunc($3, ${USER_DAY_SQL})::date AS p, COUNT(*)::int AS nr,
+                COUNT(*) FILTER (WHERE $4::timestamptz IS NOT NULL AND u.created_at >= ($4::timestamptz AT TIME ZONE 'UTC'))::int AS nrt
            FROM users u WHERE ${MEMBER_SQL} AND ${USER_DAY_SQL} BETWEEN $1::date AND $2::date GROUP BY 1),
        periods AS (
          SELECT DISTINCT date_trunc($3, g)::date AS p FROM generate_series($1::date, $2::date, interval '1 day') g)
-       SELECT periods.p::text AS period, COALESCE(v.uv, 0) AS uv, COALESCE(v.av, 0) AS av, COALESCE(r.nr, 0) AS nr
+       SELECT periods.p::text AS period, COALESCE(v.uv, 0) AS uv, COALESCE(v.av, 0) AS av, COALESCE(r.nr, 0) AS nr, COALESCE(r.nrt, 0) AS nrt
          FROM periods LEFT JOIN v USING (p) LEFT JOIN r USING (p) ORDER BY periods.p`,
-      [from, to, gran],
+      [from, to, gran, trackingSince],
     ),
     pool.query(
       `SELECT (SELECT COUNT(DISTINCT visitor_id)::int FROM visitor_daily WHERE day BETWEEN $1::date AND $2::date) AS uv,
-              (SELECT COUNT(*)::int FROM users u WHERE ${MEMBER_SQL} AND ${USER_DAY_SQL} BETWEEN $1::date AND $2::date) AS nr`,
-      [from, to],
+              (SELECT COUNT(*)::int FROM users u WHERE ${MEMBER_SQL} AND ${USER_DAY_SQL} BETWEEN $1::date AND $2::date) AS nr,
+              (SELECT COUNT(*)::int FROM users u WHERE ${MEMBER_SQL} AND ${USER_DAY_SQL} BETWEEN $1::date AND $2::date
+                  AND $3::timestamptz IS NOT NULL AND u.created_at >= ($3::timestamptz AT TIME ZONE 'UTC')) AS nrt`,
+      [from, to, trackingSince],
     ),
     pool.query(`SELECT COALESCE(first_section, 'other') AS s, COUNT(*)::int AS n FROM visitor_daily WHERE day = $1::date GROUP BY 1`, [todayDay]),
   ]);
@@ -184,23 +199,23 @@ export async function getAdminVisitorAnalytics(opts: { from?: string; to?: strin
   const liveTrend = [...buckets.entries()].sort((a, b) => a[0] - b[0]).map(([t, v]) => ({ at: new Date(t).toISOString(), ...v }));
 
   const series = (seriesRows.rows as any[]).map((r) => {
-    const uv = Number(r.uv), nr = Number(r.nr);
-    const tracked = !!trackingStartedOn && r.period >= trackingStartedOn.slice(0, 10) || uv > 0;
-    return { period: r.period, uniqueVisitors: uv, authenticatedVisitors: Number(r.av), newRegistrations: nr, conversionRate: tracked ? rate(nr, uv) : null, tracked };
+    const uv = Number(r.uv), nr = Number(r.nr), nrt = Number(r.nrt);
+    const tracked = uv > 0;
+    return { period: r.period, uniqueVisitors: uv, authenticatedVisitors: Number(r.av), newRegistrations: nr, trackedRegistrations: nrt, conversionRate: tracked ? rate(nrt, uv) : null, tracked };
   });
-  const tUv = Number(totalsRow.rows[0]?.uv ?? 0), tNr = Number(totalsRow.rows[0]?.nr ?? 0);
+  const tUv = Number(totalsRow.rows[0]?.uv ?? 0), tNr = Number(totalsRow.rows[0]?.nr ?? 0), tNrt = Number(totalsRow.rows[0]?.nrt ?? 0);
 
   return {
     timezone: TIMEZONE,
     generatedAt: new Date().toISOString(),
     trackingStartedOn,
     live,
-    today: { date: todayDay, unique: todayUnique, authenticated: todayAuth, anonymous: todayUnique - todayAuth, newRegistrations: regToday, conversionRate: rate(regToday, todayUnique) },
-    yesterday: { date: yDay, unique: yUnique, newRegistrations: regY, conversionRate: rate(regY, yUnique) },
-    registered: { total: ps.registeredMembers, newToday: regToday, newYesterday: regY, last7, prev7, growth7Pct: prev7 > 0 ? Math.round(((last7 - prev7) / prev7) * 1000) / 10 : null },
+    today: { date: todayDay, unique: todayUnique, authenticated: todayAuth, anonymous: todayUnique - todayAuth, newRegistrations: regToday.all, trackedRegistrations: regToday.tracked, conversionRate: rate(regToday.tracked, todayUnique) },
+    yesterday: { date: yDay, unique: yUnique, newRegistrations: regY.all, trackedRegistrations: regY.tracked, conversionRate: rate(regY.tracked, yUnique) },
+    registered: { total: ps.registeredMembers, newToday: regToday.all, newYesterday: regY.all, last7, prev7, growth7Pct: prev7 > 0 ? Math.round(((last7 - prev7) / prev7) * 1000) / 10 : null },
     range: { from, to, granularity: gran },
     series,
-    totals: { uniqueVisitors: tUv, newRegistrations: tNr, conversionRate: rate(tNr, tUv) },
+    totals: { uniqueVisitors: tUv, newRegistrations: tNr, trackedRegistrations: tNrt, conversionRate: rate(tNrt, tUv) },
     hourlyToday,
     liveTrend,
     sectionsToday: Object.fromEntries((sections.rows as any[]).map((r) => [r.s, Number(r.n)])),

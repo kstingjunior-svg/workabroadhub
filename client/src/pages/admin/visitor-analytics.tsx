@@ -110,17 +110,17 @@ export default function AdminVisitorAnalytics() {
           <div className="rounded-xl border bg-card p-4" data-testid="conversion-today">
             <p className="text-xs uppercase tracking-wide text-muted-foreground">Conversion today <span className="normal-case">(calculated)</span></p>
             <p className="text-2xl font-bold mt-1">{pct(data?.today?.conversionRate)}</p>
-            <p className="text-xs text-muted-foreground">{n(data?.today?.newRegistrations)} new registrations ÷ {n(data?.today?.unique)} unique visitors</p>
+            <p className="text-xs text-muted-foreground">{n(data?.today?.trackedRegistrations)} new registrations ÷ {n(data?.today?.unique)} unique visitors{data?.today && data.today.trackedRegistrations !== data.today.newRegistrations && <> · only sign-ups since tracking began ({n(data.today.newRegistrations)} all day)</>}</p>
           </div>
           <div className="rounded-xl border bg-card p-4">
             <p className="text-xs uppercase tracking-wide text-muted-foreground">Conversion yesterday <span className="normal-case">(calculated)</span></p>
             <p className="text-2xl font-bold mt-1">{pct(data?.yesterday?.conversionRate)}</p>
-            <p className="text-xs text-muted-foreground">{n(data?.yesterday?.newRegistrations)} ÷ {n(data?.yesterday?.unique)}</p>
+            <p className="text-xs text-muted-foreground">{n(data?.yesterday?.trackedRegistrations)} ÷ {n(data?.yesterday?.unique)}</p>
           </div>
           <div className="rounded-xl border bg-card p-4" data-testid="conversion-range">
             <p className="text-xs uppercase tracking-wide text-muted-foreground">Conversion, selected range <span className="normal-case">(calculated)</span></p>
             <p className="text-2xl font-bold mt-1">{pct(data?.totals?.conversionRate)}</p>
-            <p className="text-xs text-muted-foreground">{n(data?.totals?.newRegistrations)} new registrations ÷ {n(data?.totals?.uniqueVisitors)} unique visitors ({from} → {to})</p>
+            <p className="text-xs text-muted-foreground">{n(data?.totals?.trackedRegistrations)} new registrations ÷ {n(data?.totals?.uniqueVisitors)} unique visitors ({from} → {to}){data?.totals && data.totals.trackedRegistrations !== data.totals.newRegistrations && <> · counts only sign-ups made while visitor tracking was running</>}</p>
           </div>
         </div>
 
@@ -251,7 +251,7 @@ export default function AdminVisitorAnalytics() {
               <p><strong>Live visitors (measured):</strong> browsers that sent a heartbeat in the last 60 seconds (heartbeat every 20 s). One browser = one visitor, however many tabs. Signed-in status comes from the server session, never from the browser.</p>
               <p><strong>Today's visitors (measured):</strong> distinct browsers seen since 00:00 Africa/Nairobi. Stored one row per browser per day, so refreshes and return visits can't add duplicates. A person using two different browsers or devices counts as two.</p>
               <p><strong>Registered users (measured):</strong> accounts in the users table that aren't deleted, deactivated, staff or test accounts — the same figure as the public site and Platform statistics.</p>
-              <p><strong>Conversion rate (calculated):</strong> new registrations ÷ unique visitors × 100, both on the same Nairobi calendar day (or the same range). Weekly/monthly unique visitors are distinct browsers over the whole period, not a sum of days.</p>
+              <p><strong>Conversion rate (calculated):</strong> new registrations ÷ unique visitors × 100, both on the same Nairobi calendar day (or the same range), and counting only registrations made while visitor tracking was running — so a partially-tracked day is never inflated. Weekly/monthly unique visitors are distinct browsers over the whole period, not a sum of days.</p>
               <p><strong>Tracking started:</strong> {data.trackingStartedOn ?? "today"} — days before that show "not tracked" for visitors (registrations are complete history). Last refreshed {dataUpdatedAt ? new Date(dataUpdatedAt).toLocaleTimeString("en-KE", { timeZone: TZ }) : "—"} EAT.</p>
             </div>
           </>
