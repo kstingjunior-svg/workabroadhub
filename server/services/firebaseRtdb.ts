@@ -44,18 +44,19 @@ export async function rtdbDiagnostics() {
   };
   if (DB_URL) {
     try {
-      const r = await fetch(`${DB_URL}/revenue.json${authParam()}${DB_SECRET ? "&" : "?"}shallow=true`);
+      const r = await fetch(`${DB_URL}/revenue.json${DB_SECRET ? `?auth=${DB_SECRET}&` : "?"}shallow=true`);
       out.probeStatus = r.status;
       out.probeOk = r.ok;
-      if (r.ok) rtdbPausedUntil = 0; // credentials work → lift the pause
+      if (r.ok) { rtdbPausedUntil = 0; secretRejectedUntil = 0; } // credentials work → lift the pause
     } catch (e: any) { out.probeError = e?.message; }
   }
   return out;
 }
 
-/** Appends ?auth=<secret> when the database secret is configured */
+/** Appends ?auth=<secret> when the database secret is configured and not
+ *  currently known to be rejected by Firebase. */
 function authParam() {
-  return DB_SECRET ? `?auth=${DB_SECRET}` : "";
+  return DB_SECRET && Date.now() >= secretRejectedUntil ? `?auth=${DB_SECRET}` : "";
 }
 
 /**
@@ -66,17 +67,43 @@ function authParam() {
  * source of truth, so this mirror can pause: after one auth rejection we
  * skip RTDB calls for 6 hours and log a single clear warning.
  */
+// rtdbPausedUntil is kept for the admin diagnostics probe (it lifts it).
 let rtdbPausedUntil = 0;
+// 2026-12-06: the old breaker paused EVERY RTDB write for 6 h after one
+// 401 — including the publicly-writable "signups" feed that powers the
+// landing page "Recently joined" strip (it went 17 days stale). Now only the
+// rejected SECRET is dropped: we retry the same request unauthenticated, so
+// public paths (signups, activeVisitors, public/…) keep working and only the
+// locked admin mirror (revenue/, users/) is skipped until the secret is fixed.
+let secretRejectedUntil = 0;
+let lockedPathWarned = false;
+function stripAuth(url: string): string {
+  return url.replace(/([?&])auth=[^&]*&?/, "$1").replace(/[?&]$/, "");
+}
 async function rtdbFetch(url: string, init?: RequestInit): Promise<Response> {
   if (Date.now() < rtdbPausedUntil) {
     return new Response("null", { status: 200, headers: { "Content-Type": "application/json" } });
   }
   const res = await fetch(url, init);
-  if (res.status === 401 || res.status === 403) {
-    rtdbPausedUntil = Date.now() + 6 * 60 * 60 * 1000;
-    console.warn(`[RTDB] Firebase rejected our credentials (${res.status}). Pausing RTDB mirror writes for 6h. Fix FIREBASE_DATABASE_SECRET / database rules to restore the live revenue mirror.`);
+  if ((res.status === 401 || res.status === 403) && /[?&]auth=/.test(url)) {
+    secretRejectedUntil = Date.now() + 6 * 60 * 60 * 1000;
+    console.warn(`[RTDB] Firebase rejected FIREBASE_DATABASE_SECRET (${res.status}). Public feeds keep updating; the locked revenue/users mirror is skipped until the secret is replaced (rechecked every 6h).`);
+    const retry = await fetch(stripAuth(url), init);
+    if ((retry.status === 401 || retry.status === 403)) return quietLocked(retry);
+    return retry;
+  }
+  if ((res.status === 401 || res.status === 403) && Date.now() < secretRejectedUntil) {
+    return quietLocked(res);
   }
   return res;
+}
+/** A locked path written without a working secret — expected, don't flood logs. */
+function quietLocked(res: Response): Response {
+  if (!lockedPathWarned) {
+    lockedPathWarned = true;
+    console.warn("[RTDB] Skipping locked-path writes (revenue/users mirror) until FIREBASE_DATABASE_SECRET is replaced.");
+  }
+  return new Response("null", { status: 200, headers: { "Content-Type": "application/json" } });
 }
 
 /** Generic REST helpers ─────────────────────────────────────────────────── */
@@ -209,7 +236,7 @@ async function fbPatch(path: string, data: unknown) {
 async function fbMultiPathUpdate(updates: Record<string, unknown>): Promise<void> {
   if (!DB_URL) return;
   try {
-    const res = await rtdbFetch(`${DB_URL}/.json`, {
+    const res = await rtdbFetch(`${DB_URL}/.json${authParam()}`, {  // 2026-12-06: was missing the secret → always 401
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(updates),
@@ -242,7 +269,7 @@ async function fbTransaction<T>(
   for (let attempt = 0; attempt < maxRetries; attempt++) {
     try {
       // 1. GET with ETag header
-      const getRes = await rtdbFetch(`${DB_URL}/${path}.json`, {
+      const getRes = await rtdbFetch(`${DB_URL}/${path}.json${authParam()}`, {  // 2026-12-06: was missing the secret
         headers: { "X-Firebase-ETag": "true" },
       });
       const etag = getRes.headers.get("ETag") ?? "*";
@@ -252,7 +279,7 @@ async function fbTransaction<T>(
       const next = updateFn(current);
 
       // 3. Conditional PUT — Firebase rejects with 412 if data changed since our GET
-      const putRes = await rtdbFetch(`${DB_URL}/${path}.json`, {
+      const putRes = await rtdbFetch(`${DB_URL}/${path}.json${authParam()}`, {
         method: "PUT",
         headers: {
           "Content-Type": "application/json",
