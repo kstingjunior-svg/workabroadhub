@@ -45,7 +45,7 @@ try {
   # free staging service) and the backup tag. Never force, never touches main.
   $rd = git rev-parse --verify --quiet refs/heads/redesign
   if ($rd) {
-    git fetch origin redesign --quiet 2>$null
+    git fetch origin "+refs/heads/redesign:refs/remotes/origin/redesign" --quiet 2>$null
     $remoteRd = git rev-parse --verify --quiet refs/remotes/origin/redesign
     if ((-not $remoteRd) -or ($remoteRd.Trim() -ne $rd.Trim())) {
       $isFF = $true
