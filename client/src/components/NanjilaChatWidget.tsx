@@ -332,15 +332,10 @@ export default function NanjilaChatWidget() {
   // The useNanjilaIdleNudge hook dispatches window CustomEvent("nanjila:open",
   // { detail: { opener: "..." } }) after 10 min of inactivity. We open the
   // widget and seed the first AI message so it feels like she initiated.
-  // 2026-12 redesign: { ask: "question" } → open, let her greet, then send
-  // the visitor's question for them (homepage AI command bar).
-  const pendingAskRef = useRef<string | null>(null);
   useEffect(() => {
     function onOpen(ev: Event) {
       const detail = (ev as CustomEvent).detail ?? {};
       const opener = String(detail.opener ?? "").trim();
-      const ask = String(detail.ask ?? "").trim().slice(0, 500);
-      if (ask) pendingAskRef.current = ask;
       setOpen(true);
       if (opener) {
         hasGreeted.current = true;
@@ -532,13 +527,6 @@ export default function NanjilaChatWidget() {
       if (!convoOn.current) setTimeout(() => inputRef.current?.focus(), 100);
     }
   }, [sessionId, loading]);
-
-  useEffect(() => {
-    if (!open || greetingLoading || loading || !sessionId || !pendingAskRef.current) return;
-    const q = pendingAskRef.current;
-    pendingAskRef.current = null;
-    void sendMessage(q);
-  }, [open, greetingLoading, loading, sessionId, sendMessage]);
 
   function handleFabClick() {
     setBouncing(true);
