@@ -98,8 +98,18 @@ export function LiveActivityFeed({ className, inline = false }: { className?: st
 
   useEffect(() => {
     if (!items.length) return;
-    const t = setTimeout(() => setStarted(true), SHOW_DELAY_MS);
-    return () => clearTimeout(t);
+    // 2026-12 redesign: the floating toast must not cover the homepage hero
+    // CTAs — on a page with the hero it starts only once the visitor has
+    // scrolled past it. Inline mode and other pages are unchanged.
+    const heroEl = inline ? null : document.querySelector('[data-testid="home-hero"]');
+    let t: ReturnType<typeof setTimeout> | null = null;
+    const arm = () => { if (!t) t = setTimeout(() => setStarted(true), SHOW_DELAY_MS); };
+    if (!heroEl) { arm(); return () => { if (t) clearTimeout(t); }; }
+    const onScroll = () => {
+      if (window.scrollY > (heroEl as HTMLElement).offsetHeight * 0.8) { arm(); window.removeEventListener("scroll", onScroll); }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); if (t) clearTimeout(t); };
   }, [items.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Newest first, then round and round.
@@ -131,7 +141,7 @@ export function LiveActivityFeed({ className, inline = false }: { className?: st
     <a href={meta.href}
       className={cn(
         "fixed bottom-24 left-4 z-[var(--z-modal)] max-w-[calc(100vw-2rem)] sm:max-w-sm",
-        "flex items-center gap-3 px-3.5 py-3 rounded-2xl border bg-background shadow-lg text-xs",
+        "flex items-center gap-3 px-3.5 py-3 rounded-2xl border bg-card/95 backdrop-blur shadow-xl text-xs",
         "transition-all duration-500 ease-out",
         visible ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-8 pointer-events-none",
         className,
