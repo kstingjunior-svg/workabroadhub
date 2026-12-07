@@ -112,7 +112,7 @@ export default function IeltsWriting() {
       </Link>
 
       <div className="flex items-center gap-2 mb-1.5">
-        <span className="inline-flex items-center justify-center h-10 w-10 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300">
+        <span className="inline-flex items-center justify-center h-10 w-10 rounded-xl bg-primary/10 dark:bg-blue-900/40 text-primary dark:text-blue-300">
           <PenLine className="h-5 w-5" />
         </span>
         <Badge variant="outline">AI-graded</Badge>
@@ -195,7 +195,7 @@ export default function IeltsWriting() {
           <CardHeader>
             <CardTitle className="text-base flex items-center gap-2">
               Your results
-              <Badge className="bg-blue-600 text-white border-0">
+              <Badge className="bg-primary text-white border-0">
                 Overall Band {result.overallBand != null ? result.overallBand.toFixed(1) : "—"}
               </Badge>
             </CardTitle>

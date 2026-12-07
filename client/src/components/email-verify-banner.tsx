@@ -170,7 +170,7 @@ export function EmailVerifyBanner() {
         </button>
         <Link
           href="/account/verify"
-          className="inline-flex items-center gap-1 rounded-md bg-white text-amber-950 px-2.5 py-1 text-xs font-semibold hover:bg-amber-100 transition"
+          className="inline-flex items-center gap-1 rounded-md bg-card text-amber-950 px-2.5 py-1 text-xs font-semibold hover:bg-amber-100 transition"
           data-testid="btn-verify-now"
         >
           Enter code

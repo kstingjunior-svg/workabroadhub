@@ -99,14 +99,14 @@ export default function AgencyReportedPage() {
       <div className="max-w-3xl mx-auto space-y-4">
         <button
           onClick={() => navigate("/agencies-reported")}
-          className="inline-flex items-center gap-1 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
+          className="inline-flex items-center gap-1 text-sm text-muted-foreground dark:text-gray-400 hover:text-foreground dark:hover:text-gray-100"
           data-testid="link-back-to-agencies"
         >
           <ArrowLeft className="h-3.5 w-3.5" /> Back to reported-agencies directory
         </button>
 
         {state.kind === "loading" && (
-          <div className="flex flex-col items-center py-16 text-gray-500 dark:text-gray-400">
+          <div className="flex flex-col items-center py-16 text-muted-foreground dark:text-gray-400">
             <Loader2 className="h-10 w-10 animate-spin mb-3" />
             <p className="text-sm">Loading community reports…</p>
           </div>
@@ -116,10 +116,10 @@ export default function AgencyReportedPage() {
           <Card className="border-emerald-200 bg-emerald-50/50 dark:bg-emerald-950/20 dark:border-emerald-900">
             <CardContent className="pt-8 pb-8 text-center space-y-3">
               <Building2 className="h-10 w-10 text-emerald-500 mx-auto" />
-              <h1 className="text-lg font-bold text-gray-900 dark:text-white">
+              <h1 className="text-lg font-bold text-foreground dark:text-white">
                 No community reports for this agency yet.
               </h1>
-              <p className="text-sm text-gray-700 dark:text-gray-300 max-w-md mx-auto leading-relaxed">
+              <p className="text-sm text-foreground/80 dark:text-gray-300 max-w-md mx-auto leading-relaxed">
                 That doesn't mean they're safe — just that no one has reported them to WorkAbroadHub yet.
                 Always verify agencies through the National Employment Authority before paying anything.
               </p>
@@ -139,7 +139,7 @@ export default function AgencyReportedPage() {
           <Card className="border-red-300 dark:border-red-900">
             <CardContent className="pt-6 pb-6 text-center">
               <AlertTriangle className="h-8 w-8 text-red-500 mx-auto mb-2" />
-              <p className="text-sm text-gray-700 dark:text-gray-300">Couldn't load this profile. Please refresh.</p>
+              <p className="text-sm text-foreground/80 dark:text-gray-300">Couldn't load this profile. Please refresh.</p>
             </CardContent>
           </Card>
         )}
@@ -167,11 +167,11 @@ function ProfileView({
             </div>
             <div className="flex-1 min-w-0">
               <p className={`text-xs uppercase tracking-widest font-bold ${risk.text}`}>{risk.label}</p>
-              <h1 className="text-xl font-bold text-gray-900 dark:text-white leading-tight mt-0.5">
+              <h1 className="text-xl font-bold text-foreground dark:text-white leading-tight mt-0.5">
                 {profile.displayName}
               </h1>
               {(profile.country || profile.officeLocation) && (
-                <p className="text-sm text-gray-600 dark:text-gray-400 mt-0.5">
+                <p className="text-sm text-muted-foreground dark:text-gray-400 mt-0.5">
                   {[profile.officeLocation, profile.country].filter(Boolean).join(" · ")}
                 </p>
               )}
@@ -180,22 +180,22 @@ function ProfileView({
 
           <div className="grid grid-cols-3 gap-3 pt-3 border-t border-current/10">
             <div className="text-center">
-              <p className="text-2xl font-extrabold text-gray-900 dark:text-white">{profile.approvedReportCount || profile.reportCount}</p>
-              <p className="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400 font-semibold">Community reports</p>
+              <p className="text-2xl font-extrabold text-foreground dark:text-white">{profile.approvedReportCount || profile.reportCount}</p>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground dark:text-gray-400 font-semibold">Community reports</p>
             </div>
             <div className="text-center">
               <p className="text-2xl font-extrabold text-red-600 dark:text-red-400">
                 {profile.totalReportedLossKes > 0 ? `KES ${(profile.totalReportedLossKes / 1000).toFixed(0)}k` : "—"}
               </p>
-              <p className="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400 font-semibold">Total reported loss</p>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground dark:text-gray-400 font-semibold">Total reported loss</p>
             </div>
             <div className="text-center">
-              <p className="text-lg font-bold text-gray-900 dark:text-white">
+              <p className="text-lg font-bold text-foreground dark:text-white">
                 {profile.licenceStatus === "active" ? "✓ Licensed" :
                  profile.licenceStatus === "expired" ? "⚠ Expired" :
                  profile.licenceStatus === "unlicensed" ? "✗ None" : "?"}
               </p>
-              <p className="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400 font-semibold">Licence status</p>
+              <p className="text-[11px] uppercase tracking-wider text-muted-foreground dark:text-gray-400 font-semibold">Licence status</p>
             </div>
           </div>
 
@@ -213,46 +213,46 @@ function ProfileView({
           <CardContent className="pt-5 pb-5 space-y-3">
             <div className="flex items-center gap-2">
               <FileWarning className="h-5 w-5 text-amber-500" />
-              <p className="text-sm font-bold text-gray-900 dark:text-white">Known contact fingerprints</p>
+              <p className="text-sm font-bold text-foreground dark:text-white">Known contact fingerprints</p>
             </div>
-            <p className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+            <p className="text-xs text-muted-foreground dark:text-gray-400 leading-relaxed">
               If a recruiter contacts you using ANY of these, treat it as a strong warning sign — masked so we don't help scammers know we're watching.
             </p>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 pt-2 border-t border-gray-200 dark:border-gray-800 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 pt-2 border-t border-border dark:border-gray-800 text-xs">
               {profile.knownWebsites.length > 0 && (
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400 font-semibold flex items-center gap-1"><Globe className="h-3 w-3" /> Websites</p>
-                  {profile.knownWebsites.map((s, i) => <p key={i} className="text-gray-900 dark:text-white font-mono truncate">{s}</p>)}
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground dark:text-gray-400 font-semibold flex items-center gap-1"><Globe className="h-3 w-3" /> Websites</p>
+                  {profile.knownWebsites.map((s, i) => <p key={i} className="text-foreground dark:text-white font-mono truncate">{s}</p>)}
                 </div>
               )}
               {profile.knownPhones.length > 0 && (
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400 font-semibold flex items-center gap-1"><Phone className="h-3 w-3" /> Phones</p>
-                  {profile.knownPhones.map((s, i) => <p key={i} className="text-gray-900 dark:text-white font-mono">{s}</p>)}
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground dark:text-gray-400 font-semibold flex items-center gap-1"><Phone className="h-3 w-3" /> Phones</p>
+                  {profile.knownPhones.map((s, i) => <p key={i} className="text-foreground dark:text-white font-mono">{s}</p>)}
                 </div>
               )}
               {profile.knownWhatsapp.length > 0 && (
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400 font-semibold flex items-center gap-1"><Phone className="h-3 w-3" /> WhatsApp</p>
-                  {profile.knownWhatsapp.map((s, i) => <p key={i} className="text-gray-900 dark:text-white font-mono">{s}</p>)}
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground dark:text-gray-400 font-semibold flex items-center gap-1"><Phone className="h-3 w-3" /> WhatsApp</p>
+                  {profile.knownWhatsapp.map((s, i) => <p key={i} className="text-foreground dark:text-white font-mono">{s}</p>)}
                 </div>
               )}
               {profile.knownEmails.length > 0 && (
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400 font-semibold flex items-center gap-1"><Mail className="h-3 w-3" /> Emails</p>
-                  {profile.knownEmails.map((s, i) => <p key={i} className="text-gray-900 dark:text-white font-mono truncate">{s}</p>)}
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground dark:text-gray-400 font-semibold flex items-center gap-1"><Mail className="h-3 w-3" /> Emails</p>
+                  {profile.knownEmails.map((s, i) => <p key={i} className="text-foreground dark:text-white font-mono truncate">{s}</p>)}
                 </div>
               )}
               {profile.knownMpesaNumbers.length > 0 && (
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400 font-semibold flex items-center gap-1"><DollarSign className="h-3 w-3" /> M-Pesa numbers</p>
-                  {profile.knownMpesaNumbers.map((s, i) => <p key={i} className="text-gray-900 dark:text-white font-mono">{s}</p>)}
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground dark:text-gray-400 font-semibold flex items-center gap-1"><DollarSign className="h-3 w-3" /> M-Pesa numbers</p>
+                  {profile.knownMpesaNumbers.map((s, i) => <p key={i} className="text-foreground dark:text-white font-mono">{s}</p>)}
                 </div>
               )}
               {profile.knownBankAccounts.length > 0 && (
                 <div>
-                  <p className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400 font-semibold flex items-center gap-1"><DollarSign className="h-3 w-3" /> Bank accounts</p>
-                  {profile.knownBankAccounts.map((s, i) => <p key={i} className="text-gray-900 dark:text-white font-mono">{s}</p>)}
+                  <p className="text-[10px] uppercase tracking-wider text-muted-foreground dark:text-gray-400 font-semibold flex items-center gap-1"><DollarSign className="h-3 w-3" /> Bank accounts</p>
+                  {profile.knownBankAccounts.map((s, i) => <p key={i} className="text-foreground dark:text-white font-mono">{s}</p>)}
                 </div>
               )}
             </div>
@@ -266,15 +266,15 @@ function ProfileView({
           <CardContent className="pt-5 pb-5 space-y-3">
             <div className="flex items-center gap-2">
               <Calendar className="h-5 w-5 text-teal-600 dark:text-teal-400" />
-              <p className="text-sm font-bold text-gray-900 dark:text-white">Recent community reports</p>
+              <p className="text-sm font-bold text-foreground dark:text-white">Recent community reports</p>
             </div>
-            <div className="space-y-3 pt-2 border-t border-gray-200 dark:border-gray-800">
+            <div className="space-y-3 pt-2 border-t border-border dark:border-gray-800">
               {recent.map((r) => (
-                <div key={r.id} className="bg-gray-50 dark:bg-gray-900 rounded-md p-3 space-y-1">
+                <div key={r.id} className="bg-muted/50 dark:bg-gray-900 rounded-md p-3 space-y-1">
                   <div className="flex items-start justify-between text-xs">
                     <div>
-                      {r.destinationCountry && <span className="font-semibold text-gray-900 dark:text-white">{r.destinationCountry}</span>}
-                      {r.jobApplied && <span className="text-gray-600 dark:text-gray-400"> · {r.jobApplied}</span>}
+                      {r.destinationCountry && <span className="font-semibold text-foreground dark:text-white">{r.destinationCountry}</span>}
+                      {r.jobApplied && <span className="text-muted-foreground dark:text-gray-400"> · {r.jobApplied}</span>}
                     </div>
                     {r.amountLost != null && (
                       <span className="text-red-600 dark:text-red-400 font-semibold">
@@ -282,8 +282,8 @@ function ProfileView({
                       </span>
                     )}
                   </div>
-                  <p className="text-xs text-gray-700 dark:text-gray-300 leading-relaxed">{r.descriptionExcerpt}{r.descriptionExcerpt.length >= 300 && "…"}</p>
-                  <p className="text-[10px] text-gray-500 dark:text-gray-400">
+                  <p className="text-xs text-foreground/80 dark:text-gray-300 leading-relaxed">{r.descriptionExcerpt}{r.descriptionExcerpt.length >= 300 && "…"}</p>
+                  <p className="text-[10px] text-muted-foreground dark:text-gray-400">
                     {r.incidentDate ? new Date(r.incidentDate).toLocaleDateString("en-KE", { year: "numeric", month: "long", day: "numeric" }) : "Date not specified"}
                   </p>
                 </div>
@@ -297,7 +297,7 @@ function ProfileView({
       <Card className="border-teal-200 dark:border-teal-900 bg-teal-50/40 dark:bg-teal-950/10">
         <CardContent className="pt-5 pb-5 space-y-3">
           <p className="text-xs uppercase tracking-widest text-teal-700 dark:text-teal-400 font-bold">Verify officially before deciding</p>
-          <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+          <p className="text-sm text-foreground/80 dark:text-gray-300 leading-relaxed">
             Community reports are a warning signal — not a legal verdict. Always cross-check with official sources.
           </p>
           <div className="grid gap-1.5 pt-2 border-t border-teal-200 dark:border-teal-900">
@@ -338,9 +338,9 @@ function ProfileView({
       </div>
 
       {/* ── Legal disclaimer ────────────────────────────────────── */}
-      <div className="bg-gray-100 dark:bg-gray-900 rounded-md p-3 flex items-start gap-2">
-        <Info className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400 flex-shrink-0 mt-0.5" />
-        <p className="text-[11px] text-gray-600 dark:text-gray-400 leading-relaxed">{disclaimer}</p>
+      <div className="bg-secondary dark:bg-gray-900 rounded-md p-3 flex items-start gap-2">
+        <Info className="h-3.5 w-3.5 text-muted-foreground dark:text-gray-400 flex-shrink-0 mt-0.5" />
+        <p className="text-[11px] text-muted-foreground dark:text-gray-400 leading-relaxed">{disclaimer}</p>
       </div>
     </div>
   );

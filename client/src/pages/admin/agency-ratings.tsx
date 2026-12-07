@@ -75,7 +75,7 @@ export default function AdminAgencyRatingsPage() {
   return (
     <div className="max-w-5xl mx-auto px-4 py-8 space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Agency Ratings</h1>
+        <h1 className="text-2xl font-bold text-foreground dark:text-gray-100">Agency Ratings</h1>
         <p className="text-sm text-muted-foreground mt-1">User-submitted ratings stored in Firebase Realtime Database</p>
       </div>
 
@@ -113,7 +113,7 @@ export default function AdminAgencyRatingsPage() {
       {ratings && ratings.length > 0 && (
         <Card>
           <CardContent className="p-5 space-y-2">
-            <p className="text-sm font-medium text-gray-700 dark:text-gray-200 mb-3">Rating Distribution</p>
+            <p className="text-sm font-medium text-foreground/80 dark:text-gray-200 mb-3">Rating Distribution</p>
             {dist.map(({ star, count }) => {
               const pct = ratings.length > 0 ? Math.round((count / ratings.length) * 100) : 0;
               return (
@@ -122,7 +122,7 @@ export default function AdminAgencyRatingsPage() {
                     <Star className="h-3.5 w-3.5 text-amber-400 fill-amber-400" />
                     <span className="text-xs text-muted-foreground">{star}</span>
                   </div>
-                  <div className="flex-1 h-2 bg-gray-100 dark:bg-gray-800 rounded-full overflow-hidden">
+                  <div className="flex-1 h-2 bg-secondary dark:bg-gray-800 rounded-full overflow-hidden">
                     <div
                       className="h-full bg-amber-400 rounded-full transition-all"
                       style={{ width: `${pct}%` }}
@@ -165,7 +165,7 @@ export default function AdminAgencyRatingsPage() {
           ) : (
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-gray-100 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-900/40">
+                <tr className="border-b border-border/60 dark:border-gray-800 bg-gray-50/70 dark:bg-gray-900/40">
                   <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wide">Agency</th>
                   <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wide">Rating</th>
                   <th className="text-left px-4 py-3 text-xs font-medium text-muted-foreground uppercase tracking-wide">Comment</th>
@@ -174,7 +174,7 @@ export default function AdminAgencyRatingsPage() {
                   <th className="px-4 py-3" />
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+              <tbody className="divide-y divide-border dark:divide-gray-800">
                 {filtered.map((r, idx) => (
                   <tr
                     key={`${r.agencyKey}-${r.id}`}
@@ -182,7 +182,7 @@ export default function AdminAgencyRatingsPage() {
                     data-testid={`rating-row-${idx}`}
                   >
                     <td className="px-4 py-3">
-                      <p className="font-medium text-gray-800 dark:text-gray-200 text-xs leading-snug max-w-[160px] truncate">
+                      <p className="font-medium text-foreground dark:text-gray-200 text-xs leading-snug max-w-[160px] truncate">
                         {r.agencyName ?? "—"}
                       </p>
                       <p className="font-mono text-xs text-muted-foreground">{r.licenseNumber}</p>
@@ -199,7 +199,7 @@ export default function AdminAgencyRatingsPage() {
                       {r.comment ? (
                         <div className="flex items-start gap-1.5">
                           <MessageSquare className="h-3.5 w-3.5 text-muted-foreground shrink-0 mt-0.5" />
-                          <p className="text-xs text-gray-700 dark:text-gray-300 line-clamp-2">{r.comment}</p>
+                          <p className="text-xs text-foreground/80 dark:text-gray-300 line-clamp-2">{r.comment}</p>
                         </div>
                       ) : (
                         <span className="text-xs text-muted-foreground italic">No comment</span>
@@ -210,7 +210,7 @@ export default function AdminAgencyRatingsPage() {
                         {r.userId}
                       </p>
                       {r.verifiedUser && (
-                        <Badge variant="outline" className="text-xs px-1.5 py-0 bg-blue-50 text-blue-600 border-blue-200 mt-0.5">
+                        <Badge variant="outline" className="text-xs px-1.5 py-0 bg-primary/5 text-primary border-primary/20 mt-0.5">
                           Verified
                         </Badge>
                       )}

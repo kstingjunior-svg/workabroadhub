@@ -478,7 +478,7 @@ function PastTurn({ index, turn }: { index: number; turn: QATurn }) {
           <div className="text-xs text-muted-foreground line-clamp-1">{turn.a}</div>
         </div>
         {s && (
-          <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 text-[10px] shrink-0">
+          <Badge className="bg-primary/10 text-primary dark:bg-blue-900/30 dark:text-blue-300 text-[10px] shrink-0">
             {Math.round((s.relevance + s.structure + s.specificity + s.confidence) * 2.5)}/100
           </Badge>
         )}

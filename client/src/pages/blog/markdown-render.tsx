@@ -61,7 +61,7 @@ export function renderMarkdown(md: string): Node[] {
         i++;
       }
       out.push(
-        <blockquote key={i} className="border-l-4 border-blue-500 pl-4 italic text-muted-foreground my-4">
+        <blockquote key={i} className="border-l-4 border-primary pl-4 italic text-muted-foreground my-4">
           {buf.map((b, idx) => <p key={idx}>{renderInline(b)}</p>)}
         </blockquote>
       );
@@ -185,10 +185,10 @@ function renderInline(text: string): Node {
       const label = match[2];
       const url   = match[3];
       if (url.startsWith("/")) {
-        tokens.push(<Link key={key++} href={url}><span className="text-blue-600 hover:underline cursor-pointer">{label}</span></Link>);
+        tokens.push(<Link key={key++} href={url}><span className="text-primary hover:underline cursor-pointer">{label}</span></Link>);
       } else {
         tokens.push(
-          <a key={key++} href={url} target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+          <a key={key++} href={url} target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
             {label}
           </a>
         );

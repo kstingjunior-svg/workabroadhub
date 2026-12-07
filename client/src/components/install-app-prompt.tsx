@@ -279,14 +279,14 @@ export function InstallAppPrompt() {
       data-testid="install-app-prompt"
     >
       <div className="mx-auto w-full max-w-sm px-3 pointer-events-auto">
-        <div className="flex items-center gap-2 rounded-full bg-blue-600 text-white shadow-lg ring-1 ring-black/10 pl-3 pr-1 py-1">
+        <div className="flex items-center gap-2 rounded-full bg-primary text-white shadow-lg ring-1 ring-black/10 pl-3 pr-1 py-1">
           <Icon className="h-4 w-4 shrink-0" />
           <div className="flex-1 min-w-0 text-[12px] font-medium leading-tight truncate">
             {message}
           </div>
           <button
             onClick={sayYes}
-            className="shrink-0 bg-white text-blue-700 text-[11px] font-bold px-3 py-1.5 rounded-full hover:bg-blue-50 active:bg-blue-100 transition-colors"
+            className="shrink-0 bg-card text-primary text-[11px] font-bold px-3 py-1.5 rounded-full hover:bg-blue-50 active:bg-blue-100 transition-colors"
             data-testid="button-install-yes"
           >
             {yesLabel}

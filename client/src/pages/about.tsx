@@ -72,7 +72,7 @@ export default function AboutPage() {
   });
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-card">
       {/* Hero */}
       <section className="bg-gradient-to-br from-slate-900 via-blue-950 to-teal-900 text-white py-20 px-4">
         <div className="max-w-4xl mx-auto text-center">
@@ -107,7 +107,7 @@ export default function AboutPage() {
       </section>
 
       {/* Stats */}
-      <section className="py-14 px-4 bg-slate-50 border-b">
+      <section className="py-14 px-4 bg-muted/50 border-b">
         <div className="max-w-4xl mx-auto grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
           {[
             { value: publicStats?.totalUsers ? `${publicStats.totalUsers.toLocaleString()}+` : "…", label: "Users Served" },
@@ -117,7 +117,7 @@ export default function AboutPage() {
           ].map(s => (
             <div key={s.label} data-testid={`stat-${s.label.toLowerCase().replace(/ /g, "-")}`}>
               <div className="text-3xl font-bold text-teal-600">{s.value}</div>
-              <div className="text-sm text-slate-500 mt-1">{s.label}</div>
+              <div className="text-sm text-muted-foreground mt-1">{s.label}</div>
             </div>
           ))}
         </div>
@@ -128,8 +128,8 @@ export default function AboutPage() {
         <div className="max-w-4xl mx-auto">
           <div className="grid md:grid-cols-2 gap-12 items-center">
             <div>
-              <h2 className="text-2xl font-bold text-slate-800 mb-4">Who We Are</h2>
-              <div className="space-y-4 text-slate-600 leading-relaxed">
+              <h2 className="text-2xl font-bold text-foreground mb-4">Who We Are</h2>
+              <div className="space-y-4 text-muted-foreground leading-relaxed">
                 <p>
                   WorkAbroad Hub was founded in Nairobi, Kenya, by a team that saw first-hand how many Kenyans were losing money to fraudulent overseas job schemes. We set out to build a platform that gives job seekers honest, actionable information without the predatory fees.
                 </p>
@@ -152,7 +152,7 @@ export default function AboutPage() {
               ].map(item => (
                 <div key={item} className="flex items-start gap-2.5">
                   <CheckCircle className="h-4 w-4 text-teal-500 flex-shrink-0 mt-0.5" />
-                  <span className="text-sm text-slate-700">{item}</span>
+                  <span className="text-sm text-foreground/80">{item}</span>
                 </div>
               ))}
             </div>
@@ -161,21 +161,21 @@ export default function AboutPage() {
       </section>
 
       {/* Our Values */}
-      <section className="py-16 px-4 bg-slate-50">
+      <section className="py-16 px-4 bg-muted/50">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-10">
-            <h2 className="text-2xl font-bold text-slate-800">What We Stand For</h2>
-            <p className="text-slate-500 mt-2 text-sm">The principles that guide everything we do</p>
+            <h2 className="text-2xl font-bold text-foreground">What We Stand For</h2>
+            <p className="text-muted-foreground mt-2 text-sm">The principles that guide everything we do</p>
           </div>
           <div className="grid sm:grid-cols-2 gap-6">
             {values.map(v => (
-              <Card key={v.title} className="border-slate-200">
+              <Card key={v.title} className="border-border">
                 <CardContent className="p-6">
                   <div className="h-10 w-10 rounded-lg bg-teal-100 flex items-center justify-center mb-4">
                     <v.icon className="h-5 w-5 text-teal-600" />
                   </div>
-                  <h3 className="font-semibold text-slate-800 mb-2">{v.title}</h3>
-                  <p className="text-sm text-slate-600 leading-relaxed">{v.desc}</p>
+                  <h3 className="font-semibold text-foreground mb-2">{v.title}</h3>
+                  <p className="text-sm text-muted-foreground leading-relaxed">{v.desc}</p>
                 </CardContent>
               </Card>
             ))}
@@ -187,14 +187,14 @@ export default function AboutPage() {
       <section className="py-16 px-4">
         <div className="max-w-3xl mx-auto">
           <div className="text-center mb-10">
-            <h2 className="text-2xl font-bold text-slate-800">Our Journey</h2>
+            <h2 className="text-2xl font-bold text-foreground">Our Journey</h2>
           </div>
           <div className="relative border-l-2 border-teal-200 ml-4 space-y-8">
             {milestones.map((m, i) => (
               <div key={i} className="pl-8 relative">
                 <div className="absolute -left-2.5 top-1 h-4 w-4 rounded-full bg-teal-500 border-2 border-white shadow" />
                 <div className="text-xs font-bold text-teal-600 mb-1">{m.year}</div>
-                <p className="text-sm text-slate-700">{m.event}</p>
+                <p className="text-sm text-foreground/80">{m.event}</p>
               </div>
             ))}
           </div>
@@ -202,23 +202,23 @@ export default function AboutPage() {
       </section>
 
       {/* Legal Section */}
-      <section className="py-12 px-4 bg-blue-50 border-y border-blue-100">
+      <section className="py-12 px-4 bg-primary/5 border-y border-primary/20">
         <div className="max-w-4xl mx-auto">
-          <h2 className="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
-            <Shield className="h-5 w-5 text-blue-600" /> Legal & Compliance
+          <h2 className="text-lg font-bold text-foreground mb-4 flex items-center gap-2">
+            <Shield className="h-5 w-5 text-primary" /> Legal & Compliance
           </h2>
-          <div className="grid sm:grid-cols-3 gap-4 text-sm text-slate-700">
-            <div className="bg-white rounded-lg p-4 border border-blue-100">
+          <div className="grid sm:grid-cols-3 gap-4 text-sm text-foreground/80">
+            <div className="bg-card rounded-lg p-4 border border-primary/20">
               <div className="font-semibold mb-1">Data Controller</div>
-              <p className="text-slate-500 text-xs">WorkAbroad Hub, Nairobi, Kenya. Under the Kenya Data Protection Act 2019, you have the right to access, correct, and delete your data.</p>
+              <p className="text-muted-foreground text-xs">WorkAbroad Hub, Nairobi, Kenya. Under the Kenya Data Protection Act 2019, you have the right to access, correct, and delete your data.</p>
             </div>
-            <div className="bg-white rounded-lg p-4 border border-blue-100">
+            <div className="bg-card rounded-lg p-4 border border-primary/20">
               <div className="font-semibold mb-1">Licence Compliance</div>
-              <p className="text-slate-500 text-xs">We maintain a database of licensed recruitment agencies sourced from Kenya's public licence register and encourage users to verify any agency directly with the National Employment Authority before engaging their services.</p>
+              <p className="text-muted-foreground text-xs">We maintain a database of licensed recruitment agencies sourced from Kenya's public licence register and encourage users to verify any agency directly with the National Employment Authority before engaging their services.</p>
             </div>
-            <div className="bg-white rounded-lg p-4 border border-blue-100">
+            <div className="bg-card rounded-lg p-4 border border-primary/20">
               <div className="font-semibold mb-1">No Guarantee Policy</div>
-              <p className="text-slate-500 text-xs">We do not guarantee job placement, visa approval, or any specific employment outcome. See our full <Link href="/terms-of-service" className="underline text-blue-600">Terms of Service</Link>.</p>
+              <p className="text-muted-foreground text-xs">We do not guarantee job placement, visa approval, or any specific employment outcome. See our full <Link href="/terms-of-service" className="underline text-primary">Terms of Service</Link>.</p>
             </div>
           </div>
         </div>
@@ -227,8 +227,8 @@ export default function AboutPage() {
       {/* CTA */}
       <section className="py-16 px-4 text-center">
         <div className="max-w-xl mx-auto">
-          <h2 className="text-2xl font-bold text-slate-800 mb-3">Ready to Take the Next Step?</h2>
-          <p className="text-slate-500 mb-8 text-sm">
+          <h2 className="text-2xl font-bold text-foreground mb-3">Ready to Take the Next Step?</h2>
+          <p className="text-muted-foreground mb-8 text-sm">
             Book a 1-on-1 WhatsApp consultation or explore our services. We'll give you honest answers — no sales pitch.
           </p>
           <div className="flex flex-wrap justify-center gap-3">

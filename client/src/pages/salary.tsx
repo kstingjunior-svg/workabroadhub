@@ -278,11 +278,11 @@ function RoleDetailView({ roleKey, onBack }: { roleKey: string; onBack: () => vo
                       </div>
                       <div className="text-[10px] text-emerald-800/70 dark:text-emerald-300/70">monthly, after living costs</div>
                     </div>
-                    <div className="rounded-lg bg-blue-50 dark:bg-blue-950/20 p-2.5 border border-blue-200 dark:border-blue-800">
-                      <div className="text-[10px] uppercase tracking-wide text-blue-900 dark:text-blue-300 mb-0.5">
+                    <div className="rounded-lg bg-primary/5 dark:bg-blue-950/20 p-2.5 border border-primary/20 dark:border-blue-800">
+                      <div className="text-[10px] uppercase tracking-wide text-primary dark:text-blue-300 mb-0.5">
                         vs Nairobi
                       </div>
-                      <div className="font-bold text-blue-900 dark:text-blue-200 tabular-nums">
+                      <div className="font-bold text-primary dark:text-blue-200 tabular-nums">
                         {vsKenyaPercent !== null
                           ? <>{vsKenyaPercent > 0 ? "+" : ""}{vsKenyaPercent}%</>
                           : `${c.vsKenyaMultiplier}×`}

@@ -151,7 +151,7 @@ function CountryCard({
     <div
       onClick={() => navigate(`/country/${cfg.slug}`)}
       data-testid={`country-card-${cfg.slug}-${name.toLowerCase().replace(/\s+/g, '-')}`}
-      className="relative bg-white dark:bg-gray-800 rounded-2xl p-6 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)] group"
+      className="relative bg-card dark:bg-gray-800 rounded-2xl p-6 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)] group"
       style={{ border: isBestMatch ? "2px solid hsl(var(--primary))" : "1px solid hsl(var(--border))" }}
     >
       {isBestMatch && cfg.featuredBadge && (
@@ -200,7 +200,7 @@ function CountryCard({
 
 function CountryCardSkeleton() {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-[hsl(var(--border))]">
+    <div className="bg-card dark:bg-gray-800 rounded-2xl p-6 border border-[hsl(var(--border))]">
       <div className="flex items-center gap-3 mb-2">
         <Skeleton className="h-8 w-8 rounded-full" />
         <Skeleton className="h-6 w-28" />
@@ -294,7 +294,7 @@ function PortalModal({
                   rel="noopener noreferrer"
                   data-testid={`portal-link-${portal.id}`}
                   onClick={() => trackEvent("view_job", { category: portal.category ?? undefined, country: portal.country ?? undefined })}
-                  className="group flex flex-col p-3.5 rounded-xl border border-[hsl(var(--border))] dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-[hsl(var(--primary))] hover:shadow-sm transition-all"
+                  className="group flex flex-col p-3.5 rounded-xl border border-[hsl(var(--border))] dark:border-gray-700 bg-card dark:bg-gray-800 hover:border-[hsl(var(--primary))] hover:shadow-sm transition-all"
                 >
                   <div className="flex items-start justify-between gap-2 mb-1">
                     <span className="font-semibold text-[hsl(var(--foreground))] dark:text-white text-sm">
@@ -340,7 +340,7 @@ function CountryPortalCard({
   return (
     <>
       <div
-        className="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-[hsl(var(--border))] dark:border-gray-700 hover:border-[hsl(var(--primary))] dark:hover:border-gray-500 transition-all group"
+        className="bg-card dark:bg-gray-800 rounded-2xl p-5 border border-[hsl(var(--border))] dark:border-gray-700 hover:border-[hsl(var(--primary))] dark:hover:border-gray-500 transition-all group"
         data-testid={`portal-country-card-${country.toLowerCase().replace(/\s+/g, '-')}`}
       >
         {/* Header */}
@@ -409,7 +409,7 @@ function CountryPortalCard({
 
 function CountryPortalCardSkeleton() {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-[hsl(var(--border))]">
+    <div className="bg-card dark:bg-gray-800 rounded-2xl p-5 border border-[hsl(var(--border))]">
       <div className="flex items-center gap-3 mb-3">
         <Skeleton className="h-9 w-9 rounded-full" />
         <div className="flex-1">
@@ -482,7 +482,7 @@ function VerifiedPortalsSection() {
 
       {/* Safety disclaimer */}
       <div
-        className="mt-6 flex flex-col sm:flex-row items-start sm:items-center gap-3 bg-white dark:bg-gray-800 rounded-xl px-5 py-4"
+        className="mt-6 flex flex-col sm:flex-row items-start sm:items-center gap-3 bg-card dark:bg-gray-800 rounded-xl px-5 py-4"
         style={{ border: "1px solid hsl(var(--border))" }}
       >
         <Shield size={18} className="shrink-0 text-[hsl(var(--primary))]" />
@@ -545,7 +545,7 @@ export default function GlobalOpportunitiesPage() {
           </div>
 
           <div
-            className="flex shrink-0 gap-1 bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-full p-1"
+            className="flex shrink-0 gap-1 bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-full p-1"
           >
             <button
               onClick={() => setView("compact")}
@@ -574,7 +574,7 @@ export default function GlobalOpportunitiesPage() {
 
         {/* ── Stats summary bar ── */}
         <div
-          className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-xl px-5 py-3 mb-6"
+          className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-xl px-5 py-3 mb-6"
         >
           <p className="text-sm text-[hsl(var(--muted-foreground))] dark:text-gray-400">
             <strong className="text-[hsl(var(--foreground))] dark:text-white text-base">{totalCountries} countries</strong>
@@ -646,7 +646,7 @@ export default function GlobalOpportunitiesPage() {
               },
               {
                 badge: "NEW",
-                badgeColor: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400",
+                badgeColor: "bg-primary/10 text-primary dark:bg-blue-900/40 dark:text-blue-400",
                 icon: "🎓",
                 title: "Study Abroad",
                 desc: "Scholarships, student visas & university guides.",
@@ -669,7 +669,7 @@ export default function GlobalOpportunitiesPage() {
                 key={tool.testId}
                 href={tool.link}
                 data-testid={tool.testId}
-                className="group relative flex flex-col bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-5 hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)] transition-all duration-200"
+                className="group relative flex flex-col bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-5 hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)] transition-all duration-200"
               >
                 <span className={`self-start text-[10px] font-semibold px-2.5 py-0.5 rounded-full mb-3 uppercase tracking-wide ${tool.badgeColor}`}>
                   {tool.badge}
@@ -746,7 +746,7 @@ export default function GlobalOpportunitiesPage() {
 
         {/* ── Trust footer ── */}
         <div
-          className="text-center px-6 py-6 bg-white dark:bg-gray-800 rounded-2xl"
+          className="text-center px-6 py-6 bg-card dark:bg-gray-800 rounded-2xl"
           style={{ border: "1px solid hsl(var(--border))" }}
           data-testid="section-trust-footer"
         >

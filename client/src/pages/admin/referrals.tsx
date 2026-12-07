@@ -205,7 +205,7 @@ export default function AdminReferrals() {
           <CardHeader className="pb-3">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <Zap className="h-5 w-5 text-blue-500" />
+                <Zap className="h-5 w-5 text-primary" />
                 <CardTitle className="text-base">Auto-Payout Scheduler</CardTitle>
                 <Badge variant={scheduler?.enabled ? "default" : "secondary"} className="text-xs">
                   {scheduler?.enabled ? "Active" : "Paused"}
@@ -312,8 +312,8 @@ export default function AdminReferrals() {
           <Card>
             <CardContent className="p-4">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-blue-100 dark:bg-blue-900 rounded-lg">
-                  <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                <div className="p-2 bg-primary/10 dark:bg-blue-900 rounded-lg">
+                  <Users className="h-5 w-5 text-primary dark:text-blue-400" />
                 </div>
                 <div>
                   <p className="text-2xl font-bold" data-testid="text-total-referrals">{totalReferrals}</p>

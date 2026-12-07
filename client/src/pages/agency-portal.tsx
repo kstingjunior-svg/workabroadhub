@@ -559,7 +559,7 @@ export default function AgencyPortal() {
                     </div>
                   </div>
                   <div className="flex items-start gap-3">
-                    <BadgeCheck className="h-5 w-5 text-blue-500 flex-shrink-0 mt-0.5" />
+                    <BadgeCheck className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
                     <div>
                       <div className="font-medium">Verified Badge</div>
                       <div className="text-sm text-muted-foreground">Build trust with job seekers</div>
@@ -857,7 +857,7 @@ export default function AgencyPortal() {
         <div className="mb-6">
           <div className="flex items-center gap-3 mb-2">
             <h1 className="text-2xl font-bold">{myAgency.agencyName}</h1>
-            {hasVerifiedBadge && <BadgeCheck className="h-6 w-6 text-blue-500" />}
+            {hasVerifiedBadge && <BadgeCheck className="h-6 w-6 text-primary" />}
           </div>
           <p className="text-muted-foreground">License: {myAgency.licenseNumber}</p>
         </div>
@@ -877,18 +877,18 @@ export default function AgencyPortal() {
 
         {/* Manual Verification Banner */}
         {licenseStatus?.manuallyVerified && !licenseStatus?.governmentSystemAvailable && (
-          <div className="mb-6 p-4 rounded-lg bg-blue-50 dark:bg-blue-950/30 border border-blue-300 dark:border-blue-800 flex items-start gap-3" data-testid="portal-manually-verified-banner">
-            <Shield className="h-5 w-5 text-blue-600 flex-shrink-0 mt-0.5" />
+          <div className="mb-6 p-4 rounded-lg bg-primary/5 dark:bg-blue-950/30 border border-primary/20 dark:border-blue-800 flex items-start gap-3" data-testid="portal-manually-verified-banner">
+            <Shield className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-blue-800 dark:text-blue-200 text-sm flex items-center gap-2">
+              <p className="font-semibold text-primary dark:text-blue-200 text-sm flex items-center gap-2">
                 License Temporarily Manually Verified
-                <span className="text-xs font-normal bg-blue-100 dark:bg-blue-900 text-blue-700 dark:text-blue-300 px-2 py-0.5 rounded-full">Manual Override Active</span>
+                <span className="text-xs font-normal bg-primary/10 dark:bg-blue-900 text-primary dark:text-blue-300 px-2 py-0.5 rounded-full">Manual Override Active</span>
               </p>
-              <p className="text-sm text-blue-700 dark:text-blue-300 mt-0.5">
+              <p className="text-sm text-primary dark:text-blue-300 mt-0.5">
                 {licenseStatus.message || "Your license has been temporarily verified by WorkAbroad Hub staff while the government system is unavailable."}
               </p>
               {licenseStatus.manualVerificationExpiry && (
-                <p className="text-xs text-blue-600 dark:text-blue-400 mt-1">
+                <p className="text-xs text-primary dark:text-blue-400 mt-1">
                   Valid until: {new Date(licenseStatus.manualVerificationExpiry).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
                 </p>
               )}
@@ -925,7 +925,7 @@ export default function AgencyPortal() {
               <Card>
                 <CardContent className="pt-6">
                   <div className="flex items-center gap-3">
-                    <Clock className="h-8 w-8 text-blue-500" />
+                    <Clock className="h-8 w-8 text-primary" />
                     <div>
                       <p className="text-sm text-muted-foreground">License Expires</p>
                       <p className="font-semibold">

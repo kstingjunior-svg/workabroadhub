@@ -64,7 +64,7 @@ export default function ForgotPassword() {
         </button>
 
         <div
-          className="bg-white rounded-[24px] p-10 border border-[hsl(var(--border))]"
+          className="bg-card rounded-[24px] p-10 border border-[hsl(var(--border))]"
           style={{ boxShadow: "0 20px 40px -10px rgba(0,0,0,0.05)" }}
           data-testid="forgot-password-card"
         >

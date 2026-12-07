@@ -85,7 +85,7 @@ function getTierBadge(tier: string) {
     case "gold":
       return <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200" data-testid={`tier-badge-${tier}`}>Gold</Badge>;
     case "silver":
-      return <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200" data-testid={`tier-badge-${tier}`}>Silver</Badge>;
+      return <Badge className="bg-secondary text-foreground dark:bg-gray-900 dark:text-gray-200" data-testid={`tier-badge-${tier}`}>Silver</Badge>;
     case "caution":
       return <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200" data-testid={`tier-badge-${tier}`}>Caution</Badge>;
     case "high_risk":
@@ -228,10 +228,10 @@ export default function AdminAgencyScores() {
   const tierCards = [
     { key: "platinum", label: "Platinum", color: "text-purple-600 dark:text-purple-400", bg: "bg-purple-50 dark:bg-purple-950" },
     { key: "gold", label: "Gold", color: "text-yellow-600 dark:text-yellow-400", bg: "bg-yellow-50 dark:bg-yellow-950" },
-    { key: "silver", label: "Silver", color: "text-gray-600 dark:text-gray-400", bg: "bg-gray-50 dark:bg-gray-900" },
+    { key: "silver", label: "Silver", color: "text-muted-foreground dark:text-gray-400", bg: "bg-muted/50 dark:bg-gray-900" },
     { key: "caution", label: "Caution", color: "text-orange-600 dark:text-orange-400", bg: "bg-orange-50 dark:bg-orange-950" },
     { key: "high_risk", label: "High Risk", color: "text-red-600 dark:text-red-400", bg: "bg-red-50 dark:bg-red-950" },
-    { key: "frozen", label: "Frozen", color: "text-blue-600 dark:text-blue-400", bg: "bg-blue-50 dark:bg-blue-950" },
+    { key: "frozen", label: "Frozen", color: "text-primary dark:text-blue-400", bg: "bg-primary/5 dark:bg-blue-950" },
   ];
 
   return (
@@ -368,7 +368,7 @@ export default function AdminAgencyScores() {
                         <TableCell>{getTierBadge(score.tier)}</TableCell>
                         <TableCell>
                           {score.isFrozen ? (
-                            <Lock className="w-4 h-4 text-blue-500" data-testid={`frozen-icon-${score.agencyId}`} />
+                            <Lock className="w-4 h-4 text-primary" data-testid={`frozen-icon-${score.agencyId}`} />
                           ) : null}
                         </TableCell>
                         <TableCell>

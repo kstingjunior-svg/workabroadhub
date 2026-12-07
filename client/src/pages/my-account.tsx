@@ -99,7 +99,7 @@ function SummaryCard({
 }) {
   return (
     <div
-      className="bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-6"
+      className="bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-6"
       data-testid={`summary-card-${label.toLowerCase().replace(/\s+/g, "-")}`}
     >
       <p className="text-xs font-semibold uppercase tracking-widest text-[hsl(var(--muted-foreground))] dark:text-gray-400 mb-2">
@@ -126,7 +126,7 @@ function StatusBadge({
     active: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
     expiring: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
     expired: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
-    pending: "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300",
+    pending: "bg-secondary text-foreground/80 dark:bg-gray-700 dark:text-gray-300",
   };
   const label: Record<typeof status, string> = {
     active: "Active",
@@ -152,7 +152,7 @@ function AppStatusBadge({
   status: string;
 }) {
   const cfg: Record<string, string> = {
-    submitted: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400",
+    submitted: "bg-primary/10 text-primary dark:bg-blue-900/30 dark:text-blue-400",
     in_progress: "bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-400",
     accepted: "bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-400",
     rejected: "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-400",
@@ -165,7 +165,7 @@ function AppStatusBadge({
   };
   return (
     <span
-      className={`inline-block px-3 py-0.5 rounded-full text-xs font-semibold ${cfg[status] || "bg-gray-100 text-gray-700"}`}
+      className={`inline-block px-3 py-0.5 rounded-full text-xs font-semibold ${cfg[status] || "bg-secondary text-foreground/80"}`}
     >
       {label[status] || status}
     </span>
@@ -193,7 +193,7 @@ function ActivityVisibilityToggle() {
   };
   if (!data) return null;
   return (
-    <div className="mt-6 bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-5 flex items-start justify-between gap-4" data-testid="activity-visibility">
+    <div className="mt-6 bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-5 flex items-start justify-between gap-4" data-testid="activity-visibility">
       <div>
         <p className="font-semibold text-[hsl(var(--foreground))] dark:text-white text-sm">Show my initials in the live activity feed</p>
         <p className="text-xs text-[hsl(var(--muted-foreground))] dark:text-gray-400 mt-1">When you use a service we may show e.g. "A. M. · Kenya screened a visa". Never your name, documents or results.</p>
@@ -385,7 +385,7 @@ export default function MyAccountPage() {
                 className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
                   isPaidUser(user?.plan as string)
                     ? "bg-[hsl(var(--primary))] text-white"
-                    : "bg-gray-200 text-gray-700 dark:bg-gray-700 dark:text-gray-300"
+                    : "bg-muted text-foreground/80 dark:bg-gray-700 dark:text-gray-300"
                 }`}
               >
                 {isPaidUser(user?.plan as string) ? `${planLabel(user?.plan as string)} Member` : "Free Member"}
@@ -463,7 +463,7 @@ export default function MyAccountPage() {
         {/* ── Payment Status ── */}
         {latestPayment && (
           <div
-            className="bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-6 mb-6"
+            className="bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-6 mb-6"
             data-testid="payment-status-section"
           >
             <h2
@@ -531,7 +531,7 @@ export default function MyAccountPage() {
 
         {/* ── Active Subscriptions ── */}
         {Object.keys(subscriptions).length > 0 && (
-          <div className="bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-6 mb-6">
+          <div className="bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-6 mb-6">
             <h2
               className="text-xl font-semibold text-[hsl(var(--foreground))] dark:text-white mb-4"
               style={{ fontFamily: "var(--font-serif)" }}
@@ -595,7 +595,7 @@ export default function MyAccountPage() {
 
         {/* ── Service Credits ── */}
         {creditEntries.length > 0 && (
-          <div className="bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-6 mb-6">
+          <div className="bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-6 mb-6">
             <h2
               className="text-xl font-semibold text-[hsl(var(--foreground))] dark:text-white mb-1"
               style={{ fontFamily: "var(--font-serif)" }}
@@ -730,7 +730,7 @@ export default function MyAccountPage() {
 
         {/* ── Recent Applications ── */}
         {applications.length > 0 && (
-          <div className="bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-6 mb-6">
+          <div className="bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-6 mb-6">
             <h2
               className="text-xl font-semibold text-[hsl(var(--foreground))] dark:text-white mb-4"
               style={{ fontFamily: "var(--font-serif)" }}
@@ -821,7 +821,7 @@ export default function MyAccountPage() {
 
         {/* ── Payment History ── */}
         {mergedPayments.length > 0 && (
-          <div className="bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-6 mb-6">
+          <div className="bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-6 mb-6">
             <h2
               className="text-xl font-semibold text-[hsl(var(--foreground))] dark:text-white mb-4"
               style={{ fontFamily: "var(--font-serif)" }}
@@ -873,7 +873,7 @@ export default function MyAccountPage() {
         {creditEntries.length === 0 &&
           Object.keys(subscriptions).length === 0 &&
           mergedPayments.length === 0 && (
-            <div className="bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-10 text-center">
+            <div className="bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-10 text-center">
               <Wallet className="h-12 w-12 text-[hsl(var(--primary))] mx-auto mb-4 opacity-60" />
               <h3 className="text-lg font-semibold text-[hsl(var(--foreground))] dark:text-white mb-2">
                 No services purchased yet

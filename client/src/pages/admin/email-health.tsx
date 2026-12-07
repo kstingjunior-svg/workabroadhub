@@ -201,7 +201,7 @@ export default function EmailHealthPage() {
 
         {/* Hostinger SMTP setup card */}
         {d && !d.activeProfile.isHostinger && (
-          <Card className="border-2 border-blue-300 dark:border-blue-700 bg-blue-50/40 dark:bg-blue-950/20">
+          <Card className="border-2 border-primary/20 dark:border-blue-700 bg-blue-50/40 dark:bg-blue-950/20">
             <CardContent className="p-4">
               <h2 className="font-bold mb-2 flex items-center gap-2">
                 Switch to Hostinger Mail (workabroadhub.tech@workabroadhub.tech)
@@ -368,7 +368,7 @@ export default function EmailHealthPage() {
             </div>
 
             {lookupResult && (
-              <div className="mt-3 border-2 border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/30 rounded-md p-3 space-y-2">
+              <div className="mt-3 border-2 border-primary/20 dark:border-blue-700 bg-primary/5 dark:bg-blue-950/30 rounded-md p-3 space-y-2">
                 <div className="text-xs">
                   <strong>User:</strong> {lookupResult.user.email}{" "}
                   <span className="text-muted-foreground">({lookupResult.user.id})</span>
@@ -390,7 +390,7 @@ export default function EmailHealthPage() {
                     <div className="text-xs">
                       <strong>Code to relay manually:</strong>
                       <div className="flex items-center gap-2 mt-1">
-                        <code className="text-2xl font-bold tabular-nums tracking-widest bg-white dark:bg-black/40 px-3 py-1.5 rounded border">
+                        <code className="text-2xl font-bold tabular-nums tracking-widest bg-card dark:bg-black/40 px-3 py-1.5 rounded border">
                           {lookupResult.result.code}
                         </code>
                         <Button size="sm" variant="outline" onClick={() => copyCode(lookupResult.result.code)}>
@@ -401,7 +401,7 @@ export default function EmailHealthPage() {
                         {lookupResult.result.instructions}
                       </p>
                     </div>
-                    <div className="pt-2 border-t border-blue-200">
+                    <div className="pt-2 border-t border-primary/20">
                       <p className="text-xs mb-1">
                         Still can't verify? Skip the code entirely:
                       </p>

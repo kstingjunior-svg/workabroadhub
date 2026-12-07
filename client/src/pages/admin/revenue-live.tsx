@@ -176,8 +176,8 @@ export default function RevenueLivePage() {
         {/* Header */}
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white">🔥 Live Revenue Dashboard</h1>
-            <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+            <h1 className="text-2xl font-bold text-foreground dark:text-white">🔥 Live Revenue Dashboard</h1>
+            <p className="text-sm text-muted-foreground dark:text-gray-400 mt-0.5">
               Real numbers from the payments table · Auto-refreshes every 30 seconds
             </p>
           </div>
@@ -230,8 +230,8 @@ export default function RevenueLivePage() {
               label: "This Month",
               value: `KES ${monthData.revenue.toLocaleString()}`,
               sub: `${monthData.transactions} transactions`,
-              icon: <TrendingUp className="h-5 w-5 text-blue-600" />,
-              bg: "bg-blue-50 dark:bg-blue-900/20",
+              icon: <TrendingUp className="h-5 w-5 text-primary" />,
+              bg: "bg-primary/5 dark:bg-blue-900/20",
             },
             {
               label: "All-Time Total",
@@ -253,8 +253,8 @@ export default function RevenueLivePage() {
             <Card key={kpi.label} className="border border-[hsl(var(--border))] dark:border-gray-700">
               <CardContent className="pt-5">
                 <div className={`inline-flex p-2 rounded-lg mb-3 ${kpi.bg}`}>{kpi.icon}</div>
-                <p className="text-xs font-medium text-gray-500 dark:text-gray-400">{kpi.label}</p>
-                <p className="text-xl font-bold text-gray-900 dark:text-white mt-0.5">{kpi.value}</p>
+                <p className="text-xs font-medium text-muted-foreground dark:text-gray-400">{kpi.label}</p>
+                <p className="text-xl font-bold text-foreground dark:text-white mt-0.5">{kpi.value}</p>
                 <p className="text-xs text-gray-400 dark:text-gray-500 mt-0.5">{kpi.sub}</p>
               </CardContent>
             </Card>
@@ -266,7 +266,7 @@ export default function RevenueLivePage() {
           <Card className="border border-[hsl(var(--border))] dark:border-gray-700">
             <CardHeader className="pb-2">
               <CardTitle className="text-base font-semibold">Paid Users by Tier</CardTitle>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              <p className="text-xs text-muted-foreground dark:text-gray-400 mt-0.5">
                 Every successful payment in each price band — including manual upgrades.
               </p>
             </CardHeader>
@@ -274,15 +274,15 @@ export default function RevenueLivePage() {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
                 {[
                   { key: "trial",   bg: "bg-emerald-50 dark:bg-emerald-900/20", border: "border-emerald-200 dark:border-emerald-800", text: "text-emerald-700 dark:text-emerald-300" },
-                  { key: "monthly", bg: "bg-blue-50 dark:bg-blue-900/20",       border: "border-blue-200 dark:border-blue-800",     text: "text-blue-700 dark:text-blue-300" },
+                  { key: "monthly", bg: "bg-primary/5 dark:bg-blue-900/20",       border: "border-primary/20 dark:border-blue-800",     text: "text-primary dark:text-blue-300" },
                   { key: "yearly",  bg: "bg-amber-50 dark:bg-amber-900/20",     border: "border-amber-200 dark:border-amber-800",   text: "text-amber-700 dark:text-amber-300" },
                 ].map(({ key, bg, border, text }) => {
                   const tier = (summary.tierBreakdown as any)[key];
                   return (
                     <div key={key} className={`p-4 rounded-lg border ${border} ${bg}`} data-testid={`tier-card-${key}`}>
                       <p className={`text-xs font-bold uppercase tracking-wide ${text}`}>{tier.label}</p>
-                      <p className="text-3xl font-bold mt-2 tabular-nums text-gray-900 dark:text-white">{tier.count}</p>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                      <p className="text-3xl font-bold mt-2 tabular-nums text-foreground dark:text-white">{tier.count}</p>
+                      <p className="text-xs text-muted-foreground dark:text-gray-400 mt-1">
                         {tier.count === 1 ? "person paid" : "people paid"} · KES {tier.total.toLocaleString()} total
                       </p>
                     </div>
@@ -290,7 +290,7 @@ export default function RevenueLivePage() {
                 })}
               </div>
               {summary.tierBreakdown.yearly_referral.count > 0 && (
-                <div className="text-xs text-gray-500 mt-3">
+                <div className="text-xs text-muted-foreground mt-3">
                   Plus <strong className="text-amber-700">{summary.tierBreakdown.yearly_referral.count}</strong> on referral-discounted yearly (KES 3,600)
                 </div>
               )}
@@ -306,7 +306,7 @@ export default function RevenueLivePage() {
                 Recent Payers
                 <Badge variant="outline" className="text-xs">last {summary.recentPayers.length}</Badge>
               </CardTitle>
-              <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+              <p className="text-xs text-muted-foreground dark:text-gray-400 mt-0.5">
                 Real names, real amounts, real time — newest first.
               </p>
             </CardHeader>
@@ -315,12 +315,12 @@ export default function RevenueLivePage() {
                 <table className="w-full text-sm">
                   <thead>
                     <tr className="border-b border-[hsl(var(--border))] dark:border-gray-700 text-left">
-                      <th className="pb-2 font-semibold text-gray-600 dark:text-gray-400">When</th>
-                      <th className="pb-2 font-semibold text-gray-600 dark:text-gray-400">Name</th>
-                      <th className="pb-2 font-semibold text-gray-600 dark:text-gray-400">Email / Phone</th>
-                      <th className="pb-2 font-semibold text-gray-600 dark:text-gray-400 text-right">Amount</th>
-                      <th className="pb-2 font-semibold text-gray-600 dark:text-gray-400">Tier</th>
-                      <th className="pb-2 font-semibold text-gray-600 dark:text-gray-400">M-Pesa</th>
+                      <th className="pb-2 font-semibold text-muted-foreground dark:text-gray-400">When</th>
+                      <th className="pb-2 font-semibold text-muted-foreground dark:text-gray-400">Name</th>
+                      <th className="pb-2 font-semibold text-muted-foreground dark:text-gray-400">Email / Phone</th>
+                      <th className="pb-2 font-semibold text-muted-foreground dark:text-gray-400 text-right">Amount</th>
+                      <th className="pb-2 font-semibold text-muted-foreground dark:text-gray-400">Tier</th>
+                      <th className="pb-2 font-semibold text-muted-foreground dark:text-gray-400">M-Pesa</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -330,10 +330,10 @@ export default function RevenueLivePage() {
                       const sameDay = when.toDateString() === today.toDateString();
                       const tierColor =
                         p.tier === "trial"   ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200" :
-                        p.tier === "monthly" ? "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200" :
+                        p.tier === "monthly" ? "bg-primary/10 text-primary dark:bg-blue-900/40 dark:text-blue-200" :
                         p.tier === "yearly"  ? "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200" :
                         p.tier === "yearly_referral" ? "bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-200" :
-                        "bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-200";
+                        "bg-secondary text-foreground dark:bg-gray-700 dark:text-gray-200";
                       const tierLabel =
                         p.tier === "trial" ? "KES 99" :
                         p.tier === "monthly" ? "KES 1,000" :
@@ -342,15 +342,15 @@ export default function RevenueLivePage() {
                         "Other";
                       return (
                         <tr key={p.id} className="border-b border-[hsl(var(--secondary))] dark:border-gray-700/50 last:border-0" data-testid={`payer-${p.id}`}>
-                          <td className="py-2 text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                          <td className="py-2 text-foreground/80 dark:text-gray-300 whitespace-nowrap">
                             {sameDay ? when.toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" }) : when.toLocaleDateString("en-KE")}
                           </td>
-                          <td className="py-2 text-gray-900 dark:text-white font-medium">{p.name}</td>
-                          <td className="py-2 text-gray-500 dark:text-gray-400 text-xs">
+                          <td className="py-2 text-foreground dark:text-white font-medium">{p.name}</td>
+                          <td className="py-2 text-muted-foreground dark:text-gray-400 text-xs">
                             {p.email && <div className="truncate max-w-[200px]">{p.email}</div>}
                             {p.phone && <div>{p.phone}</div>}
                           </td>
-                          <td className="py-2 text-right font-bold text-gray-900 dark:text-white tabular-nums whitespace-nowrap">
+                          <td className="py-2 text-right font-bold text-foreground dark:text-white tabular-nums whitespace-nowrap">
                             KES {p.amount.toLocaleString()}
                           </td>
                           <td className="py-2">
@@ -358,7 +358,7 @@ export default function RevenueLivePage() {
                               {tierLabel}
                             </span>
                           </td>
-                          <td className="py-2 text-gray-500 dark:text-gray-400 text-xs font-mono">
+                          <td className="py-2 text-muted-foreground dark:text-gray-400 text-xs font-mono">
                             {p.mpesaCode || p.transactionRef || "—"}
                           </td>
                         </tr>
@@ -478,12 +478,12 @@ export default function RevenueLivePage() {
                 return (
                   <div key={cat.name}>
                     <div className="flex items-center justify-between mb-1">
-                      <span className="text-sm text-gray-700 dark:text-gray-300">{cat.name}</span>
-                      <span className="text-sm font-semibold text-gray-900 dark:text-white">
+                      <span className="text-sm text-foreground/80 dark:text-gray-300">{cat.name}</span>
+                      <span className="text-sm font-semibold text-foreground dark:text-white">
                         KES {cat.value.toLocaleString()} <span className="text-xs font-normal text-gray-400">({pct}%)</span>
                       </span>
                     </div>
-                    <div className="w-full h-2 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden">
+                    <div className="w-full h-2 bg-secondary dark:bg-gray-700 rounded-full overflow-hidden">
                       <div
                         className="h-2 rounded-full"
                         style={{
@@ -514,12 +514,12 @@ export default function RevenueLivePage() {
               <table className="w-full text-sm">
                 <thead>
                   <tr className="border-b border-[hsl(var(--border))] dark:border-gray-700 text-left">
-                    <th className="pb-2 font-semibold text-gray-600 dark:text-gray-400">Date</th>
-                    <th className="pb-2 font-semibold text-gray-600 dark:text-gray-400 text-right">Revenue</th>
-                    <th className="pb-2 font-semibold text-gray-600 dark:text-gray-400 text-right">Txns</th>
-                    <th className="pb-2 font-semibold text-gray-600 dark:text-gray-400 text-right">Pro Sub</th>
-                    <th className="pb-2 font-semibold text-gray-600 dark:text-gray-400 text-right">Job Packs</th>
-                    <th className="pb-2 font-semibold text-gray-600 dark:text-gray-400 text-right">CV Svc</th>
+                    <th className="pb-2 font-semibold text-muted-foreground dark:text-gray-400">Date</th>
+                    <th className="pb-2 font-semibold text-muted-foreground dark:text-gray-400 text-right">Revenue</th>
+                    <th className="pb-2 font-semibold text-muted-foreground dark:text-gray-400 text-right">Txns</th>
+                    <th className="pb-2 font-semibold text-muted-foreground dark:text-gray-400 text-right">Pro Sub</th>
+                    <th className="pb-2 font-semibold text-muted-foreground dark:text-gray-400 text-right">Job Packs</th>
+                    <th className="pb-2 font-semibold text-muted-foreground dark:text-gray-400 text-right">CV Svc</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -529,14 +529,14 @@ export default function RevenueLivePage() {
                     .slice(0, 14)
                     .map((d) => (
                       <tr key={d.date} className="border-b border-[hsl(var(--secondary))] dark:border-gray-700/50 last:border-0">
-                        <td className="py-2 text-gray-700 dark:text-gray-300 font-medium">{d.date}</td>
-                        <td className="py-2 text-right font-semibold text-gray-900 dark:text-white">
+                        <td className="py-2 text-foreground/80 dark:text-gray-300 font-medium">{d.date}</td>
+                        <td className="py-2 text-right font-semibold text-foreground dark:text-white">
                           KES {d.total.toLocaleString()}
                         </td>
-                        <td className="py-2 text-right text-gray-500 dark:text-gray-400">{d.transactions}</td>
-                        <td className="py-2 text-right text-gray-500 dark:text-gray-400">—</td>
-                        <td className="py-2 text-right text-gray-500 dark:text-gray-400">—</td>
-                        <td className="py-2 text-right text-gray-500 dark:text-gray-400">—</td>
+                        <td className="py-2 text-right text-muted-foreground dark:text-gray-400">{d.transactions}</td>
+                        <td className="py-2 text-right text-muted-foreground dark:text-gray-400">—</td>
+                        <td className="py-2 text-right text-muted-foreground dark:text-gray-400">—</td>
+                        <td className="py-2 text-right text-muted-foreground dark:text-gray-400">—</td>
                       </tr>
                     ))}
                   {(summary?.last30Days?.length ?? 0) === 0 && (

@@ -880,7 +880,7 @@ export function AuthModal({
 
       <div
         // 2026-10 (Tony's reference): clean rounded card, centred brand mark.
-        className="auth-card relative w-full max-w-md bg-white dark:bg-background rounded-[28px] shadow-2xl z-10 max-h-[94vh] overflow-y-auto"
+        className="auth-card relative w-full max-w-md bg-card dark:bg-background rounded-[28px] shadow-2xl z-10 max-h-[94vh] overflow-y-auto"
         data-testid="auth-modal"
       >
         <button
@@ -1109,7 +1109,7 @@ export function AuthModal({
                       className={`inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-md transition-colors ${
                         serverRecovery.locked
                           ? "bg-red-600 hover:bg-red-700 text-white"
-                          : "bg-white border border-red-300 text-red-700 hover:bg-red-100"
+                          : "bg-card border border-red-300 text-red-700 hover:bg-red-100"
                       }`}
                       data-testid="link-reset-password-from-error"
                     >
@@ -1129,7 +1129,7 @@ export function AuthModal({
                   <div className="mt-3">
                     <a
                       href={`mailto:${serverRecovery.supportEmail}`}
-                      className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-md bg-white border border-red-300 text-red-700 hover:bg-red-100"
+                      className="inline-flex items-center gap-1 text-xs font-semibold px-3 py-1.5 rounded-md bg-card border border-red-300 text-red-700 hover:bg-red-100"
                     >
                       Contact support
                     </a>

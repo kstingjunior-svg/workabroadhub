@@ -78,12 +78,12 @@ function getTierBadge(tier: string, score: number) {
   const configs: Record<string, string> = {
     platinum: "bg-gradient-to-r from-slate-600 to-slate-400 text-white",
     gold: "bg-gradient-to-r from-yellow-600 to-yellow-400 text-white",
-    silver: "bg-gradient-to-r from-gray-400 to-gray-300 text-gray-900",
+    silver: "bg-gradient-to-r from-gray-400 to-gray-300 text-foreground",
     caution: "bg-gradient-to-r from-orange-500 to-orange-400 text-white",
     high_risk: "bg-gradient-to-r from-red-600 to-red-500 text-white",
   };
   return (
-    <Badge className={`text-xs ${configs[tier] || "bg-gray-200"}`}>
+    <Badge className={`text-xs ${configs[tier] || "bg-muted"}`}>
       <Shield className="h-3 w-3 mr-1" />
       {score}/100
     </Badge>

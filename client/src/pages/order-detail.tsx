@@ -360,15 +360,15 @@ export default function OrderDetail() {
         )}
 
         {order.status === "processing" && (
-          <Card className="bg-blue-50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-900">
+          <Card className="bg-primary/5 dark:bg-blue-950/20 border-primary/20 dark:border-blue-900">
             <CardContent className="p-6">
               <div className="flex items-start gap-4">
-                <Loader2 className="h-6 w-6 text-blue-500 animate-spin flex-shrink-0" />
+                <Loader2 className="h-6 w-6 text-primary animate-spin flex-shrink-0" />
                 <div>
-                  <h3 className="font-semibold text-blue-700 dark:text-blue-400 mb-1">
+                  <h3 className="font-semibold text-primary dark:text-blue-400 mb-1">
                     Your Order is Being Processed
                   </h3>
-                  <p className="text-sm text-blue-600 dark:text-blue-300">
+                  <p className="text-sm text-primary dark:text-blue-300">
                     ⚡ Our AI is generating your {order.serviceName.toLowerCase()}.
                     Your document will be ready within 3 minutes of payment confirmation —
                     you'll receive a WhatsApp message and a notification here the moment it's done.
@@ -396,7 +396,7 @@ function FallbackDownloadButton({
   const [err, setErr] = useState<string | null>(null);
   const bg = color === "red"
     ? "bg-red-600 hover:bg-red-700"
-    : "bg-blue-600 hover:bg-blue-700";
+    : "bg-primary hover:bg-primary/90";
   return (
     <div className="space-y-1">
       <button

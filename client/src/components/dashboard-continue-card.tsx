@@ -52,11 +52,11 @@ const ACCENT_STYLES: Record<string, { card: string; iconBg: string; iconColor: s
     label: "text-emerald-700 dark:text-emerald-300",
   },
   blue: {
-    card: "bg-gradient-to-br from-blue-500/10 via-sky-500/10 to-cyan-500/10 border-blue-200 dark:border-blue-900",
-    iconBg: "bg-blue-100 dark:bg-blue-900/30",
-    iconColor: "text-blue-700 dark:text-blue-300",
+    card: "bg-gradient-to-br from-blue-500/10 via-sky-500/10 to-cyan-500/10 border-primary/20 dark:border-blue-900",
+    iconBg: "bg-primary/10 dark:bg-blue-900/30",
+    iconColor: "text-primary dark:text-blue-300",
     bar: "bg-gradient-to-r from-blue-500 to-cyan-500",
-    label: "text-blue-700 dark:text-blue-300",
+    label: "text-primary dark:text-blue-300",
   },
   amber: {
     card: "bg-gradient-to-br from-amber-500/10 via-orange-500/10 to-yellow-500/10 border-amber-200 dark:border-amber-900",

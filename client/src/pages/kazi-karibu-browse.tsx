@@ -21,10 +21,10 @@ export default function KaziKaribuBrowse() {
   });
   const params = new URLSearchParams(typeof window !== "undefined" ? window.location.search : "");
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-screen bg-muted/50 dark:bg-slate-950">
       <div className="max-w-6xl mx-auto px-4 pt-16 sm:pt-8 pb-10 space-y-4">
         <div className="flex items-center justify-between">
-          <Link href="/kazi-karibu"><span className="inline-flex items-center gap-1 text-sm text-slate-600 cursor-pointer"><ArrowLeft className="h-4 w-4" />Kazi Karibu</span></Link>
+          <Link href="/kazi-karibu"><span className="inline-flex items-center gap-1 text-sm text-muted-foreground cursor-pointer"><ArrowLeft className="h-4 w-4" />Kazi Karibu</span></Link>
           <Link href="/kazi-karibu/post"><span className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-700 cursor-pointer"><Plus className="h-4 w-4" />Post a job</span></Link>
         </div>
         <NearbyJobsExplorer<KkPost> source="kk" categories={KK_CATS} defaultRadius={10}

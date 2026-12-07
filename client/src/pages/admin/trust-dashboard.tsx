@@ -64,7 +64,7 @@ interface TrustMetrics {
 
 function getScoreColor(score: number): string {
   if (score >= 85) return "text-green-600";
-  if (score >= 75) return "text-blue-600";
+  if (score >= 75) return "text-primary";
   if (score >= 60) return "text-yellow-600";
   return "text-red-600";
 }
@@ -72,7 +72,7 @@ function getScoreColor(score: number): string {
 function getScoreBadge(score: number | null) {
   if (score === null) return <Badge variant="secondary">N/A</Badge>;
   if (score >= 85) return <Badge className="bg-green-100 text-green-800">Excellent</Badge>;
-  if (score >= 75) return <Badge className="bg-blue-100 text-blue-800">Good</Badge>;
+  if (score >= 75) return <Badge className="bg-primary/10 text-primary">Good</Badge>;
   if (score >= 60) return <Badge className="bg-yellow-100 text-yellow-800">Acceptable</Badge>;
   return <Badge className="bg-red-100 text-red-800">Poor</Badge>;
 }
@@ -204,7 +204,7 @@ export default function TrustDashboard() {
                 </div>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <Eye className="h-4 w-4 text-blue-500" />
+                    <Eye className="h-4 w-4 text-primary" />
                     <span>Human Reviewed</span>
                   </div>
                   <span className="font-semibold">{data.humanReviewed}</span>

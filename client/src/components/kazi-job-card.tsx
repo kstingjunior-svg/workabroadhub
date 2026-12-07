@@ -56,24 +56,24 @@ export function KaziJobCard({ p, distance }: { p: KkPost; distance: string | nul
     } finally { setBusy(null); }
   }
   return (
-    <article className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col gap-2 h-full" data-testid={`kk-card-${p.id}`}>
+    <article className="rounded-2xl bg-card dark:bg-slate-900 border border-border dark:border-slate-800 p-4 shadow-sm flex flex-col gap-2 h-full" data-testid={`kk-card-${p.id}`}>
       <div className="flex items-start justify-between gap-2">
         <Link href={`/kazi-karibu/job/${p.id}`}><h3 className="font-bold text-base leading-snug hover:underline cursor-pointer">{p.title}</h3></Link>
-        {distance && <span className="shrink-0 text-xs font-bold text-blue-700 bg-blue-50 dark:bg-blue-950 dark:text-blue-200 rounded-full px-2 py-0.5" data-testid={`kk-distance-${p.id}`}>{distance}</span>}
+        {distance && <span className="shrink-0 text-xs font-bold text-primary bg-primary/5 dark:bg-blue-950 dark:text-blue-200 rounded-full px-2 py-0.5" data-testid={`kk-distance-${p.id}`}>{distance}</span>}
       </div>
-      <div className="text-sm text-slate-600 dark:text-slate-300">{p.employer_name ?? p.poster_display_name ?? "Local employer"}</div>
-      <div className="text-sm text-slate-600 dark:text-slate-300 inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5 shrink-0" />{kkPlace(p)}{p.location_mode === "service_area" ? ` · works within ${p.service_radius_km} km` : ""}</div>
+      <div className="text-sm text-muted-foreground dark:text-slate-300">{p.employer_name ?? p.poster_display_name ?? "Local employer"}</div>
+      <div className="text-sm text-muted-foreground dark:text-slate-300 inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5 shrink-0" />{kkPlace(p)}{p.location_mode === "service_area" ? ` · works within ${p.service_radius_km} km` : ""}</div>
       <div className="flex flex-wrap gap-1.5 text-xs">
         <span className="rounded-full bg-emerald-50 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-200 px-2 py-0.5 font-semibold">{kkPay(p)}</span>
-        {cat && <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5">{cat.emoji} {cat.label}</span>}
-        <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5 inline-flex items-center gap-1"><Users className="h-3 w-3" />{p.vacancies ?? 1} needed</span>
+        {cat && <span className="rounded-full bg-secondary dark:bg-slate-800 px-2 py-0.5">{cat.emoji} {cat.label}</span>}
+        <span className="rounded-full bg-secondary dark:bg-slate-800 px-2 py-0.5 inline-flex items-center gap-1"><Users className="h-3 w-3" />{p.vacancies ?? 1} needed</span>
       </div>
       <div className="flex flex-wrap gap-2 pt-1 mt-auto">
         {p.poster_shows_phone !== false && (<>
           <button onClick={() => contact("call")} className="h-9 px-3 rounded-full bg-emerald-600 text-white text-sm font-semibold inline-flex items-center gap-1.5">{busy === "call" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Phone className="h-4 w-4" />}Call</button>
           <button onClick={() => contact("whatsapp")} className="h-9 px-3 rounded-full bg-[#25D366] text-white text-sm font-semibold inline-flex items-center gap-1.5">{busy === "whatsapp" ? <Loader2 className="h-4 w-4 animate-spin" /> : <MessageCircle className="h-4 w-4" />}WhatsApp</button>
         </>)}
-        <Link href={`/kazi-karibu/job/${p.id}`}><button className="h-9 px-3 rounded-full border border-slate-300 dark:border-slate-700 text-sm">View job</button></Link>
+        <Link href={`/kazi-karibu/job/${p.id}`}><button className="h-9 px-3 rounded-full border border-border dark:border-slate-700 text-sm">View job</button></Link>
       </div>
     </article>
   );

@@ -366,14 +366,14 @@ export default function ContactPage() {
 
           <div className="rounded-3xl p-6 sm:p-8" style={{ background: "#fff", border: "1px solid hsl(var(--border))" }}>
             <h3 className="text-xl font-semibold mb-4 flex items-center gap-2" style={{ color: "hsl(var(--foreground))" }}>
-              <Shield className="h-5 w-5 text-blue-600" /> Data & Privacy (KDPA)
+              <Shield className="h-5 w-5 text-primary" /> Data & Privacy (KDPA)
             </h3>
             <div className="text-sm space-y-3" style={{ color: "hsl(var(--muted-foreground))" }}>
               <p>Under the <strong>Kenya Data Protection Act 2019</strong>, you have the right to access, correct, or request deletion of your personal data.</p>
               <div className="rounded-xl p-3 text-xs" style={{ background: "#EFF6FF", border: "1px solid #DBEAFE" }}>
                 <div className="font-semibold mb-1" style={{ color: "#1E3A5F" }}>Data Controller</div>
                 <div>WorkAbroad Hub · Nairobi, Kenya</div>
-                <a href="mailto:support@workabroadhub.tech" className="text-blue-600 hover:underline" data-testid="link-privacy-email">
+                <a href="mailto:support@workabroadhub.tech" className="text-primary hover:underline" data-testid="link-privacy-email">
                   support@workabroadhub.tech
                 </a>
               </div>

@@ -219,7 +219,7 @@ export default function Landing() {
       gradient: "from-blue-500 to-indigo-600",
       bgGradient: "from-blue-50/80 to-indigo-50/80 dark:from-blue-950/40 dark:to-indigo-950/40",
       iconBg: "bg-gradient-to-br from-blue-100 to-indigo-100 dark:from-blue-900/60 dark:to-indigo-900/60",
-      iconColor: "text-blue-600 dark:text-blue-400",
+      iconColor: "text-primary dark:text-blue-400",
       stat: `${platform.countries} countries`
     },
     {
@@ -335,7 +335,7 @@ export default function Landing() {
               <a href="#how-it-works" className={NAV_LINK} data-testid="link-how-it-works-nav">How it works</a>
               <a href="#pricing" className={NAV_LINK} data-testid="link-pricing">Pricing</a>
               <Link href="/visa-guides" className={NAV_LINK} data-testid="link-visa-guides-nav">Guides</Link>
-              <Link href="/visa-assistant" className={`${NAV_LINK} text-blue-700 hover:text-blue-800 font-semibold`} data-testid="link-visa-assistant-nav">
+              <Link href="/visa-assistant" className={`${NAV_LINK} text-primary hover:text-primary/80 font-semibold`} data-testid="link-visa-assistant-nav">
                 <Sparkles className="h-4 w-4" aria-hidden="true" /> AI Assistant
               </Link>
               <DropdownMenu>
@@ -411,7 +411,7 @@ export default function Landing() {
                   <li key={href}>
                     {isRoute ? (
                       <Link href={href} onClick={() => setMobileMenuOpen(false)} className={MOBILE_LINK} data-testid={testId}>
-                        {label === "AI Assistant" && <Sparkles className="h-4 w-4 text-blue-700" aria-hidden="true" />}
+                        {label === "AI Assistant" && <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />}
                         {label}
                       </Link>
                     ) : (
@@ -451,7 +451,7 @@ export default function Landing() {
 
             {/* Live feed bar — real data */}
             <div
-              className="bg-white px-3 sm:px-5 pt-3 pb-4 mb-6"
+              className="bg-card px-3 sm:px-5 pt-3 pb-4 mb-6"
               style={{ border: '1px solid hsl(var(--border))', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}
               data-testid="live-feed-bar"
             >
@@ -497,7 +497,7 @@ export default function Landing() {
               // 2026-12-07 UI audit: minmax(0,…) stops the right column's
               // content forcing the page 40px wider than a 768px tablet, and the
               // two-column split now starts at lg (1024px) — tablets stack.
-              className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-0 bg-white"
+              className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-0 bg-card"
               style={{ border: '1px solid hsl(var(--border))' }}
             >
               {/* LEFT: Human message */}
@@ -651,7 +651,7 @@ export default function Landing() {
                   </svg>
                   Report a fake or fraudulent agency
                 </Link>
-                <p className="text-xs text-center text-gray-500 dark:text-gray-400 mt-2 leading-relaxed">
+                <p className="text-xs text-center text-muted-foreground dark:text-gray-400 mt-2 leading-relaxed">
                   Got scammed or nearly scammed? Your report protects other Kenyans. Anonymous option available.
                 </p>
               </div>
@@ -659,7 +659,7 @@ export default function Landing() {
 
             {/* 2026-12-07 UI audit: live statistics row — full width under the
                 hero panel (was squeezed inside the left column). */}
-            <div className="mt-6 bg-white p-5 sm:p-6" style={{ border: '1px solid hsl(var(--border))' }}>
+            <div className="mt-6 bg-card p-5 sm:p-6" style={{ border: '1px solid hsl(var(--border))' }}>
               <LandingTrustStrip />
             </div>
 
@@ -689,7 +689,7 @@ export default function Landing() {
 
               return (
                 <div
-                  className="mt-4 bg-white p-5"
+                  className="mt-4 bg-card p-5"
                   style={{ border: '1px solid hsl(var(--border))' }}
                   data-testid="recent-activity-panel"
                 >
@@ -762,7 +762,7 @@ export default function Landing() {
         {/* ── "We've been where you are" trust block — sits between the
             process strip and the legal promise, so visitors see our story
             before any rules-and-disclaimers copy. */}
-        <section className="px-4 sm:px-6 lg:px-8 py-8 bg-white dark:bg-gray-950">
+        <section className="px-4 sm:px-6 lg:px-8 py-8 bg-card dark:bg-gray-950">
           <div className="max-w-2xl mx-auto">
             <WeveBeenWhereYouAre />
           </div>
@@ -1032,8 +1032,8 @@ export default function Landing() {
             {/* Section Header */}
             <div className="text-center mb-12 sm:mb-20 space-y-4">
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-100/80 dark:bg-blue-900/40 rounded-full mx-auto border border-blue-200/50 dark:border-blue-800/50">
-                <Sparkles className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">Why Choose WorkAbroad Hub</span>
+                <Sparkles className="h-4 w-4 text-primary dark:text-blue-400" />
+                <span className="text-sm font-semibold text-primary dark:text-blue-300">Why Choose WorkAbroad Hub</span>
               </div>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
                 {t("landing.whyChooseUs")}
@@ -1134,14 +1134,14 @@ export default function Landing() {
                 {verifiedPlacements.map((p) => (
                   <div
                     key={p.id}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 rounded-full border border-emerald-200 dark:border-emerald-700 shadow-sm text-sm"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-card dark:bg-gray-800 rounded-full border border-emerald-200 dark:border-emerald-700 shadow-sm text-sm"
                     data-testid={`placement-chip-${p.id}`}
                   >
-                    <span className="font-bold text-gray-800 dark:text-gray-100">{p.initials}</span>
+                    <span className="font-bold text-foreground dark:text-gray-100">{p.initials}</span>
                     <span className="text-gray-400">·</span>
-                    <span className="text-gray-500 dark:text-gray-400">{p.from}</span>
+                    <span className="text-muted-foreground dark:text-gray-400">{p.from}</span>
                     <span className="text-emerald-500">→</span>
-                    <span className="font-medium text-gray-700 dark:text-gray-200">{p.jobTitle}</span>
+                    <span className="font-medium text-foreground/80 dark:text-gray-200">{p.jobTitle}</span>
                     <span className="text-gray-400">·</span>
                     <span className="text-teal-600 dark:text-teal-400">{p.to}</span>
                     <CheckCircle className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" />
@@ -1168,8 +1168,8 @@ export default function Landing() {
           <div className="relative max-w-7xl mx-auto">
             <div className="text-center mb-12 sm:mb-20 space-y-4">
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-100/80 dark:bg-blue-900/40 rounded-full mx-auto border border-blue-200/50 dark:border-blue-800/50">
-                <ClipboardList className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">Simple Process</span>
+                <ClipboardList className="h-4 w-4 text-primary dark:text-blue-400" />
+                <span className="text-sm font-semibold text-primary dark:text-blue-300">Simple Process</span>
               </div>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
                 How to Start Working Abroad in 4 Steps
@@ -1431,7 +1431,7 @@ export default function Landing() {
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Mail className="h-4 w-4 text-blue-500 mt-0.5 flex-shrink-0" />
+                  <Mail className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
                   <div className="min-w-0">
                     <div className="text-slate-400">Email</div>
                     <a href="mailto:support@workabroadhub.tech" className="text-white hover:text-blue-400 transition-colors break-all" data-testid="link-footer-email-address">support@workabroadhub.tech</a>
@@ -1466,14 +1466,14 @@ export default function Landing() {
               <p className="text-sm text-slate-300 font-medium">
                 Built in Nairobi, for Kenyans going global. 🇰🇪✈️
               </p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 © {new Date().getFullYear()} WorkAbroad Hub · Every shilling tracked, every fee verified.
               </p>
             </div>
             
             {/* Trust & Legal Note */}
             <div className="mt-4 text-center">
-              <p className="text-xs text-slate-500" data-testid="text-footer-operator">
+              <p className="text-xs text-muted-foreground" data-testid="text-footer-operator">
                 WorkAbroad Hub is operated by <span className="text-slate-400 font-medium">Exovia Connect</span> — a registered business in Kenya.
               </p>
             </div>
@@ -1504,7 +1504,7 @@ export default function Landing() {
             </div>
             {/* Legal Disclaimer */}
             <div className="mt-4 p-4 bg-slate-800/50 rounded-xl">
-              <p className="text-xs text-slate-500 text-center leading-relaxed">
+              <p className="text-xs text-muted-foreground text-center leading-relaxed">
                 <strong className="text-slate-400">Disclaimer:</strong> WorkAbroad Hub is a career consultation service. We are not a recruitment agency, do not sell jobs or guarantee employment, and do not process visas. All job applications are made independently by users on third-party platforms. The KES 4,500 fee covers career consultation and access to curated resources.
               </p>
             </div>

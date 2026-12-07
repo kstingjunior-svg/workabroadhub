@@ -274,8 +274,8 @@ export default function OfferCheckPage() {
             <Briefcase className="h-3.5 w-3.5" />
             VERIFYX · OFFER LETTER CHECK
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Check a job offer</h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400 max-w-lg mx-auto leading-relaxed">
+          <h1 className="text-3xl font-bold text-foreground dark:text-white">Check a job offer</h1>
+          <p className="text-sm text-muted-foreground dark:text-gray-400 max-w-lg mx-auto leading-relaxed">
             We read the letter, check the employer against official registers where we can (UK sponsor register, Kenya NEA agency register), check the sender's email domain, flag fee and pressure warning signs, and show you how to confirm the offer with the employer yourself.
           </p>
           <p className="text-xs font-semibold text-teal-700 dark:text-teal-300">
@@ -338,45 +338,45 @@ export default function OfferCheckPage() {
                     <Camera className="h-8 w-8 text-teal-600 dark:text-teal-400" />
                   </div>
                   <div className="text-center">
-                    <p className="font-semibold text-gray-900 dark:text-white">Upload the offer letter</p>
-                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">Photo (JPG/PNG/WEBP) or the file itself (PDF or Word) · up to 10 MB</p>
+                    <p className="font-semibold text-foreground dark:text-white">Upload the offer letter</p>
+                    <p className="text-xs text-muted-foreground dark:text-gray-400 mt-1">Photo (JPG/PNG/WEBP) or the file itself (PDF or Word) · up to 10 MB</p>
                   </div>
                 </button>
               ) : (
                 <div className="space-y-3">
                   {preview ? (
                     // Image preview
-                    <div className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800 max-h-80">
+                    <div className="rounded-lg overflow-hidden border border-border dark:border-gray-800 max-h-80">
                       <img src={preview} alt="Offer preview" className="w-full h-auto object-contain max-h-80" />
                     </div>
                   ) : (
                     // Document card (PDF / Word)
-                    <div className="rounded-lg border border-gray-200 dark:border-gray-800 p-4 flex items-center gap-3 bg-gray-50 dark:bg-gray-900/50" data-testid="offer-doc-card">
+                    <div className="rounded-lg border border-border dark:border-gray-800 p-4 flex items-center gap-3 bg-muted/50 dark:bg-gray-900/50" data-testid="offer-doc-card">
                       <div className="h-12 w-12 rounded-md bg-teal-100 dark:bg-teal-950/40 flex items-center justify-center flex-shrink-0">
                         <span className="text-xs font-bold text-teal-700 dark:text-teal-300">
                           {/\.pdf$/i.test(file.name) ? "PDF" : "DOC"}
                         </span>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="font-semibold text-gray-900 dark:text-white truncate text-sm">{file.name}</p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                        <p className="font-semibold text-foreground dark:text-white truncate text-sm">{file.name}</p>
+                        <p className="text-xs text-muted-foreground dark:text-gray-400 mt-0.5">
                           {(file.size / 1024).toFixed(0)} KB · ready to verify
                         </p>
                       </div>
                     </div>
                   )}
-                  <div className="rounded-lg border border-gray-200 dark:border-gray-800 p-3 bg-white dark:bg-gray-900/40">
+                  <div className="rounded-lg border border-border dark:border-gray-800 p-3 bg-card dark:bg-gray-900/40">
                     {!showEmail ? (
                       <button type="button" onClick={() => setShowEmail(true)} className="text-sm font-semibold text-teal-700 dark:text-teal-400 hover:underline text-left" data-testid="button-add-recruiter-email">
                         + Add the recruiter's email (optional, recommended)
                       </button>
                     ) : (
                       <div className="space-y-1.5">
-                        <label htmlFor="recruiter-email" className="text-sm font-semibold text-gray-900 dark:text-white">Recruiter's email (optional)</label>
-                        <p className="text-xs text-gray-600 dark:text-gray-400">Paste the whole email, including the From and Reply-To lines if you can see them. We check the sender's domain, hidden reply addresses, look-alike company domains and payment requests. No extra charge.</p>
+                        <label htmlFor="recruiter-email" className="text-sm font-semibold text-foreground dark:text-white">Recruiter's email (optional)</label>
+                        <p className="text-xs text-muted-foreground dark:text-gray-400">Paste the whole email, including the From and Reply-To lines if you can see them. We check the sender's domain, hidden reply addresses, look-alike company domains and payment requests. No extra charge.</p>
                         <textarea id="recruiter-email" value={recruiterEmail} onChange={(e) => setRecruiterEmail(e.target.value)} maxLength={20000}
                           rows={5} placeholder={"From: ...\nReply-To: ...\n\nDear ..."}
-                          className="w-full rounded-md border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 p-2 text-sm"
+                          className="w-full rounded-md border border-border dark:border-gray-700 bg-card dark:bg-gray-950 p-2 text-sm"
                           data-testid="input-recruiter-email" />
                       </div>
                     )}
@@ -402,7 +402,7 @@ export default function OfferCheckPage() {
                 </div>
               )}
 
-              <div className="text-[11px] text-gray-500 dark:text-gray-400 flex items-start gap-1.5 leading-relaxed pt-2 border-t border-gray-100 dark:border-gray-800">
+              <div className="text-[11px] text-muted-foreground dark:text-gray-400 flex items-start gap-1.5 leading-relaxed pt-2 border-t border-border/60 dark:border-gray-800">
                 <Info className="h-3 w-3 flex-shrink-0 mt-0.5" />
                 <span>We cannot confirm that an employer issued a letter. We show what can be checked, with evidence, and how to confirm the rest directly with the employer and official registers.</span>
               </div>

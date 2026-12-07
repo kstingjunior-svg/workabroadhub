@@ -59,37 +59,37 @@ export default function AdminLogin() {
 
   if (isLoading || isLoggingIn) {
     return (
-      <section className="min-h-screen bg-gray-100 dark:bg-gray-900 flex items-center justify-center p-4">
+      <section className="min-h-screen bg-secondary dark:bg-gray-900 flex items-center justify-center p-4">
         <div className="text-center">
-          <Loader2 className="h-8 w-8 animate-spin mx-auto text-blue-900" />
-          <p className="mt-4 text-gray-600 dark:text-gray-300">Verifying access...</p>
+          <Loader2 className="h-8 w-8 animate-spin mx-auto text-primary" />
+          <p className="mt-4 text-muted-foreground dark:text-gray-300">Verifying access...</p>
         </div>
       </section>
     );
   }
 
   return (
-    <section className="min-h-screen bg-gray-100 dark:bg-gray-900 flex items-center justify-center p-4">
-      <div className="bg-white dark:bg-gray-800 rounded-xl p-8 shadow-lg max-w-md w-full text-center">
+    <section className="min-h-screen bg-secondary dark:bg-gray-900 flex items-center justify-center p-4">
+      <div className="bg-card dark:bg-gray-800 rounded-xl p-8 shadow-lg max-w-md w-full text-center">
         <div className="bg-blue-900 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
           <Lock className="h-8 w-8 text-white" />
         </div>
         
         <h1 className="text-2xl font-bold mb-2">Admin Portal</h1>
-        <p className="text-gray-600 dark:text-gray-300 text-sm mb-6">
+        <p className="text-muted-foreground dark:text-gray-300 text-sm mb-6">
           Sign in with your admin account to access the management dashboard.
         </p>
         
         <Button
           onClick={handleLogin}
-          className="w-full bg-blue-900 hover:bg-blue-800"
+          className="w-full bg-blue-900 hover:bg-primary/90"
           data-testid="button-admin-login"
         >
           <LogIn className="h-4 w-4 mr-2" />
           Sign in to WorkAbroad Hub
         </Button>
 
-        <p className="text-xs text-gray-500 dark:text-gray-400 mt-6">
+        <p className="text-xs text-muted-foreground dark:text-gray-400 mt-6">
           Only authorized administrators can access this area.
         </p>
       </div>

@@ -16,9 +16,9 @@ const getJson = async (u: string) => { const r = await fetch(u, { credentials: "
 function Stat({ label, value, def }: { label: string; value: any; def?: string }) {
   return (
     <Card><CardContent className="p-4">
-      <div className="text-xs text-slate-500">{label}</div>
+      <div className="text-xs text-muted-foreground">{label}</div>
       <div className="text-2xl font-bold">{fmt(value)}</div>
-      {def && <div className="mt-1 text-[11px] leading-snug text-slate-500">{def}</div>}
+      {def && <div className="mt-1 text-[11px] leading-snug text-muted-foreground">{def}</div>}
     </CardContent></Card>
   );
 }
@@ -39,16 +39,16 @@ export default function AdminPlatformStats() {
       <div className="p-3 sm:p-6 space-y-5 max-w-6xl">
         <div>
           <h1 className="text-2xl font-bold">Platform statistics</h1>
-          <p className="text-sm text-slate-500">Every number here comes from the database with a written definition. Staff and test accounts are excluded; each payment receipt is counted once.</p>
+          <p className="text-sm text-muted-foreground">Every number here comes from the database with a written definition. Staff and test accounts are excluded; each payment receipt is counted once.</p>
         </div>
         <div className="flex flex-wrap items-center gap-2">
           {RANGES.map(([k, l]) => (
             <Button key={k} size="sm" variant={!from && range === k ? "default" : "outline"} onClick={() => { setFrom(""); setTo(""); setRange(k); }}>{l}</Button>
           ))}
-          <span className="text-xs text-slate-500 ml-2">Custom:</span>
+          <span className="text-xs text-muted-foreground ml-2">Custom:</span>
           <input type="date" value={from} onChange={(e) => setFrom(e.target.value)} className="h-8 rounded border px-2 text-sm bg-transparent" />
           <input type="date" value={to} onChange={(e) => setTo(e.target.value)} className="h-8 rounded border px-2 text-sm bg-transparent" />
-          {d?.label && <span className="text-xs text-slate-500">Showing: {d.label}</span>}
+          {d?.label && <span className="text-xs text-muted-foreground">Showing: {d.label}</span>}
         </div>
         {s.isError && <div className="text-rose-600 text-sm">Could not load statistics ({String((s.error as Error).message)}).</div>}
 
@@ -60,7 +60,7 @@ export default function AdminPlatformStats() {
             <Stat label="Active subscribers" value={pub.activeSubscribers} def={defs.activeSubscribers} />
             <Stat label="New registrations (range)" value={d?.members?.new_registrations} def="Real members created in the selected range." />
           </div>
-          <div className="mt-2 text-xs text-slate-500">Excluded: {fmt(d?.members?.deleted_total)} deleted · {fmt(d?.members?.internal_or_test_total)} staff/test accounts.</div>
+          <div className="mt-2 text-xs text-muted-foreground">Excluded: {fmt(d?.members?.deleted_total)} deleted · {fmt(d?.members?.internal_or_test_total)} staff/test accounts.</div>
         </section>
 
         <section>
@@ -73,14 +73,14 @@ export default function AdminPlatformStats() {
           </div>
           <Card className="mt-3"><CardContent className="p-4 overflow-x-auto">
             <table className="w-full text-sm">
-              <thead><tr className="text-left text-slate-500"><th>All payments by outcome</th><th>Rows</th><th>Unique receipts</th><th>Gross of rows (KES)</th></tr></thead>
+              <thead><tr className="text-left text-muted-foreground"><th>All payments by outcome</th><th>Rows</th><th>Unique receipts</th><th>Gross of rows (KES)</th></tr></thead>
               <tbody>{(d?.payments ?? []).map((r: any) => (
                 <tr key={r.bucket} className="border-t"><td className="py-1">{r.bucket.replaceAll("_", " ")}</td><td>{fmt(r.rows)}</td><td>{fmt(r.unique_receipts)}</td><td>{fmt(Number(r.gross_rows_kes))}</td></tr>
               ))}</tbody>
             </table>
-            <p className="mt-2 text-[11px] text-slate-500">Pending, failed and cancelled payments never count as revenue or upgrades. If "Rows" is higher than "Unique receipts", duplicate records exist — see Data integrity.</p>
+            <p className="mt-2 text-[11px] text-muted-foreground">Pending, failed and cancelled payments never count as revenue or upgrades. If "Rows" is higher than "Unique receipts", duplicate records exist — see Data integrity.</p>
           </CardContent></Card>
-          <div className="mt-2 text-xs text-slate-500">Active subscribers by plan: {(d?.activeSubscribersByPlan ?? []).map((r: any) => `${r.plan} ${r.active}`).join(" · ") || "—"}</div>
+          <div className="mt-2 text-xs text-muted-foreground">Active subscribers by plan: {(d?.activeSubscribersByPlan ?? []).map((r: any) => `${r.plan} ${r.active}`).join(" · ") || "—"}</div>
         </section>
 
         <section>
@@ -99,7 +99,7 @@ export default function AdminPlatformStats() {
             <Stat label="Revoked (on register)" value={pub.agenciesRevokedOnRegister} def={defs.agenciesRevokedOnRegister} />
             <Stat label="No longer listed by NEA" value={pub.agenciesNoLongerListed} def={defs.agenciesNoLongerListed} />
           </div>
-          <div className="mt-2 text-xs text-slate-500">Register last checked: {pub.agencyDataCheckedAt ? new Date(pub.agencyDataCheckedAt).toLocaleString("en-KE") : "—"}</div>
+          <div className="mt-2 text-xs text-muted-foreground">Register last checked: {pub.agencyDataCheckedAt ? new Date(pub.agencyDataCheckedAt).toLocaleString("en-KE") : "—"}</div>
         </section>
 
         <section>
@@ -114,8 +114,8 @@ export default function AdminPlatformStats() {
           <Card><CardContent className="p-4 space-y-2">
             {(integ.data?.checks ?? []).map((c: any) => (
               <div key={c.label} className="flex items-start justify-between gap-3 text-sm border-b last:border-0 pb-2">
-                <div><div className="font-medium">{c.label}</div><div className="text-xs text-slate-500">{c.hint}</div></div>
-                <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${c.count === 0 ? "bg-emerald-100 text-emerald-800" : c.count == null ? "bg-slate-100 text-slate-700" : "bg-amber-100 text-amber-800"}`}>{c.count == null ? "error" : c.count === 0 ? "OK" : fmt(c.count)}</span>
+                <div><div className="font-medium">{c.label}</div><div className="text-xs text-muted-foreground">{c.hint}</div></div>
+                <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-bold ${c.count === 0 ? "bg-emerald-100 text-emerald-800" : c.count == null ? "bg-secondary text-foreground/80" : "bg-amber-100 text-amber-800"}`}>{c.count == null ? "error" : c.count === 0 ? "OK" : fmt(c.count)}</span>
               </div>
             ))}
           </CardContent></Card>

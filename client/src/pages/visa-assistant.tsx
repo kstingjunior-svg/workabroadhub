@@ -81,7 +81,7 @@ function EligibilityChecker({ onSubmit, isLoading }: { onSubmit: (q: string) => 
       <CardContent className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <div>
-            <label className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-1 block">Age</label>
+            <label className="text-xs font-medium text-foreground/80 dark:text-gray-300 mb-1 block">Age</label>
             <input
               type="number"
               min="18"
@@ -89,12 +89,12 @@ function EligibilityChecker({ onSubmit, isLoading }: { onSubmit: (q: string) => 
               value={age}
               onChange={(e) => setAge(e.target.value)}
               placeholder="e.g. 28"
-              className="w-full border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="w-full border border-border dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-card dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
               data-testid="input-eligibility-age"
             />
           </div>
           <div>
-            <label className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-1 block">Years of Experience</label>
+            <label className="text-xs font-medium text-foreground/80 dark:text-gray-300 mb-1 block">Years of Experience</label>
             <input
               type="number"
               min="0"
@@ -102,17 +102,17 @@ function EligibilityChecker({ onSubmit, isLoading }: { onSubmit: (q: string) => 
               value={experience}
               onChange={(e) => setExperience(e.target.value)}
               placeholder="e.g. 5"
-              className="w-full border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
+              className="w-full border border-border dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-card dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
               data-testid="input-eligibility-experience"
             />
           </div>
         </div>
         <div>
-          <label className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-1 block">Highest Education Level</label>
+          <label className="text-xs font-medium text-foreground/80 dark:text-gray-300 mb-1 block">Highest Education Level</label>
           <select
             value={education}
             onChange={(e) => setEducation(e.target.value)}
-            className="w-full border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
+            className="w-full border border-border dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-card dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
             data-testid="select-eligibility-education"
           >
             <option value="">Select education level</option>
@@ -126,11 +126,11 @@ function EligibilityChecker({ onSubmit, isLoading }: { onSubmit: (q: string) => 
           </select>
         </div>
         <div>
-          <label className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-1 block">Target Country (optional)</label>
+          <label className="text-xs font-medium text-foreground/80 dark:text-gray-300 mb-1 block">Target Country (optional)</label>
           <select
             value={country}
             onChange={(e) => setCountry(e.target.value)}
-            className="w-full border border-gray-300 dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-white dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
+            className="w-full border border-border dark:border-gray-700 rounded-lg px-3 py-2 text-sm bg-card dark:bg-gray-900 focus:outline-none focus:ring-2 focus:ring-purple-500"
             data-testid="select-eligibility-country"
           >
             <option value="">No preference — suggest best</option>
@@ -159,15 +159,15 @@ function MessageBubble({ message }: { message: ChatMessage }) {
   return (
     <div className={`flex items-start gap-3 ${isUser ? "flex-row-reverse" : ""}`}>
       <div className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center ${
-        isUser ? "bg-blue-600 text-white" : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300"
+        isUser ? "bg-primary text-white" : "bg-secondary dark:bg-gray-800 text-foreground/80 dark:text-gray-300"
       }`}>
         {isUser ? <User className="h-4 w-4" /> : <Bot className="h-4 w-4" />}
       </div>
       <div className={`flex-1 max-w-[85%] ${isUser ? "items-end" : "items-start"} flex flex-col gap-1`}>
         <div className={`rounded-2xl px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap ${
           isUser
-            ? "bg-blue-600 text-white rounded-tr-sm"
-            : "bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 text-gray-800 dark:text-gray-200 rounded-tl-sm shadow-sm"
+            ? "bg-primary text-white rounded-tr-sm"
+            : "bg-card dark:bg-gray-900 border border-border dark:border-gray-700 text-foreground dark:text-gray-200 rounded-tl-sm shadow-sm"
         }`}>
           {message.content}
         </div>
@@ -265,7 +265,7 @@ export default function VisaAssistantPage() {
       <meta name="description" content="Ask any immigration or work visa question and get a clear, practical answer. Free daily questions, unlimited for Pro users. Covering Canada, UK, USA, Germany, UAE and more." />
       <meta name="robots" content="index, follow" />
 
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 flex flex-col">
+      <div className="min-h-screen bg-muted/50 dark:bg-gray-950 flex flex-col">
 
         {/* ── Header ─────────────────────────────────────────── */}
         <div className="bg-gradient-to-r from-blue-700 to-indigo-700 text-white">
@@ -285,7 +285,7 @@ export default function VisaAssistantPage() {
                   <h1 className="text-xl font-bold flex items-center gap-2">
                     Visa Assistant
                     {isPro && <Badge className="bg-yellow-400 text-yellow-900 text-xs font-bold">PRO</Badge>}
-                    {isBasic && <Badge className="bg-blue-400 text-blue-900 text-xs font-bold">BASIC</Badge>}
+                    {isBasic && <Badge className="bg-blue-400 text-primary text-xs font-bold">BASIC</Badge>}
                   </h1>
                   <p className="text-blue-200 text-sm">Ask anything visa-related. We answer in plain English.</p>
                 </div>
@@ -331,15 +331,15 @@ export default function VisaAssistantPage() {
           {/* ── Not logged in gate ─────────────────────────────── */}
           {!user && (
             <div className="flex-1 flex items-center justify-center">
-              <Card className="max-w-md w-full text-center border-blue-200">
+              <Card className="max-w-md w-full text-center border-primary/20">
                 <CardContent className="p-8">
                   <Lock className="h-12 w-12 text-blue-300 mx-auto mb-4" />
-                  <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-2">Sign In to Use the Visa Assistant</h2>
-                  <p className="text-gray-500 mb-6 text-sm">
+                  <h2 className="text-xl font-bold text-foreground dark:text-white mb-2">Sign In to Use the Visa Assistant</h2>
+                  <p className="text-muted-foreground mb-6 text-sm">
                     Free accounts get 3 questions a day. Basic gets 20. Pro — ask away, no limit.
                   </p>
                   <Link href="/">
-                    <Button className="bg-blue-600 hover:bg-blue-700 text-white w-full" data-testid="button-login-visa-assistant">
+                    <Button className="bg-primary hover:bg-primary/90 text-white w-full" data-testid="button-login-visa-assistant">
                       Sign In Free <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
                   </Link>
@@ -360,8 +360,8 @@ export default function VisaAssistantPage() {
               <Card className="flex-1 flex flex-col border shadow-sm min-h-[400px]">
                 <div className="flex items-center justify-between px-4 py-3 border-b">
                   <div className="flex items-center gap-2">
-                    <MessageSquare className="h-4 w-4 text-blue-600" />
-                    <span className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                    <MessageSquare className="h-4 w-4 text-primary" />
+                    <span className="text-sm font-medium text-foreground/80 dark:text-gray-300">
                       {messages.length > 0 ? `${messages.filter(m => m.role === "user").length} question${messages.filter(m => m.role === "user").length !== 1 ? "s" : ""}` : "Start chatting"}
                     </span>
                   </div>
@@ -378,12 +378,12 @@ export default function VisaAssistantPage() {
                   {/* Empty state — quick prompts */}
                   {messages.length === 0 && !limitReached && (
                     <div className="h-full flex flex-col items-center justify-center text-center gap-4 py-6">
-                      <div className="bg-blue-100 dark:bg-blue-900/30 p-4 rounded-full">
-                        <Globe className="h-8 w-8 text-blue-600" />
+                      <div className="bg-primary/10 dark:bg-blue-900/30 p-4 rounded-full">
+                        <Globe className="h-8 w-8 text-primary" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-gray-900 dark:text-white mb-1">Ask me anything about visas</h3>
-                        <p className="text-sm text-gray-500">Try one of these questions or type your own below</p>
+                        <h3 className="font-semibold text-foreground dark:text-white mb-1">Ask me anything about visas</h3>
+                        <p className="text-sm text-muted-foreground">Try one of these questions or type your own below</p>
                       </div>
                       <div className="grid gap-2 w-full max-w-md">
                         {QUICK_PROMPTS.slice(0, isPro ? 6 : 4).map((prompt) => (
@@ -391,7 +391,7 @@ export default function VisaAssistantPage() {
                             key={prompt}
                             onClick={() => handleSend(prompt)}
                             disabled={sendMutation.isPending}
-                            className="text-left text-sm px-4 py-2.5 bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-xl hover:border-blue-400 hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-colors disabled:opacity-50"
+                            className="text-left text-sm px-4 py-2.5 bg-muted/50 dark:bg-gray-900 border border-border dark:border-gray-700 rounded-xl hover:border-primary/40 hover:bg-blue-50 dark:hover:bg-blue-950/30 transition-colors disabled:opacity-50"
                             data-testid={`button-quick-prompt-${QUICK_PROMPTS.indexOf(prompt)}`}
                           >
                             {prompt}
@@ -409,10 +409,10 @@ export default function VisaAssistantPage() {
                   {/* Loading indicator */}
                   {sendMutation.isPending && (
                     <div className="flex items-start gap-3">
-                      <div className="w-8 h-8 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-                        <Bot className="h-4 w-4 text-gray-600" />
+                      <div className="w-8 h-8 rounded-full bg-secondary dark:bg-gray-800 flex items-center justify-center">
+                        <Bot className="h-4 w-4 text-muted-foreground" />
                       </div>
-                      <div className="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm">
+                      <div className="bg-card dark:bg-gray-900 border border-border dark:border-gray-700 rounded-2xl rounded-tl-sm px-4 py-3 shadow-sm">
                         <div className="flex gap-1.5 items-center h-5">
                           <span className="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: "0ms" }} />
                           <span className="w-2 h-2 bg-blue-400 rounded-full animate-bounce" style={{ animationDelay: "150ms" }} />
@@ -431,7 +431,7 @@ export default function VisaAssistantPage() {
                       <div className="bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-800 rounded-2xl rounded-tl-sm px-4 py-3">
                         <p className="text-sm text-red-700 dark:text-red-300 font-medium mb-2">{blockMessage}</p>
                         <Link href="/pricing">
-                          <Button size="sm" className="bg-blue-600 hover:bg-blue-700 text-white" data-testid="button-upgrade-chat">
+                          <Button size="sm" className="bg-primary hover:bg-primary/90 text-white" data-testid="button-upgrade-chat">
                             Upgrade Now <ArrowRight className="ml-1 h-4 w-4" />
                           </Button>
                         </Link>
@@ -446,12 +446,12 @@ export default function VisaAssistantPage() {
                 <div className="border-t p-4">
                   {/* Monetization hook after last assistant message */}
                   {messages.length >= 2 && messages[messages.length - 1]?.role === "assistant" && !isBlocked && (
-                    <div className="flex items-center justify-between mb-3 p-3 bg-blue-50 dark:bg-blue-950/30 rounded-xl border border-blue-200 dark:border-blue-800">
-                      <p className="text-xs text-blue-700 dark:text-blue-300">
+                    <div className="flex items-center justify-between mb-3 p-3 bg-primary/5 dark:bg-blue-950/30 rounded-xl border border-primary/20 dark:border-blue-800">
+                      <p className="text-xs text-primary dark:text-blue-300">
                         💼 Would you like professional help improving your chances?
                       </p>
                       <Link href="/services">
-                        <Button size="sm" variant="outline" className="text-xs border-blue-300 text-blue-700 hover:bg-blue-100 ml-2 flex-shrink-0" data-testid="button-monetize-hook">
+                        <Button size="sm" variant="outline" className="text-xs border-primary/20 text-primary hover:bg-blue-100 ml-2 flex-shrink-0" data-testid="button-monetize-hook">
                           View Services <ArrowRight className="ml-1 h-3 w-3" />
                         </Button>
                       </Link>
@@ -460,11 +460,11 @@ export default function VisaAssistantPage() {
 
                   {limitReached && !isBlocked ? (
                     <div className="text-center py-3">
-                      <p className="text-sm text-gray-500 mb-2" data-testid="text-limit-reached">
+                      <p className="text-sm text-muted-foreground mb-2" data-testid="text-limit-reached">
                         You have reached your free limit for today. Upgrade to continue.
                       </p>
                       <Link href="/pricing">
-                        <Button className="bg-blue-600 hover:bg-blue-700 text-white" data-testid="button-upgrade-bottom">
+                        <Button className="bg-primary hover:bg-primary/90 text-white" data-testid="button-upgrade-bottom">
                           Upgrade Now <ArrowRight className="ml-2 h-4 w-4" />
                         </Button>
                       </Link>
@@ -485,7 +485,7 @@ export default function VisaAssistantPage() {
                       <Button
                         onClick={() => handleSend()}
                         disabled={!input.trim() || sendMutation.isPending}
-                        className="bg-blue-600 hover:bg-blue-700 text-white h-[52px] w-[52px] p-0 rounded-xl flex-shrink-0"
+                        className="bg-primary hover:bg-primary/90 text-white h-[52px] w-[52px] p-0 rounded-xl flex-shrink-0"
                         data-testid="button-send-message"
                         aria-label="Send message"
                       >
@@ -516,9 +516,9 @@ export default function VisaAssistantPage() {
                       onClick={() => p.href && navigate(p.href)}
                       data-testid={`card-plan-${p.plan.toLowerCase()}`}
                     >
-                      <p.icon className={`h-5 w-5 mx-auto mb-1 ${p.color === "purple" ? "text-purple-600" : p.color === "blue" ? "text-blue-600" : "text-gray-500"}`} />
-                      <p className="text-xs font-bold text-gray-900 dark:text-white">{p.plan}</p>
-                      <p className="text-xs text-gray-500">{p.limit}</p>
+                      <p.icon className={`h-5 w-5 mx-auto mb-1 ${p.color === "purple" ? "text-purple-600" : p.color === "blue" ? "text-primary" : "text-muted-foreground"}`} />
+                      <p className="text-xs font-bold text-foreground dark:text-white">{p.plan}</p>
+                      <p className="text-xs text-muted-foreground">{p.limit}</p>
                       {p.href && (
                         <Button size="sm" className="mt-2 w-full text-xs" variant="outline" data-testid={`button-plan-upgrade-${p.plan.toLowerCase()}`}>
                           Upgrade
@@ -541,15 +541,15 @@ export default function VisaAssistantPage() {
             ].map((link) => (
               <Link key={link.href} href={link.href}>
                 <div
-                  className="flex items-center gap-3 p-3 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl hover:border-blue-300 hover:shadow-sm transition-all cursor-pointer"
+                  className="flex items-center gap-3 p-3 bg-card dark:bg-gray-900 border border-border dark:border-gray-800 rounded-xl hover:border-primary/40 hover:shadow-sm transition-all cursor-pointer"
                   data-testid={`link-related-${link.href.replace(/\//g, "-")}`}
                 >
-                  <div className="bg-blue-100 dark:bg-blue-900/30 p-2 rounded-lg flex-shrink-0">
-                    <link.icon className="h-4 w-4 text-blue-600" />
+                  <div className="bg-primary/10 dark:bg-blue-900/30 p-2 rounded-lg flex-shrink-0">
+                    <link.icon className="h-4 w-4 text-primary" />
                   </div>
                   <div className="min-w-0">
-                    <p className="font-medium text-gray-900 dark:text-white text-sm">{link.label}</p>
-                    <p className="text-xs text-gray-500 truncate">{link.sub}</p>
+                    <p className="font-medium text-foreground dark:text-white text-sm">{link.label}</p>
+                    <p className="text-xs text-muted-foreground truncate">{link.sub}</p>
                   </div>
                   <ArrowRight className="h-4 w-4 text-gray-400 flex-shrink-0 ml-auto" />
                 </div>

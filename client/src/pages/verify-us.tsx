@@ -113,7 +113,7 @@ export default function VerifyUsPage() {
         {/* Credentials grid */}
         <section>
           <h2 className="text-xl font-bold mb-4 flex items-center gap-2">
-            <Shield className="h-5 w-5 text-blue-600" />
+            <Shield className="h-5 w-5 text-primary" />
             Our Credentials
           </h2>
           <div className="grid sm:grid-cols-2 gap-4">
@@ -139,7 +139,7 @@ export default function VerifyUsPage() {
                         href={c.verifyUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+                        className="inline-flex items-center gap-1 text-xs font-semibold text-primary dark:text-blue-400 hover:underline"
                         data-testid={`link-verify-${c.label.toLowerCase().replace(/\s+/g, "-")}`}
                       >
                         <ExternalLink className="h-3 w-3" />

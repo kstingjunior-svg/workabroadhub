@@ -39,7 +39,7 @@ const TIER_META: Record<LifestyleTier, { label: string; sub: string; color: stri
   typical: {
     label: "Typical",
     sub: "Own studio or small share, mixed lifestyle",
-    color: "border-blue-300 dark:border-blue-700 bg-blue-50 dark:bg-blue-950/30",
+    color: "border-primary/20 dark:border-blue-700 bg-primary/5 dark:bg-blue-950/30",
   },
   comfortable: {
     label: "Comfortable",
@@ -341,7 +341,7 @@ export default function CalculatorPage() {
                 <div className="grid grid-cols-2 gap-3">
                   <Card className="bg-gradient-to-br from-blue-500/10 to-indigo-500/10">
                     <CardContent className="p-4">
-                      <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-blue-700 dark:text-blue-300 mb-1">
+                      <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-primary dark:text-blue-300 mb-1">
                         <Plane className="h-3.5 w-3.5" />
                         Send home
                       </div>

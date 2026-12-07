@@ -208,8 +208,8 @@ export default function JobScamCheckerPage() {
             <Search className="h-3.5 w-3.5" />
             AI JOB SCAM INVESTIGATOR
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Is this job real?</h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400 max-w-lg mx-auto leading-relaxed">
+          <h1 className="text-3xl font-bold text-foreground dark:text-white">Is this job real?</h1>
+          <p className="text-sm text-muted-foreground dark:text-gray-400 max-w-lg mx-auto leading-relaxed">
             Paste the WhatsApp chat, email, or job ad. Upload a screenshot too if you have one. We check the recruiter, payment method, phone number, salary, and 40+ scam patterns.
           </p>
           <p className="text-xs font-semibold text-teal-700 dark:text-teal-300">
@@ -223,7 +223,7 @@ export default function JobScamCheckerPage() {
           <Card className="border-2 border-teal-200 dark:border-teal-900">
             <CardContent className="pt-6 pb-6 space-y-4">
               <div>
-                <label className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-1.5">
+                <label className="text-sm font-semibold text-foreground dark:text-white flex items-center gap-2 mb-1.5">
                   <MessageSquare className="h-4 w-4" />
                   Paste chat, email, or job ad
                 </label>
@@ -235,11 +235,11 @@ export default function JobScamCheckerPage() {
                   className="text-sm"
                   data-testid="input-scam-text"
                 />
-                <p className="text-[11px] text-gray-500 mt-1">Anything you paste stays private — we analyze then discard.</p>
+                <p className="text-[11px] text-muted-foreground mt-1">Anything you paste stays private — we analyze then discard.</p>
               </div>
 
               <div>
-                <label className="text-sm font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-1.5">
+                <label className="text-sm font-semibold text-foreground dark:text-white flex items-center gap-2 mb-1.5">
                   <Camera className="h-4 w-4" />
                   Or attach a screenshot (optional)
                 </label>
@@ -255,7 +255,7 @@ export default function JobScamCheckerPage() {
                   <button
                     type="button"
                     onClick={() => inputRef.current?.click()}
-                    className="w-full py-4 border-2 border-dashed border-teal-300 dark:border-teal-800 rounded-lg hover:bg-teal-50/50 dark:hover:bg-teal-950/20 transition text-sm text-gray-600 dark:text-gray-400"
+                    className="w-full py-4 border-2 border-dashed border-teal-300 dark:border-teal-800 rounded-lg hover:bg-teal-50/50 dark:hover:bg-teal-950/20 transition text-sm text-muted-foreground dark:text-gray-400"
                     data-testid="button-pick-scam-file"
                   >
                     Tap to attach a screenshot, PDF, or Word document (WhatsApp / email / offer letter)
@@ -263,19 +263,19 @@ export default function JobScamCheckerPage() {
                 ) : (
                   <div className="space-y-2">
                     {preview ? (
-                      <div className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800 max-h-60">
+                      <div className="rounded-lg overflow-hidden border border-border dark:border-gray-800 max-h-60">
                         <img src={preview} alt="Evidence" className="w-full h-auto object-contain max-h-60" />
                       </div>
                     ) : (
-                      <div className="rounded-lg border border-gray-200 dark:border-gray-800 p-3 flex items-center gap-3 bg-gray-50 dark:bg-gray-900/50" data-testid="scam-doc-card">
+                      <div className="rounded-lg border border-border dark:border-gray-800 p-3 flex items-center gap-3 bg-muted/50 dark:bg-gray-900/50" data-testid="scam-doc-card">
                         <div className="h-10 w-10 rounded-md bg-teal-100 dark:bg-teal-950/40 flex items-center justify-center flex-shrink-0">
                           <span className="text-[10px] font-bold text-teal-700 dark:text-teal-300">
                             {/\.pdf$/i.test(file.name) ? "PDF" : "DOC"}
                           </span>
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="font-semibold text-gray-900 dark:text-white truncate text-sm">{file.name}</p>
-                          <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">
+                          <p className="font-semibold text-foreground dark:text-white truncate text-sm">{file.name}</p>
+                          <p className="text-[11px] text-muted-foreground dark:text-gray-400 mt-0.5">
                             {(file.size / 1024).toFixed(0)} KB · text will be scanned for scam patterns
                           </p>
                         </div>
@@ -297,7 +297,7 @@ export default function JobScamCheckerPage() {
                 {loading ? <><Loader2 className="h-5 w-5 mr-2 animate-spin" /> Investigating (up to 30 sec)…</> : <><ShieldCheck className="h-5 w-5 mr-2" /> Check this job</>}
               </Button>
 
-              <div className="text-[11px] text-gray-500 dark:text-gray-400 flex items-start gap-1.5 leading-relaxed pt-2 border-t border-gray-100 dark:border-gray-800">
+              <div className="text-[11px] text-muted-foreground dark:text-gray-400 flex items-start gap-1.5 leading-relaxed pt-2 border-t border-border/60 dark:border-gray-800">
                 <Info className="h-3 w-3 flex-shrink-0 mt-0.5" />
                 <span>This is an AI screening — not a legal determination. Always verify through official government portals before making decisions.</span>
               </div>
@@ -335,11 +335,11 @@ function ResultView({ result, showTechnical, onToggleTechnical, onReset }: {
             </div>
             <div className="flex-1 min-w-0">
               <p className={`text-xs uppercase tracking-widest font-bold ${style.text}`}>{style.label}</p>
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white mt-0.5 leading-tight">{result.headline}</h2>
-              <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed mt-2">{result.explanation}</p>
+              <h2 className="text-lg font-bold text-foreground dark:text-white mt-0.5 leading-tight">{result.headline}</h2>
+              <p className="text-sm text-foreground/80 dark:text-gray-300 leading-relaxed mt-2">{result.explanation}</p>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-200 dark:border-gray-800">
+          <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border dark:border-gray-800">
             <TrustGauge value={result.overallTrust} label="Overall Trust" />
             <TrustGauge value={result.confidence} label="AI Confidence" muted />
           </div>
@@ -364,7 +364,7 @@ function ResultView({ result, showTechnical, onToggleTechnical, onReset }: {
           <button
             type="button"
             onClick={onToggleTechnical}
-            className="w-full flex items-center justify-between text-sm font-semibold text-gray-900 dark:text-white"
+            className="w-full flex items-center justify-between text-sm font-semibold text-foreground dark:text-white"
           >
             <span>Investigation Report ({result.subScores.length + result.findings.length} checks)</span>
             {showTechnical ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
@@ -372,34 +372,34 @@ function ResultView({ result, showTechnical, onToggleTechnical, onReset }: {
           {showTechnical && (
             <div className="mt-4 space-y-4">
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Sub-scores</p>
+                <p className="text-xs font-semibold text-muted-foreground dark:text-gray-400 uppercase tracking-wider">Sub-scores</p>
                 {result.subScores.map((s) => (
                   <div key={s.key} className="space-y-1">
                     <div className="flex justify-between text-xs">
-                      <span className="font-medium text-gray-900 dark:text-gray-100">{s.label}</span>
+                      <span className="font-medium text-foreground dark:text-gray-100">{s.label}</span>
                       <span className="font-bold">{Math.round(s.score)}%</span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-gray-200 dark:bg-gray-800 overflow-hidden">
+                    <div className="h-1.5 rounded-full bg-muted dark:bg-gray-800 overflow-hidden">
                       <div
                         className={`h-full ${s.score >= 80 ? "bg-emerald-500" : s.score >= 60 ? "bg-amber-500" : s.score >= 40 ? "bg-orange-500" : "bg-red-600"}`}
                         style={{ width: `${Math.max(4, s.score)}%` }}
                       />
                     </div>
-                    <p className="text-[11px] text-gray-600 dark:text-gray-400 leading-snug">{s.detail}</p>
+                    <p className="text-[11px] text-muted-foreground dark:text-gray-400 leading-snug">{s.detail}</p>
                   </div>
                 ))}
               </div>
-              <div className="space-y-2 pt-3 border-t border-gray-200 dark:border-gray-800">
-                <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">All findings</p>
+              <div className="space-y-2 pt-3 border-t border-border dark:border-gray-800">
+                <p className="text-xs font-semibold text-muted-foreground dark:text-gray-400 uppercase tracking-wider">All findings</p>
                 {result.findings.map((f) => <FindingRow key={f.id} finding={f} />)}
               </div>
               {result.positiveIndicators.length > 0 && (
-                <div className="space-y-2 pt-3 border-t border-gray-200 dark:border-gray-800">
-                  <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Positive observations</p>
+                <div className="space-y-2 pt-3 border-t border-border dark:border-gray-800">
+                  <p className="text-xs font-semibold text-muted-foreground dark:text-gray-400 uppercase tracking-wider">Positive observations</p>
                   {result.positiveIndicators.map((i, idx) => (
                     <div key={`p-${idx}`} className="flex items-start gap-2 text-xs">
                       <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-700 dark:text-gray-300">{i}</span>
+                      <span className="text-foreground/80 dark:text-gray-300">{i}</span>
                     </div>
                   ))}
                 </div>
@@ -414,7 +414,7 @@ function ResultView({ result, showTechnical, onToggleTechnical, onReset }: {
           <RefreshCw className="h-4 w-4 mr-2" /> Check another
         </Button>
       </div>
-      <p className="text-[11px] text-center text-gray-500 dark:text-gray-400 leading-relaxed">{result.disclaimer}</p>
+      <p className="text-[11px] text-center text-muted-foreground dark:text-gray-400 leading-relaxed">{result.disclaimer}</p>
     </div>
   );
 }
@@ -423,8 +423,8 @@ function TrustGauge({ value, label, muted = false }: { value: number; label: str
   const color = value >= 80 ? "text-emerald-600" : value >= 60 ? "text-amber-600" : value >= 40 ? "text-orange-600" : "text-red-600";
   return (
     <div className="text-center">
-      <div className={`text-3xl font-extrabold ${muted ? "text-gray-500 dark:text-gray-400" : color}`}>{value}%</div>
-      <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">{label}</p>
+      <div className={`text-3xl font-extrabold ${muted ? "text-muted-foreground dark:text-gray-400" : color}`}>{value}%</div>
+      <p className="text-xs text-muted-foreground dark:text-gray-400 mt-0.5">{label}</p>
     </div>
   );
 }
@@ -445,25 +445,25 @@ function EvidenceSummary({ fields, country }: { fields: Record<string, any>; cou
         <div className="flex items-center gap-3">
           <Search className="h-6 w-6 text-teal-600 dark:text-teal-400" />
           <div className="flex-1 min-w-0">
-            <p className="text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400 font-semibold">What we extracted</p>
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white truncate">
+            <p className="text-xs uppercase tracking-widest text-muted-foreground dark:text-gray-400 font-semibold">What we extracted</p>
+            <h3 className="text-lg font-bold text-foreground dark:text-white truncate">
               {fields.employerName || fields.recruiterName || "Evidence analyzed"}
             </h3>
           </div>
           {country && <span className="text-2xl" title={country.name}>{country.flag}</span>}
         </div>
         {rows.length > 0 && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 pt-2 border-t border-gray-200 dark:border-gray-800 text-sm">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-2 pt-2 border-t border-border dark:border-gray-800 text-sm">
             {rows.map(([label, value, icon]) => (
               <div key={label}>
-                <p className="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400 font-semibold flex items-center gap-1">{icon} {label}</p>
-                <p className="text-gray-900 dark:text-white font-medium truncate">{value}</p>
+                <p className="text-[11px] uppercase tracking-wider text-muted-foreground dark:text-gray-400 font-semibold flex items-center gap-1">{icon} {label}</p>
+                <p className="text-foreground dark:text-white font-medium truncate">{value}</p>
               </div>
             ))}
           </div>
         )}
         {rows.length === 0 && (
-          <p className="text-xs text-gray-500 dark:text-gray-400 pt-2 border-t border-gray-200 dark:border-gray-800">
+          <p className="text-xs text-muted-foreground dark:text-gray-400 pt-2 border-t border-border dark:border-gray-800">
             The evidence didn't contain enough clearly-identifiable fields to extract details — but scam-pattern detection still ran on the text.
           </p>
         )}
@@ -491,9 +491,9 @@ function ConcernsPanel({ findings }: { findings: Finding[] }) {
               <p className={`text-sm font-semibold ${f.severity === "hard" ? "text-red-900 dark:text-red-200" : "text-amber-900 dark:text-amber-200"}`}>
                 {f.severity === "hard" ? "❌" : "⚠️"} {f.label}
               </p>
-              <p className="text-xs text-gray-800 dark:text-gray-200 leading-relaxed mt-1">{f.detail}</p>
+              <p className="text-xs text-foreground dark:text-gray-200 leading-relaxed mt-1">{f.detail}</p>
               {f.actionable && (
-                <p className="text-[11px] text-gray-700 dark:text-gray-300 leading-relaxed mt-1.5 pl-3 border-l-2 border-current/30">
+                <p className="text-[11px] text-foreground/80 dark:text-gray-300 leading-relaxed mt-1.5 pl-3 border-l-2 border-current/30">
                   <strong>What to do:</strong> {f.actionable}
                 </p>
               )}
@@ -522,7 +522,7 @@ function GovLinksPanel({ country }: { country: CountryPanel }) {
       <CardContent className="pt-5 pb-5 space-y-3">
         <div>
           <p className="text-xs uppercase tracking-widest text-teal-700 dark:text-teal-400 font-bold">Official Verification — {country.name}</p>
-          <p className="text-sm text-gray-700 dark:text-gray-300 mt-1 leading-relaxed">{country.nextStepAdvice}</p>
+          <p className="text-sm text-foreground/80 dark:text-gray-300 mt-1 leading-relaxed">{country.nextStepAdvice}</p>
         </div>
         <div className="grid gap-1.5 pt-3 border-t border-teal-200 dark:border-teal-900">
           {available.map(([label, url, IconLink]) => (
@@ -534,7 +534,7 @@ function GovLinksPanel({ country }: { country: CountryPanel }) {
           ))}
         </div>
         {(country.contacts.embassyPhone || country.contacts.embassyEmail) && (
-          <div className="pt-3 border-t border-teal-200 dark:border-teal-900 space-y-1 text-xs text-gray-700 dark:text-gray-300">
+          <div className="pt-3 border-t border-teal-200 dark:border-teal-900 space-y-1 text-xs text-foreground/80 dark:text-gray-300">
             <p className="font-semibold text-teal-700 dark:text-teal-400 uppercase tracking-wider text-[11px]">Direct contact</p>
             {country.contacts.embassyPhone && <div className="flex items-center gap-1.5"><Phone className="h-3 w-3" /> Embassy: {country.contacts.embassyPhone}</div>}
             {country.contacts.embassyEmail && <div className="flex items-center gap-1.5"><Mail  className="h-3 w-3" /> {country.contacts.embassyEmail}</div>}
@@ -549,8 +549,8 @@ function RecommendationsPanel({ recommendations }: { recommendations: string[] }
   return (
     <Card>
       <CardContent className="pt-5 pb-5">
-        <p className="text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400 font-bold mb-3">What to do next</p>
-        <ol className="space-y-2 text-sm text-gray-700 dark:text-gray-300">
+        <p className="text-xs uppercase tracking-widest text-muted-foreground dark:text-gray-400 font-bold mb-3">What to do next</p>
+        <ol className="space-y-2 text-sm text-foreground/80 dark:text-gray-300">
           {recommendations.map((rec, idx) => (
             <li key={idx} className="flex items-start gap-2 leading-relaxed">
               <span className="flex-shrink-0 w-5 h-5 rounded-full bg-teal-100 dark:bg-teal-950/40 text-teal-700 dark:text-teal-400 text-xs font-bold flex items-center justify-center mt-0.5">{idx + 1}</span>
@@ -590,13 +590,13 @@ function FindingRow({ finding }: { finding: Finding }) {
              :                                 Info;
   const color = finding.severity === "hard" ? "text-red-500"
               : finding.severity === "soft" ? "text-amber-500"
-              :                                 "text-blue-500";
+              :                                 "text-primary";
   return (
     <div className="flex items-start gap-2 text-xs">
       <Icon className={`h-3.5 w-3.5 flex-shrink-0 mt-0.5 ${color}`} />
       <div>
-        <span className="font-semibold text-gray-900 dark:text-white">{finding.label}:</span>{" "}
-        <span className="text-gray-700 dark:text-gray-300">{finding.detail}</span>
+        <span className="font-semibold text-foreground dark:text-white">{finding.label}:</span>{" "}
+        <span className="text-foreground/80 dark:text-gray-300">{finding.detail}</span>
       </div>
     </div>
   );

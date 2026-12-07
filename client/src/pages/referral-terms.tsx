@@ -4,12 +4,12 @@ import { Link } from "wouter";
 
 export default function ReferralTerms() {
   return (
-    <div className="min-h-screen bg-gray-100 dark:bg-gray-900">
+    <div className="min-h-screen bg-secondary dark:bg-gray-900">
       {/* Header */}
       <div className="bg-blue-900 text-white px-4 py-3">
         <div className="flex items-center gap-3">
           <Link href="/referrals">
-            <Button variant="ghost" size="icon" className="text-white hover:bg-blue-800" data-testid="button-back">
+            <Button variant="ghost" size="icon" className="text-white hover:bg-primary/90" data-testid="button-back">
               <ArrowLeft className="h-5 w-5" />
             </Button>
           </Link>
@@ -18,10 +18,10 @@ export default function ReferralTerms() {
       </div>
 
       <div className="p-5 max-w-2xl mx-auto">
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-5 shadow">
+        <div className="bg-card dark:bg-gray-800 rounded-xl p-5 shadow">
           <h2 className="text-xl font-bold mb-4" data-testid="text-terms-title">Referral Program Terms</h2>
           
-          <ul className="space-y-4 text-sm text-gray-700 dark:text-gray-300">
+          <ul className="space-y-4 text-sm text-foreground/80 dark:text-gray-300">
             <li className="flex gap-2">
               <span className="text-gray-400">1.</span>
               <span>Referral commissions are paid for marketing and awareness services only.</span>
@@ -57,7 +57,7 @@ export default function ReferralTerms() {
           </ul>
         </div>
 
-        <p className="text-xs text-gray-500 dark:text-gray-400 text-center mt-6 px-2">
+        <p className="text-xs text-muted-foreground dark:text-gray-400 text-center mt-6 px-2">
           By participating in the referral program, you agree to these terms.
         </p>
       </div>

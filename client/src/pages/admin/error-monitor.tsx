@@ -40,13 +40,13 @@ interface ErrorEntry {
 
 const TYPE_COLORS: Record<string, string> = {
   payment:    "bg-amber-100 text-amber-800 border-amber-200",
-  network:    "bg-blue-100 text-blue-800 border-blue-200",
+  network:    "bg-primary/10 text-primary border-primary/20",
   auth:       "bg-purple-100 text-purple-800 border-purple-200",
   validation: "bg-orange-100 text-orange-800 border-orange-200",
-  notfound:   "bg-gray-100 text-gray-700 border-gray-200",
+  notfound:   "bg-secondary text-foreground/80 border-border",
   server:     "bg-red-100 text-red-800 border-red-200",
   client:     "bg-rose-100 text-rose-800 border-rose-200",
-  general:    "bg-slate-100 text-slate-700 border-slate-200",
+  general:    "bg-secondary text-foreground/80 border-border",
 };
 
 const ALERT_THRESHOLD = 10;

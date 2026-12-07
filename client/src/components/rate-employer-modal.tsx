@@ -47,7 +47,7 @@ function StarPicker({
   return (
     <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <p className="text-sm font-medium text-gray-700 dark:text-gray-200">{label}</p>
+        <p className="text-sm font-medium text-foreground/80 dark:text-gray-200">{label}</p>
         {allowNA && (
           <button
             type="button"
@@ -188,12 +188,12 @@ export function RateEmployerModal({ open, onOpenChange, slug, employerName, coun
 
         <div className="space-y-5 pt-1">
           <div>
-            <p className="font-semibold text-sm text-gray-800 dark:text-gray-200">{employerName}</p>
+            <p className="font-semibold text-sm text-foreground dark:text-gray-200">{employerName}</p>
             <p className="text-xs text-muted-foreground">{country}</p>
           </div>
 
           {!user && (
-            <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg text-center">
+            <div className="p-4 bg-muted/50 dark:bg-gray-800 rounded-lg text-center">
               <p className="text-sm text-muted-foreground">Please <strong>log in</strong> to rate this employer.</p>
             </div>
           )}
@@ -233,7 +233,7 @@ export function RateEmployerModal({ open, onOpenChange, slug, employerName, coun
           {user && !loadingEligibility && eligibility?.eligible && !submitted && (
             <>
               {isUpdate && (
-                <p className="text-xs text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-3 py-2 rounded">
+                <p className="text-xs text-primary dark:text-blue-400 bg-primary/5 dark:bg-blue-900/20 px-3 py-2 rounded">
                   You already reviewed this employer. Submitting again will update your review.
                 </p>
               )}
@@ -282,7 +282,7 @@ export function RateEmployerModal({ open, onOpenChange, slug, employerName, coun
               <StarPicker label="Treated with respect *" value={treatment} onChange={setTreatment} testIdPrefix="star-treatment" />
 
               <div className="space-y-1.5">
-                <p className="text-sm font-medium text-gray-700 dark:text-gray-200">Comment <span className="text-muted-foreground font-normal">(optional)</span></p>
+                <p className="text-sm font-medium text-foreground/80 dark:text-gray-200">Comment <span className="text-muted-foreground font-normal">(optional)</span></p>
                 <Textarea
                   placeholder="Share your experience — communication, working conditions, whether they kept their promises..."
                   value={comment}

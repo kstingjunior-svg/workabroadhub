@@ -34,7 +34,7 @@ const STATUS_CFG: Record<string, { label: string; icon: typeof CheckCircle; cls:
   active:      { label: "Active",      icon: CheckCircle,  cls: "bg-emerald-100 text-emerald-700 border-emerald-200" },
   down:        { label: "Down",        icon: XCircle,      cls: "bg-red-100 text-red-700 border-red-200" },
   unreachable: { label: "Unreachable", icon: AlertTriangle, cls: "bg-amber-100 text-amber-700 border-amber-200" },
-  unknown:     { label: "Unknown",     icon: Clock,        cls: "bg-gray-100 text-gray-600 border-gray-200" },
+  unknown:     { label: "Unknown",     icon: Clock,        cls: "bg-secondary text-muted-foreground border-border" },
 };
 
 const SUBMISSION_STATUS_CFG: Record<string, { label: string; cls: string }> = {
@@ -171,11 +171,11 @@ function VerifiedPortalsTab() {
       {/* Stats */}
       <div className="grid grid-cols-2 sm:grid-cols-5 gap-3">
         {[
-          { label: "Total", value: counts.total, cls: "text-gray-900 dark:text-gray-100" },
+          { label: "Total", value: counts.total, cls: "text-foreground dark:text-gray-100" },
           { label: "Active", value: counts.active, cls: "text-emerald-600" },
           { label: "Down", value: counts.down, cls: "text-red-600" },
           { label: "Unreachable", value: counts.unreachable, cls: "text-amber-600" },
-          { label: "Avg Response", value: avgResponse > 0 ? `${Math.round(avgResponse)}ms` : "—", cls: "text-blue-600" },
+          { label: "Avg Response", value: avgResponse > 0 ? `${Math.round(avgResponse)}ms` : "—", cls: "text-primary" },
         ].map(({ label, value, cls }) => (
           <Card key={label}><CardContent className="p-4 text-center"><p className={`text-2xl font-bold ${cls}`}>{value}</p><p className="text-xs text-muted-foreground mt-0.5">{label}</p></CardContent></Card>
         ))}
@@ -218,14 +218,14 @@ function VerifiedPortalsTab() {
                   ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+              <tbody className="divide-y divide-border dark:divide-gray-800">
                 {filtered.map((portal, idx) => {
                   const cfg = STATUS_CFG[portal.status ?? "unknown"] ?? STATUS_CFG.unknown;
                   const Icon = cfg.icon;
                   return (
                     <tr key={portal.id} className={idx % 2 === 0 ? "" : "bg-gray-50/30 dark:bg-gray-900/10"} data-testid={`row-portal-${portal.id}`}>
                       <td className="px-4 py-3">
-                        <p className="font-medium text-gray-800 dark:text-gray-200">{portal.name}</p>
+                        <p className="font-medium text-foreground dark:text-gray-200">{portal.name}</p>
                         <a href={portal.url} target="_blank" rel="noopener noreferrer" className="text-xs text-teal-600 hover:underline flex items-center gap-1">
                           {portal.url.replace(/^https?:\/\//, "").slice(0, 45)}<ExternalLink className="h-3 w-3" />
                         </a>
@@ -345,7 +345,7 @@ function SubmissionsTab() {
       {/* Stats */}
       <div className="grid grid-cols-4 gap-3">
         {[
-          { label: "Total", value: portals.length, cls: "text-gray-900 dark:text-gray-100" },
+          { label: "Total", value: portals.length, cls: "text-foreground dark:text-gray-100" },
           { label: "Pending", value: portals.filter(p => p.status === "pending_review").length, cls: "text-amber-600" },
           { label: "Approved", value: portals.filter(p => p.status === "approved").length, cls: "text-emerald-600" },
           { label: "Rejected", value: portals.filter(p => p.status === "rejected").length, cls: "text-red-500" },
@@ -363,7 +363,7 @@ function SubmissionsTab() {
             className={`px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${
               statusFilter === s
                 ? "bg-teal-600 text-white border-teal-600"
-                : "border-gray-200 dark:border-gray-700 text-muted-foreground hover:border-teal-400 hover:text-teal-600"
+                : "border-border dark:border-gray-700 text-muted-foreground hover:border-teal-400 hover:text-teal-600"
             }`}
           >
             {s === "pending_review" ? `Pending${pendingCount > 0 ? ` (${pendingCount})` : ""}` : s.charAt(0).toUpperCase() + s.slice(1)}
@@ -377,7 +377,7 @@ function SubmissionsTab() {
         <Card className="border-dashed">
           <CardContent className="p-10 text-center">
             <Users className="h-10 w-10 text-muted-foreground mx-auto mb-2" />
-            <p className="font-medium text-gray-700 dark:text-gray-200">No submissions in this category</p>
+            <p className="font-medium text-foreground/80 dark:text-gray-200">No submissions in this category</p>
             <p className="text-sm text-muted-foreground mt-1">Community submissions appear here in real time.</p>
           </CardContent>
         </Card>
@@ -408,7 +408,7 @@ function SubmissionsTab() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-start justify-between gap-2 flex-wrap">
                         <div>
-                          <p className="font-semibold text-gray-800 dark:text-gray-200">{sub.name}</p>
+                          <p className="font-semibold text-foreground dark:text-gray-200">{sub.name}</p>
                           <a href={sub.url} target="_blank" rel="noopener noreferrer" className="text-xs text-teal-600 hover:underline flex items-center gap-1">
                             {sub.url.replace(/^https?:\/\//, "").slice(0, 60)}<ExternalLink className="h-3 w-3" />
                           </a>
@@ -467,20 +467,20 @@ export default function AdminPortalHealthPage() {
   return (
     <div className="max-w-6xl mx-auto px-4 py-8 space-y-6">
       <div>
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Portal Health Monitor</h1>
+        <h1 className="text-2xl font-bold text-foreground dark:text-gray-100">Portal Health Monitor</h1>
         <p className="text-sm text-muted-foreground mt-1">
           Weekly link checks for country job portals, verified portals and community suggestions
         </p>
       </div>
 
       {/* Tabs */}
-      <div className="flex gap-1 border-b border-gray-200 dark:border-gray-700 overflow-x-auto">
+      <div className="flex gap-1 border-b border-border dark:border-gray-700 overflow-x-auto">
         <button
           onClick={() => setTab("country")}
           className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors whitespace-nowrap ${
             tab === "country"
               ? "border-teal-600 text-teal-600"
-              : "border-transparent text-muted-foreground hover:text-gray-700 dark:hover:text-gray-300"
+              : "border-transparent text-muted-foreground hover:text-foreground dark:hover:text-gray-300"
           }`}
           data-testid="tab-country"
         >
@@ -492,7 +492,7 @@ export default function AdminPortalHealthPage() {
           className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors ${
             tab === "verified"
               ? "border-teal-600 text-teal-600"
-              : "border-transparent text-muted-foreground hover:text-gray-700 dark:hover:text-gray-300"
+              : "border-transparent text-muted-foreground hover:text-foreground dark:hover:text-gray-300"
           }`}
           data-testid="tab-verified"
         >
@@ -504,7 +504,7 @@ export default function AdminPortalHealthPage() {
           className={`px-4 py-2.5 text-sm font-medium border-b-2 transition-colors flex items-center gap-2 ${
             tab === "submissions"
               ? "border-teal-600 text-teal-600"
-              : "border-transparent text-muted-foreground hover:text-gray-700 dark:hover:text-gray-300"
+              : "border-transparent text-muted-foreground hover:text-foreground dark:hover:text-gray-300"
           }`}
           data-testid="tab-submissions"
         >

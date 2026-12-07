@@ -158,9 +158,9 @@ export default function CVTemplates() {
 
       <div className="max-w-xl mx-auto px-4 mt-4 space-y-4">
         {/* Info bar */}
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-3 flex items-start gap-2">
-          <FileText className="h-4 w-4 text-blue-500 shrink-0 mt-0.5" />
-          <p className="text-xs text-blue-800 dark:text-blue-300">
+        <div className="bg-primary/5 dark:bg-blue-900/20 border border-primary/20 dark:border-blue-700 rounded-lg p-3 flex items-start gap-2">
+          <FileText className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+          <p className="text-xs text-primary dark:text-blue-300">
             These templates are formatted to match the expectations of employers in each country. Customise with your own experience before applying.
           </p>
         </div>
@@ -190,7 +190,7 @@ export default function CVTemplates() {
         )}
 
         {/* Upgrade CTA */}
-        <Card className="bg-gradient-to-br from-blue-50 to-teal-50 dark:from-blue-900/20 dark:to-teal-900/20 border-blue-200 dark:border-blue-700">
+        <Card className="bg-gradient-to-br from-blue-50 to-teal-50 dark:from-blue-900/20 dark:to-teal-900/20 border-primary/20 dark:border-blue-700">
           <CardContent className="p-5 text-center space-y-2">
             <p className="text-sm font-semibold">Need a professionally written CV?</p>
             <p className="text-xs text-muted-foreground leading-relaxed max-w-xs mx-auto">
@@ -229,13 +229,13 @@ export default function CVTemplates() {
         <div className="pb-4">
           <p className="text-xs text-muted-foreground font-semibold mb-2">Related tools & services</p>
           <div className="flex flex-wrap gap-2">
-            <Link href="/tools/ats-cv-checker"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2">ATS CV Checker</span></Link>
+            <Link href="/tools/ats-cv-checker"><span className="text-xs text-primary dark:text-blue-400 underline underline-offset-2">ATS CV Checker</span></Link>
             <span className="text-xs text-muted-foreground">·</span>
-            <Link href="/dashboard#job-destinations"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2">Verified Job Portals</span></Link>
+            <Link href="/dashboard#job-destinations"><span className="text-xs text-primary dark:text-blue-400 underline underline-offset-2">Verified Job Portals</span></Link>
             <span className="text-xs text-muted-foreground">·</span>
-            <Link href="/services"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2">Professional CV Writing</span></Link>
+            <Link href="/services"><span className="text-xs text-primary dark:text-blue-400 underline underline-offset-2">Professional CV Writing</span></Link>
             <span className="text-xs text-muted-foreground">·</span>
-            <Link href="/"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2">Sign Up Free</span></Link>
+            <Link href="/"><span className="text-xs text-primary dark:text-blue-400 underline underline-offset-2">Sign Up Free</span></Link>
           </div>
         </div>
       </div>

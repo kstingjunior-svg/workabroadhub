@@ -296,7 +296,7 @@ function CanadaJobsPageContent() {
                       </Badge>
                     )}
                     {portal.lmiaFilter && (
-                      <Badge className="text-[9px] bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200">
+                      <Badge className="text-[9px] bg-primary/10 text-primary dark:bg-blue-900/40 dark:text-blue-200">
                         LMIA filter
                       </Badge>
                     )}

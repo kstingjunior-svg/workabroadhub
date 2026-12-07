@@ -45,8 +45,8 @@ const SERVICES: ServiceCard[] = [
     name: "CV Revamp",
     desc: "Grammar, formatting & structure cleaned up. 3 minutes.",
     price: 200,
-    bgColor: "bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800",
-    textColor: "text-blue-700 dark:text-blue-300",
+    bgColor: "bg-primary/5 dark:bg-blue-950/30 border-primary/20 dark:border-blue-800",
+    textColor: "text-primary dark:text-blue-300",
     socialProof: "Most affordable",
     priceAnchor: "Typist: KES 1,500 — you save KES 1,300",
   },
@@ -124,7 +124,7 @@ export function DashboardServicesGrid() {
         </div>
         <Link
           href="/services"
-          className="text-xs font-semibold text-blue-600 dark:text-blue-400 hover:underline"
+          className="text-xs font-semibold text-primary dark:text-blue-400 hover:underline"
         >
           See all →
         </Link>

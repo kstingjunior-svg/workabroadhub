@@ -475,7 +475,7 @@ export default function InterviewPracticePage() {
 
             {/* Live transcript */}
             {liveTranscript && (
-              <div className="rounded-md border bg-slate-50 dark:bg-slate-900/40 p-3 text-sm">
+              <div className="rounded-md border bg-muted/50 dark:bg-slate-900/40 p-3 text-sm">
                 {liveTranscript}
               </div>
             )}

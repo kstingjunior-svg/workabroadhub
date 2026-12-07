@@ -38,10 +38,10 @@ interface NonPayingResponse {
 }
 
 const STAGE_CONFIG: Record<string, { label: string; color: string; badge: string }> = {
-  new:      { label: "New",      color: "bg-blue-500",  badge: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300" },
+  new:      { label: "New",      color: "bg-blue-500",  badge: "bg-primary/10 text-primary dark:bg-blue-900/30 dark:text-blue-300" },
   active:   { label: "Active",   color: "bg-green-500", badge: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300" },
   paid:     { label: "Paid",     color: "bg-amber-500", badge: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-300" },
-  inactive: { label: "Inactive", color: "bg-gray-400",  badge: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400" },
+  inactive: { label: "Inactive", color: "bg-gray-400",  badge: "bg-secondary text-muted-foreground dark:bg-gray-800 dark:text-gray-400" },
 };
 
 export default function AdminFunnelPage() {
@@ -113,7 +113,7 @@ export default function AdminFunnelPage() {
       {/* Stat cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
         {[
-          { label: "Total Users", value: stageStats?.totalUsers ?? "—", icon: Users, color: "text-blue-600" },
+          { label: "Total Users", value: stageStats?.totalUsers ?? "—", icon: Users, color: "text-primary" },
           { label: "Paid Users", value: stageStats?.paidCount ?? "—", icon: UserCheck, color: "text-green-600" },
           { label: "Free Users", value: stageStats?.freeCount ?? "—", icon: UserX, color: "text-orange-500" },
           { label: "Conversion", value: stageStats ? `${stageStats.conversionRate}%` : "—", icon: TrendingUp, color: "text-purple-600" },

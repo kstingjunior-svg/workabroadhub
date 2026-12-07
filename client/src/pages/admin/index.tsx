@@ -55,7 +55,7 @@ function planBadge(plan: string | null | undefined) {
     </Badge>
   );
   if (p === "basic") return (
-    <Badge className="text-[10px] px-1.5 py-0 h-4 bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400 border border-blue-200 dark:border-blue-700 gap-0.5">
+    <Badge className="text-[10px] px-1.5 py-0 h-4 bg-primary/10 text-primary dark:bg-blue-900/30 dark:text-blue-400 border border-primary/20 dark:border-blue-700 gap-0.5">
       <Zap className="h-2.5 w-2.5" /> Basic
     </Badge>
   );
@@ -429,7 +429,7 @@ export default function AdminDashboard() {
           <div className={`grid grid-cols-2 lg:grid-cols-4 gap-4 transition-all duration-500 ${statsGlowing ? "ring-1 ring-green-400/30 rounded-xl" : ""}`}>
 
             {/* 1 — Total Users */}
-            <Card className="border-blue-200 dark:border-blue-800">
+            <Card className="border-primary/20 dark:border-blue-800">
               <CardContent className="p-4">
                 <div className="flex items-center justify-between">
                   <div className="flex-1 min-w-0">
@@ -437,10 +437,10 @@ export default function AdminDashboard() {
                     {isLoading && !liveStats && !wsLiveStats ? (
                       <Skeleton className="h-8 w-20 mt-1" />
                     ) : (
-                      <p className="text-2xl font-bold text-blue-600">
+                      <p className="text-2xl font-bold text-primary">
                         <AnimatedNumber
                           value={(wsLiveStats?.totalUsers || liveStats?.totalUsers || stats?.totalUsers) ?? 0}
-                          className="text-blue-600"
+                          className="text-primary"
                           data-testid="text-total-users"
                         />
                       </p>
@@ -449,8 +449,8 @@ export default function AdminDashboard() {
                       {(wsLiveStats?.activeNow || liveStats?.activeNow || stats?.activeUsers) ?? 0} active now
                     </p>
                   </div>
-                  <div className="h-10 w-10 shrink-0 rounded-full bg-blue-100 dark:bg-blue-900 flex items-center justify-center ml-2">
-                    <Users className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+                  <div className="h-10 w-10 shrink-0 rounded-full bg-primary/10 dark:bg-blue-900 flex items-center justify-center ml-2">
+                    <Users className="h-5 w-5 text-primary dark:text-blue-400" />
                   </div>
                 </div>
               </CardContent>
@@ -615,15 +615,15 @@ export default function AdminDashboard() {
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div>
                 <CardTitle className="flex items-center gap-2 text-base">
-                  <TrendingUp className="h-4 w-4 text-blue-500" />
+                  <TrendingUp className="h-4 w-4 text-primary" />
                   Registrations Over Time
                 </CardTitle>
                 <CardDescription className="text-xs">New user sign-ups · last 8 weeks</CardDescription>
               </div>
               <div className="flex items-center gap-3">
                 {stats?.signupStats?.thisMonth != null && (
-                  <span className="text-xs text-muted-foreground bg-blue-50 dark:bg-blue-900/30 px-2.5 py-1 rounded-full border border-blue-100 dark:border-blue-800">
-                    Last 30 days: <span className="font-bold text-blue-600 dark:text-blue-400">{stats.signupStats.thisMonth.toLocaleString()} new users</span>
+                  <span className="text-xs text-muted-foreground bg-primary/5 dark:bg-blue-900/30 px-2.5 py-1 rounded-full border border-primary/20 dark:border-blue-800">
+                    Last 30 days: <span className="font-bold text-primary dark:text-blue-400">{stats.signupStats.thisMonth.toLocaleString()} new users</span>
                   </span>
                 )}
                 {regData && regData.length > 0 && (

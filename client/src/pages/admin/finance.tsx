@@ -35,19 +35,19 @@ async function send<T = any>(method: string, url: string, data?: unknown): Promi
 }
 
 const DELIVERY_STYLE: Record<string, string> = {
-  delivered: "bg-emerald-100 text-emerald-800", active: "bg-emerald-100 text-emerald-800", expired: "bg-slate-100 text-slate-700",
+  delivered: "bg-emerald-100 text-emerald-800", active: "bg-emerald-100 text-emerald-800", expired: "bg-secondary text-foreground/80",
   awaiting_delivery: "bg-amber-100 text-amber-800", processing: "bg-sky-100 text-sky-800", not_activated: "bg-rose-100 text-rose-800",
   delivery_failed: "bg-rose-100 text-rose-800", unattributed: "bg-orange-100 text-orange-800", refunded: "bg-violet-100 text-violet-800",
-  pending_payment: "bg-slate-100 text-slate-600", unverified: "bg-slate-100 text-slate-600",
+  pending_payment: "bg-secondary text-muted-foreground", unverified: "bg-secondary text-muted-foreground",
 };
 const RECON_STYLE: Record<string, string> = {
   matched: "bg-emerald-50 text-emerald-700", manually_matched: "bg-emerald-50 text-emerald-700", unmatched: "bg-orange-100 text-orange-800",
-  unverified_receipt: "bg-rose-100 text-rose-800", duplicate: "bg-slate-100 text-slate-600", admin_grant: "bg-indigo-50 text-indigo-700",
-  test: "bg-slate-100 text-slate-600", not_confirmed: "bg-slate-50 text-slate-500",
+  unverified_receipt: "bg-rose-100 text-rose-800", duplicate: "bg-secondary text-muted-foreground", admin_grant: "bg-indigo-50 text-indigo-700",
+  test: "bg-secondary text-muted-foreground", not_confirmed: "bg-muted/50 text-muted-foreground",
 };
 const label = (s: string | null | undefined) => (s ? s.replace(/_/g, " ") : "—");
 function Pill({ v, map }: { v: string | null | undefined; map: Record<string, string> }) {
-  return <span className={`inline-block whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-medium ${map[String(v)] ?? "bg-slate-100 text-slate-600"}`}>{label(v)}</span>;
+  return <span className={`inline-block whitespace-nowrap rounded px-1.5 py-0.5 text-[11px] font-medium ${map[String(v)] ?? "bg-secondary text-muted-foreground"}`}>{label(v)}</span>;
 }
 
 type Tab = "overview" | "register" | "unmatched" | "refunds" | "alerts";

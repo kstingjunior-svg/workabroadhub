@@ -63,7 +63,7 @@ function statusPill(status: string) {
   if (["hired", "offer", "accepted"].includes(s))
     return "border-emerald-300 text-emerald-800 bg-emerald-50 dark:bg-emerald-950/30 dark:border-emerald-700";
   if (["shortlisted", "interviewing", "interview_scheduled"].includes(s))
-    return "border-blue-300 text-blue-800 bg-blue-50 dark:bg-blue-950/30 dark:border-blue-700";
+    return "border-primary/20 text-primary bg-primary/5 dark:bg-blue-950/30 dark:border-blue-700";
   if (["rejected", "closed"].includes(s))
     return "border-rose-300 text-rose-800 bg-rose-50 dark:bg-rose-950/30 dark:border-rose-700";
   return "border-amber-300 text-amber-800 bg-amber-50 dark:bg-amber-950/30 dark:border-amber-700";
@@ -115,7 +115,7 @@ export default function MyCareer() {
   if (authLoading) {
     return (
       <div className="min-h-screen flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
       </div>
     );
   }
@@ -125,7 +125,7 @@ export default function MyCareer() {
       <div className="min-h-screen bg-background flex items-center justify-center p-4">
         <Card className="max-w-md">
           <CardContent className="p-8 text-center space-y-4">
-            <Trophy className="h-12 w-12 text-blue-600 mx-auto" />
+            <Trophy className="h-12 w-12 text-primary mx-auto" />
             <h1 className="text-xl font-bold">My Career Dashboard</h1>
             <p className="text-sm text-muted-foreground">
               Sign in to see your applications, CV scores, interviews and offers all in one place.
@@ -181,7 +181,7 @@ export default function MyCareer() {
         {/* Loading state */}
         {isLoading && (
           <div className="flex items-center justify-center py-16">
-            <Loader2 className="h-8 w-8 animate-spin text-blue-600" />
+            <Loader2 className="h-8 w-8 animate-spin text-primary" />
           </div>
         )}
 
@@ -205,7 +205,7 @@ export default function MyCareer() {
                 label="Applications"
                 value={stats.applications}
                 href="/kenya-careers/my-applications"
-                accent="text-blue-600"
+                accent="text-primary"
               />
               <StatTile
                 icon={Target}
@@ -214,7 +214,7 @@ export default function MyCareer() {
                 hint={stats.cvScore != null ? "Highest ATS score" : "Run an ATS check"}
                 href="/tools/ats-cv-checker"
                 accent={
-                  stats.cvScore == null ? "text-slate-500" :
+                  stats.cvScore == null ? "text-muted-foreground" :
                   stats.cvScore >= 68 ? "text-emerald-600" : "text-amber-600"
                 }
               />
@@ -253,7 +253,7 @@ export default function MyCareer() {
               <CardHeader className="pb-2">
                 <div className="flex items-center justify-between">
                   <CardTitle className="text-base flex items-center gap-2">
-                    <Briefcase className="h-4 w-4 text-blue-600" />
+                    <Briefcase className="h-4 w-4 text-primary" />
                     Recent Applications
                     {apps.length > 0 && (
                       <Badge variant="outline" className="ml-1 text-xs">{apps.length}</Badge>
@@ -323,7 +323,7 @@ export default function MyCareer() {
             </Card>
 
             {/* Quick actions */}
-            <Card className="border-blue-200 dark:border-blue-800">
+            <Card className="border-primary/20 dark:border-blue-800">
               <CardHeader className="pb-2">
                 <CardTitle className="text-sm">Quick actions</CardTitle>
               </CardHeader>

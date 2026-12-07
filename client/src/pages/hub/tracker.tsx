@@ -90,7 +90,7 @@ export default function HubTracker() {
     return `Welcome back, ${first} — you have ${journeys.length} journeys in motion.`;
   }, [data, user]);
 
-  if (authLoading) return <div className="min-h-screen flex items-center justify-center text-slate-500"><Loader2 className="h-5 w-5 animate-spin inline mr-2" /> Loading…</div>;
+  if (authLoading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin inline mr-2" /> Loading…</div>;
   if (!user) {
     // Redirect anon users to sign in, then bounce back to the tracker
     try { localStorage.setItem("auth_redirect", "/hub/tracker"); } catch {}
@@ -102,18 +102,18 @@ export default function HubTracker() {
     <div className="min-h-screen" style={{ background: "linear-gradient(180deg, #FEF9F1 0%, #FEFBF6 100%)" }}>
       <section className="max-w-5xl mx-auto px-4 sm:px-6 pt-12 pb-6">
         <div className="text-xs font-semibold tracking-widest text-orange-700 uppercase mb-2">Your Journey Tracker</div>
-        <h1 className="text-3xl sm:text-4xl font-serif font-bold text-slate-800" style={{ fontFamily: "Georgia, serif" }}>
+        <h1 className="text-3xl sm:text-4xl font-serif font-bold text-foreground" style={{ fontFamily: "Georgia, serif" }}>
           {greeting ?? `Welcome, ${user?.firstName ?? "traveler"}`}
         </h1>
         {!greeting && (
-          <p className="mt-3 text-slate-600 leading-relaxed max-w-2xl">
+          <p className="mt-3 text-muted-foreground leading-relaxed max-w-2xl">
             You haven't started a journey yet. Pick a country to begin — we'll track every step so you always know exactly what's next.
           </p>
         )}
       </section>
 
       {isLoading && (
-        <div className="text-center py-10 text-slate-500"><Loader2 className="h-5 w-5 animate-spin inline mr-2" /> Loading your journeys…</div>
+        <div className="text-center py-10 text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin inline mr-2" /> Loading your journeys…</div>
       )}
 
       {!isLoading && (data?.journeys ?? []).length === 0 && (
@@ -121,8 +121,8 @@ export default function HubTracker() {
           <Card className="rounded-3xl border-0 shadow-md">
             <CardContent className="p-8 text-center">
               <div className="text-5xl mb-3">🌍</div>
-              <h2 className="text-xl font-bold text-slate-800">No journeys yet</h2>
-              <p className="text-slate-600 mt-2">Head to the Hub, pick a country you're curious about, and hit "Start my journey" on the country page.</p>
+              <h2 className="text-xl font-bold text-foreground">No journeys yet</h2>
+              <p className="text-muted-foreground mt-2">Head to the Hub, pick a country you're curious about, and hit "Start my journey" on the country page.</p>
               <Link href="/hub">
                 <Button className="mt-5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white gap-2">
                   Explore the Hub <ArrowRight className="h-4 w-4" />
@@ -150,19 +150,19 @@ export default function HubTracker() {
                   <div className="flex items-start gap-3">
                     <div className="text-4xl">{j.flag_emoji}</div>
                     <div>
-                      <h3 className="text-xl font-bold text-slate-800">{j.country_name}</h3>
-                      <div className="text-sm text-slate-500 mt-0.5">{j.traveler_friendly_name}</div>
+                      <h3 className="text-xl font-bold text-foreground">{j.country_name}</h3>
+                      <div className="text-sm text-muted-foreground mt-0.5">{j.traveler_friendly_name}</div>
                       <div className="text-xs mt-2">
-                        <span className="text-slate-500">Status:</span>{" "}
-                        <span className="font-medium text-slate-700">{STATUS_LABELS[j.status] ?? j.status}</span>
+                        <span className="text-muted-foreground">Status:</span>{" "}
+                        <span className="font-medium text-foreground/80">{STATUS_LABELS[j.status] ?? j.status}</span>
                       </div>
                     </div>
                   </div>
                   <div className="text-right">
                     <div className="text-3xl font-bold text-emerald-700">{pct}%</div>
-                    <div className="text-xs text-slate-500 uppercase tracking-wider">{doneCount} of {total} done</div>
+                    <div className="text-xs text-muted-foreground uppercase tracking-wider">{doneCount} of {total} done</div>
                     {daysLeft !== null && (
-                      <div className={`mt-2 text-xs font-medium ${daysLeft < 0 ? "text-red-600" : daysLeft < 14 ? "text-orange-700" : "text-slate-600"}`}>
+                      <div className={`mt-2 text-xs font-medium ${daysLeft < 0 ? "text-red-600" : daysLeft < 14 ? "text-orange-700" : "text-muted-foreground"}`}>
                         {daysLeft < 0 ? `Target date passed ${Math.abs(daysLeft)} days ago` : `${daysLeft} days until your target`}
                       </div>
                     )}
@@ -184,7 +184,7 @@ export default function HubTracker() {
                             ? "bg-emerald-500 text-white hover:bg-emerald-600"
                             : current
                               ? "bg-orange-500 text-white ring-4 ring-orange-200 animate-pulse"
-                              : "bg-slate-100 text-slate-400 hover:bg-slate-200"
+                              : "bg-secondary text-slate-400 hover:bg-accent"
                         }`}
                         data-testid={`hub-stone-${j.country_slug}-${n}`}
                       >
@@ -201,7 +201,7 @@ export default function HubTracker() {
                     </Button>
                   </Link>
                   {j.suitability_score != null && (
-                    <span className="text-xs text-slate-500">Suitability score: <span className="font-semibold text-slate-700">{j.suitability_score}%</span></span>
+                    <span className="text-xs text-muted-foreground">Suitability score: <span className="font-semibold text-foreground/80">{j.suitability_score}%</span></span>
                   )}
                 </div>
               </CardContent>

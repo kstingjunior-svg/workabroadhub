@@ -226,7 +226,7 @@ export function PhoneInput({
   return (
     <div className="space-y-1.5">
       {label && (
-        <label className="block text-sm font-medium text-gray-900 dark:text-gray-100">
+        <label className="block text-sm font-medium text-foreground dark:text-gray-100">
           {label}{" "}
           {required && <span className="text-red-500">*</span>}
         </label>
@@ -265,7 +265,7 @@ export function PhoneInput({
             collisionPadding={12}
             className="w-72 p-0 max-h-[70vh] overflow-hidden flex flex-col"
           >
-            <div className="p-2 border-b border-gray-200 dark:border-gray-800">
+            <div className="p-2 border-b border-border dark:border-gray-800">
               <div className="relative">
                 <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-muted-foreground" />
                 <Input
@@ -285,7 +285,7 @@ export function PhoneInput({
                   corridors — only shown when the user hasn't started
                   searching, so it doesn't clutter the search results. */}
               {search.trim() === "" && (
-                <div className="px-3 pt-1 pb-2 border-b border-gray-100 dark:border-gray-800 mb-1">
+                <div className="px-3 pt-1 pb-2 border-b border-border/60 dark:border-gray-800 mb-1">
                   <p className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground mb-1.5">
                     Popular
                   </p>
@@ -301,7 +301,7 @@ export function PhoneInput({
                           className={`inline-flex items-center gap-1 px-2 py-1 text-xs rounded-full border transition ${
                             c.iso === country.iso
                               ? "bg-teal-100 border-teal-300 text-teal-900 dark:bg-teal-900/30 dark:border-teal-700 dark:text-teal-100"
-                              : "bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100 dark:bg-gray-900 dark:border-gray-800 dark:text-gray-200 dark:hover:bg-gray-800"
+                              : "bg-muted/50 border-border text-foreground/80 hover:bg-accent dark:bg-gray-900 dark:border-gray-800 dark:text-gray-200 dark:hover:bg-gray-800"
                           }`}
                           data-testid={`${testId}-quick-${c.iso}`}
                         >
@@ -326,7 +326,7 @@ export function PhoneInput({
                   key={c.iso}
                   type="button"
                   onClick={() => handleCountrySelect(c.iso)}
-                  className={`w-full flex items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-gray-100 dark:hover:bg-gray-800 transition ${
+                  className={`w-full flex items-center gap-2 px-3 py-1.5 text-left text-sm hover:bg-accent dark:hover:bg-gray-800 transition ${
                     c.iso === country.iso ? "bg-teal-50 dark:bg-teal-950/30" : ""
                   }`}
                   data-testid={`${testId}-country-${c.iso}`}

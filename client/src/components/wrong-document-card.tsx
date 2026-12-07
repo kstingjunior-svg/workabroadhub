@@ -60,12 +60,12 @@ export function WrongDocumentCard({ payload, onTryAnother, onAnalyzeAnyway }: Pr
             <div className="text-xs font-bold uppercase tracking-wide text-amber-600 dark:text-amber-400 mb-1">
               Wrong document type
             </div>
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">
+            <h2 className="text-xl font-bold text-foreground dark:text-white mb-2">
               {isUnknown
                 ? "We couldn't identify this document"
                 : `This looks like a ${humanType(payload.detected)}`}
             </h2>
-            <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
+            <p className="text-sm text-muted-foreground dark:text-slate-400 leading-relaxed">
               {payload.message}
             </p>
           </div>
@@ -80,7 +80,7 @@ export function WrongDocumentCard({ payload, onTryAnother, onAnalyzeAnyway }: Pr
                   <div className="text-xs font-medium text-indigo-600 dark:text-indigo-400 uppercase tracking-wide mb-1">
                     Try this tool instead
                   </div>
-                  <div className="font-bold text-slate-900 dark:text-white">
+                  <div className="font-bold text-foreground dark:text-white">
                     {payload.suggestedTool.label}
                   </div>
                 </div>
@@ -93,13 +93,13 @@ export function WrongDocumentCard({ payload, onTryAnother, onAnalyzeAnyway }: Pr
         {/* Why did we say that? — signals */}
         {payload.reasons && payload.reasons.length > 0 && (
           <details className="text-sm">
-            <summary className="cursor-pointer text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 flex items-center gap-2">
+            <summary className="cursor-pointer text-muted-foreground hover:text-foreground dark:hover:text-slate-300 flex items-center gap-2">
               <Info className="h-4 w-4" />
               Why did we say that? ({payload.confidence}% confidence)
             </summary>
             <ul className="mt-3 space-y-1 pl-6">
               {payload.reasons.slice(0, 5).map((r, i) => (
-                <li key={i} className="text-xs text-slate-600 dark:text-slate-400 list-disc">
+                <li key={i} className="text-xs text-muted-foreground dark:text-slate-400 list-disc">
                   {r.signal}
                 </li>
               ))}

@@ -56,12 +56,12 @@ type Card = {
 };
 
 const THEME: Record<Card["theme"], { card: string; iconWrap: string; icon: string; title: string; desc: string; price: string; btn: string; check: string }> = {
-  blue:   { card: "bg-gradient-to-br from-sky-50 to-blue-50 border-blue-200", iconWrap: "bg-blue-100", icon: "text-blue-700", title: "text-[#0b1f3f]", desc: "text-slate-600", price: "text-[#0b1f3f]", btn: "bg-orange-500 hover:bg-orange-600 text-white", check: "text-green-600" },
-  amber:  { card: "bg-gradient-to-br from-orange-50 to-amber-50 border-orange-200", iconWrap: "bg-orange-100", icon: "text-orange-600", title: "text-[#0b1f3f]", desc: "text-slate-600", price: "text-orange-600", btn: "bg-orange-500 hover:bg-orange-600 text-white", check: "text-green-600" },
+  blue:   { card: "bg-gradient-to-br from-sky-50 to-blue-50 border-primary/20", iconWrap: "bg-primary/10", icon: "text-primary", title: "text-[#0b1f3f]", desc: "text-muted-foreground", price: "text-[#0b1f3f]", btn: "bg-orange-500 hover:bg-orange-600 text-white", check: "text-green-600" },
+  amber:  { card: "bg-gradient-to-br from-orange-50 to-amber-50 border-orange-200", iconWrap: "bg-orange-100", icon: "text-orange-600", title: "text-[#0b1f3f]", desc: "text-muted-foreground", price: "text-orange-600", btn: "bg-orange-500 hover:bg-orange-600 text-white", check: "text-green-600" },
   navy:   { card: "bg-[#0b1f3f] border-[#0b1f3f] ring-2 ring-orange-400/70", iconWrap: "bg-white/10", icon: "text-orange-300", title: "!text-white", desc: "text-slate-200", price: "!text-white", btn: "bg-orange-500 hover:bg-orange-600 text-white", check: "text-green-400" },
-  purple: { card: "bg-gradient-to-br from-violet-50 to-purple-50 border-violet-200", iconWrap: "bg-violet-100", icon: "text-violet-700", title: "text-[#0b1f3f]", desc: "text-slate-600", price: "text-violet-800", btn: "bg-violet-700 hover:bg-violet-800 text-white", check: "text-green-600" },
-  pink:   { card: "bg-gradient-to-br from-rose-50 to-pink-50 border-rose-200", iconWrap: "bg-rose-100", icon: "text-rose-600", title: "text-[#0b1f3f]", desc: "text-slate-600", price: "text-rose-600", btn: "bg-rose-600 hover:bg-rose-700 text-white", check: "text-green-600" },
-  green:  { card: "bg-gradient-to-br from-emerald-50 to-green-50 border-emerald-200", iconWrap: "bg-emerald-100", icon: "text-emerald-600", title: "text-[#0b1f3f]", desc: "text-slate-600", price: "text-emerald-700", btn: "bg-emerald-700 hover:bg-emerald-800 text-white", check: "text-green-600" },
+  purple: { card: "bg-gradient-to-br from-violet-50 to-purple-50 border-violet-200", iconWrap: "bg-violet-100", icon: "text-violet-700", title: "text-[#0b1f3f]", desc: "text-muted-foreground", price: "text-violet-800", btn: "bg-violet-700 hover:bg-violet-800 text-white", check: "text-green-600" },
+  pink:   { card: "bg-gradient-to-br from-rose-50 to-pink-50 border-rose-200", iconWrap: "bg-rose-100", icon: "text-rose-600", title: "text-[#0b1f3f]", desc: "text-muted-foreground", price: "text-rose-600", btn: "bg-rose-600 hover:bg-rose-700 text-white", check: "text-green-600" },
+  green:  { card: "bg-gradient-to-br from-emerald-50 to-green-50 border-emerald-200", iconWrap: "bg-emerald-100", icon: "text-emerald-600", title: "text-[#0b1f3f]", desc: "text-muted-foreground", price: "text-emerald-700", btn: "bg-emerald-700 hover:bg-emerald-800 text-white", check: "text-green-600" },
 };
 
 function DocCard({ c }: { c: Card }) {
@@ -150,7 +150,7 @@ export function DashboardCareerDocuments() {
   return (
     <div className="space-y-5" data-testid="dashboard-career-documents">
       {/* ── ONE block: hero header + Career Documents (2026-11-29, Tony) ─── */}
-      <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-md" data-testid="career-documents-block">
+      <div className="overflow-hidden rounded-2xl border border-border bg-card shadow-md" data-testid="career-documents-block">
       <section className="relative overflow-hidden bg-gradient-to-r from-[#0b1f3f] via-[#102a52] to-[#16386b] px-5 py-6 sm:px-8 sm:py-7" aria-label="Get your documents in 3 minutes">
         <div className="absolute -left-10 -bottom-16 h-40 w-64 rounded-full bg-orange-500/30 blur-2xl" aria-hidden="true" />
         <div className="relative flex items-center gap-4 sm:gap-6">
@@ -163,22 +163,22 @@ export function DashboardCareerDocuments() {
             <span className="mt-1 block h-1.5 w-40 sm:w-64 rounded-full bg-orange-400" aria-hidden="true" />
           </h1>
           <div className="ml-auto hidden md:flex items-end gap-2" aria-hidden="true">
-            <div className="rounded-xl bg-white/95 p-3 shadow-lg rotate-[-6deg]"><FileText className="h-10 w-10 text-blue-700" /></div>
-            <div className="rounded-xl bg-white p-4 shadow-xl"><Files className="h-14 w-14 text-orange-500" /></div>
+            <div className="rounded-xl bg-white/95 p-3 shadow-lg rotate-[-6deg]"><FileText className="h-10 w-10 text-primary" /></div>
+            <div className="rounded-xl bg-card p-4 shadow-xl"><Files className="h-14 w-14 text-orange-500" /></div>
             <div className="rounded-xl bg-white/95 p-3 shadow-lg rotate-[6deg]"><Mail className="h-10 w-10 text-violet-700" /></div>
           </div>
         </div>
       </section>
 
       {/* ── Career Documents ─────────────────────────────────────────────── */}
-      <section className="bg-white p-4 sm:p-6 dark:bg-white" aria-labelledby="career-docs-heading">
+      <section className="bg-card p-4 sm:p-6 dark:bg-white" aria-labelledby="career-docs-heading">
         <div className="mb-5 flex items-center gap-4">
           <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-orange-400 to-orange-600 shadow">
             <Files className="h-7 w-7 text-white" />
           </div>
           <div>
             <h2 id="career-docs-heading" className="text-2xl sm:text-3xl font-extrabold !text-[#0b1f3f]">Career Documents</h2>
-            <p className="text-sm sm:text-base text-slate-600">Get professional, recruiter-ready documents for your next career opportunity.</p>
+            <p className="text-sm sm:text-base text-muted-foreground">Get professional, recruiter-ready documents for your next career opportunity.</p>
           </div>
         </div>
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
@@ -191,7 +191,7 @@ export function DashboardCareerDocuments() {
           the service is still sold at /services/order/interview_coaching. */}
 
       {/* ── Trust strip ──────────────────────────────────────────────────── */}
-      <section className="grid grid-cols-2 gap-3 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm md:grid-cols-4 dark:bg-white" aria-label="Why customers trust us">
+      <section className="grid grid-cols-2 gap-3 rounded-2xl border border-border bg-card p-4 shadow-sm md:grid-cols-4 dark:bg-white" aria-label="Why customers trust us">
         {[
           { icon: ShieldCheck, t: "Secure Payments", s: "M-Pesa & PayPal" },
           { icon: Zap, t: "Instant Processing", s: "Get your document fast" },
@@ -202,7 +202,7 @@ export function DashboardCareerDocuments() {
             <I className={`h-7 w-7 shrink-0 ${t === "Instant Processing" ? "text-orange-500" : "text-[#0b1f3f]"}`} />
             <div className="min-w-0">
               <p className="text-sm font-bold !text-[#0b1f3f]">{t}</p>
-              <p className="text-xs text-slate-600">{s}</p>
+              <p className="text-xs text-muted-foreground">{s}</p>
             </div>
           </div>
         ))}

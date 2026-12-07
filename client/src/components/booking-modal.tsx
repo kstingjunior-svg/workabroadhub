@@ -96,7 +96,7 @@ export function BookingModal({ open, onClose, advisor }: BookingModalProps) {
           <div className="py-6 text-center space-y-4">
             <CheckCircle className="h-14 w-14 text-emerald-500 mx-auto" />
             <div>
-              <p className="font-bold text-lg text-gray-800 dark:text-gray-100">Booking Confirmed!</p>
+              <p className="font-bold text-lg text-foreground dark:text-gray-100">Booking Confirmed!</p>
               <p className="text-sm text-muted-foreground mt-1">
                 <strong>{advisor.name}</strong> · {advisor.specialization}
               </p>
@@ -118,7 +118,7 @@ export function BookingModal({ open, onClose, advisor }: BookingModalProps) {
                 {advisor.name.split(" ").map(n => n[0]).join("")}
               </div>
               <div>
-                <p className="font-semibold text-gray-800 dark:text-gray-100 text-sm">{advisor.name}</p>
+                <p className="font-semibold text-foreground dark:text-gray-100 text-sm">{advisor.name}</p>
                 <Badge variant="secondary" className="text-xs mt-0.5 bg-purple-100 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300">
                   {advisor.specialization}
                 </Badge>
@@ -127,7 +127,7 @@ export function BookingModal({ open, onClose, advisor }: BookingModalProps) {
 
             {/* Date */}
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-200 flex items-center gap-1.5 mb-2">
+              <label className="text-sm font-medium text-foreground/80 dark:text-gray-200 flex items-center gap-1.5 mb-2">
                 <Calendar className="h-4 w-4 text-muted-foreground" /> Select Date
               </label>
               <input
@@ -135,14 +135,14 @@ export function BookingModal({ open, onClose, advisor }: BookingModalProps) {
                 value={selectedDate}
                 min={minDate}
                 onChange={e => { setSelectedDate(e.target.value); setSelectedTime(""); }}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-400"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-border dark:border-gray-700 bg-card dark:bg-gray-800 text-foreground dark:text-gray-100 focus:outline-none focus:ring-2 focus:ring-purple-400"
                 data-testid="input-booking-date"
               />
             </div>
 
             {/* Time slots */}
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-200 flex items-center gap-1.5 mb-2">
+              <label className="text-sm font-medium text-foreground/80 dark:text-gray-200 flex items-center gap-1.5 mb-2">
                 <Clock className="h-4 w-4 text-muted-foreground" /> Select Time (EAT)
               </label>
               <div className="grid grid-cols-3 sm:grid-cols-5 gap-2">
@@ -153,7 +153,7 @@ export function BookingModal({ open, onClose, advisor }: BookingModalProps) {
                     className={`py-2 rounded-lg text-xs font-medium border transition-colors ${
                       selectedTime === slot
                         ? "bg-purple-600 text-white border-purple-600"
-                        : "bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-purple-400"
+                        : "bg-card dark:bg-gray-800 text-foreground/80 dark:text-gray-300 border-border dark:border-gray-700 hover:border-purple-400"
                     }`}
                     data-testid={`slot-${slot}`}
                   >
@@ -165,7 +165,7 @@ export function BookingModal({ open, onClose, advisor }: BookingModalProps) {
 
             {/* Name */}
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-200 flex items-center gap-1.5 mb-2">
+              <label className="text-sm font-medium text-foreground/80 dark:text-gray-200 flex items-center gap-1.5 mb-2">
                 <User className="h-4 w-4 text-muted-foreground" /> Your Name
               </label>
               <input
@@ -174,14 +174,14 @@ export function BookingModal({ open, onClose, advisor }: BookingModalProps) {
                 onChange={e => setUserName(e.target.value)}
                 placeholder="Full name"
                 maxLength={80}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-400"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-border dark:border-gray-700 bg-card dark:bg-gray-800 text-foreground dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-400"
                 data-testid="input-booking-name"
               />
             </div>
 
             {/* WhatsApp */}
             <div>
-              <label className="text-sm font-medium text-gray-700 dark:text-gray-200 flex items-center gap-1.5 mb-2">
+              <label className="text-sm font-medium text-foreground/80 dark:text-gray-200 flex items-center gap-1.5 mb-2">
                 <Phone className="h-4 w-4 text-muted-foreground" /> WhatsApp Number
               </label>
               <input
@@ -190,7 +190,7 @@ export function BookingModal({ open, onClose, advisor }: BookingModalProps) {
                 onChange={e => setWhatsapp(e.target.value)}
                 placeholder="+254712345678"
                 maxLength={20}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-400"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-border dark:border-gray-700 bg-card dark:bg-gray-800 text-foreground dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-400"
                 data-testid="input-booking-whatsapp"
               />
               <p className="text-xs text-muted-foreground mt-1">Your advisor will confirm via WhatsApp before the session.</p>

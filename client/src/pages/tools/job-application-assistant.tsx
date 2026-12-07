@@ -30,8 +30,8 @@ const TOOL_OPTIONS = [
     label: "Cover Letter",
     icon: FileText,
     description: "Tailored cover letter for the specific role",
-    color: "text-blue-600",
-    bg: "bg-blue-50 border-blue-200",
+    color: "text-primary",
+    bg: "bg-primary/5 border-primary/20",
   },
   {
     value: "cv_optimize",
@@ -201,7 +201,7 @@ export default function JobApplicationAssistant() {
               variant="ghost"
               size="sm"
               onClick={() => setLocation("/tools")}
-              className="mb-4 text-slate-500 hover:text-slate-700"
+              className="mb-4 text-muted-foreground hover:text-foreground"
               data-testid="back-to-tools"
             >
               <ArrowLeft className="h-4 w-4 mr-1" /> Back to Free Tools
@@ -212,19 +212,19 @@ export default function JobApplicationAssistant() {
                 <Sparkles className="h-6 w-6 text-white" />
               </div>
               <div>
-                <h1 className="text-2xl font-bold text-slate-800">AI Job Application Assistant</h1>
-                <p className="text-slate-500 mt-1">
+                <h1 className="text-2xl font-bold text-foreground">AI Job Application Assistant</h1>
+                <p className="text-muted-foreground mt-1">
                   Generate tailored cover letters, optimise your CV, and craft strong answers — all personalised to the role.
                 </p>
                 <div className="flex items-center gap-2 mt-2">
                   <Badge variant="secondary" className="text-xs bg-green-100 text-green-700">
                     1 Free Generation
                   </Badge>
-                  <Badge variant="secondary" className="text-xs bg-blue-100 text-blue-700">
+                  <Badge variant="secondary" className="text-xs bg-primary/10 text-primary">
                     GPT-4o-mini Powered
                   </Badge>
                   {user && (
-                    <Badge variant="secondary" className="text-xs bg-slate-100 text-slate-600">
+                    <Badge variant="secondary" className="text-xs bg-secondary text-muted-foreground">
                       Signed in
                     </Badge>
                   )}
@@ -331,7 +331,7 @@ export default function JobApplicationAssistant() {
               {result.suggestions.length > 0 && (
                 <Card className="shadow-sm">
                   <CardHeader className="pb-2">
-                    <CardTitle className="text-sm flex items-center gap-2 text-slate-700">
+                    <CardTitle className="text-sm flex items-center gap-2 text-foreground/80">
                       <Lightbulb className="h-4 w-4 text-amber-500" />
                       AI Suggestions
                     </CardTitle>
@@ -339,7 +339,7 @@ export default function JobApplicationAssistant() {
                   <CardContent>
                     <ul className="space-y-2">
                       {result.suggestions.map((s, i) => (
-                        <li key={i} className="flex items-start gap-2 text-sm text-slate-600">
+                        <li key={i} className="flex items-start gap-2 text-sm text-muted-foreground">
                           <ChevronRight className="h-4 w-4 text-teal-500 flex-shrink-0 mt-0.5" />
                           {s}
                         </li>
@@ -391,14 +391,14 @@ export default function JobApplicationAssistant() {
                           className={`text-left p-4 rounded-xl border-2 transition-all ${
                             active
                               ? `${opt.bg} border-current ${opt.color}`
-                              : "border-slate-200 hover:border-slate-300 bg-white"
+                              : "border-border hover:border-slate-300 bg-card"
                           }`}
                         >
                           <Icon className={`h-5 w-5 mb-2 ${active ? opt.color : "text-slate-400"}`} />
-                          <div className={`font-semibold text-sm ${active ? opt.color : "text-slate-700"}`}>
+                          <div className={`font-semibold text-sm ${active ? opt.color : "text-foreground/80"}`}>
                             {opt.label}
                           </div>
-                          <div className="text-xs text-slate-500 mt-0.5">{opt.description}</div>
+                          <div className="text-xs text-muted-foreground mt-0.5">{opt.description}</div>
                         </button>
                       );
                     })}
@@ -419,7 +419,7 @@ export default function JobApplicationAssistant() {
                       variant={cvMode === "upload" ? "default" : "outline"}
                       onClick={() => setCvMode("upload")}
                       data-testid="cv-mode-upload"
-                      className={cvMode === "upload" ? "bg-blue-600 hover:bg-blue-700" : ""}
+                      className={cvMode === "upload" ? "bg-primary hover:bg-primary/90" : ""}
                     >
                       <Upload className="h-4 w-4 mr-1" /> Upload File
                     </Button>
@@ -428,7 +428,7 @@ export default function JobApplicationAssistant() {
                       variant={cvMode === "paste" ? "default" : "outline"}
                       onClick={() => setCvMode("paste")}
                       data-testid="cv-mode-paste"
-                      className={cvMode === "paste" ? "bg-blue-600 hover:bg-blue-700" : ""}
+                      className={cvMode === "paste" ? "bg-primary hover:bg-primary/90" : ""}
                     >
                       <FileText className="h-4 w-4 mr-1" /> Paste Text
                     </Button>
@@ -449,7 +449,7 @@ export default function JobApplicationAssistant() {
                         className={`border-2 border-dashed rounded-xl p-8 text-center cursor-pointer transition-colors ${
                           cvFile
                             ? "border-green-300 bg-green-50"
-                            : "border-slate-200 hover:border-blue-300 hover:bg-blue-50"
+                            : "border-border hover:border-primary/40 hover:bg-blue-50"
                         }`}
                         data-testid="cv-drop-zone"
                       >
@@ -464,7 +464,7 @@ export default function JobApplicationAssistant() {
                         ) : (
                           <>
                             <Upload className="h-8 w-8 text-slate-400 mx-auto mb-2" />
-                            <p className="font-medium text-slate-600 text-sm">Click to upload your CV</p>
+                            <p className="font-medium text-muted-foreground text-sm">Click to upload your CV</p>
                             <p className="text-xs text-slate-400 mt-1">PDF or DOCX, max 5 MB</p>
                           </>
                         )}
@@ -523,10 +523,10 @@ export default function JobApplicationAssistant() {
               )}
 
               {user && (
-                <Card className="border-blue-100 bg-blue-50">
+                <Card className="border-primary/20 bg-primary/5">
                   <CardContent className="pt-4 pb-3">
-                    <div className="flex items-center gap-2 text-blue-700 text-sm">
-                      <Sparkles className="h-4 w-4 text-blue-500" />
+                    <div className="flex items-center gap-2 text-primary text-sm">
+                      <Sparkles className="h-4 w-4 text-primary" />
                       <span>
                         <strong>1 free generation</strong> included. Premium users enjoy unlimited generations.{" "}
                         <button

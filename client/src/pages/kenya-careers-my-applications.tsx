@@ -39,7 +39,7 @@ interface ApplicationRow {
 }
 
 const STATUS_META: Record<string, { label: string; icon: any; color: string; bgClass: string }> = {
-  submitted:    { label: "Submitted",    icon: Clock,         color: "blue",    bgClass: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300 ring-blue-200" },
+  submitted:    { label: "Submitted",    icon: Clock,         color: "blue",    bgClass: "bg-primary/10 text-primary dark:bg-blue-900/30 dark:text-blue-300 ring-blue-200" },
   under_review: { label: "Under review", icon: Eye,           color: "indigo",  bgClass: "bg-indigo-100 text-indigo-700 dark:bg-indigo-900/30 dark:text-indigo-300 ring-indigo-200" },
   shortlisted:  { label: "Shortlisted",  icon: CheckCircle2,  color: "emerald", bgClass: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300 ring-emerald-200" },
   interview:    { label: "Interview",    icon: MessageCircle, color: "violet",  bgClass: "bg-violet-100 text-violet-700 dark:bg-violet-900/30 dark:text-violet-300 ring-violet-200" },

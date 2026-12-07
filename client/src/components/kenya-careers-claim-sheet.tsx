@@ -213,7 +213,7 @@ export function KenyaCareersClaimSheet({ open, onClose, companyId, companyName }
 
               {/* 2026-06 Phase 4.5: honest disclosure about verification.
                   Stops casual fraud and warns serious fraudsters. */}
-              <div className="rounded-lg bg-slate-100 dark:bg-slate-800/40 ring-1 ring-slate-200 dark:ring-slate-700 p-3 text-xs text-slate-700 dark:text-slate-300 flex items-start gap-2">
+              <div className="rounded-lg bg-secondary dark:bg-slate-800/40 ring-1 ring-slate-200 dark:ring-slate-700 p-3 text-xs text-foreground/80 dark:text-slate-300 flex items-start gap-2">
                 <ShieldCheck className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />
                 <span>
                   <strong>How we verify:</strong> we email a code to the address below + check the domain matches {companyName}'s known emails.

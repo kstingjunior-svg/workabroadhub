@@ -83,17 +83,17 @@ interface AgencyDetail extends VerificationResult {
 function getTierConfig(tier: string) {
   switch (tier) {
     case "platinum":
-      return { label: "Platinum", color: "bg-gradient-to-r from-slate-600 to-slate-400 text-white", icon: Star, textColor: "text-slate-600" };
+      return { label: "Platinum", color: "bg-gradient-to-r from-slate-600 to-slate-400 text-white", icon: Star, textColor: "text-muted-foreground" };
     case "gold":
       return { label: "Gold", color: "bg-gradient-to-r from-yellow-600 to-yellow-400 text-white", icon: Shield, textColor: "text-yellow-600" };
     case "silver":
-      return { label: "Silver", color: "bg-gradient-to-r from-gray-400 to-gray-300 text-gray-900", icon: Shield, textColor: "text-gray-500" };
+      return { label: "Silver", color: "bg-gradient-to-r from-gray-400 to-gray-300 text-foreground", icon: Shield, textColor: "text-muted-foreground" };
     case "caution":
       return { label: "Caution", color: "bg-gradient-to-r from-orange-500 to-orange-400 text-white", icon: AlertTriangle, textColor: "text-orange-500" };
     case "high_risk":
       return { label: "High Risk", color: "bg-gradient-to-r from-red-600 to-red-500 text-white", icon: ShieldX, textColor: "text-red-600" };
     default:
-      return { label: "Unknown", color: "bg-gray-200 text-gray-700", icon: Shield, textColor: "text-gray-400" };
+      return { label: "Unknown", color: "bg-muted text-foreground/80", icon: Shield, textColor: "text-gray-400" };
   }
 }
 
@@ -108,7 +108,7 @@ function getStatusConfig(status: string) {
     case "blacklisted":
       return { label: "Blacklisted", variant: "destructive" as const, icon: ShieldX, bgColor: "bg-red-50 dark:bg-red-950", borderColor: "border-red-200 dark:border-red-800", textColor: "text-red-700 dark:text-red-300" };
     default:
-      return { label: "Unknown", variant: "secondary" as const, icon: Info, bgColor: "bg-gray-50 dark:bg-gray-900", borderColor: "border-gray-200 dark:border-gray-800", textColor: "text-gray-600 dark:text-gray-400" };
+      return { label: "Unknown", variant: "secondary" as const, icon: Info, bgColor: "bg-muted/50 dark:bg-gray-900", borderColor: "border-border dark:border-gray-800", textColor: "text-muted-foreground dark:text-gray-400" };
   }
 }
 
@@ -344,26 +344,26 @@ function AgencyDetailView({ agencyId, onBack }: { agencyId: string; onBack: () =
 
       {/* Manual Verification / Government Downtime Indicator */}
       {licenseStatus && !licenseStatus.governmentSystemAvailable && licenseStatus.manuallyVerified && (
-        <Card className="border-blue-400 bg-blue-50 dark:bg-blue-950/30" data-testid="card-manually-verified">
+        <Card className="border-blue-400 bg-primary/5 dark:bg-blue-950/30" data-testid="card-manually-verified">
           <CardContent className="p-4 flex items-start gap-3">
-            <Shield className="h-6 w-6 text-blue-600 flex-shrink-0 mt-0.5" />
+            <Shield className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <h4 className="font-semibold text-blue-800 dark:text-blue-200 flex items-center gap-2">
+              <h4 className="font-semibold text-primary dark:text-blue-200 flex items-center gap-2">
                 Temporarily Manually Verified
-                <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200 text-xs">
+                <Badge className="bg-primary/10 text-primary dark:bg-blue-900 dark:text-blue-200 text-xs">
                   Manual Override
                 </Badge>
               </h4>
-              <p className="text-sm text-blue-700 dark:text-blue-300">
+              <p className="text-sm text-primary dark:text-blue-300">
                 {licenseStatus.message || "This license has been temporarily verified by WorkAbroad Hub staff while the government system is unavailable."}
               </p>
               {licenseStatus.manualVerificationExpiry && (
-                <p className="text-xs text-blue-600 dark:text-blue-400">
+                <p className="text-xs text-primary dark:text-blue-400">
                   Temporary verification valid until: {new Date(licenseStatus.manualVerificationExpiry).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })}
                 </p>
               )}
               {licenseStatus.legalDisclaimer && (
-                <p className="text-xs text-blue-500 dark:text-blue-400 mt-1 italic">
+                <p className="text-xs text-primary dark:text-blue-400 mt-1 italic">
                   {licenseStatus.legalDisclaimer}
                 </p>
               )}
@@ -671,7 +671,7 @@ export default function VerifyPage() {
                   <p className="text-xs text-muted-foreground">Check if an agency holds a valid recruitment agency licence</p>
                 </Card>
                 <Card className="text-center p-6">
-                  <TrendingUp className="h-8 w-8 mx-auto mb-2 text-blue-600" />
+                  <TrendingUp className="h-8 w-8 mx-auto mb-2 text-primary" />
                   <h3 className="font-medium text-sm mb-1">Trust Score</h3>
                   <p className="text-xs text-muted-foreground">View the agency's legitimacy score and tier</p>
                 </Card>

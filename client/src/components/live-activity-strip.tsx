@@ -30,13 +30,13 @@ export function LiveActivityStrip() {
         <span className="text-muted-foreground">online now</span>
       </div>
 
-      <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300">
+      <div className="flex items-center gap-1.5 text-foreground/80 dark:text-slate-300">
         <CalendarDays className="h-3 w-3" />
         <span className="font-semibold" data-testid="strip-today">{fmt(m.today)}</span>
         <span className="text-muted-foreground">visitors today</span>
       </div>
 
-      <div className="flex items-center gap-1.5 text-blue-700 dark:text-blue-300">
+      <div className="flex items-center gap-1.5 text-primary dark:text-blue-300">
         <Users className="h-3 w-3" />
         <span className="font-semibold" data-testid="strip-registered">{fmt(m.registered)}</span>
         <span className="text-muted-foreground">members registered</span>

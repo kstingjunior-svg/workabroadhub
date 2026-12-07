@@ -158,16 +158,16 @@ export function ShareSuccessModal({ open, onOpenChange, orderId, card }: ShareSu
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-lg" data-testid="modal-share-success">
         <DialogHeader>
-          <DialogTitle className="text-xl font-bold text-gray-900 dark:text-white">
+          <DialogTitle className="text-xl font-bold text-foreground dark:text-white">
             Share your win — help a friend do it too
           </DialogTitle>
-          <DialogDescription className="text-sm text-gray-600 dark:text-gray-400">
+          <DialogDescription className="text-sm text-muted-foreground dark:text-gray-400">
             Post this on your WhatsApp Status. When a friend gets theirs through your link, we'll credit you.
           </DialogDescription>
         </DialogHeader>
 
         {/* Card preview */}
-        <div className="rounded-xl overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm">
+        <div className="rounded-xl overflow-hidden border border-border dark:border-gray-800 shadow-sm">
           <ShareSuccessCard {...card} />
         </div>
 
@@ -219,12 +219,12 @@ export function ShareSuccessModal({ open, onOpenChange, orderId, card }: ShareSu
         </div>
 
         {/* Referral link — always visible so users can copy manually */}
-        <div className="rounded-md bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 px-3 py-2">
-          <p className="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400 font-semibold mb-1">Your referral link</p>
-          <p className="text-xs text-gray-700 dark:text-gray-300 font-mono break-all">{shareUrl}</p>
+        <div className="rounded-md bg-muted/50 dark:bg-gray-900 border border-border dark:border-gray-800 px-3 py-2">
+          <p className="text-[11px] uppercase tracking-wider text-muted-foreground dark:text-gray-400 font-semibold mb-1">Your referral link</p>
+          <p className="text-xs text-foreground/80 dark:text-gray-300 font-mono break-all">{shareUrl}</p>
         </div>
 
-        <p className="text-[11px] text-gray-500 dark:text-gray-400 text-center leading-relaxed">
+        <p className="text-[11px] text-muted-foreground dark:text-gray-400 text-center leading-relaxed">
           When someone signs up and pays through your link, we credit you with a free CV re-check or KES 20 balance —
           whichever you prefer. Check your account after a friend converts.
         </p>

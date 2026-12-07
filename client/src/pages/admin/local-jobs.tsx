@@ -35,14 +35,14 @@ async function send<T = any>(method: string, url: string, data?: unknown): Promi
 }
 const d8 = (s: any) => (s ? new Date(s).toLocaleDateString("en-KE", { timeZone: "Africa/Nairobi", day: "numeric", month: "short", year: "numeric" }) : "—");
 const kes = (n: any) => (n == null || n === "" ? "" : `KES ${Number(n).toLocaleString("en-KE")}`);
-const input = "w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm";
+const input = "w-full rounded-md border border-border dark:border-slate-700 bg-card dark:bg-slate-900 px-3 py-2 text-sm";
 const TYPES = [["full_time", "Full-time"], ["part_time", "Part-time"], ["contract", "Contract"], ["temporary", "Temporary"], ["casual", "Casual"], ["internship", "Internship"]];
 const PERIODS = [["month", "per month"], ["week", "per week"], ["day", "per day"], ["hour", "per hour"], ["job", "per job"], ["year", "per year"]];
 const SOURCES = [["admin_on_behalf", "Posted on behalf of employer"], ["admin", "Posted by WorkAbroadHub Admin"], ["employer", "Posted by employer"]];
 const VERIFY = [["admin_posted", "Admin posted (not yet verified)"], ["contact_confirmed", "Contact details confirmed"], ["verified", "Verified employer"], ["pending", "Verification pending"]];
 const STATUS_STYLE: Record<string, string> = {
-  live: "bg-emerald-100 text-emerald-800", draft: "bg-slate-200 text-slate-700", paused: "bg-amber-100 text-amber-800",
-  expired: "bg-rose-100 text-rose-800", archived: "bg-slate-200 text-slate-600", closed: "bg-slate-200 text-slate-600",
+  live: "bg-emerald-100 text-emerald-800", draft: "bg-muted text-foreground/80", paused: "bg-amber-100 text-amber-800",
+  expired: "bg-rose-100 text-rose-800", archived: "bg-muted text-muted-foreground", closed: "bg-muted text-muted-foreground",
 };
 
 type F = Record<string, any>;
@@ -89,7 +89,7 @@ export default function AdminLocalJobs() {
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold">Kenyan Jobs Section — company jobs</h1>
-            <p className="text-sm text-slate-500">For registered companies and organisations. Jobs here appear in the Kenyan Jobs Section, not Kazi Karibu.</p>
+            <p className="text-sm text-muted-foreground">For registered companies and organisations. Jobs here appear in the Kenyan Jobs Section, not Kazi Karibu.</p>
           </div>
           <Button size="lg" className="bg-emerald-600 hover:bg-emerald-700 text-base" onClick={() => { setEditing(null); setTab("post"); }} data-testid="button-lj-post">
             <Plus className="h-5 w-5 mr-1.5" /> POST A JOB
@@ -131,7 +131,7 @@ function Dashboard({ onTab }: { onTab: (t: Tab) => void }) {
     <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
       {tiles.map(([l, n, t]) => (
         <Card key={l} className={t ? "cursor-pointer hover:border-emerald-400" : ""} onClick={() => t && onTab(t)}>
-          <CardContent className="p-4"><div className="text-xs text-slate-500">{l}</div><div className="text-2xl font-bold">{Number(n ?? 0).toLocaleString()}</div></CardContent>
+          <CardContent className="p-4"><div className="text-xs text-muted-foreground">{l}</div><div className="text-2xl font-bold">{Number(n ?? 0).toLocaleString()}</div></CardContent>
         </Card>
       ))}
       <p className="col-span-full text-xs text-slate-400">Updates every 20 seconds from the database. {data.contacts_7d} call/WhatsApp taps in the last 7 days.</p>
@@ -277,13 +277,13 @@ function PreviewCard({ f, check, cats }: { f: F; check: any; cats: any[] }) {
       )}
       {!check.located && <div className="text-xs text-amber-700">We couldn't place this town/estate on the map — it will appear in county searches but not in "near me". Use a well-known town name.</div>}
       <div className="text-lg font-bold">{f.title}</div>
-      <div className="text-sm text-slate-600">{f.employerName} · {[f.estate, f.town, f.county].filter(Boolean).join(", ")}</div>
+      <div className="text-sm text-muted-foreground">{f.employerName} · {[f.estate, f.town, f.county].filter(Boolean).join(", ")}</div>
       <div className="text-sm">{cat ? `${cat.icon} ${cat.label}` : ""} · {TYPES.find((t) => t[0] === f.employmentType)?.[1]} · {f.vacancies || 1} vacanc{Number(f.vacancies) === 1 ? "y" : "ies"} · {pay}</div>
       <p className="text-sm whitespace-pre-line">{f.description}</p>
       <div className="flex flex-wrap gap-2 pt-1">
         {f.contactAuthorized && check.contactPhone && <span className="inline-flex items-center gap-1 rounded-full bg-emerald-600 text-white text-xs px-3 py-1"><Phone className="h-3.5 w-3.5" />Call {check.contactPhone}</span>}
         {f.contactAuthorized && (check.whatsappPhone || check.contactPhone) && <span className="inline-flex items-center gap-1 rounded-full bg-green-500 text-white text-xs px-3 py-1"><MessageCircle className="h-3.5 w-3.5" />WhatsApp {check.whatsappPhone || check.contactPhone}</span>}
-        {!f.contactAuthorized && <span className="text-xs text-slate-500">No Call/WhatsApp buttons (contact not authorised).</span>}
+        {!f.contactAuthorized && <span className="text-xs text-muted-foreground">No Call/WhatsApp buttons (contact not authorised).</span>}
       </div>
     </CardContent></Card>
   );
@@ -321,10 +321,10 @@ function JobsList({ onEdit }: { onEdit: (j: any) => void }) {
         <div className="col-span-2 sm:col-span-4 lg:col-span-8 flex gap-2">
           <Button size="sm" variant="outline" onClick={() => refetch()}><RefreshCw className={`h-3.5 w-3.5 mr-1 ${isFetching ? "animate-spin" : ""}`} />Refresh</Button>
           <a href={`/api/admin/lj/export.csv?${qs}`}><Button size="sm" variant="outline"><Download className="h-3.5 w-3.5 mr-1" />Export CSV</Button></a>
-          <span className="text-xs text-slate-500 self-center">{data?.jobs?.length ?? 0} jobs</span>
+          <span className="text-xs text-muted-foreground self-center">{data?.jobs?.length ?? 0} jobs</span>
         </div>
       </CardContent></Card>
-      {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : (data?.jobs ?? []).length === 0 ? <p className="text-sm text-slate-500">No jobs match.</p> : (
+      {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : (data?.jobs ?? []).length === 0 ? <p className="text-sm text-muted-foreground">No jobs match.</p> : (
         <div className="space-y-2">
           {data.jobs.map((j: any) => {
             const st = jobState(j);
@@ -332,14 +332,14 @@ function JobsList({ onEdit }: { onEdit: (j: any) => void }) {
               <Card key={j.id}><CardContent className="p-3 sm:p-4 flex flex-col lg:flex-row gap-3 justify-between">
                 <div className="min-w-0 space-y-0.5">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className={`text-xs px-2 py-0.5 rounded-full ${STATUS_STYLE[st] ?? "bg-slate-100"}`}>{st}</span>
+                    <span className={`text-xs px-2 py-0.5 rounded-full ${STATUS_STYLE[st] ?? "bg-secondary"}`}>{st}</span>
                     <span className="text-xs px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">{j.source === "employer" ? "by employer" : j.source === "admin" ? "by WAH admin" : "on behalf of employer"}</span>
                     {j.employer_verified && <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 inline-flex items-center gap-1"><BadgeCheck className="h-3 w-3" />verified</span>}
-                    {j.company_no_account && <span className="text-xs px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">employer has no account</span>}
+                    {j.company_no_account && <span className="text-xs px-2 py-0.5 rounded-full bg-secondary text-muted-foreground">employer has no account</span>}
                     <span className="font-semibold">{j.title}</span>
                   </div>
-                  <div className="text-xs text-slate-500">{j.company_name} · {[j.estate, j.town, j.county].filter(Boolean).join(", ")} · {j.vacancies} vacanc{j.vacancies === 1 ? "y" : "ies"}</div>
-                  <div className="text-xs text-slate-500">Posted {d8(j.published_at ?? j.created_at)} · deadline {d8(j.deadline)} · hides {d8(j.expires_at)} · {j.view_count ?? 0} views · {j.reveals} contacts · {j.calls} calls · {j.whatsapps} WhatsApp · {j.applications} applications</div>
+                  <div className="text-xs text-muted-foreground">{j.company_name} · {[j.estate, j.town, j.county].filter(Boolean).join(", ")} · {j.vacancies} vacanc{j.vacancies === 1 ? "y" : "ies"}</div>
+                  <div className="text-xs text-muted-foreground">Posted {d8(j.published_at ?? j.created_at)} · deadline {d8(j.deadline)} · hides {d8(j.expires_at)} · {j.view_count ?? 0} views · {j.reveals} contacts · {j.calls} calls · {j.whatsapps} WhatsApp · {j.applications} applications</div>
                   {j.risk_labels?.length > 0 && <div className="text-xs text-amber-700 inline-flex items-center gap-1"><ShieldAlert className="h-3.5 w-3.5" />{j.risk_labels.join(" · ")}</div>}
                 </div>
                 <div className="flex flex-wrap gap-1.5 shrink-0 items-start">
@@ -373,19 +373,19 @@ function AdminMap({ onEdit }: { onEdit: (j: any) => void }) {
       <div className="flex flex-wrap gap-2">
         <select className={`${input} w-auto`} value={county} onChange={(e) => setCounty(e.target.value)}><option value="all">All counties</option>{KENYA_COUNTIES.map((c) => <option key={c}>{c}</option>)}</select>
         <input className={`${input} w-auto`} placeholder="Town or neighbourhood" value={town} onChange={(e) => setTown(e.target.value)} />
-        <span className="text-sm text-slate-500 self-center">{points.length} jobs on the map</span>
+        <span className="text-sm text-muted-foreground self-center">{points.length} jobs on the map</span>
       </div>
       <JobsMap points={points} height={480} />
       <div className="grid sm:grid-cols-2 gap-3">
         <Card><CardContent className="p-3">
           <div className="font-semibold mb-2">Live jobs per county</div>
-          {(data.counties ?? []).length === 0 ? <p className="text-sm text-slate-500">No live jobs yet.</p> : (
+          {(data.counties ?? []).length === 0 ? <p className="text-sm text-muted-foreground">No live jobs yet.</p> : (
             <div className="flex flex-wrap gap-1.5">{data.counties.map((c: any) => <button key={c.county} onClick={() => setCounty(c.county)} className="text-xs rounded-full border px-2.5 py-1">{c.county} · <b>{c.n}</b></button>)}</div>
           )}
         </CardContent></Card>
         <Card><CardContent className="p-3">
           <div className="font-semibold mb-2">Missing or approximate pins ({data.missing?.length ?? 0})</div>
-          {(data.missing ?? []).length === 0 ? <p className="text-sm text-slate-500">Every job has an exact pin.</p> : (
+          {(data.missing ?? []).length === 0 ? <p className="text-sm text-muted-foreground">Every job has an exact pin.</p> : (
             <ul className="space-y-1 max-h-60 overflow-auto">{data.missing.map((j: any) => (
               <li key={j.id} className="text-sm flex items-center justify-between gap-2"><span className="truncate">{j.title} <span className="text-slate-400">({j.lat == null ? "no pin" : "approximate"})</span></span>
                 <Button size="sm" variant="outline" onClick={() => getJson(`/api/admin/lj/jobs/${j.id}`).then((r) => onEdit(r.job))}>Fix pin</Button></li>
@@ -415,7 +415,7 @@ function Employers() {
         <Card key={e.id}><CardContent className="p-3 flex flex-col sm:flex-row justify-between gap-2">
           <div className="min-w-0">
             <div className="font-semibold">{e.name} {e.verified_at && <BadgeCheck className="inline h-4 w-4 text-emerald-600" />}</div>
-            <div className="text-xs text-slate-500">{[e.town, e.county].filter(Boolean).join(", ") || "—"} · {e.phone ? `0${String(e.phone).slice(-9)}` : "no phone"} · {e.has_account ? "has employer account" : e.created_by_admin ? "listed by admin (no account)" : "no account"} · {e.open_jobs}/{e.jobs} jobs open · {e.status}</div>
+            <div className="text-xs text-muted-foreground">{[e.town, e.county].filter(Boolean).join(", ") || "—"} · {e.phone ? `0${String(e.phone).slice(-9)}` : "no phone"} · {e.has_account ? "has employer account" : e.created_by_admin ? "listed by admin (no account)" : "no account"} · {e.open_jobs}/{e.jobs} jobs open · {e.status}</div>
             {e.verification_note && <div className="text-xs text-emerald-700">Verified: {e.verification_note}</div>}
           </div>
           <div className="flex gap-1.5 shrink-0">
@@ -431,7 +431,7 @@ function Applications() {
   const { data, isLoading } = useQuery<any>({ queryKey: ["/api/admin/lj/applications"], queryFn: () => getJson("/api/admin/lj/applications") });
   if (isLoading) return <Loader2 className="h-5 w-5 animate-spin" />;
   const rows = data?.applications ?? [];
-  return rows.length === 0 ? <p className="text-sm text-slate-500">No applications yet. (Most job seekers will call or WhatsApp the employer directly — see the contact counts on each job.)</p> : (
+  return rows.length === 0 ? <p className="text-sm text-muted-foreground">No applications yet. (Most job seekers will call or WhatsApp the employer directly — see the contact counts on each job.)</p> : (
     <div className="space-y-2">{rows.map((a: any) => (
       <Card key={a.id}><CardContent className="p-3 text-sm"><b>{a.applicant_name ?? "Applicant"}</b> → {a.title} at {a.company_name} · {a.status} · {d8(a.created_at)} · {a.phone ?? ""} {a.email ?? ""}</CardContent></Card>
     ))}</div>
@@ -442,9 +442,9 @@ function Reports() {
   const { data, isLoading } = useQuery<any>({ queryKey: ["/api/admin/lj/reports"], queryFn: () => getJson("/api/admin/lj/reports") });
   if (isLoading) return <Loader2 className="h-5 w-5 animate-spin" />;
   const rows = data?.reports ?? [];
-  return rows.length === 0 ? <p className="text-sm text-slate-500">No reports from job seekers.</p> : (
+  return rows.length === 0 ? <p className="text-sm text-muted-foreground">No reports from job seekers.</p> : (
     <div className="space-y-2">{rows.map((r: any) => (
-      <Card key={r.id}><CardContent className="p-3 text-sm"><b>{r.reason}</b> — {r.title ?? "deleted job"} ({r.company_name ?? "—"}) · {d8(r.created_at)} · {r.status ?? "new"}{r.details ? <div className="text-slate-600 mt-1">{r.details}</div> : null}</CardContent></Card>
+      <Card key={r.id}><CardContent className="p-3 text-sm"><b>{r.reason}</b> — {r.title ?? "deleted job"} ({r.company_name ?? "—"}) · {d8(r.created_at)} · {r.status ?? "new"}{r.details ? <div className="text-muted-foreground mt-1">{r.details}</div> : null}</CardContent></Card>
     ))}</div>
   );
 }

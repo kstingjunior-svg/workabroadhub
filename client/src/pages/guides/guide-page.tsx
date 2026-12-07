@@ -156,13 +156,13 @@ export default function GuidePage() {
 
         {/* Cost + timeframe boxes */}
         <section className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <Card className="bg-blue-50/50 dark:bg-blue-950/20 border-blue-200 dark:border-blue-900">
+          <Card className="bg-blue-50/50 dark:bg-blue-950/20 border-primary/20 dark:border-blue-900">
             <CardContent className="p-4 flex items-start gap-3">
-              <div className="shrink-0 w-10 h-10 rounded-xl bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center">
-                <Coins className="h-5 w-5 text-blue-600 dark:text-blue-400" />
+              <div className="shrink-0 w-10 h-10 rounded-xl bg-primary/10 dark:bg-blue-900/40 flex items-center justify-center">
+                <Coins className="h-5 w-5 text-primary dark:text-blue-400" />
               </div>
               <div className="flex-1 min-w-0">
-                <div className="text-xs font-semibold text-blue-700 dark:text-blue-300 uppercase tracking-wide mb-1">Real cost (KES)</div>
+                <div className="text-xs font-semibold text-primary dark:text-blue-300 uppercase tracking-wide mb-1">Real cost (KES)</div>
                 <div className="text-sm font-medium leading-snug">{guide.costEstimate}</div>
               </div>
             </CardContent>
@@ -182,7 +182,7 @@ export default function GuidePage() {
 
         {/* Top roles */}
         <section>
-          <h2 className="text-sm font-bold uppercase tracking-wide text-slate-500 dark:text-slate-400 mb-2 flex items-center gap-2">
+          <h2 className="text-sm font-bold uppercase tracking-wide text-muted-foreground dark:text-slate-400 mb-2 flex items-center gap-2">
             <Briefcase className="h-4 w-4" /> Top roles for Kenyans
           </h2>
           <div className="flex flex-wrap gap-2">

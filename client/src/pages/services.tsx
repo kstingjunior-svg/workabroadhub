@@ -113,7 +113,7 @@ const BADGE_CONFIG: Record<string, { label: string; className: string; icon: any
   },
   New: {
     label: "New",
-    className: "bg-blue-100 text-blue-700 border-blue-200 dark:bg-blue-950 dark:text-blue-300",
+    className: "bg-primary/10 text-primary border-primary/20 dark:bg-blue-950 dark:text-blue-300",
     icon: Sparkles,
   },
   Premium: {
@@ -593,7 +593,7 @@ export default function Services() {
               <p className="text-xs text-muted-foreground">You stay in control</p>
             </div>
           </div>
-          <div className="flex items-center gap-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-xl px-4 py-3">
+          <div className="flex items-center gap-3 bg-primary/5 dark:bg-blue-950/30 border border-primary/20 dark:border-blue-800 rounded-xl px-4 py-3">
             <span className="text-2xl">💯</span>
             <div>
               <p className="font-semibold text-sm">Trusted by Kenyan job seekers</p>

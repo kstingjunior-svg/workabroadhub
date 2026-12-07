@@ -42,6 +42,7 @@ let indexHtml = null;
 function getIndex() {
   if (!indexHtml) {
     indexHtml = fs.readFileSync(path.join(ROOT, "index.html"), "utf8")
+      .replace(/<meta name="robots"[^>]*>/gi, "")
       .replace("</head>", `<meta name="robots" content="noindex, nofollow" /></head>`)
       .replace("</body>", `${RIBBON}</body>`);
   }

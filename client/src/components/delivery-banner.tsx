@@ -252,7 +252,7 @@ export function DeliveryBanner({ stage, orderId, serviceName, errorMessage, down
               className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md font-bold text-xs sm:text-sm transition disabled:opacity-70 disabled:cursor-wait ${
                 downloadedPdf
                   ? "bg-white/20 text-emerald-50 hover:bg-white/30"
-                  : "bg-white text-emerald-700 hover:bg-emerald-50 shadow-sm"
+                  : "bg-card text-emerald-700 hover:bg-emerald-50 shadow-sm"
               }`}
               data-testid="banner-download-pdf"
             >
@@ -282,7 +282,7 @@ export function DeliveryBanner({ stage, orderId, serviceName, errorMessage, down
               className={`inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-md font-bold text-xs sm:text-sm transition disabled:opacity-70 disabled:cursor-wait ${
                 downloadedDocx
                   ? "bg-white/20 text-emerald-50 hover:bg-white/30"
-                  : "bg-white text-emerald-700 hover:bg-emerald-50 shadow-sm"
+                  : "bg-card text-emerald-700 hover:bg-emerald-50 shadow-sm"
               }`}
               data-testid="banner-download-docx"
             >

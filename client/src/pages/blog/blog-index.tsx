@@ -97,7 +97,7 @@ export default function BlogIndex() {
                     <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {post.readMinutes} min</span>
                     <span>{new Date(post.publishedAt).toLocaleDateString("en-KE", { month: "short", day: "numeric", year: "numeric" })}</span>
                   </div>
-                  <div className="mt-3 text-sm font-medium text-blue-600 flex items-center gap-1">
+                  <div className="mt-3 text-sm font-medium text-primary flex items-center gap-1">
                     Read article <ArrowRight className="h-3 w-3" />
                   </div>
                 </CardContent>
@@ -120,7 +120,7 @@ export default function BlogIndex() {
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
             <Link href="/tools/ats-cv-checker">
-              <Button size="lg" className="bg-white text-blue-950 hover:bg-blue-50">
+              <Button size="lg" className="bg-card text-blue-950 hover:bg-blue-50">
                 Free ATS CV Check
               </Button>
             </Link>

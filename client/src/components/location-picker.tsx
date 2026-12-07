@@ -50,7 +50,7 @@ export function LocationPicker({ value, onChange, required = true }: {
     <div className="space-y-2" data-testid="location-picker">
       <div className="flex flex-col sm:flex-row gap-2">
         <LocationSearch onSelect={pick} className="flex-1" placeholder="Search the workplace: building, street, estate, landmark" initial={value?.formattedAddress ?? ""} />
-        <button type="button" onClick={here} className="h-14 px-4 rounded-xl border border-slate-300 dark:border-slate-700 text-sm inline-flex items-center gap-1.5 shrink-0"><Crosshair className="h-4 w-4" />I'm at the workplace</button>
+        <button type="button" onClick={here} className="h-14 px-4 rounded-xl border border-border dark:border-slate-700 text-sm inline-flex items-center gap-1.5 shrink-0"><Crosshair className="h-4 w-4" />I'm at the workplace</button>
       </div>
       {draft && (
         <>
@@ -64,7 +64,7 @@ export function LocationPicker({ value, onChange, required = true }: {
             )}
           </div>
           <PinPickerMap value={draft} onMove={move} radiusKm={draft.mode === "service_area" ? draft.serviceRadiusKm : null} />
-          <div className="text-xs text-slate-500 flex items-start gap-1"><MapPin className="h-3.5 w-3.5 mt-0.5 shrink-0" />
+          <div className="text-xs text-muted-foreground flex items-start gap-1"><MapPin className="h-3.5 w-3.5 mt-0.5 shrink-0" />
             <span>{busy ? "Reading address…" : draft.formattedAddress ?? `${draft.lat.toFixed(5)}, ${draft.lng.toFixed(5)}`} · {[draft.estate, draft.town, draft.county].filter(Boolean).join(", ")}<br />
               Drag the red pin or tap the map to put it exactly on the workplace.</span></div>
           <button type="button" disabled={busy || !draft.county} onClick={() => onChange(draft)}
@@ -73,7 +73,7 @@ export function LocationPicker({ value, onChange, required = true }: {
           </button>
         </>
       )}
-      {!draft && required && <p className="text-xs text-slate-500">Required: search for the workplace, then confirm the pin.</p>}
+      {!draft && required && <p className="text-xs text-muted-foreground">Required: search for the workplace, then confirm the pin.</p>}
       {msg && <p className="text-xs text-rose-600">{msg}</p>}
     </div>
   );

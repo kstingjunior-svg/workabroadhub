@@ -32,9 +32,9 @@ const incidentTypes = [
 
 const statusColors: Record<string, string> = {
   pending: "bg-yellow-100 text-yellow-800",
-  investigating: "bg-blue-100 text-blue-800",
+  investigating: "bg-primary/10 text-primary",
   confirmed: "bg-red-100 text-red-800",
-  rejected: "bg-gray-100 text-gray-800",
+  rejected: "bg-secondary text-foreground",
 };
 
 const statusIcons: Record<string, any> = {

@@ -32,10 +32,10 @@ const TOOLS = [
 ] as const;
 
 const TONE: Record<string, { icon: string; pill: string; btn: string }> = {
-  navy:   { icon: "bg-blue-600 text-white",    pill: "bg-blue-50 text-blue-700 dark:bg-blue-950/50 dark:text-blue-300",         btn: "bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600" },
+  navy:   { icon: "bg-primary text-white",    pill: "bg-primary/5 text-primary dark:bg-blue-950/50 dark:text-blue-300",         btn: "bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600" },
   purple: { icon: "bg-violet-600 text-white",  pill: "bg-violet-50 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300",   btn: "bg-violet-600 hover:bg-violet-700" },
   green:  { icon: "bg-emerald-600 text-white", pill: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300", btn: "bg-emerald-600 hover:bg-emerald-700" },
-  blue:   { icon: "bg-blue-600 text-white",    pill: "bg-blue-50 text-blue-700",                                                   btn: "bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600" },
+  blue:   { icon: "bg-primary text-white",    pill: "bg-primary/5 text-primary",                                                   btn: "bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600" },
   orange: { icon: "bg-orange-500 text-white",  pill: "bg-orange-50 text-orange-700 dark:bg-orange-950/50 dark:text-orange-300",   btn: "bg-orange-500 hover:bg-orange-600" },
 };
 
@@ -111,7 +111,7 @@ export function LandingToolkit() {
               <strong className="text-white tabular-nums">{plus(c.scamChecks)}</strong> job-scam checks ·{" "}
               <strong className="text-white tabular-nums">{plus(c.cvChecks)}</strong> CVs checked
             </p>
-            <p className="mt-2 text-xs text-slate-500 max-w-xl mx-auto">
+            <p className="mt-2 text-xs text-muted-foreground max-w-xl mx-auto">
               Document screening from KES 300 per check. Screening flags inconsistencies, warning signs and the official way to confirm — it can't guarantee a document is genuine.
             </p>
           </div>
@@ -120,8 +120,8 @@ export function LandingToolkit() {
         {/* Tools — mock-up layout: featured free card + 5 tools in a 3-col grid */}
         <div id="document-screening" className="scroll-mt-24 rounded-3xl bg-slate-50/80 dark:bg-slate-900/40 border border-slate-200/70 dark:border-slate-800 p-4 sm:p-6 lg:p-8">
           <div className="text-center mb-6 sm:mb-8">
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Choose what to check</h3>
-            <p className="mt-1 text-sm sm:text-base text-slate-500 dark:text-slate-400">Document screening from KES 300 · plus a free ATS CV check for your applications.</p>
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-foreground dark:text-white">Choose what to check</h3>
+            <p className="mt-1 text-sm sm:text-base text-muted-foreground dark:text-slate-400">Document screening from KES 300 · plus a free ATS CV check for your applications.</p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -132,12 +132,12 @@ export function LandingToolkit() {
                 <span className="h-16 w-16 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-600/30"><FileSearch className="h-8 w-8" /></span>
                 <div>
                   <h4 className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400 leading-tight">Check ATS CV</h4>
-                  <p className="text-base font-bold text-slate-700 dark:text-slate-200">— Always Free</p>
+                  <p className="text-base font-bold text-foreground/80 dark:text-slate-200">— Always Free</p>
                   <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-700/80 dark:text-emerald-300/80">Separate free career service</p>
                 </div>
               </div>
               <div className="my-4 h-px bg-emerald-200 dark:bg-emerald-900" />
-              <p className="text-sm text-slate-700 dark:text-slate-300 flex-1">Beat the bots. See your ATS score and exactly what to fix so employers notice your CV.</p>
+              <p className="text-sm text-foreground/80 dark:text-slate-300 flex-1">Beat the bots. See your ATS score and exactly what to fix so employers notice your CV.</p>
               <span className="mt-5 inline-flex items-center justify-center gap-2 min-h-[52px] rounded-xl bg-emerald-700 group-hover:bg-emerald-800 text-white font-bold text-base transition">
                 <Sparkles className="h-5 w-5" /> Check My CV Now
               </span>
@@ -148,13 +148,13 @@ export function LandingToolkit() {
               const Icon = t.icon;
               return (
                 <Link key={t.href} href={t.href} data-testid={t.testid}
-                  className="group rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition flex flex-col">
+                  className="group rounded-2xl border border-border dark:border-slate-700 bg-card dark:bg-slate-900 p-5 shadow-sm hover:shadow-lg hover:-translate-y-0.5 transition flex flex-col">
                   <div className="flex items-center gap-3">
                     <span className={`h-12 w-12 rounded-full flex items-center justify-center shrink-0 ${tone.icon}`}><Icon className="h-6 w-6" /></span>
-                    <h4 className="font-extrabold text-lg text-slate-900 dark:text-white leading-tight">{t.title}</h4>
+                    <h4 className="font-extrabold text-lg text-foreground dark:text-white leading-tight">{t.title}</h4>
                   </div>
                   {t.price && <span className={`mt-3 self-start rounded-full px-3 py-0.5 text-xs font-bold ${tone.pill}`}>{t.price}</span>}
-                  <p className="mt-2 mb-4 text-sm text-slate-600 dark:text-slate-300 flex-1 leading-relaxed">{t.body}</p>
+                  <p className="mt-2 mb-4 text-sm text-muted-foreground dark:text-slate-300 flex-1 leading-relaxed">{t.body}</p>
                   <span className={`self-start inline-flex items-center justify-center min-h-[44px] w-full sm:w-auto px-6 rounded-lg text-white text-sm font-bold transition ${tone.btn}`}>{t.cta}</span>
                 </Link>
               );
@@ -163,11 +163,11 @@ export function LandingToolkit() {
 
           {/* NEA licence strip */}
           <Link href="/nea-agencies" data-testid="link-tool-nea"
-            className="group mt-4 mx-auto max-w-2xl rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-sm hover:shadow-lg transition flex flex-col sm:flex-row sm:items-center gap-4">
+            className="group mt-4 mx-auto max-w-2xl rounded-2xl border border-border dark:border-slate-700 bg-card dark:bg-slate-900 p-4 sm:p-5 shadow-sm hover:shadow-lg transition flex flex-col sm:flex-row sm:items-center gap-4">
             <span className="h-12 w-12 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 flex items-center justify-center shrink-0"><ShieldCheck className="h-7 w-7" /></span>
             <div className="flex-1">
-              <h4 className="font-extrabold text-lg text-slate-900 dark:text-white">Instant NEA Licence Check <span className="ml-1 align-middle rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 text-[11px] font-bold">FREE</span></h4>
-              <p className="text-sm text-slate-600 dark:text-slate-300">Check any recruitment agency's licence against the NEA register in seconds — before you pay.</p>
+              <h4 className="font-extrabold text-lg text-foreground dark:text-white">Instant NEA Licence Check <span className="ml-1 align-middle rounded-full bg-emerald-100 dark:bg-emerald-900/50 text-emerald-700 dark:text-emerald-300 px-2 py-0.5 text-[11px] font-bold">FREE</span></h4>
+              <p className="text-sm text-muted-foreground dark:text-slate-300">Check any recruitment agency's licence against the NEA register in seconds — before you pay.</p>
             </div>
             <span className="inline-flex items-center justify-center min-h-[44px] px-6 rounded-lg bg-emerald-600 group-hover:bg-emerald-700 text-white text-sm font-bold transition">Check Now</span>
           </Link>
@@ -181,9 +181,9 @@ export function LandingToolkit() {
             { v: plus(c.visaScreens), l: "visas & permits screened" },
             { v: plus(c.offerScreens), l: "offer letters screened" },
           ].map((s) => (
-            <div key={s.l} className="rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-4 text-center shadow-sm">
+            <div key={s.l} className="rounded-xl border border-border dark:border-slate-700 bg-card dark:bg-slate-900 p-4 text-center shadow-sm">
               <div className="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">{s.v}</div>
-              <div className="text-xs sm:text-sm font-medium text-slate-700 dark:text-slate-300">{s.l}</div>
+              <div className="text-xs sm:text-sm font-medium text-foreground/80 dark:text-slate-300">{s.l}</div>
             </div>
           ))}
         </div>
@@ -196,7 +196,7 @@ export function LandingToolkit() {
         </div>
 
         {/* Without vs with */}
-        <h3 className="mt-16 text-center text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">With the right tools, you win.</h3>
+        <h3 className="mt-16 text-center text-2xl sm:text-3xl font-extrabold text-foreground dark:text-white">With the right tools, you win.</h3>
         <div className="mx-auto mt-3 mb-8 h-1 w-16 rounded bg-emerald-500" />
         <div className="relative grid gap-5 md:grid-cols-2">
           <div className="rounded-2xl overflow-hidden border border-red-200 dark:border-red-900/50 bg-red-50 dark:bg-red-950/20">
@@ -204,7 +204,7 @@ export function LandingToolkit() {
             {WITHOUT.map((r) => (
               <div key={r.title} className="flex gap-3 px-5 py-4 border-t border-red-100 dark:border-red-900/40 first:border-t-0">
                 <span className="h-11 w-11 rounded-full bg-red-600 text-white flex items-center justify-center shrink-0"><r.icon className="h-5 w-5" /></span>
-                <div><p className="font-bold text-red-700 dark:text-red-400">{r.title}</p><p className="text-sm text-slate-700 dark:text-slate-300">{r.body}</p></div>
+                <div><p className="font-bold text-red-700 dark:text-red-400">{r.title}</p><p className="text-sm text-foreground/80 dark:text-slate-300">{r.body}</p></div>
               </div>
             ))}
           </div>
@@ -214,19 +214,19 @@ export function LandingToolkit() {
             {WITH.map((r) => (
               <div key={r.title} className="flex gap-3 px-5 py-4 border-t border-emerald-100 dark:border-emerald-900/40 first:border-t-0">
                 <span className="h-11 w-11 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0"><r.icon className="h-5 w-5" /></span>
-                <div><p className="font-bold text-emerald-700 dark:text-emerald-400">{r.title}</p><p className="text-sm text-slate-700 dark:text-slate-300">{r.body}</p></div>
+                <div><p className="font-bold text-emerald-700 dark:text-emerald-400">{r.title}</p><p className="text-sm text-foreground/80 dark:text-slate-300">{r.body}</p></div>
               </div>
             ))}
           </div>
         </div>
 
         <div className="mt-10 flex flex-col items-center gap-3 text-center">
-          <p className="flex items-center gap-2 font-bold text-slate-900 dark:text-white"><BadgeCheck className="h-5 w-5 text-emerald-600" /> Check smarter. Apply safer. Get hired faster.</p>
+          <p className="flex items-center gap-2 font-bold text-foreground dark:text-white"><BadgeCheck className="h-5 w-5 text-emerald-600" /> Check smarter. Apply safer. Get hired faster.</p>
           <Link href="/tools/ats-cv-checker" className="inline-flex items-center justify-center gap-2 min-h-[52px] w-full sm:w-auto px-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-lg shadow-emerald-600/25 transition">
             Check My CV Free — 30 seconds <ArrowRight className="h-4 w-4" />
           </Link>
           <Link href="/tools" data-testid="link-all-tools" className="text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">See all tools →</Link>
-          <p className="text-[11px] text-slate-500 dark:text-slate-400 max-w-xl">Screening tools show what can be checked, with evidence, and where to confirm the rest with the official authority. We don't have access to government databases. Counts are live from our records.</p>
+          <p className="text-[11px] text-muted-foreground dark:text-slate-400 max-w-xl">Screening tools show what can be checked, with evidence, and where to confirm the rest with the official authority. We don't have access to government databases. Counts are live from our records.</p>
         </div>
       </div>
     </section>

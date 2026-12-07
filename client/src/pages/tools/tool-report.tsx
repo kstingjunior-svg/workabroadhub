@@ -113,10 +113,10 @@ function ShareBar({ reportUrl, toolName, reportId, views, shares }: { reportUrl:
   };
 
   return (
-    <Card className="border-slate-200 dark:border-slate-700">
+    <Card className="border-border dark:border-slate-700">
       <CardContent className="p-4">
         <div className="flex items-center gap-2 mb-3">
-          <Share2 className="h-4 w-4 text-blue-500" />
+          <Share2 className="h-4 w-4 text-primary" />
           <p className="text-sm font-semibold">Share This Report</p>
           <div className="ml-auto flex items-center gap-3 text-xs text-muted-foreground">
             <span className="flex items-center gap-1"><Eye className="h-3 w-3" />{views}</span>
@@ -220,12 +220,12 @@ function ATSReportView({ data }: { data: ATSReportData }) {
 
       {data.suggestions && data.suggestions.length > 0 && (
         <Card>
-          <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Star className="h-4 w-4 text-blue-500" />Suggestions</CardTitle></CardHeader>
+          <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><Star className="h-4 w-4 text-primary" />Suggestions</CardTitle></CardHeader>
           <CardContent>
             <ul className="space-y-2">
               {data.suggestions.map((s, i) => (
                 <li key={i} className="flex items-start gap-2 text-sm" data-testid={`suggestion-${i}`}>
-                  <span className="h-5 w-5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-bold shrink-0">{i + 1}</span>
+                  <span className="h-5 w-5 rounded-full bg-primary/10 dark:bg-blue-900/30 text-primary dark:text-blue-400 flex items-center justify-center text-xs font-bold shrink-0">{i + 1}</span>
                   {s}
                 </li>
               ))}
@@ -285,12 +285,12 @@ function ScamReportView({ data }: { data: ScamReportData }) {
       )}
 
       <Card>
-        <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-blue-500" />Recommendations</CardTitle></CardHeader>
+        <CardHeader className="pb-2"><CardTitle className="text-sm flex items-center gap-2"><ShieldCheck className="h-4 w-4 text-primary" />Recommendations</CardTitle></CardHeader>
         <CardContent>
           <ul className="space-y-2">
             {data.recommendations.map((r, i) => (
               <li key={i} className="flex items-start gap-2 text-sm" data-testid={`recommendation-${i}`}>
-                <span className="h-5 w-5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-bold shrink-0">{i + 1}</span>
+                <span className="h-5 w-5 rounded-full bg-primary/10 dark:bg-blue-900/30 text-primary dark:text-blue-400 flex items-center justify-center text-xs font-bold shrink-0">{i + 1}</span>
                 {r}
               </li>
             ))}
@@ -433,7 +433,7 @@ export default function ToolReport() {
                 </p>
                 <Link href={meta.path}>
                   <Button
-                    className="bg-white text-blue-700 hover:bg-blue-50 border-0 gap-1 font-semibold"
+                    className="bg-card text-primary hover:bg-blue-50 border-0 gap-1 font-semibold"
                     size="sm"
                     data-testid="button-try-tool"
                   >
@@ -450,13 +450,13 @@ export default function ToolReport() {
         <div className="pb-2">
           <p className="text-xs text-muted-foreground font-semibold mb-2">More Free Tools</p>
           <div className="flex flex-wrap gap-2">
-            <Link href="/tools/ats-cv-checker"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2 flex items-center gap-1"><FileText className="h-3 w-3" /> ATS CV Checker</span></Link>
+            <Link href="/tools/ats-cv-checker"><span className="text-xs text-primary dark:text-blue-400 underline underline-offset-2 flex items-center gap-1"><FileText className="h-3 w-3" /> ATS CV Checker</span></Link>
             <span className="text-xs text-muted-foreground">·</span>
-            <Link href="/tools/job-scam-checker"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2 flex items-center gap-1"><ShieldAlert className="h-3 w-3" /> Scam Checker</span></Link>
+            <Link href="/tools/job-scam-checker"><span className="text-xs text-primary dark:text-blue-400 underline underline-offset-2 flex items-center gap-1"><ShieldAlert className="h-3 w-3" /> Scam Checker</span></Link>
             <span className="text-xs text-muted-foreground">·</span>
-            <Link href="/dashboard#job-destinations"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2">Verified Job Portals</span></Link>
+            <Link href="/dashboard#job-destinations"><span className="text-xs text-primary dark:text-blue-400 underline underline-offset-2">Verified Job Portals</span></Link>
             <span className="text-xs text-muted-foreground">·</span>
-            <Link href="/nea-agencies"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2 flex items-center gap-1"><ExternalLink className="h-3 w-3" /> Check Agency Licence</span></Link>
+            <Link href="/nea-agencies"><span className="text-xs text-primary dark:text-blue-400 underline underline-offset-2 flex items-center gap-1"><ExternalLink className="h-3 w-3" /> Check Agency Licence</span></Link>
           </div>
         </div>
       </div>

@@ -196,7 +196,7 @@ export default function KaziKaribuJob() {
 
   if (error || !post) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen bg-muted/50 dark:bg-slate-950">
         <div className="max-w-3xl mx-auto px-4 py-12">
           <Link href="/kazi-karibu/browse">
             <Button variant="ghost" size="sm" className="mb-4">
@@ -206,7 +206,7 @@ export default function KaziKaribuJob() {
           <Card>
             <CardContent className="p-8 text-center">
               <AlertCircle className="h-10 w-10 text-slate-400 mx-auto mb-3" />
-              <p className="text-slate-600 dark:text-slate-300">{error ?? "Job not found."}</p>
+              <p className="text-muted-foreground dark:text-slate-300">{error ?? "Job not found."}</p>
             </CardContent>
           </Card>
         </div>
@@ -217,7 +217,7 @@ export default function KaziKaribuJob() {
   const categoryLabel = KAZI_KARIBU_CATEGORIES.find(c => c.id === post.category)?.label ?? post.category;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-screen bg-muted/50 dark:bg-slate-950">
       <div className="max-w-3xl mx-auto px-4 py-6">
         <Link href="/kazi-karibu/browse">
           <Button variant="ghost" size="sm" className="mb-4" data-testid="btn-back">
@@ -234,11 +234,11 @@ export default function KaziKaribuJob() {
               {post.is_boosted && <Badge className="bg-amber-100 text-amber-800 border-amber-300">Boosted</Badge>}
             </div>
 
-            <h1 className="text-2xl md:text-3xl font-bold text-slate-900 dark:text-white mb-3">
+            <h1 className="text-2xl md:text-3xl font-bold text-foreground dark:text-white mb-3">
               {post.title}
             </h1>
 
-            <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600 dark:text-slate-300 mb-6">
+            <div className="flex flex-wrap items-center gap-4 text-sm text-muted-foreground dark:text-slate-300 mb-6">
               <span className="flex items-center gap-1">
                 <MapPin className="h-4 w-4" />
                 {post.sub_county ? `${post.sub_county}, ${post.county}` : post.county}
@@ -250,7 +250,7 @@ export default function KaziKaribuJob() {
                 </span>
               )}
               {post.poster_display_name && (
-                <span className="text-slate-500">
+                <span className="text-muted-foreground">
                   {post.posted_by_admin ? `Employer: ${post.employer_name || post.poster_display_name}` : `Posted by ${post.poster_display_name}`}
                 </span>
               )}
@@ -269,16 +269,16 @@ export default function KaziKaribuJob() {
             </div>
 
             <div className="prose prose-slate dark:prose-invert max-w-none">
-              <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase mb-2">About this job</h3>
-              <p className="whitespace-pre-line text-slate-700 dark:text-slate-200 leading-relaxed">
+              <h3 className="text-sm font-semibold text-foreground/80 dark:text-slate-300 uppercase mb-2">About this job</h3>
+              <p className="whitespace-pre-line text-foreground/80 dark:text-slate-200 leading-relaxed">
                 {post.description}
               </p>
             </div>
 
             {post.how_to_apply && (
-              <div className="mt-6 rounded-lg border border-slate-200 dark:border-slate-700 p-4">
-                <h3 className="text-sm font-semibold text-slate-700 dark:text-slate-300 uppercase mb-2">How to apply</h3>
-                <p className="whitespace-pre-line text-slate-700 dark:text-slate-200 leading-relaxed">{post.how_to_apply}</p>
+              <div className="mt-6 rounded-lg border border-border dark:border-slate-700 p-4">
+                <h3 className="text-sm font-semibold text-foreground/80 dark:text-slate-300 uppercase mb-2">How to apply</h3>
+                <p className="whitespace-pre-line text-foreground/80 dark:text-slate-200 leading-relaxed">{post.how_to_apply}</p>
               </div>
             )}
 
@@ -291,7 +291,7 @@ export default function KaziKaribuJob() {
                 <div className="text-xs font-semibold text-emerald-800 dark:text-emerald-200 uppercase mb-1 flex items-center gap-1.5">
                   <ShieldCheck className="h-3.5 w-3.5" /> This is your post
                 </div>
-                <p className="text-sm text-slate-700 dark:text-slate-200 mb-3">
+                <p className="text-sm text-foreground/80 dark:text-slate-200 mb-3">
                   Found who you were looking for? Remove the post so applicants stop calling.
                   You can still see who applied on <Link href="/kazi-karibu/my-posts"><span className="underline font-medium">My posts</span></Link>.
                 </p>
@@ -327,7 +327,7 @@ export default function KaziKaribuJob() {
                     </div>
                     <div className="space-y-1.5">
                       {contact.firstName && (
-                        <div className="text-sm font-semibold text-slate-900 dark:text-white">{contact.firstName}</div>
+                        <div className="text-sm font-semibold text-foreground dark:text-white">{contact.firstName}</div>
                       )}
                       {contact.phone && (
                         <a href={`tel:${contact.phone}`} className="flex items-center gap-2 text-base font-medium text-emerald-800 dark:text-emerald-100 hover:underline">
@@ -335,19 +335,19 @@ export default function KaziKaribuJob() {
                         </a>
                       )}
                       {contact.email && (
-                        <a href={`mailto:${contact.email}`} className="flex items-center gap-2 text-sm text-slate-700 dark:text-slate-200 hover:underline">
+                        <a href={`mailto:${contact.email}`} className="flex items-center gap-2 text-sm text-foreground/80 dark:text-slate-200 hover:underline">
                           <Mail className="h-3.5 w-3.5" /> {contact.email}
                         </a>
                       )}
                     </div>
-                    <p className="text-[11px] text-slate-500 mt-3">
+                    <p className="text-[11px] text-muted-foreground mt-3">
                       Call or WhatsApp them directly. Never send money — <Link href="/report-scam"><span className="underline">report</span></Link> if they ask.
                     </p>
                   </div>
                 ) : (
                   // Reveal CTA
-                  <div className="p-4 rounded-lg bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700">
-                    <p className="text-sm text-slate-700 dark:text-slate-200 mb-3">
+                  <div className="p-4 rounded-lg bg-muted/50 dark:bg-slate-800/40 border border-border dark:border-slate-700">
+                    <p className="text-sm text-foreground/80 dark:text-slate-200 mb-3">
                       {user
                         ? "Reveal the poster's phone to call or WhatsApp them directly."
                         : "Sign in to see the poster's phone number."}
@@ -374,9 +374,9 @@ export default function KaziKaribuJob() {
               </div>
             ) : (
               // ── Contact-isolation mode (poster opted for interest flow) ──
-              <div className="mt-6 flex items-start gap-2 p-3 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
-                <Info className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
-                <div className="text-xs text-blue-800 dark:text-blue-200">
+              <div className="mt-6 flex items-start gap-2 p-3 rounded-lg bg-primary/5 dark:bg-blue-900/20 border border-primary/20 dark:border-blue-800">
+                <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                <div className="text-xs text-primary dark:text-blue-200">
                   <strong>The poster keeps their contact private.</strong> Express interest below and the poster
                   will review your profile — they'll reach out if they want to shortlist you.
                   Never send money to a poster; if anyone asks, <Link href="/report-scam"><span className="underline">report it</span></Link>.
@@ -390,7 +390,7 @@ export default function KaziKaribuJob() {
                 <Button
                   onClick={() => setShowInterest(true)}
                   className={post.poster_shows_phone
-                    ? "bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-100 flex-1"
+                    ? "bg-secondary hover:bg-accent dark:bg-slate-800 dark:hover:bg-slate-700 text-foreground dark:text-slate-100 flex-1"
                     : "bg-emerald-600 hover:bg-emerald-700 text-white flex-1"}
                   size="lg"
                   variant={post.poster_shows_phone ? "outline" : "default"}
@@ -421,15 +421,15 @@ export default function KaziKaribuJob() {
                     <div className="flex items-center justify-center w-12 h-12 rounded-full bg-emerald-100 dark:bg-emerald-900/40 mx-auto mb-3">
                       <Check className="h-6 w-6 text-emerald-600" />
                     </div>
-                    <h3 className="text-lg font-semibold text-center text-slate-900 dark:text-white mb-2">
+                    <h3 className="text-lg font-semibold text-center text-foreground dark:text-white mb-2">
                       Interest sent
                     </h3>
-                    <p className="text-sm text-slate-600 dark:text-slate-300 text-center mb-4">
+                    <p className="text-sm text-muted-foreground dark:text-slate-300 text-center mb-4">
                       The poster will review your profile and reach out on your registered phone if they want to shortlist you.
                     </p>
-                    <div className="flex items-start gap-2 p-3 mb-4 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
-                      <Info className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
-                      <p className="text-xs text-blue-800 dark:text-blue-200">
+                    <div className="flex items-start gap-2 p-3 mb-4 rounded-lg bg-primary/5 dark:bg-blue-900/20 border border-primary/20 dark:border-blue-800">
+                      <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                      <p className="text-xs text-primary dark:text-blue-200">
                         Track this in <Link href="/kazi-karibu/my-interests"><span className="underline font-medium">My interests</span></Link>. If the poster releases their contact, it appears there.
                       </p>
                     </div>
@@ -446,19 +446,19 @@ export default function KaziKaribuJob() {
                   // ── Form state ──────────────────────────────────────
                   <>
                     <div className="flex items-start justify-between gap-2 mb-3">
-                      <h3 className="text-lg font-semibold text-slate-900 dark:text-white">Express interest</h3>
+                      <h3 className="text-lg font-semibold text-foreground dark:text-white">Express interest</h3>
                       <button onClick={() => setShowInterest(false)} className="text-slate-400 hover:text-slate-600" data-testid="btn-close-interest">
                         <X className="h-4 w-4" />
                       </button>
                     </div>
-                    <p className="text-sm text-slate-600 dark:text-slate-300 mb-4">
+                    <p className="text-sm text-muted-foreground dark:text-slate-300 mb-4">
                       Your profile (name, phone, and any career details) will be shared with the poster.
                       Add a short note if you'd like to introduce yourself.
                     </p>
 
-                    <div className="flex items-start gap-2 p-3 mb-4 rounded-lg bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800">
-                      <ShieldCheck className="h-4 w-4 text-blue-600 shrink-0 mt-0.5" />
-                      <p className="text-xs text-blue-800 dark:text-blue-200">
+                    <div className="flex items-start gap-2 p-3 mb-4 rounded-lg bg-primary/5 dark:bg-blue-900/20 border border-primary/20 dark:border-blue-800">
+                      <ShieldCheck className="h-4 w-4 text-primary shrink-0 mt-0.5" />
+                      <p className="text-xs text-primary dark:text-blue-200">
                         <strong>Your safety:</strong> the poster only sees your contact when you express interest.
                         You'll see theirs when they choose to share it with you. Never send money to a poster.
                       </p>
@@ -473,7 +473,7 @@ export default function KaziKaribuJob() {
                       maxLength={2000}
                       data-testid="input-interest-message"
                     />
-                    <p className="text-xs text-slate-500 mt-1 mb-4 text-right">{message.length}/2000</p>
+                    <p className="text-xs text-muted-foreground mt-1 mb-4 text-right">{message.length}/2000</p>
 
                     {submitError && (
                       <div className="p-2 mb-3 rounded bg-rose-50 dark:bg-rose-900/20 text-sm text-rose-700 dark:text-rose-300">

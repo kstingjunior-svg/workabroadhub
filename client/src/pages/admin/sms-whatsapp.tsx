@@ -500,8 +500,8 @@ export default function AdminSmsWhatsApp() {
                         <div className="text-2xl font-bold text-red-600">{alertResult.failed}</div>
                         <div className="text-xs text-muted-foreground">Failed</div>
                       </div>
-                      <div className="p-2 bg-blue-50 dark:bg-blue-950 rounded-lg">
-                        <div className="text-2xl font-bold text-blue-600">{alertResult.total}</div>
+                      <div className="p-2 bg-primary/5 dark:bg-blue-950 rounded-lg">
+                        <div className="text-2xl font-bold text-primary">{alertResult.total}</div>
                         <div className="text-xs text-muted-foreground">Total</div>
                       </div>
                     </div>

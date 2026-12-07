@@ -121,11 +121,11 @@ export default function AgencyProfile() {
         </Link>
 
         {/* 2026-07: Play Store compliance — explicit source disclosure. */}
-        <Card className="bg-slate-50 dark:bg-slate-900/50 border-slate-300 dark:border-slate-700 mb-6" data-testid="source-info-box">
+        <Card className="bg-muted/50 dark:bg-slate-900/50 border-border dark:border-slate-700 mb-6" data-testid="source-info-box">
           <CardContent className="p-4">
             <div className="flex items-start gap-3">
-              <Info className="h-5 w-5 text-slate-600 dark:text-slate-400 mt-0.5 shrink-0" />
-              <div className="text-sm text-slate-800 dark:text-slate-200 space-y-2">
+              <Info className="h-5 w-5 text-muted-foreground dark:text-slate-400 mt-0.5 shrink-0" />
+              <div className="text-sm text-foreground dark:text-slate-200 space-y-2">
                 <p className="font-semibold">Source Information</p>
                 <p>Agency licence information displayed in WorkAbroadHub is sourced from the publicly available National Employment Authority (NEA) licence register.</p>
                 <p>WorkAbroad Hub is an independent private career advisory service and is not affiliated with the National Employment Authority or the Government of Kenya.</p>

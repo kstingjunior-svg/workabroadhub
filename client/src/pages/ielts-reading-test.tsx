@@ -114,7 +114,7 @@ export default function IeltsReadingTest() {
     return (
       <div className="max-w-3xl mx-auto px-4 py-16 text-center space-y-3">
         <p className="text-sm text-muted-foreground">Could not load this test.</p>
-        <Link href="/ielts-prep" className="text-sm text-blue-600 hover:underline">Back to IELTS Prep</Link>
+        <Link href="/ielts-prep" className="text-sm text-primary hover:underline">Back to IELTS Prep</Link>
       </div>
     );
   }

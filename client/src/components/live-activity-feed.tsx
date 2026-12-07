@@ -32,7 +32,7 @@ interface LiveActivityResponse {
 }
 
 const KIND_META: Record<LiveActivityItem["kind"], { icon: any; tone: string; href: string; cta: string }> = {
-  visa:    { icon: Globe2,        tone: "text-blue-600 bg-blue-50 dark:bg-blue-950/40 dark:text-blue-300",       href: "/tools/visa-check",          cta: "Screen a visa" },
+  visa:    { icon: Globe2,        tone: "text-primary bg-primary/5 dark:bg-blue-950/40 dark:text-blue-300",       href: "/tools/visa-check",          cta: "Screen a visa" },
   offer:   { icon: FileText,      tone: "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-300", href: "/tools/offer-check",   cta: "Screen an offer letter" },
   scam:    { icon: ShieldAlert,   tone: "text-purple-600 bg-purple-50 dark:bg-purple-950/40 dark:text-purple-300", href: "/tools/job-scam-checker",  cta: "Check a job ad" },
   ielts:   { icon: GraduationCap, tone: "text-indigo-600 bg-indigo-50 dark:bg-indigo-950/40 dark:text-indigo-300", href: "/tools/ielts-verify",     cta: "Check an IELTS result" },

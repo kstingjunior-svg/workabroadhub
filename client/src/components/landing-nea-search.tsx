@@ -152,7 +152,7 @@ export function LandingNeaSearch() {
     : null;
 
   return (
-    <div className="bg-white dark:bg-gray-900 rounded-3xl shadow-xl border border-emerald-100 dark:border-emerald-900/30 overflow-hidden">
+    <div className="bg-card dark:bg-gray-900 rounded-3xl shadow-xl border border-emerald-100 dark:border-emerald-900/30 overflow-hidden">
       {/* Header strip */}
       <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/30 dark:to-teal-950/30 px-6 py-4 border-b border-emerald-100 dark:border-emerald-900/30">
         <div className="flex items-center gap-2">
@@ -166,7 +166,7 @@ export function LandingNeaSearch() {
 
       {/* Search input */}
       <div className="px-6 py-5 space-y-3">
-        <label className="text-xs font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wide block">
+        <label className="text-xs font-semibold text-foreground/80 dark:text-gray-300 uppercase tracking-wide block">
           Agency name or license number
         </label>
         {/* 2026-09 (mobile overhaul): a text <input> is a flex item with the
@@ -181,7 +181,7 @@ export function LandingNeaSearch() {
             onChange={(e) => setQuery(e.target.value)}
             onKeyDown={(e) => { if (e.key === "Enter") runVerify(); }}
             placeholder="e.g. ABC Recruitment Ltd. or RA/2024/01/123"
-            className="flex-1 min-w-0 px-4 py-3 rounded-xl border-2 border-gray-200 dark:border-gray-700 focus:border-emerald-500 dark:focus:border-emerald-400 focus:outline-none transition-colors text-sm bg-white dark:bg-gray-800"
+            className="flex-1 min-w-0 px-4 py-3 rounded-xl border-2 border-border dark:border-gray-700 focus:border-emerald-500 dark:focus:border-emerald-400 focus:outline-none transition-colors text-sm bg-card dark:bg-gray-800"
             data-testid="input-nea-search"
             aria-label="Search licensed recruitment agencies"
           />
@@ -200,7 +200,7 @@ export function LandingNeaSearch() {
         {activeQuery && (
           <div className="pt-2">
             {searching ? (
-              <div className="text-center py-6 text-gray-500 text-sm">
+              <div className="text-center py-6 text-muted-foreground text-sm">
                 <Loader2 className="h-5 w-5 animate-spin mx-auto mb-2" />
                 Checking the public licence register…
               </div>
@@ -239,12 +239,12 @@ export function LandingNeaSearch() {
                   <div className="min-w-0 flex-1">
                     <p className="font-bold text-base">{firstMatch.agencyName}</p>
                     {firstMatch.partnerBadgeUntil && new Date(firstMatch.partnerBadgeUntil) > new Date() && badge?.kind === "ok" && (
-                      <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-blue-600 text-white px-2.5 py-0.5 text-[11px] font-bold" data-testid="badge-verified-partner">
+                      <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-primary text-white px-2.5 py-0.5 text-[11px] font-bold" data-testid="badge-verified-partner">
                         ✓ WorkAbroad Hub Verified Partner
                       </span>
                     )}
                     {firstMatch.licenseNumber && (
-                      <p className="text-xs text-gray-600 dark:text-gray-400 font-mono">{firstMatch.licenseNumber}</p>
+                      <p className="text-xs text-muted-foreground dark:text-gray-400 font-mono">{firstMatch.licenseNumber}</p>
                     )}
                   </div>
                   {badge && (
@@ -265,11 +265,11 @@ export function LandingNeaSearch() {
 
                 <div className="grid grid-cols-2 gap-3 mt-3 text-xs">
                   <div>
-                    <p className="text-gray-500 dark:text-gray-400 uppercase tracking-wide">Issued</p>
+                    <p className="text-muted-foreground dark:text-gray-400 uppercase tracking-wide">Issued</p>
                     <p className="font-semibold">{formatDate(firstMatch.issueDate)}</p>
                   </div>
                   <div>
-                    <p className="text-gray-500 dark:text-gray-400 uppercase tracking-wide">Expires</p>
+                    <p className="text-muted-foreground dark:text-gray-400 uppercase tracking-wide">Expires</p>
                     <p className={`font-semibold ${badge?.kind === "danger" ? "text-rose-700 dark:text-rose-300" : ""}`}>
                       {formatDate(firstMatch.expiryDate)}
                     </p>
@@ -288,7 +288,7 @@ export function LandingNeaSearch() {
                 )}
 
                 {matchCount > 1 && (
-                  <p className="text-[11px] text-gray-500 mt-2">
+                  <p className="text-[11px] text-muted-foreground mt-2">
                     {matchCount - 1} more match{matchCount > 2 ? "es" : ""} for this search.
                   </p>
                 )}
@@ -299,7 +299,7 @@ export function LandingNeaSearch() {
       </div>
 
       {/* Stats footer — green pills row */}
-      <div className="px-6 py-4 bg-slate-50 dark:bg-gray-950/50 border-t border-gray-200 dark:border-gray-800 flex items-center justify-between gap-3 flex-wrap text-xs">
+      <div className="px-6 py-4 bg-muted/50 dark:bg-gray-950/50 border-t border-border dark:border-gray-800 flex items-center justify-between gap-3 flex-wrap text-xs">
         <div className="flex items-center gap-3 flex-wrap">
           <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-emerald-800 dark:text-emerald-300 font-semibold">
             <CheckCircle2 className="h-3 w-3" />
@@ -310,7 +310,7 @@ export function LandingNeaSearch() {
             <AlertTriangle className="h-3 w-3" />
             {stats?.expiredAgencies?.toLocaleString("en-KE") ?? "—"} expired
           </span>
-          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-semibold">
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary dark:bg-slate-800 text-foreground/80 dark:text-slate-300 font-semibold">
             <Database className="h-3 w-3" />
             {stats?.totalAgencies?.toLocaleString("en-KE") ?? "—"} on NEA register
             {stats?.agencyDataCheckedAt ? ` · checked ${new Date(stats.agencyDataCheckedAt).toLocaleDateString("en-KE", { day: "numeric", month: "short" })}` : ""}

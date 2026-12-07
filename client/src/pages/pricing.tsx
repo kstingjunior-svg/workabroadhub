@@ -25,7 +25,7 @@ const PRO_FEATURE_ROWS  = PRO_FEATURES.map((text)  => ({ icon: "✅", text, incl
 
 const TRUST_ITEMS = [
   { icon: Wallet,     label: "Secure Payments",    desc: "M-Pesa & PayPal — fully encrypted",     color: "text-green-600", bg: "bg-green-50 dark:bg-green-950/30" },
-  { icon: BadgeCheck, label: "Verified Platform",  desc: "licensed recruitment agencies only",           color: "text-blue-600",  bg: "bg-blue-50 dark:bg-blue-950/30" },
+  { icon: BadgeCheck, label: "Verified Platform",  desc: "licensed recruitment agencies only",           color: "text-primary",  bg: "bg-primary/5 dark:bg-blue-950/30" },
   { icon: Shield,     label: "Zero Scams",         desc: "Every listing is manually checked",      color: "text-red-500",   bg: "bg-red-50 dark:bg-red-950/30" },
   { icon: Zap,        label: "Instant Access",     desc: "Plan activates within 60 seconds",       color: "text-amber-500", bg: "bg-amber-50 dark:bg-amber-950/30" },
 ];
@@ -125,12 +125,12 @@ const PLAN_UI: Omit<PlanConfig, "price">[] = [
     period:    "/ month",
     duration:  "30 days full access · renew when you want",
     badge:     "Flexible",
-    badgeColor:"bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
+    badgeColor:"bg-primary/10 text-primary dark:bg-blue-900/30 dark:text-blue-300",
     icon:      Calendar,
-    iconBg:    "bg-blue-100 dark:bg-blue-900/30",
-    iconColor: "text-blue-600",
-    cardClass: "border-blue-300 dark:border-blue-800",
-    btnClass:  "bg-blue-600 hover:bg-blue-700 text-white",
+    iconBg:    "bg-primary/10 dark:bg-blue-900/30",
+    iconColor: "text-primary",
+    cardClass: "border-primary/20 dark:border-blue-800",
+    btnClass:  "bg-primary hover:bg-primary/90 text-white",
     highlight: false,
     urgency:   "Pay as you go — cancel any time",
   },
@@ -328,7 +328,7 @@ export default function PricingPage() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button
                 size="lg"
-                className="bg-white text-amber-700 hover:bg-amber-50 font-bold shadow-xl shadow-amber-900/30 px-8 text-base h-auto py-3 whitespace-normal max-w-full"
+                className="bg-card text-amber-700 hover:bg-amber-50 font-bold shadow-xl shadow-amber-900/30 px-8 text-base h-auto py-3 whitespace-normal max-w-full"
                 onClick={() => goToPayment("pro")}
                 data-testid="btn-hero-cta"
               >
@@ -407,7 +407,7 @@ export default function PricingPage() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button
                 variant="outline"
-                className="border-amber-400 bg-white text-amber-800 hover:bg-amber-100 font-semibold"
+                className="border-amber-400 bg-card text-amber-800 hover:bg-amber-100 font-semibold"
                 onClick={() => goToPayment("monthly")}
                 data-testid="btn-upsell-monthly"
               >
@@ -627,7 +627,7 @@ export default function PricingPage() {
               <Button
                 size="lg"
                 variant="outline"
-                className="border-blue-500 text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-900/20 font-semibold h-12 px-8"
+                className="border-primary text-primary hover:bg-blue-50 dark:hover:bg-blue-900/20 font-semibold h-12 px-8"
                 onClick={() => goToPayment("monthly")}
                 data-testid="btn-cta-monthly"
               >
@@ -656,9 +656,9 @@ export default function PricingPage() {
                 body: "Check any recruitment agency's license status before paying them a single shilling. Our database covers all licensed recruitment agencies in Kenya.",
               },
               {
-                icon: <BadgeCheck className="h-6 w-6 text-blue-600" />,
-                bg: "bg-blue-50 dark:bg-blue-950/30",
-                border: "border-blue-200 dark:border-blue-800",
+                icon: <BadgeCheck className="h-6 w-6 text-primary" />,
+                bg: "bg-primary/5 dark:bg-blue-950/30",
+                border: "border-primary/20 dark:border-blue-800",
                 title: "Scam & Fraud Reporting",
                 body: "Community-powered scam database. See reported fraudulent recruiters before they reach you. Add your own reports to protect others.",
               },
@@ -672,7 +672,7 @@ export default function PricingPage() {
             ].map((card) => (
               <div key={card.title} className={`rounded-2xl border ${card.border} ${card.bg} p-5 flex flex-col gap-3`} data-testid={`trust-card-${card.title.toLowerCase().replace(/\s+/g, "-")}`}>
                 <div className="flex items-center gap-3">
-                  <div className="h-10 w-10 rounded-xl bg-white dark:bg-card flex items-center justify-center shadow-sm border border-border">
+                  <div className="h-10 w-10 rounded-xl bg-card dark:bg-card flex items-center justify-center shadow-sm border border-border">
                     {card.icon}
                   </div>
                   <p className="font-bold text-sm text-foreground">{card.title}</p>
@@ -708,7 +708,7 @@ export default function PricingPage() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center">
               <Button
                 size="lg"
-                className="bg-white text-amber-700 hover:bg-amber-50 font-bold shadow-xl px-10 text-base h-auto py-3 whitespace-normal max-w-full"
+                className="bg-card text-amber-700 hover:bg-amber-50 font-bold shadow-xl px-10 text-base h-auto py-3 whitespace-normal max-w-full"
                 onClick={() => goToPayment("pro")}
                 data-testid="btn-bottom-cta"
               >
@@ -747,7 +747,7 @@ export default function PricingPage() {
           </div>
           <div className="flex gap-2 shrink-0">
             <Button
-              className="bg-white text-amber-700 hover:bg-amber-50 font-bold h-9 px-4 text-xs"
+              className="bg-card text-amber-700 hover:bg-amber-50 font-bold h-9 px-4 text-xs"
               onClick={() => goToPayment("pro")}
               data-testid="btn-sticky-cta"
             >

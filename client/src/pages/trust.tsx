@@ -192,7 +192,7 @@ export default function TrustPage() {
                   <p className="text-sm text-muted-foreground mt-1 leading-relaxed">{item.body}</p>
                   {item.action && (
                     <Link href={item.action.href}>
-                      <span className="inline-flex items-center gap-1 text-sm text-blue-600 hover:underline mt-2 cursor-pointer">
+                      <span className="inline-flex items-center gap-1 text-sm text-primary hover:underline mt-2 cursor-pointer">
                         {item.action.label} <ArrowRight className="h-3 w-3" />
                       </span>
                     </Link>
@@ -218,7 +218,7 @@ export default function TrustPage() {
                 Google&apos;s AI Overview summarises whatever pages currently rank for a query. For newer
                 domains without much first-party content on legitimacy, it can scrape opinions from
                 Instagram &ldquo;exposer&rdquo; accounts and treat them as fact. This page + our{" "}
-                <Link href="/blog/is-workabroadhub-legit-honest-answer"><span className="text-blue-600 hover:underline cursor-pointer">blog post on the same topic</span></Link>{" "}
+                <Link href="/blog/is-workabroadhub-legit-honest-answer"><span className="text-primary hover:underline cursor-pointer">blog post on the same topic</span></Link>{" "}
                 give Google verifiable first-party information to weigh instead. We&apos;re also happy for
                 anyone to send us evidence of specific complaints so we can address them.
               </p>
@@ -234,9 +234,9 @@ export default function TrustPage() {
               No, and we don&apos;t claim to be. We are a career-consultation service. If you want a
               NEA-licensed recruitment agency to represent you, verify one directly from Kenya&apos;s
               register at{" "}
-              <Link href="/nea-agencies"><span className="text-blue-600 hover:underline cursor-pointer">our NEA directory</span></Link>{" "}
+              <Link href="/nea-agencies"><span className="text-primary hover:underline cursor-pointer">our NEA directory</span></Link>{" "}
               or on the official{" "}
-              <a href="https://neaims.go.ke/EmploymentAgencyList.aspx" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline">
+              <a href="https://neaims.go.ke/EmploymentAgencyList.aspx" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">
                 NEAIMS portal
               </a>.
             </p>
@@ -276,11 +276,11 @@ export default function TrustPage() {
               <span className="text-muted-foreground text-xl group-open:rotate-45 transition-transform">+</span>
             </summary>
             <p className="text-sm text-muted-foreground mt-3 leading-relaxed">
-              Email <a href="mailto:support@workabroadhub.tech" className="text-blue-600 hover:underline">support@workabroadhub.tech</a>{" "}
+              Email <a href="mailto:support@workabroadhub.tech" className="text-primary hover:underline">support@workabroadhub.tech</a>{" "}
               or use our{" "}
-              <Link href="/contact"><span className="text-blue-600 hover:underline cursor-pointer">contact form</span></Link>. We respond within 24 hours to
+              <Link href="/contact"><span className="text-primary hover:underline cursor-pointer">contact form</span></Link>. We respond within 24 hours to
               every legitimate query. If a service didn&apos;t deliver value, we refund — see our{" "}
-              <Link href="/refund-policy"><span className="text-blue-600 hover:underline cursor-pointer">refund policy</span></Link>.
+              <Link href="/refund-policy"><span className="text-primary hover:underline cursor-pointer">refund policy</span></Link>.
             </p>
           </details>
         </div>
@@ -293,7 +293,7 @@ export default function TrustPage() {
           <p className="text-blue-100/80">Email the founder directly. Every serious enquiry gets a reply.</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
             <a href="mailto:support@workabroadhub.tech">
-              <Button size="lg" className="bg-white text-blue-950 hover:bg-blue-50 gap-2">
+              <Button size="lg" className="bg-card text-blue-950 hover:bg-blue-50 gap-2">
                 <Mail className="h-4 w-4" /> support@workabroadhub.tech
               </Button>
             </a>

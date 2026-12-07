@@ -11,7 +11,7 @@ import { LocalJobContactButtons, ljUnlockJob } from "@/components/local-job-cont
 const BADGE: Record<string, [string, string]> = {
   verified: ["Verified employer", "bg-emerald-100 text-emerald-800"],
   contact_confirmed: ["Contact details confirmed", "bg-sky-100 text-sky-800"],
-  admin_posted: ["Listed by WorkAbroadHub on the employer's behalf", "bg-slate-100 text-slate-700"],
+  admin_posted: ["Listed by WorkAbroadHub on the employer's behalf", "bg-secondary text-foreground/80"],
   pending: ["Verification pending", "bg-amber-50 text-amber-800"],
 };
 
@@ -44,7 +44,7 @@ export function LocalJobDirectPanel({ jobId }: { jobId: string }) {
         <div className="rounded-xl border border-emerald-200 dark:border-emerald-900 bg-emerald-50/60 dark:bg-emerald-950/30 p-4 space-y-2">
           <div className="font-semibold">Contact the employer directly</div>
           <LocalJobContactButtons jobId={j.id} canCall={j.canCall} canWhatsApp={j.canWhatsApp} showDetails job={ljUnlockJob(j)} />
-          {j.instructions && <p className="text-sm text-slate-700 dark:text-slate-200 whitespace-pre-line"><b>How to apply:</b> {j.instructions}</p>}
+          {j.instructions && <p className="text-sm text-foreground/80 dark:text-slate-200 whitespace-pre-line"><b>How to apply:</b> {j.instructions}</p>}
           <p className="text-xs text-muted-foreground">Free to contact. Never pay anyone for a job, interview or training — report the listing if you're asked to.</p>
         </div>
       ) : j.instructions ? (

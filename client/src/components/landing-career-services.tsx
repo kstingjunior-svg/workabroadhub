@@ -36,7 +36,7 @@ const kes = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
 
 export function LandingCareerServices() {
   return (
-    <section id="career-services" className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-950">
+    <section id="career-services" className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 bg-muted/50 dark:bg-slate-950">
       <div className="max-w-5xl mx-auto space-y-5">
         {/* Heading */}
         <div className="rounded-3xl bg-[#07101f] px-5 py-7 sm:px-10 sm:py-9 text-center shadow-lg">
@@ -100,7 +100,7 @@ export function LandingCareerServices() {
         </div>
 
         <div className="flex items-center justify-center text-sm">
-          <Link href="/services" className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:underline" data-testid="link-see-all-services">
+          <Link href="/services" className="inline-flex items-center gap-1 text-muted-foreground dark:text-slate-300 hover:underline" data-testid="link-see-all-services">
             See all career services <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

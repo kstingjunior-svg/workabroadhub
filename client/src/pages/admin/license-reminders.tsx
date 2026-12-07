@@ -84,14 +84,14 @@ function tierLabel(tier: string): string {
 
 function tierBadge(tier: string) {
   const variants: Record<string, string> = {
-    "60_days": "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
+    "60_days": "bg-primary/10 text-primary dark:bg-blue-900 dark:text-blue-200",
     "30_days": "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
     "7_days": "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200",
     "on_expiry": "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
     "7_days_after": "bg-red-200 text-red-900 dark:bg-red-950 dark:text-red-100",
   };
   return (
-    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${variants[tier] || "bg-gray-100 text-gray-800"}`} data-testid={`tier-badge-${tier}`}>
+    <span className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium ${variants[tier] || "bg-secondary text-foreground"}`} data-testid={`tier-badge-${tier}`}>
       {tierLabel(tier)}
     </span>
   );
@@ -104,7 +104,7 @@ function statusBadge(status: string) {
   if (status === "failed") {
     return <Badge className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200" data-testid="status-failed"><XCircle className="w-3 h-3 mr-1" />Failed</Badge>;
   }
-  return <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200" data-testid="status-pending"><Clock className="w-3 h-3 mr-1" />Pending</Badge>;
+  return <Badge className="bg-secondary text-foreground dark:bg-gray-900 dark:text-gray-200" data-testid="status-pending"><Clock className="w-3 h-3 mr-1" />Pending</Badge>;
 }
 
 function channelIcon(channel: string) {
@@ -211,7 +211,7 @@ export default function AdminLicenseReminders() {
             <Card data-testid="stat-total">
               <CardContent className="pt-4 pb-3">
                 <div className="flex items-center gap-2">
-                  <Bell className="w-5 h-5 text-blue-500" />
+                  <Bell className="w-5 h-5 text-primary" />
                   <div>
                     <p className="text-2xl font-bold">{stats.totalReminders}</p>
                     <p className="text-xs text-muted-foreground">Total Reminders</p>

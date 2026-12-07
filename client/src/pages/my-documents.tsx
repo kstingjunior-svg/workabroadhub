@@ -167,7 +167,7 @@ export default function MyDocuments() {
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate("/")}
-              className="p-2 rounded-full border border-[hsl(var(--border))] hover:border-[hsl(var(--foreground))] bg-white transition-colors"
+              className="p-2 rounded-full border border-[hsl(var(--border))] hover:border-[hsl(var(--foreground))] bg-card transition-colors"
               data-testid="button-back"
             >
               <ArrowLeft className="h-4 w-4 text-[hsl(var(--foreground))]" />
@@ -191,7 +191,7 @@ export default function MyDocuments() {
         </div>
 
         {/* ── Welcome Card ────────────────────────────────────────────────────── */}
-        <div className="bg-white border border-[hsl(var(--border))] rounded-[20px] p-5 mb-5">
+        <div className="bg-card border border-[hsl(var(--border))] rounded-[20px] p-5 mb-5">
           <h1 className="text-2xl font-bold text-[hsl(var(--foreground))] mb-1">
             Welcome back, <span data-testid="text-display-name">{firstName}</span>!
           </h1>
@@ -220,7 +220,7 @@ export default function MyDocuments() {
           ].map(card => (
             <div
               key={card.label}
-              className="bg-white border border-[hsl(var(--border))] rounded-[16px] p-4"
+              className="bg-card border border-[hsl(var(--border))] rounded-[16px] p-4"
               data-testid={`stat-${card.label.toLowerCase().replace(/\s+/g, "-")}`}
             >
               <p className="text-[10px] uppercase tracking-widest text-[hsl(var(--muted-foreground))] mb-1">{card.label}</p>
@@ -250,7 +250,7 @@ export default function MyDocuments() {
 
         {/* ── Documents Tab ───────────────────────────────────────────────────── */}
         {activeTab === "documents" && (
-          <div className="bg-white border border-[hsl(var(--border))] rounded-[20px] p-5">
+          <div className="bg-card border border-[hsl(var(--border))] rounded-[20px] p-5">
             <div className="flex items-center justify-between mb-5">
               <h2 className="text-lg font-bold text-[hsl(var(--foreground))]">Your Documents</h2>
               <Link href="/services">
@@ -321,19 +321,19 @@ export default function MyDocuments() {
                         <a
                           href={doc.fileUrl}
                           download={doc.fileName}
-                          className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[hsl(var(--border))] rounded-lg bg-white hover:border-[hsl(var(--foreground))] transition-colors"
+                          className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[hsl(var(--border))] rounded-lg bg-card hover:border-[hsl(var(--foreground))] transition-colors"
                           data-testid={`button-download-deliverable-${doc.id}`}
                         >
                           <Download className="h-3.5 w-3.5" /> Download
                         </a>
                         <Link href={`/order/${doc.orderId}`}>
-                          <span className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[hsl(var(--border))] rounded-lg bg-white hover:border-[hsl(var(--foreground))] transition-colors cursor-pointer">
+                          <span className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[hsl(var(--border))] rounded-lg bg-card hover:border-[hsl(var(--foreground))] transition-colors cursor-pointer">
                             <Eye className="h-3.5 w-3.5" /> View
                           </span>
                         </Link>
                         <button
                           onClick={() => shareViaWhatsApp({ id: doc.orderId, serviceName: doc.serviceName })}
-                          className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[hsl(var(--border))] rounded-lg bg-white hover:bg-[#25D366] hover:text-white hover:border-[#25D366] transition-colors"
+                          className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[hsl(var(--border))] rounded-lg bg-card hover:bg-[#25D366] hover:text-white hover:border-[#25D366] transition-colors"
                           data-testid={`button-whatsapp-deliverable-${doc.id}`}
                           title="Share via WhatsApp"
                         >
@@ -372,7 +372,7 @@ export default function MyDocuments() {
                         <div className="flex flex-wrap gap-2" onClick={e => e.stopPropagation()}>
                           <button
                             onClick={() => setViewingOrder(order)}
-                            className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[hsl(var(--border))] rounded-lg bg-white hover:border-[hsl(var(--foreground))] transition-colors"
+                            className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[hsl(var(--border))] rounded-lg bg-card hover:border-[hsl(var(--foreground))] transition-colors"
                             data-testid={`button-view-${order.id}`}
                           >
                             <Eye className="h-3.5 w-3.5" /> View
@@ -382,14 +382,14 @@ export default function MyDocuments() {
                               const content = getAiContent(order);
                               if (content) downloadText(content, `${order.serviceName}_${Date.now()}.txt`);
                             }}
-                            className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[hsl(var(--border))] rounded-lg bg-white hover:border-[hsl(var(--foreground))] transition-colors"
+                            className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[hsl(var(--border))] rounded-lg bg-card hover:border-[hsl(var(--foreground))] transition-colors"
                             data-testid={`button-download-${order.id}`}
                           >
                             <Download className="h-3.5 w-3.5" /> Download
                           </button>
                           <button
                             onClick={() => shareViaWhatsApp({ id: order.id, serviceName: order.serviceName, content: getAiContent(order) })}
-                            className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[hsl(var(--border))] rounded-lg bg-white hover:bg-[#25D366] hover:text-white hover:border-[#25D366] transition-colors"
+                            className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[hsl(var(--border))] rounded-lg bg-card hover:bg-[#25D366] hover:text-white hover:border-[#25D366] transition-colors"
                             data-testid={`button-whatsapp-${order.id}`}
                             title="Share via WhatsApp"
                           >
@@ -406,7 +406,7 @@ export default function MyDocuments() {
 
         {/* ── Purchases Tab ───────────────────────────────────────────────────── */}
         {activeTab === "purchases" && (
-          <div className="bg-white border border-[hsl(var(--border))] rounded-[20px] p-5">
+          <div className="bg-card border border-[hsl(var(--border))] rounded-[20px] p-5">
             <h2 className="text-lg font-bold text-[hsl(var(--foreground))] mb-5">Purchase History</h2>
 
             {paymentsLoading ? (
@@ -475,7 +475,7 @@ export default function MyDocuments() {
 
         {/* ── Subscriptions Tab ───────────────────────────────────────────────── */}
         {activeTab === "subscriptions" && (
-          <div className="bg-white border border-[hsl(var(--border))] rounded-[20px] p-5">
+          <div className="bg-card border border-[hsl(var(--border))] rounded-[20px] p-5">
             <h2 className="text-lg font-bold text-[hsl(var(--foreground))] mb-5">Active Subscriptions</h2>
 
             {!activeSub ? (
@@ -530,7 +530,7 @@ export default function MyDocuments() {
                     <p className="text-sm font-semibold text-[#0369A1]">WhatsApp AI + Voice Support</p>
                     <p className="text-xs text-[#0284C7]">Included with Pro Plan — powered by Nanjila AI</p>
                   </div>
-                  <span className="ml-auto inline-block px-2.5 py-0.5 bg-blue-100 text-blue-700 text-[10px] font-bold rounded-full">Active</span>
+                  <span className="ml-auto inline-block px-2.5 py-0.5 bg-primary/10 text-primary text-[10px] font-bold rounded-full">Active</span>
                 </div>
               </div>
             )}
@@ -540,7 +540,7 @@ export default function MyDocuments() {
 
       {/* ── Document Viewer Modal ────────────────────────────────────────────── */}
       <Dialog open={!!viewingOrder} onOpenChange={open => { if (!open) { setViewingOrder(null); setShowRevisionInput(false); setRevisionText(""); } }}>
-        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto bg-white rounded-[24px]">
+        <DialogContent className="max-w-2xl max-h-[85vh] overflow-y-auto bg-card rounded-[24px]">
           {viewingOrder && (
             <>
               <DialogHeader>
@@ -617,7 +617,7 @@ export default function MyDocuments() {
                 {!showRevisionInput ? (
                   <button
                     onClick={() => setShowRevisionInput(true)}
-                    className="flex items-center gap-1.5 text-sm font-medium px-4 py-2 border border-[hsl(var(--border))] rounded-full hover:border-[hsl(var(--foreground))] bg-white transition-colors"
+                    className="flex items-center gap-1.5 text-sm font-medium px-4 py-2 border border-[hsl(var(--border))] rounded-full hover:border-[hsl(var(--foreground))] bg-card transition-colors"
                     data-testid="button-request-revision"
                   >
                     <RefreshCw className="h-3.5 w-3.5" /> Request Revision
@@ -640,7 +640,7 @@ export default function MyDocuments() {
                 {/* Copy Link — supplementary, stays last */}
                 <button
                   onClick={() => copyShareLink(viewingOrder.id)}
-                  className="flex items-center gap-1.5 text-sm font-medium px-4 py-2 border border-[hsl(var(--border))] rounded-full hover:border-[hsl(var(--foreground))] bg-white transition-colors"
+                  className="flex items-center gap-1.5 text-sm font-medium px-4 py-2 border border-[hsl(var(--border))] rounded-full hover:border-[hsl(var(--foreground))] bg-card transition-colors"
                   data-testid="button-copy-link"
                 >
                   <Share2 className="h-3.5 w-3.5" /> Copy Link
@@ -648,7 +648,7 @@ export default function MyDocuments() {
 
                 <Link href={`/order/${viewingOrder.id}`}>
                   <button
-                    className="flex items-center gap-1.5 text-sm font-medium px-4 py-2 border border-[hsl(var(--border))] rounded-full hover:border-[hsl(var(--foreground))] bg-white transition-colors"
+                    className="flex items-center gap-1.5 text-sm font-medium px-4 py-2 border border-[hsl(var(--border))] rounded-full hover:border-[hsl(var(--foreground))] bg-card transition-colors"
                     data-testid="button-full-order"
                   >
                     <FileText className="h-3.5 w-3.5" /> Full Order

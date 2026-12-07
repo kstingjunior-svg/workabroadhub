@@ -127,7 +127,7 @@ function riskColor(score: number): string {
   if (score >= 85) return "text-red-600";
   if (score >= 70) return "text-orange-500";
   if (score >= 50) return "text-yellow-600";
-  if (score >= 30) return "text-blue-500";
+  if (score >= 30) return "text-primary";
   return "text-green-600";
 }
 
@@ -203,8 +203,8 @@ function OverviewTab() {
         </Card>
         <Card>
           <CardContent className="p-4 text-center">
-            <BarChart3 className="w-8 h-8 mx-auto mb-2 text-blue-500" />
-            <p className="text-3xl font-bold text-blue-600" data-testid="stat-avg-score">{stats?.avgRiskScore || 0}</p>
+            <BarChart3 className="w-8 h-8 mx-auto mb-2 text-primary" />
+            <p className="text-3xl font-bold text-primary" data-testid="stat-avg-score">{stats?.avgRiskScore || 0}</p>
             <p className="text-sm text-muted-foreground">Avg Risk Score</p>
           </CardContent>
         </Card>

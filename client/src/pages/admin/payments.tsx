@@ -618,7 +618,7 @@ export default function AdminPayments() {
     success:         "text-green-700 dark:text-green-400",
     failed:          "text-red-600 dark:text-red-400",
     retry_available: "text-amber-600 dark:text-amber-400",
-    pending:         "text-blue-600 dark:text-blue-400",
+    pending:         "text-primary dark:text-blue-400",
     awaiting_payment:"text-purple-600 dark:text-purple-400",
   };
 
@@ -701,7 +701,7 @@ export default function AdminPayments() {
                       testId: "kpi-success-rate",
                     },
                   ].map(({ label, value, testId }) => (
-                    <div key={label} className="rounded-xl border border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900 p-3">
+                    <div key={label} className="rounded-xl border border-border dark:border-gray-700 bg-muted/50 dark:bg-gray-900 p-3">
                       <p className="text-[10px] text-muted-foreground uppercase tracking-wide">{label}</p>
                       <p className="text-lg font-bold mt-0.5" data-testid={testId}>{value}</p>
                     </div>
@@ -774,14 +774,14 @@ export default function AdminPayments() {
 
                 {/* Status breakdown table */}
                 {stats.statusBreakdown.length > 0 && (
-                  <div className="mt-5 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden">
-                    <div className="px-4 py-2 bg-gray-50 dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700">
+                  <div className="mt-5 rounded-xl border border-border dark:border-gray-700 overflow-hidden">
+                    <div className="px-4 py-2 bg-muted/50 dark:bg-gray-900 border-b border-border dark:border-gray-700">
                       <p className="text-[10px] font-semibold text-muted-foreground uppercase tracking-wide">Status Breakdown (all time)</p>
                     </div>
-                    <div className="divide-y divide-gray-100 dark:divide-gray-800">
+                    <div className="divide-y divide-border dark:divide-gray-800">
                       {stats.statusBreakdown.map(row => (
                         <div key={row.status} className="flex items-center justify-between px-4 py-2.5 text-sm" data-testid={`stats-row-${row.status}`}>
-                          <span className={`font-medium capitalize ${statusColors[row.status] ?? "text-gray-700 dark:text-gray-300"}`}>
+                          <span className={`font-medium capitalize ${statusColors[row.status] ?? "text-foreground/80 dark:text-gray-300"}`}>
                             {row.status.replace(/_/g, " ")}
                           </span>
                           <div className="flex items-center gap-4">
@@ -959,7 +959,7 @@ export default function AdminPayments() {
                             <div className="flex items-center gap-1">
                               <Button
                                 size="sm"
-                                className="h-7 text-xs bg-blue-600 hover:bg-blue-700 text-white"
+                                className="h-7 text-xs bg-primary hover:bg-primary/90 text-white"
                                 disabled={querySafaricomSingleMutation.isPending}
                                 onClick={() => querySafaricomSingleMutation.mutate(p.id)}
                                 data-testid={`button-query-safaricom-${p.id}`}
@@ -1009,7 +1009,7 @@ export default function AdminPayments() {
             <CardContent className="px-4 pb-4">
               <div className="space-y-2">
                 {lockedUsers.map((u: any) => (
-                  <div key={u.userId} className="flex items-center justify-between rounded-md border border-red-200 dark:border-red-800 bg-white dark:bg-black/20 px-3 py-2 text-sm">
+                  <div key={u.userId} className="flex items-center justify-between rounded-md border border-red-200 dark:border-red-800 bg-card dark:bg-black/20 px-3 py-2 text-sm">
                     <div>
                       <span className="font-medium">{u.email || u.userId}</span>
                       <span className="ml-2 text-xs text-muted-foreground">Locked until {u.lockedUntil ? new Date(u.lockedUntil).toLocaleTimeString("en-KE") : "?"}</span>
@@ -1044,7 +1044,7 @@ export default function AdminPayments() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
               <div>
                 <p className="text-xs text-muted-foreground mb-0.5">Environment</p>
-                <Badge variant="outline" className="text-xs font-mono bg-white dark:bg-gray-900">
+                <Badge variant="outline" className="text-xs font-mono bg-card dark:bg-gray-900">
                   PRODUCTION
                 </Badge>
               </div>
@@ -1086,7 +1086,7 @@ export default function AdminPayments() {
                 variant="outline"
                 onClick={() => testMutation.mutate()}
                 disabled={testMutation.isPending}
-                className="bg-white dark:bg-gray-900"
+                className="bg-card dark:bg-gray-900"
                 data-testid="button-test-mpesa"
               >
                 {testMutation.isPending ? (
@@ -1106,7 +1106,7 @@ export default function AdminPayments() {
                   placeholder="+254 7XX XXX XXX"
                   value={stkTestPhone}
                   onChange={e => setStkTestPhone(e.target.value)}
-                  className="h-8 text-sm bg-white dark:bg-gray-900 flex-1"
+                  className="h-8 text-sm bg-card dark:bg-gray-900 flex-1"
                   data-testid="input-stk-test-phone"
                 />
                 <Button
@@ -1180,9 +1180,9 @@ export default function AdminPayments() {
         </Card>
 
         {/* PayPal Live Integration Status */}
-        <Card className="border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/20">
+        <Card className="border-primary/20 dark:border-blue-800 bg-primary/5 dark:bg-blue-950/20">
           <CardHeader className="pb-3 pt-4 px-4">
-            <CardTitle className="text-base flex items-center gap-2 text-blue-800 dark:text-blue-300">
+            <CardTitle className="text-base flex items-center gap-2 text-primary dark:text-blue-300">
               <span className="font-bold text-sm">PAY<span className="text-blue-400">PAL</span></span>
               PayPal Integration (International Payments)
             </CardTitle>
@@ -1194,13 +1194,13 @@ export default function AdminPayments() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
               <div>
                 <p className="text-xs text-muted-foreground mb-0.5">Environment</p>
-                <Badge variant="outline" className="text-xs font-mono bg-white dark:bg-gray-900 text-blue-700 border-blue-300">
+                <Badge variant="outline" className="text-xs font-mono bg-card dark:bg-gray-900 text-primary border-primary/20">
                   LIVE
                 </Badge>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground mb-0.5">Currency</p>
-                <p className="font-semibold text-blue-800 dark:text-blue-300">USD</p>
+                <p className="font-semibold text-primary dark:text-blue-300">USD</p>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground mb-0.5">KES Rate</p>
@@ -1211,8 +1211,8 @@ export default function AdminPayments() {
                 <p className="text-xs">Smart Buttons → Approve → Capture</p>
               </div>
             </div>
-            <div className="rounded-lg p-3 text-xs flex items-start gap-2 bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-300 border border-blue-200 dark:border-blue-700">
-              <CheckCircle2 className="h-3.5 w-3.5 flex-shrink-0 mt-0.5 text-blue-600" />
+            <div className="rounded-lg p-3 text-xs flex items-start gap-2 bg-primary/10 dark:bg-blue-900/30 text-primary dark:text-blue-300 border border-primary/20 dark:border-blue-700">
+              <CheckCircle2 className="h-3.5 w-3.5 flex-shrink-0 mt-0.5 text-primary" />
               <div>
                 <p className="font-semibold">PayPal Live Connected</p>
                 <p className="mt-0.5">Geo-routing active — Kenya users see M-Pesa only; international users see PayPal with M-Pesa as fallback.</p>
@@ -1238,7 +1238,7 @@ export default function AdminPayments() {
             expiring_soon: "bg-orange-50 text-orange-700 border-orange-300 dark:bg-orange-950/30 dark:text-orange-400 dark:border-orange-700",
             expired: "bg-red-50 text-red-700 border-red-300 dark:bg-red-950/30 dark:text-red-400 dark:border-red-700",
             error: "bg-red-50 text-red-700 border-red-300 dark:bg-red-950/30 dark:text-red-400 dark:border-red-700",
-            not_fetched: "bg-gray-50 text-gray-600 border-gray-300 dark:bg-gray-900/30 dark:text-gray-400",
+            not_fetched: "bg-muted/50 text-muted-foreground border-border dark:bg-gray-900/30 dark:text-gray-400",
           }[ts?.status ?? "not_fetched"] ?? "";
 
           const statusLabel = {
@@ -1252,16 +1252,16 @@ export default function AdminPayments() {
           const ttlMin = ts ? Math.round(ts.ttlSeconds / 60) : 0;
 
           return (
-            <Card className="border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-900/20" data-testid="card-token-debug">
+            <Card className="border-border dark:border-slate-700 bg-muted/50 dark:bg-slate-900/20" data-testid="card-token-debug">
               <CardHeader className="pb-3 pt-4 px-4">
                 <div className="flex items-center justify-between flex-wrap gap-2">
-                  <CardTitle className="text-base flex items-center gap-2 text-slate-700 dark:text-slate-300">
+                  <CardTitle className="text-base flex items-center gap-2 text-foreground/80 dark:text-slate-300">
                     <KeyRound className="h-4 w-4" />
                     M-Pesa API Debug
                   </CardTitle>
                   <div className="flex items-center gap-2">
                     {tokenLoading ? (
-                      <Badge variant="outline" className="text-xs gap-1 text-slate-500"><RefreshCw className="h-3 w-3 animate-spin" /> Loading…</Badge>
+                      <Badge variant="outline" className="text-xs gap-1 text-muted-foreground"><RefreshCw className="h-3 w-3 animate-spin" /> Loading…</Badge>
                     ) : (
                       <Badge variant="outline" className={`text-xs gap-1 ${statusBadge}`}>
                         {statusIcon} {statusLabel}
@@ -1286,7 +1286,7 @@ export default function AdminPayments() {
                   </div>
                   <div>
                     <p className="text-xs text-muted-foreground mb-0.5">Shortcode</p>
-                    <p className="font-mono font-semibold text-slate-700 dark:text-slate-300" data-testid="text-shortcode">
+                    <p className="font-mono font-semibold text-foreground/80 dark:text-slate-300" data-testid="text-shortcode">
                       {tokenStatus?.shortcode || "—"}
                     </p>
                   </div>
@@ -1322,7 +1322,7 @@ export default function AdminPayments() {
                 )}
 
                 {rec && (
-                  <div className="rounded-lg border bg-white dark:bg-slate-900/40 p-3">
+                  <div className="rounded-lg border bg-card dark:bg-slate-900/40 p-3">
                     <p className="text-xs font-semibold text-muted-foreground mb-2">Reconciler (this session)</p>
                     <div className="grid grid-cols-3 sm:grid-cols-6 gap-2 text-xs">
                       <div>
@@ -1365,7 +1365,7 @@ export default function AdminPayments() {
                     variant="outline"
                     onClick={() => forceRefreshMutation.mutate()}
                     disabled={forceRefreshMutation.isPending}
-                    className="bg-white dark:bg-gray-900 h-8 text-xs"
+                    className="bg-card dark:bg-gray-900 h-8 text-xs"
                     data-testid="button-force-token-refresh"
                   >
                     {forceRefreshMutation.isPending
@@ -1391,11 +1391,11 @@ export default function AdminPayments() {
         })()}
 
         {/* Pull API Auto-Reconciliation */}
-        <Card className="border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/20">
+        <Card className="border-primary/20 dark:border-blue-800 bg-primary/5 dark:bg-blue-950/20">
           <CardHeader className="pb-3 pt-4 px-4">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <div>
-                <CardTitle className="text-base flex items-center gap-2 text-blue-800 dark:text-blue-300">
+                <CardTitle className="text-base flex items-center gap-2 text-primary dark:text-blue-300">
                   <DatabaseZap className="h-4 w-4" />
                   Pull API Auto-Reconciliation
                 </CardTitle>
@@ -1421,7 +1421,7 @@ export default function AdminPayments() {
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-sm">
               <div>
                 <p className="text-xs text-muted-foreground mb-0.5">Shortcode</p>
-                <p className="font-mono font-semibold text-blue-800 dark:text-blue-300">4153025</p>
+                <p className="font-mono font-semibold text-primary dark:text-blue-300">4153025</p>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground mb-0.5">Last Pull</p>
@@ -1429,7 +1429,7 @@ export default function AdminPayments() {
               </div>
               <div>
                 <p className="text-xs text-muted-foreground mb-0.5">Transactions Pulled</p>
-                <p className="font-semibold text-blue-800 dark:text-blue-300">{pullData?.transactions?.length ?? 0}</p>
+                <p className="font-semibold text-primary dark:text-blue-300">{pullData?.transactions?.length ?? 0}</p>
               </div>
               <div>
                 <p className="text-xs text-muted-foreground mb-0.5">Auto-Reconciled</p>
@@ -1478,7 +1478,7 @@ export default function AdminPayments() {
                 variant="outline"
                 onClick={() => registerPullMutation.mutate()}
                 disabled={registerPullMutation.isPending}
-                className="bg-white dark:bg-gray-900 h-8 text-xs"
+                className="bg-card dark:bg-gray-900 h-8 text-xs"
                 data-testid="button-register-pull-url"
               >
                 {registerPullMutation.isPending ? <RefreshCw className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Link2 className="h-3.5 w-3.5 mr-1.5" />}
@@ -1488,7 +1488,7 @@ export default function AdminPayments() {
                 size="sm"
                 onClick={() => reconcileMutation.mutate()}
                 disabled={reconcileMutation.isPending}
-                className="bg-blue-600 hover:bg-blue-700 text-white h-8 text-xs"
+                className="bg-primary hover:bg-primary/90 text-white h-8 text-xs"
                 data-testid="button-run-reconcile"
               >
                 {reconcileMutation.isPending ? <RefreshCw className="h-3.5 w-3.5 mr-1.5 animate-spin" /> : <Zap className="h-3.5 w-3.5 mr-1.5" />}
@@ -1524,7 +1524,7 @@ export default function AdminPayments() {
                 <div className="overflow-x-auto max-h-64">
                   <table className="w-full text-xs">
                     <thead>
-                      <tr className="bg-blue-100 dark:bg-blue-900/40 border-b">
+                      <tr className="bg-primary/10 dark:bg-blue-900/40 border-b">
                         <th className="text-left px-3 py-2 font-medium">Trans ID</th>
                         <th className="text-left px-3 py-2 font-medium hidden sm:table-cell">Bill Ref</th>
                         <th className="text-right px-3 py-2 font-medium">Amount</th>
@@ -1537,7 +1537,7 @@ export default function AdminPayments() {
                       {pullData?.transactions?.map((tx: any) => (
                         <tr key={tx.id} className="border-b last:border-0 hover:bg-blue-50/50 dark:hover:bg-blue-900/20" data-testid={`row-pull-tx-${tx.id}`}>
                           <td className="px-3 py-2 font-mono">{tx.transaction_id}</td>
-                          <td className="px-3 py-2 hidden sm:table-cell font-mono text-blue-700 dark:text-blue-400">{tx.bill_ref_number || "—"}</td>
+                          <td className="px-3 py-2 hidden sm:table-cell font-mono text-primary dark:text-blue-400">{tx.bill_ref_number || "—"}</td>
                           <td className="px-3 py-2 text-right font-medium">KES {(tx.trans_amount || 0).toLocaleString()}</td>
                           <td className="px-3 py-2 hidden md:table-cell font-mono">{tx.msisdn ? `${tx.msisdn.slice(0, 6)}****` : "—"}</td>
                           <td className="px-3 py-2">
@@ -1546,7 +1546,7 @@ export default function AdminPayments() {
                                 <CheckCircle2 className="h-2.5 w-2.5" /> Matched
                               </Badge>
                             ) : (
-                              <Badge variant="outline" className="text-xs gap-1 bg-gray-50 text-gray-600 border-gray-300 dark:bg-gray-800 dark:text-gray-400">
+                              <Badge variant="outline" className="text-xs gap-1 bg-muted/50 text-muted-foreground border-border dark:bg-gray-800 dark:text-gray-400">
                                 <Clock className="h-2.5 w-2.5" /> Pending
                               </Badge>
                             )}
@@ -1745,7 +1745,7 @@ export default function AdminPayments() {
                                 M-Pesa 🇰🇪
                               </Badge>
                             ) : payment.method === "paypal" ? (
-                              <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-300 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-700">
+                              <Badge variant="outline" className="text-xs bg-primary/5 text-primary border-primary/20 dark:bg-blue-950/30 dark:text-blue-400 dark:border-blue-700">
                                 PayPal 🌍
                               </Badge>
                             ) : (
@@ -1825,7 +1825,7 @@ export default function AdminPayments() {
                                 <Button
                                   data-testid={`button-verify-safaricom-table-${payment.id}`}
                                   size="sm"
-                                  className="h-7 text-xs bg-blue-600 hover:bg-blue-700 text-white"
+                                  className="h-7 text-xs bg-primary hover:bg-primary/90 text-white"
                                   disabled={querySafaricomSingleMutation.isPending}
                                   onClick={() => querySafaricomSingleMutation.mutate(payment.id)}
                                   title="Ask Safaricom if this payment completed — auto-activates Pro if yes"
@@ -1885,7 +1885,7 @@ export default function AdminPayments() {
           </button>
 
           {showEmergencyTools && (
-            <div className="space-y-4 p-4 bg-white dark:bg-background">
+            <div className="space-y-4 p-4 bg-card dark:bg-background">
 
         {/* ── Manual Access Grant Tool ─────────────────────────────────── */}
         <Card className="border-orange-200 dark:border-orange-800">

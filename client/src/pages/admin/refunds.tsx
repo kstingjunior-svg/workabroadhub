@@ -117,7 +117,7 @@ export default function AdminRefunds() {
             { label: "Total", value: stats.total, icon: <AlertTriangle className="w-4 h-4" />, color: "text-foreground" },
             { label: "Pending", value: stats.pending, icon: <Clock className="w-4 h-4" />, color: "text-yellow-600" },
             { label: "Approved", value: stats.approved, icon: <CheckCircle2 className="w-4 h-4" />, color: "text-green-600" },
-            { label: "Processed", value: stats.processed, icon: <RefreshCw className="w-4 h-4" />, color: "text-blue-600" },
+            { label: "Processed", value: stats.processed, icon: <RefreshCw className="w-4 h-4" />, color: "text-primary" },
           ].map(s => (
             <Card key={s.label} data-testid={`card-refund-stat-${s.label.toLowerCase()}`}>
               <CardContent className="p-4">
@@ -227,7 +227,7 @@ export default function AdminRefunds() {
                         <p className="text-sm font-medium truncate">Payment: {r.paymentId?.slice(0, 12) ?? "—"}…</p>
                         <p className="text-xs text-muted-foreground line-clamp-2">{r.reason}</p>
                         {r.adminNotes && (
-                          <p className="text-xs text-blue-600 mt-1">Admin: {r.adminNotes}</p>
+                          <p className="text-xs text-primary mt-1">Admin: {r.adminNotes}</p>
                         )}
                         <p className="text-xs text-muted-foreground mt-1">{new Date(r.createdAt!).toLocaleString()}</p>
                       </div>

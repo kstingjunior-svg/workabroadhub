@@ -127,7 +127,7 @@ export default function BlogPost() {
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
             <Link href="/tools/ats-cv-checker">
-              <Button size="lg" className="bg-white text-blue-950 hover:bg-blue-50">Free ATS CV Check</Button>
+              <Button size="lg" className="bg-card text-blue-950 hover:bg-blue-50">Free ATS CV Check</Button>
             </Link>
             <Link href="/services">
               <Button size="lg" variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10">

@@ -225,7 +225,7 @@ export default function AdminBroadcastPage() {
               : <><Mail className="h-4 w-4 mr-2" /> Email fresh code to all unverified users</>}
           </Button>
           {emailResult && (
-            <div className="rounded border border-green-300 dark:border-green-800 bg-white dark:bg-black/30 p-3 text-sm">
+            <div className="rounded border border-green-300 dark:border-green-800 bg-card dark:bg-black/30 p-3 text-sm">
               <span className="text-green-700 dark:text-green-400 font-semibold">
                 {emailResult.successful} / {emailResult.total} delivered
               </span>

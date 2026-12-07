@@ -141,13 +141,13 @@ export default function KaziKaribu() {
               <Sparkles className="h-3.5 w-3.5" />
               <span>New on WorkAbroad Hub</span>
             </div>
-            <h1 className="text-4xl md:text-6xl font-bold text-slate-900 dark:text-white leading-tight">
+            <h1 className="text-4xl md:text-6xl font-bold text-foreground dark:text-white leading-tight">
               Kazi Karibu
               <span className="block text-2xl md:text-3xl font-semibold text-emerald-700 dark:text-emerald-300 mt-2">
                 Jobs you can start tomorrow
               </span>
             </h1>
-            <p className="mt-5 text-lg md:text-xl text-slate-600 dark:text-slate-300 leading-relaxed">
+            <p className="mt-5 text-lg md:text-xl text-muted-foreground dark:text-slate-300 leading-relaxed">
               House helps, fundis, cooks, drivers, tutors — real posts from real Kenyans, close to home.
               Every post is phone-verified, moderated, and paid for by the poster so applicants apply free.
             </p>
@@ -164,7 +164,7 @@ export default function KaziKaribu() {
                 </Button>
               </Link>
             </div>
-            <p className="mt-4 text-sm text-slate-500 dark:text-slate-400">
+            <p className="mt-4 text-sm text-muted-foreground dark:text-slate-400">
               Applying is free. Posting starts at KES 100. First post is on us.
             </p>
           </div>
@@ -186,8 +186,8 @@ export default function KaziKaribu() {
               <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 mb-3">
                 <ShieldCheck className="h-5 w-5" />
               </div>
-              <h3 className="font-semibold text-slate-900 dark:text-white mb-1">Verified posters</h3>
-              <p className="text-sm text-slate-600 dark:text-slate-300">
+              <h3 className="font-semibold text-foreground dark:text-white mb-1">Verified posters</h3>
+              <p className="text-sm text-muted-foreground dark:text-slate-300">
                 Every post is tied to a phone-verified Kenyan account. Fake posts get rejected before they go live.
               </p>
             </CardContent>
@@ -197,8 +197,8 @@ export default function KaziKaribu() {
               <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 mb-3">
                 <Sparkles className="h-5 w-5" />
               </div>
-              <h3 className="font-semibold text-slate-900 dark:text-white mb-1">Nanjila reviews each post</h3>
-              <p className="text-sm text-slate-600 dark:text-slate-300">
+              <h3 className="font-semibold text-foreground dark:text-white mb-1">Nanjila reviews each post</h3>
+              <p className="text-sm text-muted-foreground dark:text-slate-300">
                 Our AI moderator checks every listing for scam patterns and clarity before publication.
               </p>
             </CardContent>
@@ -208,8 +208,8 @@ export default function KaziKaribu() {
               <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-emerald-100 dark:bg-emerald-900/30 text-emerald-700 dark:text-emerald-300 mb-3">
                 <Clock className="h-5 w-5" />
               </div>
-              <h3 className="font-semibold text-slate-900 dark:text-white mb-1">Free to apply, always</h3>
-              <p className="text-sm text-slate-600 dark:text-slate-300">
+              <h3 className="font-semibold text-foreground dark:text-white mb-1">Free to apply, always</h3>
+              <p className="text-sm text-muted-foreground dark:text-slate-300">
                 Applicants never pay. Any post asking for money from the applicant is auto-rejected.
               </p>
             </CardContent>
@@ -219,18 +219,18 @@ export default function KaziKaribu() {
 
       {/* ── Categories ─────────────────────────────────────────────────── */}
       <section className="max-w-6xl mx-auto px-4 py-8">
-        <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-4">Popular categories</h2>
+        <h2 className="text-2xl font-bold text-foreground dark:text-white mb-4">Popular categories</h2>
         <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3">
           {KAZI_KARIBU_CATEGORIES.map((cat) => {
             const Icon = CATEGORY_ICONS[cat.id] ?? Briefcase;
             return (
               <Link key={cat.id} href={`/kazi-karibu/browse?category=${cat.id}`}>
                 <div
-                  className="group cursor-pointer p-4 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-400 dark:hover:border-emerald-600 hover:shadow-sm transition"
+                  className="group cursor-pointer p-4 rounded-lg border border-border dark:border-slate-800 bg-card dark:bg-slate-900 hover:border-emerald-400 dark:hover:border-emerald-600 hover:shadow-sm transition"
                   data-testid={`cat-${cat.id}`}
                 >
                   <Icon className="h-6 w-6 text-emerald-600 dark:text-emerald-400 mb-2" />
-                  <div className="text-sm font-medium text-slate-900 dark:text-white">{cat.label}</div>
+                  <div className="text-sm font-medium text-foreground dark:text-white">{cat.label}</div>
                 </div>
               </Link>
             );
@@ -243,8 +243,8 @@ export default function KaziKaribu() {
       {/* ── Pricing (posters only) ────────────────────────────────────── */}
       <section className="max-w-6xl mx-auto px-4 py-12">
         <div className="text-center mb-8">
-          <h2 className="text-2xl font-bold text-slate-900 dark:text-white">Simple posting fees</h2>
-          <p className="text-slate-600 dark:text-slate-300 mt-2">
+          <h2 className="text-2xl font-bold text-foreground dark:text-white">Simple posting fees</h2>
+          <p className="text-muted-foreground dark:text-slate-300 mt-2">
             Applicants apply free. Posters pay once per post.
           </p>
         </div>
@@ -255,9 +255,9 @@ export default function KaziKaribu() {
             </div>
             <CardContent className="p-6">
               <div className="text-xs uppercase font-semibold text-emerald-700 mb-1">Standard</div>
-              <div className="text-3xl font-bold text-slate-900 dark:text-white">KES 100</div>
-              <div className="text-sm text-slate-500 mb-4">per post · 7 days live</div>
-              <ul className="text-sm space-y-1.5 text-slate-700 dark:text-slate-300">
+              <div className="text-3xl font-bold text-foreground dark:text-white">KES 100</div>
+              <div className="text-sm text-muted-foreground mb-4">per post · 7 days live</div>
+              <ul className="text-sm space-y-1.5 text-foreground/80 dark:text-slate-300">
                 <li>• Phone-verified poster</li>
                 <li>• Automated + AI moderation</li>
                 <li>• 7 days publication</li>
@@ -268,9 +268,9 @@ export default function KaziKaribu() {
           <Card className="opacity-70">
             <CardContent className="p-6">
               <div className="text-xs uppercase font-semibold text-amber-600 mb-1">Boost <Badge variant="outline" className="ml-1 text-xs">Phase 2</Badge></div>
-              <div className="text-3xl font-bold text-slate-900 dark:text-white">KES 500</div>
-              <div className="text-sm text-slate-500 mb-4">per post · 7 days pinned</div>
-              <ul className="text-sm space-y-1.5 text-slate-700 dark:text-slate-300">
+              <div className="text-3xl font-bold text-foreground dark:text-white">KES 500</div>
+              <div className="text-sm text-muted-foreground mb-4">per post · 7 days pinned</div>
+              <ul className="text-sm space-y-1.5 text-foreground/80 dark:text-slate-300">
                 <li>• Everything in Standard</li>
                 <li>• Top of category for 7 days</li>
                 <li>• "Boosted" badge</li>
@@ -280,9 +280,9 @@ export default function KaziKaribu() {
           <Card className="opacity-70">
             <CardContent className="p-6">
               <div className="text-xs uppercase font-semibold text-purple-600 mb-1">Verified badge <Badge variant="outline" className="ml-1 text-xs">Phase 2</Badge></div>
-              <div className="text-3xl font-bold text-slate-900 dark:text-white">KES 1,000</div>
-              <div className="text-sm text-slate-500 mb-4">one-time · sticks to account</div>
-              <ul className="text-sm space-y-1.5 text-slate-700 dark:text-slate-300">
+              <div className="text-3xl font-bold text-foreground dark:text-white">KES 1,000</div>
+              <div className="text-sm text-muted-foreground mb-4">one-time · sticks to account</div>
+              <ul className="text-sm space-y-1.5 text-foreground/80 dark:text-slate-300">
                 <li>• ID + selfie KYC</li>
                 <li>• Verified badge on every post</li>
                 <li>• Higher applicant trust</li>
@@ -298,7 +298,7 @@ export default function KaziKaribu() {
           <h2 className="text-2xl md:text-3xl font-bold text-white mb-3">Need help around the house or with a project?</h2>
           <p className="text-emerald-50 mb-6">Post in 2 minutes. First post is free. Applicants apply immediately.</p>
           <Link href="/kazi-karibu/post">
-            <Button size="lg" className="bg-white text-emerald-700 hover:bg-emerald-50">
+            <Button size="lg" className="bg-card text-emerald-700 hover:bg-emerald-50">
               Post a job now <ChevronRight className="h-4 w-4 ml-1" />
             </Button>
           </Link>

@@ -661,7 +661,7 @@ export default function ServiceOrderPage() {
             {verifyState !== "idle" && verifyMsg && (
               <div className={`rounded-lg p-3 mb-4 text-sm font-medium ${
                 verifyState === "verified" ? "bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400" :
-                verifyState === "verifying" ? "bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400" :
+                verifyState === "verifying" ? "bg-primary/5 dark:bg-blue-900/20 text-primary dark:text-blue-400" :
                 verifyState === "cancelled" ? "bg-amber-50 dark:bg-amber-900/20 text-amber-700 dark:text-amber-400" :
                 "bg-muted text-muted-foreground"
               }`} data-testid="text-verify-status">
@@ -825,8 +825,8 @@ export default function ServiceOrderPage() {
               </div>
             </div>
 
-            <div className="bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-xl p-4 mb-5 space-y-3">
-              <p className="text-xs font-semibold text-blue-700 dark:text-blue-300 uppercase tracking-wide">M-Pesa Payment Details</p>
+            <div className="bg-primary/5 dark:bg-blue-950/30 border border-primary/20 dark:border-blue-800 rounded-xl p-4 mb-5 space-y-3">
+              <p className="text-xs font-semibold text-primary dark:text-blue-300 uppercase tracking-wide">M-Pesa Payment Details</p>
               {[
                 { label: "PayBill Number", value: paybillNumber, copy: true },
                 { label: "Account Number", value: accountRef, copy: true },
@@ -942,8 +942,8 @@ export default function ServiceOrderPage() {
         <Card className="max-w-md w-full">
           <CardContent className="p-8">
             <div className="text-center mb-6">
-              <div className="h-14 w-14 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mx-auto mb-4">
-                <CreditCard className="h-7 w-7 text-blue-600" />
+              <div className="h-14 w-14 rounded-full bg-primary/10 dark:bg-blue-900/30 flex items-center justify-center mx-auto mb-4">
+                <CreditCard className="h-7 w-7 text-primary" />
               </div>
               <h2 className="text-xl font-bold mb-1">Complete Payment via PayPal</h2>
               <p className="text-muted-foreground text-sm">
@@ -1058,7 +1058,7 @@ export default function ServiceOrderPage() {
                   <p className="font-semibold text-red-700 dark:text-red-300 line-through text-sm mb-2">{content.before.example}</p>
                   <div className="flex flex-wrap gap-1 mb-3">
                     {content.before.tags.map(t => (
-                      <span key={t} className="text-xs bg-white dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-full px-2 py-0.5">{t}</span>
+                      <span key={t} className="text-xs bg-card dark:bg-red-950 border border-red-200 dark:border-red-800 rounded-full px-2 py-0.5">{t}</span>
                     ))}
                   </div>
                   {content.before.painPoints.map(p => (
@@ -1070,7 +1070,7 @@ export default function ServiceOrderPage() {
                   <p className="font-semibold text-green-800 dark:text-green-300 text-sm mb-2">{content.after.example}</p>
                   <div className="flex flex-wrap gap-1 mb-3">
                     {content.after.tags.map(t => (
-                      <span key={t} className="text-xs bg-white dark:bg-green-950 border border-green-200 dark:border-green-800 rounded-full px-2 py-0.5">{t}</span>
+                      <span key={t} className="text-xs bg-card dark:bg-green-950 border border-green-200 dark:border-green-800 rounded-full px-2 py-0.5">{t}</span>
                     ))}
                   </div>
                   {content.after.wins.map(w => (

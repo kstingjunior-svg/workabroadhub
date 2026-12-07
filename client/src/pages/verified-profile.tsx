@@ -89,7 +89,7 @@ export default function VerifiedProfilePublic() {
   if (error || !profile) {
     return (
       <div className="min-h-screen flex items-center justify-center p-6" style={{ background: "linear-gradient(135deg, hsl(var(--background)) 0%, #FFFFFF 100%)" }}>
-        <div className="bg-white border border-[hsl(var(--border))] rounded-[24px] p-10 max-w-md w-full text-center" style={{ boxShadow: "0 20px 40px -10px rgba(0,0,0,0.05)" }}>
+        <div className="bg-card border border-[hsl(var(--border))] rounded-[24px] p-10 max-w-md w-full text-center" style={{ boxShadow: "0 20px 40px -10px rgba(0,0,0,0.05)" }}>
           <div className="text-5xl mb-4">🔍</div>
           <h2 className="text-xl font-bold text-[hsl(var(--foreground))] mb-2">Profile not found</h2>
           <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6">{error}</p>
@@ -119,7 +119,7 @@ export default function VerifiedProfilePublic() {
             <span className="text-xl">🌍</span>
             <span className="text-sm font-bold text-[hsl(var(--foreground))] group-hover:text-[hsl(var(--foreground))] transition-colors">WorkAbroad Hub</span>
           </button>
-          <Link href="/" className="flex items-center gap-1.5 text-xs font-semibold text-[hsl(var(--foreground))] border border-[hsl(var(--border))] px-3.5 py-1.5 rounded-full hover:border-[hsl(var(--foreground))] bg-white transition-colors"
+          <Link href="/" className="flex items-center gap-1.5 text-xs font-semibold text-[hsl(var(--foreground))] border border-[hsl(var(--border))] px-3.5 py-1.5 rounded-full hover:border-[hsl(var(--foreground))] bg-card transition-colors"
             data-testid="link-get-started">
             Get Started <ArrowRight className="h-3 w-3" />
           </Link>
@@ -128,7 +128,7 @@ export default function VerifiedProfilePublic() {
 
       <div className="max-w-2xl mx-auto px-5 py-10 space-y-5">
         {/* Identity card */}
-        <div className="bg-white border border-[hsl(var(--border))] rounded-[24px] p-8" style={{ boxShadow: "0 20px 40px -10px rgba(0,0,0,0.06)" }}>
+        <div className="bg-card border border-[hsl(var(--border))] rounded-[24px] p-8" style={{ boxShadow: "0 20px 40px -10px rgba(0,0,0,0.06)" }}>
           <div className="flex items-center gap-2 mb-2">
             <span className="inline-block px-2.5 py-0.5 bg-[hsl(var(--navy))] text-white text-[11px] font-semibold rounded-full">
               Verified Migration Profile
@@ -161,7 +161,7 @@ export default function VerifiedProfilePublic() {
 
         {/* IELTS card */}
         {ielts && (
-          <div className="bg-white border border-[hsl(var(--border))] rounded-[20px] p-6" style={{ boxShadow: "0 8px 20px -8px rgba(0,0,0,0.05)" }}>
+          <div className="bg-card border border-[hsl(var(--border))] rounded-[20px] p-6" style={{ boxShadow: "0 8px 20px -8px rgba(0,0,0,0.05)" }}>
             <div className="flex items-center justify-between mb-4">
               <h2 className="font-bold text-[hsl(var(--foreground))] flex items-center gap-2">
                 <GraduationCap className="h-4 w-4" /> IELTS Score
@@ -196,7 +196,7 @@ export default function VerifiedProfilePublic() {
 
         {/* CV / ATS card */}
         {(cv || ats) && (
-          <div className="bg-white border border-[hsl(var(--border))] rounded-[20px] p-6" style={{ boxShadow: "0 8px 20px -8px rgba(0,0,0,0.05)" }}>
+          <div className="bg-card border border-[hsl(var(--border))] rounded-[20px] p-6" style={{ boxShadow: "0 8px 20px -8px rgba(0,0,0,0.05)" }}>
             <div className="flex items-center justify-between mb-3">
               <h2 className="font-bold text-[hsl(var(--foreground))] flex items-center gap-2">
                 <FileText className="h-4 w-4" /> CV &amp; ATS Assessment
@@ -217,7 +217,7 @@ export default function VerifiedProfilePublic() {
         )}
 
         {/* CTA banner */}
-        <div className="bg-white border border-[hsl(var(--border))] rounded-[20px] p-6 flex flex-col sm:flex-row items-center gap-4" style={{ boxShadow: "0 8px 20px -8px rgba(0,0,0,0.05)" }}>
+        <div className="bg-card border border-[hsl(var(--border))] rounded-[20px] p-6 flex flex-col sm:flex-row items-center gap-4" style={{ boxShadow: "0 8px 20px -8px rgba(0,0,0,0.05)" }}>
           <div className="flex-1">
             <p className="font-bold text-[hsl(var(--foreground))] mb-1">Hiring or recruiting from Kenya?</p>
             <p className="text-sm text-[hsl(var(--muted-foreground))]">

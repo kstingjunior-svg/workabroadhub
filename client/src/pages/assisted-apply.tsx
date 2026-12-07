@@ -586,7 +586,7 @@ export default function AssistedApply() {
                     <CardContent className="space-y-3">
                       {mats.cvUrl && (
                         <a href={mats.cvUrl} target="_blank" rel="noopener noreferrer"
-                           className="flex items-center justify-between p-3 rounded-lg bg-white dark:bg-green-900/30 border border-green-200 dark:border-green-700 hover:shadow-sm transition-shadow group">
+                           className="flex items-center justify-between p-3 rounded-lg bg-card dark:bg-green-900/30 border border-green-200 dark:border-green-700 hover:shadow-sm transition-shadow group">
                           <div className="flex items-center gap-3">
                             <FileText className="h-5 w-5 text-green-600" />
                             <div>
@@ -601,7 +601,7 @@ export default function AssistedApply() {
                       )}
                       {mats.coverLetterUrl && (
                         <a href={mats.coverLetterUrl} target="_blank" rel="noopener noreferrer"
-                           className="flex items-center justify-between p-3 rounded-lg bg-white dark:bg-green-900/30 border border-green-200 dark:border-green-700 hover:shadow-sm transition-shadow group">
+                           className="flex items-center justify-between p-3 rounded-lg bg-card dark:bg-green-900/30 border border-green-200 dark:border-green-700 hover:shadow-sm transition-shadow group">
                           <div className="flex items-center gap-3">
                             <Send className="h-5 w-5 text-green-600" />
                             <div>
@@ -616,7 +616,7 @@ export default function AssistedApply() {
                       )}
                       {mats.sopUrl && (
                         <a href={mats.sopUrl} target="_blank" rel="noopener noreferrer"
-                           className="flex items-center justify-between p-3 rounded-lg bg-white dark:bg-green-900/30 border border-green-200 dark:border-green-700 hover:shadow-sm transition-shadow group">
+                           className="flex items-center justify-between p-3 rounded-lg bg-card dark:bg-green-900/30 border border-green-200 dark:border-green-700 hover:shadow-sm transition-shadow group">
                           <div className="flex items-center gap-3">
                             <GraduationCap className="h-5 w-5 text-green-600" />
                             <div>
@@ -1189,7 +1189,7 @@ export default function AssistedApply() {
                       </div>
                       {/* Bottom bracket └──┴──┘ */}
                       <div
-                        className="mx-auto border-l-2 border-b-2 border-r-2 border-blue-300 dark:border-blue-700 rounded-b-xl"
+                        className="mx-auto border-l-2 border-b-2 border-r-2 border-primary/20 dark:border-blue-700 rounded-b-xl"
                         style={{ width: "66.7%", height: "16px" }}
                       />
                     </div>
@@ -1238,8 +1238,8 @@ export default function AssistedApply() {
               </Card>
               <Card>
                 <CardContent className="pt-6">
-                  <div className="h-12 w-12 rounded-xl bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mb-4">
-                    <Users className="h-6 w-6 text-blue-600 dark:text-blue-400" />
+                  <div className="h-12 w-12 rounded-xl bg-primary/10 dark:bg-blue-900/30 flex items-center justify-center mb-4">
+                    <Users className="h-6 w-6 text-primary dark:text-blue-400" />
                   </div>
                   <h3 className="font-semibold mb-2">Expert Help</h3>
                   <p className="text-sm text-muted-foreground">
@@ -1288,7 +1288,7 @@ export default function AssistedApply() {
                 <span>Expert career guidance</span>
               </div>
               <div className="flex items-center gap-2">
-                <Shield className="h-4 w-4 text-blue-500" />
+                <Shield className="h-4 w-4 text-primary" />
                 <span>Quality-assured service</span>
               </div>
             </div>

@@ -54,7 +54,7 @@ export function ProgressCard({
 
         <div className="relative h-2 bg-white/20 rounded-full overflow-hidden mb-4">
           <div 
-            className="absolute inset-y-0 left-0 bg-white rounded-full transition-all duration-1000 ease-out"
+            className="absolute inset-y-0 left-0 bg-card rounded-full transition-all duration-1000 ease-out"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -74,7 +74,7 @@ export function ProgressCard({
               >
                 <div className={cn(
                   "w-6 h-6 rounded-full flex items-center justify-center",
-                  milestone.done ? "bg-white text-teal-600" : "bg-white/20 text-white"
+                  milestone.done ? "bg-card text-teal-600" : "bg-white/20 text-white"
                 )}>
                   {milestone.done ? (
                     <CheckCircle className="h-4 w-4" />

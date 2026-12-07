@@ -13,7 +13,7 @@ import {
 import type { ActivityLog } from "@shared/schema";
 
 const EVENT_META: Record<string, { label: string; icon: any; color: string; bg: string }> = {
-  signup:          { label: "Signup",           icon: UserPlus,       color: "text-blue-600",   bg: "bg-blue-100 dark:bg-blue-900/30" },
+  signup:          { label: "Signup",           icon: UserPlus,       color: "text-primary",   bg: "bg-primary/10 dark:bg-blue-900/30" },
   payment_started: { label: "Payment Started",  icon: CreditCard,     color: "text-amber-600",  bg: "bg-amber-100 dark:bg-amber-900/30" },
   payment_success: { label: "Payment Success",  icon: CheckCircle2,   color: "text-green-600",  bg: "bg-green-100 dark:bg-green-900/30" },
   payment_failed:  { label: "Payment Failed",   icon: XCircle,        color: "text-red-600",    bg: "bg-red-100 dark:bg-red-900/30" },
@@ -22,7 +22,7 @@ const EVENT_META: Record<string, { label: string; icon: any; color: string; bg: 
 };
 
 function EventBadge({ event }: { event: string }) {
-  const m = EVENT_META[event] ?? { label: event, icon: Info, color: "text-gray-600", bg: "bg-gray-100" };
+  const m = EVENT_META[event] ?? { label: event, icon: Info, color: "text-muted-foreground", bg: "bg-secondary" };
   const Icon = m.icon;
   return (
     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-medium ${m.bg} ${m.color}`}>

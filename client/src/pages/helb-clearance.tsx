@@ -147,7 +147,7 @@ function HelbClearancePaywall() {
 
         <Link
           href="/pricing"
-          className="inline-flex items-center gap-2 bg-white text-amber-800 font-bold px-5 py-3 rounded-2xl hover:bg-amber-50 transition-colors shadow-lg"
+          className="inline-flex items-center gap-2 bg-card text-amber-800 font-bold px-5 py-3 rounded-2xl hover:bg-amber-50 transition-colors shadow-lg"
           data-testid="helb-paywall-upgrade"
         >
           <Crown className="h-5 w-5" />
@@ -163,7 +163,7 @@ function HelbClearancePaywall() {
       </div>
 
       <div className="mt-6 text-center">
-        <Link href="/dashboard" className="text-sm text-gray-500 hover:text-gray-700 underline underline-offset-2">
+        <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground underline underline-offset-2">
           ← Back to dashboard
         </Link>
       </div>
@@ -294,22 +294,22 @@ export default function HelbClearance() {
           What it actually costs
         </h2>
         <div className="space-y-2">
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 px-4 py-3">
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-card dark:bg-gray-900 border border-border dark:border-gray-700 px-4 py-3">
             <div>
               <div className="font-semibold text-sm">HELB clearance fee</div>
-              <div className="text-xs text-gray-500 dark:text-gray-400">Paid via M-Pesa Paybill 200800</div>
+              <div className="text-xs text-muted-foreground dark:text-gray-400">Paid via M-Pesa Paybill 200800</div>
             </div>
             <div className="font-bold text-red-700 dark:text-red-300 whitespace-nowrap text-sm">KES 1,000</div>
           </div>
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 px-4 py-3">
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-card dark:bg-gray-900 border border-border dark:border-gray-700 px-4 py-3">
             <div>
               <div className="font-semibold text-sm">Outstanding loan balance</div>
-              <div className="text-xs text-gray-500 dark:text-gray-400">Only if you actually borrowed (varies)</div>
+              <div className="text-xs text-muted-foreground dark:text-gray-400">Only if you actually borrowed (varies)</div>
             </div>
             <div className="font-bold text-red-700 dark:text-red-300 whitespace-nowrap text-sm">As owed</div>
           </div>
         </div>
-        <p className="mt-3 text-[11px] text-gray-500 dark:text-gray-400 leading-snug">
+        <p className="mt-3 text-[11px] text-muted-foreground dark:text-gray-400 leading-snug">
           HELB doesn't accept cash payments at the office for clearance —
           everything is M-Pesa via Paybill 200800. Brokers offering to
           "expedite" your certificate are scammers.
@@ -317,12 +317,12 @@ export default function HelbClearance() {
       </section>
 
       {/* Timing tip */}
-      <section className="mb-6 rounded-2xl border border-blue-200 dark:border-blue-900/40 bg-blue-50/60 dark:bg-blue-950/20 p-5">
+      <section className="mb-6 rounded-2xl border border-primary/20 dark:border-blue-900/40 bg-blue-50/60 dark:bg-blue-950/20 p-5">
         <h2 className="font-bold text-lg mb-3 flex items-center gap-2">
-          <Calendar className="h-5 w-5 text-blue-600" />
+          <Calendar className="h-5 w-5 text-primary" />
           When to apply
         </h2>
-        <p className="text-sm text-gray-700 dark:text-gray-300 leading-snug">
+        <p className="text-sm text-foreground/80 dark:text-gray-300 leading-snug">
           HELB clearance is valid 12 months. Apply 2-4 months before you need
           it for a job submission. December-January are the busiest months
           (civil service en-masse hires) — add 1-2 weeks to expected turnaround.
@@ -336,7 +336,7 @@ export default function HelbClearance() {
           {STEPS.map((step) => (
             <li
               key={step.n}
-              className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4 shadow-sm"
+              className="rounded-2xl border border-border dark:border-gray-700 bg-card dark:bg-gray-900 p-4 shadow-sm"
               data-testid={`helb-step-${step.n}`}
             >
               <div className="flex items-start gap-3">
@@ -345,7 +345,7 @@ export default function HelbClearance() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <h3 className="font-bold text-base mb-1 leading-tight">{step.title}</h3>
-                  <p className="text-sm text-gray-700 dark:text-gray-300 leading-snug">
+                  <p className="text-sm text-foreground/80 dark:text-gray-300 leading-snug">
                     {step.body}
                   </p>
                   {step.cta?.href && (
@@ -412,7 +412,7 @@ export default function HelbClearance() {
           href={HELB_PORTAL_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 bg-white text-amber-800 font-bold px-6 py-3 rounded-2xl hover:bg-amber-50 transition-colors shadow-md"
+          className="inline-flex items-center gap-2 bg-card text-amber-800 font-bold px-6 py-3 rounded-2xl hover:bg-amber-50 transition-colors shadow-md"
           data-testid="helb-start-portal"
         >
           Open HELB Portal <ExternalLink className="h-4 w-4" />

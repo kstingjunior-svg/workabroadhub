@@ -26,7 +26,7 @@ const STATUS_CONFIG: Record<VerifyResult["status"], {
   Valid:       { label: "Valid",       icon: CheckCircle,    color: "text-emerald-700", bg: "bg-emerald-50",  border: "border-emerald-200" },
   Expired:     { label: "Expired",     icon: AlertTriangle,  color: "text-amber-700",   bg: "bg-amber-50",    border: "border-amber-200" },
   Blacklisted: { label: "Blacklisted", icon: XCircle,        color: "text-red-700",     bg: "bg-red-50",      border: "border-red-200" },
-  "Not Found": { label: "Not Found",   icon: HelpCircle,     color: "text-gray-500",    bg: "bg-gray-50",     border: "border-gray-200" },
+  "Not Found": { label: "Not Found",   icon: HelpCircle,     color: "text-muted-foreground",    bg: "bg-muted/50",     border: "border-border" },
 };
 
 const LICENSE_REGEX = /\bRA\/\d{4}\/\d{2}\/\d+\b/gi;
@@ -107,7 +107,7 @@ export default function BulkAgencyVerifyPage() {
   } : null;
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950 pb-16">
+    <div className="min-h-screen bg-muted/50 dark:bg-gray-950 pb-16">
       <div className="max-w-3xl mx-auto px-4 py-8">
         {/* Back */}
         <Link href="/tools">
@@ -123,12 +123,12 @@ export default function BulkAgencyVerifyPage() {
               <ShieldCheck className="h-6 w-6 text-teal-600 dark:text-teal-400" />
             </div>
             <div>
-              <h1 className="text-2xl font-bold text-gray-900 dark:text-gray-100">Bulk Agency Verifier</h1>
+              <h1 className="text-2xl font-bold text-foreground dark:text-gray-100">Bulk Agency Verifier</h1>
               <p className="text-sm text-muted-foreground">Check multiple recruitment agency licence numbers at once</p>
             </div>
           </div>
-          <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
-            Paste a list of text containing recruitment agency licence numbers (format: <span className="font-mono text-xs bg-gray-100 dark:bg-gray-800 px-1 py-0.5 rounded">RA/YYYY/MM/N</span>).
+          <p className="text-sm text-muted-foreground dark:text-gray-400 leading-relaxed">
+            Paste a list of text containing recruitment agency licence numbers (format: <span className="font-mono text-xs bg-secondary dark:bg-gray-800 px-1 py-0.5 rounded">RA/YYYY/MM/N</span>).
             The tool extracts all license numbers automatically and checks them against our copy of the NEA public licence register{regCount ? <> (<strong>{regCount.toLocaleString("en-KE")} agencies</strong>{regChecked ? `, checked ${regChecked}` : ""})</> : null}.
           </p>
         </div>
@@ -144,7 +144,7 @@ export default function BulkAgencyVerifyPage() {
                   the text in its own <span> (a normal inline element, wraps
                   freely) and stacking the row on narrow screens fixes it. */}
               <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-2 mb-2">
-                <label className="text-sm font-medium text-gray-700 dark:text-gray-200 flex items-center gap-1.5 min-w-0">
+                <label className="text-sm font-medium text-foreground/80 dark:text-gray-200 flex items-center gap-1.5 min-w-0">
                   <ClipboardList className="h-4 w-4 text-muted-foreground shrink-0" />
                   <span className="break-words">Paste agency names, license numbers, or any text</span>
                 </label>
@@ -161,7 +161,7 @@ export default function BulkAgencyVerifyPage() {
                 onChange={e => { setInputText(e.target.value); setExtracted([]); setResults(null); }}
                 placeholder={`Paste any text containing license numbers, e.g.:\n\nRA/2025/04/25 – Alpha Recruitment\nRA/2026/01/37\nRA/2025/07/122`}
                 rows={8}
-                className="w-full px-3 py-2.5 text-sm rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-400 font-mono resize-y"
+                className="w-full px-3 py-2.5 text-sm rounded-lg border border-border dark:border-gray-700 bg-card dark:bg-gray-800 text-foreground dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-teal-400 font-mono resize-y"
                 data-testid="input-bulk-text"
               />
               <p className="text-xs text-muted-foreground mt-1">Up to 100 license numbers per request</p>
@@ -170,7 +170,7 @@ export default function BulkAgencyVerifyPage() {
             {/* Preview extracted */}
             {extracted.length > 0 && (
               <div>
-                <p className="text-xs font-medium text-gray-600 dark:text-gray-400 mb-1.5">
+                <p className="text-xs font-medium text-muted-foreground dark:text-gray-400 mb-1.5">
                   {extracted.length} license number{extracted.length > 1 ? "s" : ""} extracted:
                 </p>
                 <div className="flex flex-wrap gap-1.5">
@@ -235,7 +235,7 @@ export default function BulkAgencyVerifyPage() {
                   </Badge>
                 )}
                 {counts!.notFound > 0 && (
-                  <Badge variant="outline" className="text-gray-500 gap-1">
+                  <Badge variant="outline" className="text-muted-foreground gap-1">
                     <HelpCircle className="h-3 w-3" /> {counts!.notFound} Not Found
                   </Badge>
                 )}
@@ -257,15 +257,15 @@ export default function BulkAgencyVerifyPage() {
               <CardContent className="p-0 overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-gray-100 dark:border-gray-800 bg-gray-50/80 dark:bg-gray-900/40">
-                      <th className="text-left px-4 py-3 font-medium text-gray-600 dark:text-gray-400 text-xs uppercase tracking-wide">License #</th>
-                      <th className="text-left px-4 py-3 font-medium text-gray-600 dark:text-gray-400 text-xs uppercase tracking-wide">Agency Name</th>
-                      <th className="text-left px-4 py-3 font-medium text-gray-600 dark:text-gray-400 text-xs uppercase tracking-wide">Status</th>
-                      <th className="text-left px-4 py-3 font-medium text-gray-600 dark:text-gray-400 text-xs uppercase tracking-wide">Valid Until</th>
-                      <th className="text-left px-4 py-3 font-medium text-gray-600 dark:text-gray-400 text-xs uppercase tracking-wide">Name Check</th>
+                    <tr className="border-b border-border/60 dark:border-gray-800 bg-gray-50/80 dark:bg-gray-900/40">
+                      <th className="text-left px-4 py-3 font-medium text-muted-foreground dark:text-gray-400 text-xs uppercase tracking-wide">License #</th>
+                      <th className="text-left px-4 py-3 font-medium text-muted-foreground dark:text-gray-400 text-xs uppercase tracking-wide">Agency Name</th>
+                      <th className="text-left px-4 py-3 font-medium text-muted-foreground dark:text-gray-400 text-xs uppercase tracking-wide">Status</th>
+                      <th className="text-left px-4 py-3 font-medium text-muted-foreground dark:text-gray-400 text-xs uppercase tracking-wide">Valid Until</th>
+                      <th className="text-left px-4 py-3 font-medium text-muted-foreground dark:text-gray-400 text-xs uppercase tracking-wide">Name Check</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100 dark:divide-gray-800">
+                  <tbody className="divide-y divide-border dark:divide-gray-800">
                     {results.map((r, idx) => {
                       const cfg = STATUS_CONFIG[r.status];
                       const Icon = cfg.icon;
@@ -275,10 +275,10 @@ export default function BulkAgencyVerifyPage() {
                           className={`${idx % 2 === 0 ? "" : "bg-gray-50/30 dark:bg-gray-900/10"}`}
                           data-testid={`result-row-${r.licenseNumber}`}
                         >
-                          <td className="px-4 py-3 font-mono text-xs text-gray-700 dark:text-gray-300 whitespace-nowrap">
+                          <td className="px-4 py-3 font-mono text-xs text-foreground/80 dark:text-gray-300 whitespace-nowrap">
                             {r.licenseNumber}
                           </td>
-                          <td className="px-4 py-3 text-gray-800 dark:text-gray-200">
+                          <td className="px-4 py-3 text-foreground dark:text-gray-200">
                             {r.agencyName ? (
                               <Link href={`/nea-agencies`}>
                                 <a className="hover:text-teal-600 hover:underline">{r.agencyName}</a>
@@ -293,7 +293,7 @@ export default function BulkAgencyVerifyPage() {
                               {cfg.label}
                             </span>
                           </td>
-                          <td className="px-4 py-3 text-gray-600 dark:text-gray-400 text-xs whitespace-nowrap">
+                          <td className="px-4 py-3 text-muted-foreground dark:text-gray-400 text-xs whitespace-nowrap">
                             {r.validUntil}
                           </td>
                           <td className="px-4 py-3">

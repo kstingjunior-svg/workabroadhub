@@ -105,7 +105,7 @@ function CanadaPageContent() {
           </p>
           <div className="flex flex-wrap gap-2">
             <Link href="/canada/crs">
-              <Button size="lg" className="bg-white text-red-700 hover:bg-red-50">
+              <Button size="lg" className="bg-card text-red-700 hover:bg-red-50">
                 <Calculator className="h-4 w-4 mr-2" />
                 Score yourself — free
               </Button>
@@ -390,7 +390,7 @@ function CanadaPageContent() {
                             </Badge>
                           )}
                           {portal.lmiaFilter && (
-                            <Badge className="text-[9px] bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-200">
+                            <Badge className="text-[9px] bg-primary/10 text-primary dark:bg-blue-900/40 dark:text-blue-200">
                               LMIA filter
                             </Badge>
                           )}
@@ -561,7 +561,7 @@ function CanadaPageContent() {
               </CardContent>
             </Card>
 
-            <Card className="border-blue-200 dark:border-blue-800 bg-blue-50/40 dark:bg-blue-950/20">
+            <Card className="border-primary/20 dark:border-blue-800 bg-blue-50/40 dark:bg-blue-950/20">
               <CardContent className="p-4 text-sm">
                 <strong>Reading the table:</strong> Healthcare cutoffs around 420-440 mean a nurse
                 with CLB 9, a bachelor's, and 3 years' experience easily clears the bar. STEM

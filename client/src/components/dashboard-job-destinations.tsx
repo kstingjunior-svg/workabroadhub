@@ -191,7 +191,7 @@ export function DashboardJobDestinations() {
       <Link href="/scout-jobs" data-testid="dest-scout-jobs"
         className="group mt-6 flex flex-col gap-4 overflow-hidden rounded-2xl bg-gradient-to-r from-teal-500/90 via-cyan-600/90 to-violet-600/90 p-4 sm:p-5 ring-1 ring-white/20 shadow-lg sm:flex-row sm:items-center focus:outline-none focus-visible:ring-2 focus-visible:ring-white">
         <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-white shadow"><Target className="h-7 w-7 text-rose-500" /></div>
+          <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-card shadow"><Target className="h-7 w-7 text-rose-500" /></div>
           <div>
             <p className="flex items-center gap-2 text-xl font-extrabold text-white">Job Scout <span className="rounded-full bg-fuchsia-600 px-2 py-0.5 text-[10px] font-bold tracking-wide">NEW</span></p>
             {data && data.scoutActive > 0 && <p className="text-xs text-white/85">{data.scoutActive} live listing{data.scoutActive === 1 ? "" : "s"}</p>}
@@ -201,7 +201,7 @@ export function DashboardJobDestinations() {
           <p className="text-base sm:text-lg font-bold text-white">Direct Jobs from Scouts Abroad</p>
           <p className="text-sm text-white/90">Discover opportunities shared directly by overseas recruiters and job scouts — reviewed by our team before they go live.</p>
         </div>
-        <span className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-5 py-2.5 text-sm font-extrabold text-violet-700 shadow transition group-hover:bg-violet-50">
+        <span className="inline-flex items-center justify-center gap-2 rounded-xl bg-card px-5 py-2.5 text-sm font-extrabold text-violet-700 shadow transition group-hover:bg-violet-50">
           Explore Job Scout <ArrowRight className="h-4 w-4" />
         </span>
       </Link>

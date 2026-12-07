@@ -146,10 +146,10 @@ export default function CareerMatch() {
         <div className="max-w-xl mx-auto space-y-6">
           <AiDisclaimer className="mb-4" />
           <div className="text-center space-y-4 pt-8">
-            <div className="h-16 w-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto">
-              <Lock className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+            <div className="h-16 w-16 bg-primary/10 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto">
+              <Lock className="h-8 w-8 text-primary dark:text-blue-400" />
             </div>
-            <Badge className="bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">BASIC / PRO Plan Required</Badge>
+            <Badge className="bg-primary/10 text-primary dark:bg-blue-900/50 dark:text-blue-300">BASIC / PRO Plan Required</Badge>
             <h1 className="text-2xl font-bold">AI Career Match</h1>
             <p className="text-muted-foreground text-sm max-w-sm mx-auto">
               Get personalised AI-powered country and job recommendations based on your profile. Available on Basic and Pro plans.
@@ -166,13 +166,13 @@ export default function CareerMatch() {
                 "Strengths analysis and improvement areas",
               ].map((f, i) => (
                 <div key={i} className="flex items-start gap-2 text-sm">
-                  <Sparkles className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
+                  <Sparkles className="h-4 w-4 text-primary mt-0.5 shrink-0" />
                   <span>{f}</span>
                 </div>
               ))}
               <div className="flex flex-col gap-2 pt-2">
                 <Link href="/pricing">
-                  <Button className="w-full gap-2 bg-blue-600 hover:bg-blue-700 text-white" data-testid="button-upgrade-careermatch">
+                  <Button className="w-full gap-2 bg-primary hover:bg-primary/90 text-white" data-testid="button-upgrade-careermatch">
                     <Brain className="h-4 w-4" /> Upgrade to PRO
                   </Button>
                 </Link>
@@ -204,7 +204,7 @@ export default function CareerMatch() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <Globe className="h-5 w-5 text-blue-500" />
+                <Globe className="h-5 w-5 text-primary" />
                 Top Countries For You
               </CardTitle>
             </CardHeader>
@@ -347,7 +347,7 @@ export default function CareerMatch() {
               <div className="space-y-6">
                 <div className="space-y-4">
                   <h2 className="text-xl font-bold flex items-center gap-2">
-                    <Briefcase className="h-5 w-5 text-blue-500" />
+                    <Briefcase className="h-5 w-5 text-primary" />
                     Professional Background
                   </h2>
                   
@@ -430,7 +430,7 @@ export default function CareerMatch() {
             {step === 3 && (
               <div className="space-y-6">
                 <h2 className="text-xl font-bold flex items-center gap-2">
-                  <Globe className="h-5 w-5 text-blue-500" />
+                  <Globe className="h-5 w-5 text-primary" />
                   Preferences
                 </h2>
                 

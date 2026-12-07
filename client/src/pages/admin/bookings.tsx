@@ -13,7 +13,7 @@ import {
 } from "@/lib/firebase-bookings";
 
 const STATUS_CONFIG: Record<BookingStatus, { label: string; color: string }> = {
-  confirmed:  { label: "Confirmed",  color: "bg-blue-100 text-blue-700 border-blue-200" },
+  confirmed:  { label: "Confirmed",  color: "bg-primary/10 text-primary border-primary/20" },
   completed:  { label: "Completed",  color: "bg-emerald-100 text-emerald-700 border-emerald-200" },
   cancelled:  { label: "Cancelled",  color: "bg-red-100 text-red-700 border-red-200" },
   no_show:    { label: "No Show",    color: "bg-amber-100 text-amber-700 border-amber-200" },
@@ -84,8 +84,8 @@ export default function AdminBookingsPage() {
       <div className="space-y-6">
         <div className="flex items-center justify-between flex-wrap gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-800">Consultation Bookings</h1>
-            <p className="text-slate-500 text-sm mt-1">Firebase real-time booking management</p>
+            <h1 className="text-2xl font-bold text-foreground">Consultation Bookings</h1>
+            <p className="text-muted-foreground text-sm mt-1">Firebase real-time booking management</p>
           </div>
           <Button variant="outline" size="sm" onClick={loadData} disabled={loading} className="gap-2">
             <RefreshCw className={`h-3.5 w-3.5 ${loading ? "animate-spin" : ""}`} />
@@ -96,15 +96,15 @@ export default function AdminBookingsPage() {
         {/* Stats */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           {[
-            { key: "confirmed", label: "Upcoming",  icon: Clock,        color: "text-blue-600" },
+            { key: "confirmed", label: "Upcoming",  icon: Clock,        color: "text-primary" },
             { key: "completed", label: "Completed", icon: CheckCircle,  color: "text-emerald-600" },
             { key: "cancelled", label: "Cancelled", icon: XCircle,      color: "text-red-500" },
             { key: "no_show",   label: "No Shows",  icon: AlertCircle,  color: "text-amber-600" },
           ].map(({ key, label, icon: Icon, color }) => (
-            <div key={key} className="bg-white border border-slate-200 rounded-lg p-4 text-center">
+            <div key={key} className="bg-card border border-border rounded-lg p-4 text-center">
               <Icon className={`h-5 w-5 ${color} mx-auto mb-1`} />
               <div className={`text-2xl font-bold ${color}`}>{counts[key as BookingStatus]}</div>
-              <div className="text-xs text-slate-500 mt-0.5">{label}</div>
+              <div className="text-xs text-muted-foreground mt-0.5">{label}</div>
             </div>
           ))}
         </div>
@@ -112,7 +112,7 @@ export default function AdminBookingsPage() {
         {/* Advisor load */}
         {Object.keys(advisorLoad).length > 0 && (
           <div className="flex flex-wrap gap-2 items-center">
-            <span className="text-xs font-medium text-slate-500 uppercase tracking-wide">Advisor queue:</span>
+            <span className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Advisor queue:</span>
             {Object.entries(advisorLoad).map(([name, count]) => (
               <Badge key={name} variant="secondary" className="gap-1 text-xs">
                 {name} — {count} upcoming
@@ -136,7 +136,7 @@ export default function AdminBookingsPage() {
               className={`px-3 py-1.5 rounded-lg text-sm font-medium border transition-colors ${
                 filter === key
                   ? "bg-slate-800 text-white border-slate-800"
-                  : "bg-white text-slate-600 border-slate-200 hover:border-slate-300"
+                  : "bg-card text-muted-foreground border-border hover:border-slate-300"
               }`}
               data-testid={`filter-${key}`}
             >
@@ -149,7 +149,7 @@ export default function AdminBookingsPage() {
         {loading ? (
           <div className="text-sm text-slate-400 py-8 text-center">Loading bookings…</div>
         ) : filtered.length === 0 ? (
-          <div className="text-sm text-slate-400 py-8 text-center border border-dashed border-slate-200 rounded-lg">
+          <div className="text-sm text-slate-400 py-8 text-center border border-dashed border-border rounded-lg">
             No bookings in this category
           </div>
         ) : (
@@ -163,11 +163,11 @@ export default function AdminBookingsPage() {
                       {/* Left: booking info */}
                       <div className="flex-1 min-w-0 space-y-2">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-semibold text-slate-800">{b.advisorName}</span>
+                          <span className="font-semibold text-foreground">{b.advisorName}</span>
                           <Badge variant="secondary" className="text-xs">{b.advisorSpecialty}</Badge>
                           <Badge variant="outline" className={`text-xs ${color}`}>{label}</Badge>
                         </div>
-                        <div className="grid sm:grid-cols-3 gap-x-4 gap-y-1 text-sm text-slate-600">
+                        <div className="grid sm:grid-cols-3 gap-x-4 gap-y-1 text-sm text-muted-foreground">
                           <span className="flex items-center gap-1.5">
                             <Calendar className="h-3.5 w-3.5 text-slate-400" />
                             {formatDateTime(b.dateTime)}

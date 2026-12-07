@@ -100,7 +100,7 @@ interface InvestigationNote {
 
 function getSeverityBadge(severity: string) {
   const styles: Record<string, string> = {
-    low: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200",
+    low: "bg-primary/10 text-primary dark:bg-blue-900 dark:text-blue-200",
     medium: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
     high: "bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200",
     critical: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
@@ -113,7 +113,7 @@ function getStatusBadge(status: string) {
     open: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
     investigating: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
     resolved: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
-    dismissed: "bg-gray-100 text-gray-800 dark:bg-gray-900 dark:text-gray-200",
+    dismissed: "bg-secondary text-foreground dark:bg-gray-900 dark:text-gray-200",
     active: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
     under_review: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200",
     cleared: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
@@ -155,7 +155,7 @@ function MpesaFraudTab() {
       failed: "bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200",
       completed: "bg-green-100 text-green-800 dark:bg-green-900 dark:text-green-200",
     };
-    return <Badge className={map[status] || "bg-gray-100 text-gray-800"} data-testid={`status-${status}`}>{status}</Badge>;
+    return <Badge className={map[status] || "bg-secondary text-foreground"} data-testid={`status-${status}`}>{status}</Badge>;
   };
 
   const riskBadge = (attempts: number) => {
@@ -176,7 +176,7 @@ function MpesaFraudTab() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <h3 className="text-sm font-semibold flex items-center gap-2">
-          <CreditCard className="w-4 h-4 text-blue-500" />
+          <CreditCard className="w-4 h-4 text-primary" />
           M-Pesa Security Monitor
         </h3>
         <Button variant="outline" size="sm" onClick={() => refetch()} disabled={isFetching} data-testid="btn-refresh-mpesa">
@@ -188,7 +188,7 @@ function MpesaFraudTab() {
       <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
         <Card data-testid="stat-total-transactions">
           <CardContent className="p-3 text-center">
-            <p className="text-2xl font-bold text-blue-600">{s?.totalTransactions ?? 0}</p>
+            <p className="text-2xl font-bold text-primary">{s?.totalTransactions ?? 0}</p>
             <p className="text-xs text-muted-foreground mt-1">Total Transactions</p>
           </CardContent>
         </Card>
@@ -930,7 +930,7 @@ export default function AdminFraudDetection() {
                                   onClick={() => updateFlagStatusMutation.mutate({ id: flag.id, status: "dismissed" })}
                                   data-testid={`btn-dismiss-${flag.id}`}
                                 >
-                                  <XCircle className="w-4 h-4 text-gray-500" />
+                                  <XCircle className="w-4 h-4 text-muted-foreground" />
                                 </Button>
                               </>
                             )}
@@ -1223,7 +1223,7 @@ export default function AdminFraudDetection() {
                     <p className="text-xs text-muted-foreground">Active Indicators</p>
                   </CardContent></Card>
                   <Card><CardContent className="p-4 text-center">
-                    <p className="text-2xl font-bold text-blue-600" data-testid="stat-recent-reports">{analyticsData.recentReports}</p>
+                    <p className="text-2xl font-bold text-primary" data-testid="stat-recent-reports">{analyticsData.recentReports}</p>
                     <p className="text-xs text-muted-foreground">Reports (30d)</p>
                   </CardContent></Card>
                   <Card><CardContent className="p-4 text-center">

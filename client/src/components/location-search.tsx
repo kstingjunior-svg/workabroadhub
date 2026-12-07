@@ -49,7 +49,7 @@ export function LocationSearch({
 
   return (
     <div className={`relative ${className}`}>
-      <div className={`flex items-center gap-2 bg-white dark:bg-slate-900 rounded-xl px-3 h-14 text-slate-900 dark:text-white border border-slate-200 dark:border-slate-700 ${inputClassName}`}>
+      <div className={`flex items-center gap-2 bg-card dark:bg-slate-900 rounded-xl px-3 h-14 text-foreground dark:text-white border border-border dark:border-slate-700 ${inputClassName}`}>
         <MapPin className="h-5 w-5 text-emerald-600 shrink-0" />
         <input
           value={text} autoFocus={autoFocus} onChange={(e) => onType(e.target.value)} onFocus={() => list.length && setOpen(true)}
@@ -68,15 +68,15 @@ export function LocationSearch({
         ) : null}
       </div>
       {open && list.length > 0 && (
-        <ul className="absolute z-50 mt-1 w-full max-h-80 overflow-auto rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl" role="listbox">
+        <ul className="absolute z-50 mt-1 w-full max-h-80 overflow-auto rounded-xl border border-border dark:border-slate-700 bg-card dark:bg-slate-900 shadow-xl" role="listbox">
           {list.map((s, i) => (
             <li key={s.placeId} role="option" aria-selected={i === active}>
               <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => pick(s)}
                 className={`w-full text-left px-4 py-3 min-h-[52px] flex gap-3 items-start hover:bg-emerald-50 dark:hover:bg-emerald-950 ${i === active ? "bg-emerald-50 dark:bg-emerald-950" : ""}`}
                 data-testid={`location-suggestion-${i}`}>
                 <MapPin className="h-4 w-4 mt-1 text-slate-400 shrink-0" />
-                <span className="min-w-0"><span className="block font-medium text-slate-900 dark:text-white truncate">{s.main}</span>
-                  <span className="block text-xs text-slate-500 truncate">{s.secondary}</span></span>
+                <span className="min-w-0"><span className="block font-medium text-foreground dark:text-white truncate">{s.main}</span>
+                  <span className="block text-xs text-muted-foreground truncate">{s.secondary}</span></span>
               </button>
             </li>
           ))}

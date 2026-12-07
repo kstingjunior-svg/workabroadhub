@@ -211,12 +211,12 @@ export default function ScoutJobPostPage() {
   }
 
   if (authLoading) {
-    return <div className="mx-auto max-w-2xl px-4 py-8 text-sm text-gray-500">Loading...</div>;
+    return <div className="mx-auto max-w-2xl px-4 py-8 text-sm text-muted-foreground">Loading...</div>;
   }
   if (!user) {
     return (
       <div className="mx-auto max-w-2xl px-4 py-8 space-y-3">
-        <p className="text-sm text-gray-700">Please sign in to post a scout job.</p>
+        <p className="text-sm text-foreground/80">Please sign in to post a scout job.</p>
         <Button onClick={() => navigate("/login?returnTo=/scout-jobs/post")}>Sign in</Button>
       </div>
     );
@@ -229,8 +229,8 @@ export default function ScoutJobPostPage() {
         <Card className="border-green-200 dark:border-green-900">
           <CardContent className="pt-8 pb-8 text-center space-y-4">
             <CheckCircle2 className="h-14 w-14 text-green-500 mx-auto" />
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white">Payment received</h2>
-            <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+            <h2 className="text-xl font-bold text-foreground dark:text-white">Payment received</h2>
+            <p className="text-sm text-muted-foreground dark:text-gray-400 leading-relaxed">
               Your scout job is now pending admin review. This is usually done
               within a few hours. Once approved it will appear on the public
               /scout-jobs page for 60 days.
@@ -254,8 +254,8 @@ export default function ScoutJobPostPage() {
         <Card>
           <CardContent className="pt-8 pb-8 text-center space-y-4">
             <Loader2 className="h-14 w-14 text-teal-500 mx-auto animate-spin" />
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white">Check your phone</h2>
-            <p className="text-sm text-gray-600 dark:text-gray-400">
+            <h2 className="text-lg font-bold text-foreground dark:text-white">Check your phone</h2>
+            <p className="text-sm text-muted-foreground dark:text-gray-400">
               Enter your M-Pesa PIN to confirm <strong>KES 200</strong>. This usually takes 10 to 20 seconds.
             </p>
             {checkoutId && (
@@ -274,8 +274,8 @@ export default function ScoutJobPostPage() {
         <Card className="border-red-200 dark:border-red-900">
           <CardContent className="pt-8 pb-8 text-center space-y-4">
             <AlertCircle className="h-14 w-14 text-red-500 mx-auto" />
-            <h2 className="text-lg font-bold text-gray-900 dark:text-white">Payment did not go through</h2>
-            <p className="text-sm text-gray-600 dark:text-gray-400">{errMsg || "Please try again."}</p>
+            <h2 className="text-lg font-bold text-foreground dark:text-white">Payment did not go through</h2>
+            <p className="text-sm text-muted-foreground dark:text-gray-400">{errMsg || "Please try again."}</p>
             <Button onClick={() => setStage("form")}>Try again</Button>
           </CardContent>
         </Card>
@@ -302,7 +302,7 @@ export default function ScoutJobPostPage() {
         <CardContent className="space-y-5">
           {/* ── Scout details ────────────────────────────────────────── */}
           <div className="space-y-3">
-            <div className="text-xs font-bold uppercase tracking-wide text-gray-500">
+            <div className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
               Your details (the scout)
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
@@ -339,7 +339,7 @@ export default function ScoutJobPostPage() {
 
           {/* ── Job details ──────────────────────────────────────────── */}
           <div className="space-y-3">
-            <div className="text-xs font-bold uppercase tracking-wide text-gray-500">
+            <div className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
               The job
             </div>
             <div className="grid sm:grid-cols-2 gap-3">
@@ -392,7 +392,7 @@ export default function ScoutJobPostPage() {
                           value={form.jobDescription}
                           onChange={(e) => updateField("jobDescription", e.target.value)}
                           data-testid="textarea-job-description" />
-                <p className="text-[11px] text-gray-500">{form.jobDescription.length}/4000</p>
+                <p className="text-[11px] text-muted-foreground">{form.jobDescription.length}/4000</p>
               </div>
               <div className="space-y-1 sm:col-span-2">
                 <Label htmlFor="j-apply">How should candidates apply? (optional)</Label>
@@ -406,8 +406,8 @@ export default function ScoutJobPostPage() {
           </div>
 
           {/* ── Payment ──────────────────────────────────────────────── */}
-          <div className="pt-2 border-t border-gray-100 dark:border-gray-800 space-y-4">
-            <div className="text-xs font-bold uppercase tracking-wide text-gray-500">
+          <div className="pt-2 border-t border-border/60 dark:border-gray-800 space-y-4">
+            <div className="text-xs font-bold uppercase tracking-wide text-muted-foreground">
               Payment (KES 200)
             </div>
 
@@ -434,15 +434,15 @@ export default function ScoutJobPostPage() {
               </Button>
             </div>
 
-            <div className="flex items-center gap-2 text-xs text-gray-500">
-              <div className="flex-1 h-px bg-gray-200 dark:bg-gray-800" />
+            <div className="flex items-center gap-2 text-xs text-muted-foreground">
+              <div className="flex-1 h-px bg-muted dark:bg-gray-800" />
               <span>or</span>
-              <div className="flex-1 h-px bg-gray-200 dark:bg-gray-800" />
+              <div className="flex-1 h-px bg-muted dark:bg-gray-800" />
             </div>
 
             <Button
               variant="outline"
-              className="w-full border-blue-300 text-blue-700 hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-950/30"
+              className="w-full border-primary/20 text-primary hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-blue-950/30"
               disabled={!!busy}
               onClick={submitPayPal}
               data-testid="button-pay-paypal"

@@ -135,7 +135,7 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
   // Show loading while checking admin access
   if (isCheckingAdmin) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-gray-100 dark:bg-gray-900">
+      <div className="min-h-screen flex items-center justify-center bg-secondary dark:bg-gray-900">
         <div className="text-center">
           <Skeleton className="h-8 w-8 rounded-full mx-auto mb-4" />
           <Skeleton className="h-4 w-32 mx-auto" />
@@ -161,13 +161,13 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
   // 401 = session expired / not logged in → prompt re-login
   if (isUnauthorized) {
     return (
-      <div className="min-h-screen bg-gray-100 dark:bg-gray-900 flex items-center justify-center p-4">
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-8 text-center max-w-md w-full shadow-lg">
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <div className="bg-card border rounded-2xl p-8 text-center max-w-md w-full shadow-xl">
           <div className="w-16 h-16 rounded-full bg-yellow-100 dark:bg-yellow-900/30 flex items-center justify-center mx-auto mb-4">
             <Lock className="h-8 w-8 text-yellow-500" />
           </div>
           <h2 className="text-xl font-semibold mb-2">Session Expired</h2>
-          <p className="text-gray-600 dark:text-gray-300 mb-6">
+          <p className="text-muted-foreground mb-6">
             Your session has expired. Please sign in again to access the admin panel.
           </p>
           <Link href="/" className="block w-full">
@@ -183,13 +183,13 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
   // 403 = authenticated but not admin
   if (isForbidden) {
     return (
-      <div className="min-h-screen bg-gray-100 dark:bg-gray-900 flex items-center justify-center p-4">
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-8 text-center max-w-md w-full shadow-lg">
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <div className="bg-card border rounded-2xl p-8 text-center max-w-md w-full shadow-xl">
           <div className="w-16 h-16 rounded-full bg-red-100 dark:bg-red-900/30 flex items-center justify-center mx-auto mb-4">
             <Lock className="h-8 w-8 text-red-500" />
           </div>
           <h2 className="text-xl font-semibold mb-2">Access Denied</h2>
-          <p className="text-gray-600 dark:text-gray-300 mb-6">
+          <p className="text-muted-foreground mb-6">
             You do not have permission to access the admin panel.
           </p>
           <Link href="/">
@@ -205,13 +205,13 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
   // Show temporary error for server/network issues
   if (isServerError) {
     return (
-      <div className="min-h-screen bg-gray-100 dark:bg-gray-900 flex items-center justify-center p-4">
-        <div className="bg-white dark:bg-gray-800 rounded-xl p-8 text-center max-w-md w-full shadow-lg">
+      <div className="min-h-screen bg-background flex items-center justify-center p-4">
+        <div className="bg-card border rounded-2xl p-8 text-center max-w-md w-full shadow-xl">
           <div className="w-16 h-16 rounded-full bg-yellow-100 dark:bg-yellow-900/30 flex items-center justify-center mx-auto mb-4">
             <AlertTriangle className="h-8 w-8 text-yellow-500" />
           </div>
           <h2 className="text-xl font-semibold mb-2">Service Temporarily Unavailable</h2>
-          <p className="text-gray-600 dark:text-gray-300 mb-6">
+          <p className="text-muted-foreground mb-6">
             Unable to connect to admin services. Please try again in a moment.
           </p>
           <Button 
@@ -230,15 +230,19 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
     <SidebarProvider style={style as React.CSSProperties}>
       <div className="flex min-h-screen w-full">
         <Sidebar aria-label="Admin navigation">
-          <SidebarHeader className="border-b px-4 py-3">
-            <div className="flex items-center gap-2">
-              <Settings className="h-6 w-6" aria-hidden="true" />
-              <span className="font-semibold text-lg">Admin Panel</span>
+          {/* 2026-12 redesign: navy sidebar (tokens) with brand mark */}
+          <SidebarHeader className="border-b border-sidebar-border px-4 py-4">
+            <div className="flex items-center gap-3">
+              <img src="/logo.png" alt="" width={32} height={32} className="h-8 w-8 rounded-lg object-cover ring-1 ring-white/10" aria-hidden="true" />
+              <div className="min-w-0 leading-tight">
+                <span className="block font-extrabold text-[15px] tracking-tight text-white">WorkAbroad Hub</span>
+                <span className="flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-sidebar-primary"><Settings className="h-3 w-3" aria-hidden="true" /> Admin console</span>
+              </div>
             </div>
           </SidebarHeader>
           <SidebarContent>
             <SidebarGroup>
-              <SidebarGroupLabel>Navigation</SidebarGroupLabel>
+              <SidebarGroupLabel className="text-[11px] font-semibold uppercase tracking-wider text-sidebar-foreground/60">Navigation</SidebarGroupLabel>
               <SidebarGroupContent>
                 <SidebarMenu role="navigation" aria-label="Admin menu">
                   {navItems.map((item) => {
@@ -265,16 +269,16 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
               </SidebarGroupContent>
             </SidebarGroup>
           </SidebarContent>
-          <SidebarFooter className="border-t p-4 space-y-2">
+          <SidebarFooter className="border-t border-sidebar-border p-4 space-y-2">
             <Link href="/">
-              <Button variant="outline" className="w-full justify-start touch-target-min" data-testid="button-main-site" aria-label="Go to main site">
+              <Button variant="outline" className="w-full justify-start touch-target-min bg-white/5 border-white/15 text-sidebar-foreground hover:bg-white/10" data-testid="button-main-site" aria-label="Go to main site">
                 <Globe className="h-4 w-4 mr-2" aria-hidden="true" />
                 Main Site
               </Button>
             </Link>
             <Button
               variant="ghost"
-              className="w-full justify-start text-muted-foreground touch-target-min"
+              className="w-full justify-start text-sidebar-foreground/70 hover:text-white touch-target-min"
               onClick={() => logout()}
               data-testid="button-logout"
               aria-label="Log out of admin panel"
@@ -286,8 +290,8 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
         </Sidebar>
 
         <div className="flex-1 flex flex-col min-w-0">
-          <header className="sticky top-0 z-30 bg-background/95 backdrop-blur border-b" role="banner">
-            <div className="flex items-center justify-between h-14 px-4 gap-4">
+          <header className="sticky top-0 z-30 bg-card/90 backdrop-blur border-b" role="banner">
+            <div className="flex items-center justify-between h-16 px-4 sm:px-6 gap-4">
               <div className="flex items-center gap-3">
                 <SidebarTrigger data-testid="button-sidebar-toggle" aria-label="Toggle sidebar navigation" />
                 <Link href="/dashboard">
@@ -296,17 +300,17 @@ export default function AdminLayout({ children, title }: AdminLayoutProps) {
                     <span className="hidden sm:inline">Go Back</span>
                   </Button>
                 </Link>
-                <h1 className="text-lg font-semibold truncate">{title}</h1>
+                <h1 className="text-lg sm:text-xl font-extrabold tracking-tight truncate">{title}</h1>
               </div>
               <div className="flex items-center gap-2">
-                <span className="text-sm text-muted-foreground hidden sm:block" aria-label="Logged in as">
+                <span className="hidden sm:inline-flex items-center gap-2 rounded-full bg-secondary px-3 py-1.5 text-xs font-medium text-muted-foreground" aria-label="Logged in as">
                   {user?.email || user?.firstName || "Admin"}
                 </span>
               </div>
             </div>
           </header>
 
-          <main className="flex-1 p-4 sm:p-6 overflow-auto" role="main" aria-label={title}>{children}</main>
+          <main className="flex-1 p-4 sm:p-6 lg:p-8 overflow-auto bg-background" role="main" aria-label={title}><div className="mx-auto w-full max-w-[1400px]">{children}</div></main>
         </div>
       </div>
     </SidebarProvider>

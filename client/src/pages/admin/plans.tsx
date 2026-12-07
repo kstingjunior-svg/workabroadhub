@@ -39,8 +39,8 @@ const PLAN_COLOR_CLASSES: Record<string, string> = {
   pro: "border-amber-400",
 };
 const PLAN_BADGE_CLASSES: Record<string, string> = {
-  free: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
-  basic: "bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-300",
+  free: "bg-secondary text-foreground/80 dark:bg-gray-800 dark:text-gray-300",
+  basic: "bg-primary/10 text-primary dark:bg-blue-900 dark:text-blue-300",
   pro: "bg-amber-100 text-amber-800 dark:bg-amber-900 dark:text-amber-300",
 };
 
@@ -92,8 +92,8 @@ function PlanCard({ plan, onEdit, onToggle, isToggling }: {
       <CardHeader className="pb-3">
         <div className="flex items-start justify-between">
           <div className="flex items-center gap-3">
-            <div className={`p-2 rounded-xl ${plan.planId === "pro" ? "bg-amber-100 dark:bg-amber-900/30" : plan.planId === "basic" ? "bg-blue-100 dark:bg-blue-900/30" : "bg-muted"}`}>
-              <Icon className={`h-5 w-5 ${plan.planId === "pro" ? "text-amber-600" : plan.planId === "basic" ? "text-blue-600" : "text-muted-foreground"}`} />
+            <div className={`p-2 rounded-xl ${plan.planId === "pro" ? "bg-amber-100 dark:bg-amber-900/30" : plan.planId === "basic" ? "bg-primary/10 dark:bg-blue-900/30" : "bg-muted"}`}>
+              <Icon className={`h-5 w-5 ${plan.planId === "pro" ? "text-amber-600" : plan.planId === "basic" ? "text-primary" : "text-muted-foreground"}`} />
             </div>
             <div>
               <CardTitle className="text-base flex items-center gap-2">
@@ -286,10 +286,10 @@ export default function AdminPlans() {
         </div>
 
         {/* Info banner */}
-        <Card className="border-blue-200 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-950/20">
+        <Card className="border-primary/20 dark:border-blue-800 bg-blue-50/50 dark:bg-blue-950/20">
           <CardContent className="flex items-start gap-3 py-4">
-            <Info className="h-5 w-5 text-blue-600 dark:text-blue-400 mt-0.5 flex-shrink-0" />
-            <div className="text-sm text-blue-800 dark:text-blue-300">
+            <Info className="h-5 w-5 text-primary dark:text-blue-400 mt-0.5 flex-shrink-0" />
+            <div className="text-sm text-primary dark:text-blue-300">
               <p className="font-semibold">Live pricing — no code required</p>
               <p className="text-xs mt-0.5 opacity-80">
                 Prices are stored in the database. Every change here updates the public pricing page and the M-Pesa STK Push amount instantly.

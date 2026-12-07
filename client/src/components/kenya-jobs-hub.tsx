@@ -287,8 +287,8 @@ export function KenyaJobsHub() {
                   style={{ color: county ? "#fff" : "#94a3b8" }}
                   aria-label="County"
                 >
-                  <option value="" className="text-slate-900">e.g. Nairobi, Mombasa, Kiambu</option>
-                  {counties.map((c) => <option key={c} value={c} className="text-slate-900">{c}</option>)}
+                  <option value="" className="text-foreground">e.g. Nairobi, Mombasa, Kiambu</option>
+                  {counties.map((c) => <option key={c} value={c} className="text-foreground">{c}</option>)}
                 </select>
               </span>
               <ChevronDown className="pointer-events-none absolute right-5 h-5 w-5 text-slate-300" aria-hidden="true" />
@@ -329,7 +329,7 @@ export function KenyaJobsHub() {
               <div className="mt-5 grid grid-cols-3 gap-2 max-w-[460px]" aria-live="polite">
                 {stats ? (
                   <>
-                    <StatChip icon={<Building2 className="h-7 w-7 text-blue-500" aria-hidden="true" />} n={stats.listedEmployers} label="employers" />
+                    <StatChip icon={<Building2 className="h-7 w-7 text-primary" aria-hidden="true" />} n={stats.listedEmployers} label="employers" />
                     <StatChip icon={<Briefcase className="h-7 w-7 text-emerald-400" aria-hidden="true" />} n={jobsStat!.n} label={jobsStat!.label} />
                     <StatChip icon={<MapPin className="h-7 w-7 text-blue-400" aria-hidden="true" />} n={stats.listedCounties} label="counties" />
                   </>
@@ -341,7 +341,7 @@ export function KenyaJobsHub() {
               </div>
 
               <Link href="/kenya-careers"
-                className="mt-6 inline-flex items-center gap-3 h-[52px] px-6 sm:px-11 whitespace-nowrap rounded-full bg-blue-700 hover:bg-blue-600 text-[15px] sm:text-[17px] font-semibold shadow-[0_8px_24px_-8px_rgba(29,78,216,0.9)] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
+                className="mt-6 inline-flex items-center gap-3 h-[52px] px-6 sm:px-11 whitespace-nowrap rounded-full bg-primary hover:bg-blue-600 text-[15px] sm:text-[17px] font-semibold shadow-[0_8px_24px_-8px_rgba(29,78,216,0.9)] transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300"
                 data-testid="kjh-explore">
                 Explore Kenyan Jobs <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>

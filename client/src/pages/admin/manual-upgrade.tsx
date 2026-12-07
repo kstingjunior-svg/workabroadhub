@@ -189,7 +189,7 @@ export default function AdminManualUpgrade() {
               ? "border-amber-300"
               : result.verdict.includes("succeeded_but_no_subscription")
                 ? "border-rose-400"
-                : "border-blue-300"
+                : "border-primary/20"
           }>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">

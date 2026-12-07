@@ -143,7 +143,7 @@ export function PhotoUploadField({ value, onChange, label }: PhotoUploadFieldPro
     <div className="space-y-2" data-testid="photo-upload-field">
       <div className="flex items-start justify-between gap-3">
         <div>
-          <label className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+          <label className="text-sm font-semibold text-foreground dark:text-gray-100">
             {label || "Add your photo"}
             {" "}
             <span className="text-xs font-normal text-muted-foreground">
@@ -180,7 +180,7 @@ export function PhotoUploadField({ value, onChange, label }: PhotoUploadFieldPro
             <Camera className="h-6 w-6 text-teal-600 dark:text-teal-400" />
           </div>
           <div className="text-left flex-1 min-w-0">
-            <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+            <p className="text-sm font-semibold text-foreground dark:text-gray-100">
               Take or upload a photo
             </p>
             <p className="text-xs text-muted-foreground">
@@ -195,16 +195,16 @@ export function PhotoUploadField({ value, onChange, label }: PhotoUploadFieldPro
       {processing && (
         <div className="w-full flex items-center gap-3 border-2 border-teal-300 dark:border-teal-800 rounded-xl px-4 py-4 bg-teal-50/40 dark:bg-teal-950/20">
           <Loader2 className="h-6 w-6 text-teal-600 animate-spin flex-shrink-0" />
-          <p className="text-sm text-gray-700 dark:text-gray-300">Preparing your photo…</p>
+          <p className="text-sm text-foreground/80 dark:text-gray-300">Preparing your photo…</p>
         </div>
       )}
 
       {/* Preview — this is EXACTLY how it'll look on the CV (rounded square). */}
       {value && previewUrl && !processing && (
-        <div className="flex items-start gap-4 border border-gray-200 dark:border-gray-800 rounded-xl px-4 py-4 bg-white dark:bg-gray-950">
+        <div className="flex items-start gap-4 border border-border dark:border-gray-800 rounded-xl px-4 py-4 bg-card dark:bg-gray-950">
           <div className="relative flex-shrink-0">
             {/* Rounded square matches the PDF/DOCX embed shape */}
-            <div className="h-24 w-24 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800 shadow-sm bg-gray-100">
+            <div className="h-24 w-24 rounded-lg overflow-hidden border border-border dark:border-gray-800 shadow-sm bg-secondary">
               <img
                 src={previewUrl}
                 alt="Your CV photo"
@@ -215,7 +215,7 @@ export function PhotoUploadField({ value, onChange, label }: PhotoUploadFieldPro
           </div>
           <div className="flex-1 min-w-0 space-y-2">
             <div>
-              <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+              <p className="text-sm font-semibold text-foreground dark:text-gray-100">
                 Looking good.
               </p>
               <p className="text-xs text-muted-foreground leading-relaxed">

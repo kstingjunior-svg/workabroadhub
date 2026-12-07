@@ -48,7 +48,7 @@ interface JourneyResponse {
 }
 
 const CATEGORY_META: Record<JourneyStepDisplay["category"], { icon: any; label: string; color: string }> = {
-  documents:   { icon: FileText,   label: "Documents",    color: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300" },
+  documents:   { icon: FileText,   label: "Documents",    color: "bg-primary/10 text-primary dark:bg-blue-900/30 dark:text-blue-300" },
   skills:      { icon: Sparkles,   label: "Skills",       color: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300" },
   agency:      { icon: Building2,  label: "Agency",       color: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300" },
   application: { icon: Briefcase,  label: "Application",  color: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300" },
@@ -57,7 +57,7 @@ const CATEGORY_META: Record<JourneyStepDisplay["category"], { icon: any; label: 
 };
 
 const STAGE_LABELS: Record<string, { label: string; color: string }> = {
-  preparing: { label: "Preparing",       color: "bg-blue-100 text-blue-800" },
+  preparing: { label: "Preparing",       color: "bg-primary/10 text-primary" },
   applying:  { label: "Applying",        color: "bg-amber-100 text-amber-800" },
   interview: { label: "Interview Stage", color: "bg-purple-100 text-purple-800" },
   hired:     { label: "Hired! 🎉",       color: "bg-emerald-100 text-emerald-800" },

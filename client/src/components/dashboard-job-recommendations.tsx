@@ -34,9 +34,9 @@ const CACHE_KEY = "dash_job_matches";
 
 function scoreColor(score: number) {
   if (score >= 75) return { bar: "bg-green-500", text: "text-green-600 dark:text-green-400", label: "Strong Match" };
-  if (score >= 50) return { bar: "bg-blue-500",  text: "text-blue-600 dark:text-blue-400",  label: "Good Match" };
+  if (score >= 50) return { bar: "bg-blue-500",  text: "text-primary dark:text-blue-400",  label: "Good Match" };
   if (score >= 30) return { bar: "bg-amber-500", text: "text-amber-600 dark:text-amber-400", label: "Partial Match" };
-  return           { bar: "bg-gray-400",          text: "text-gray-500",                      label: "Low Match" };
+  return           { bar: "bg-gray-400",          text: "text-muted-foreground",                      label: "Low Match" };
 }
 
 function JobCard({ job }: { job: JobMatch }) {
@@ -46,11 +46,11 @@ function JobCard({ job }: { job: JobMatch }) {
 
   return (
     <div
-      className="bg-white dark:bg-gray-800 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-md transition-shadow"
+      className="bg-card dark:bg-gray-800 rounded-xl border border-border/60 dark:border-gray-700 overflow-hidden shadow-sm hover:shadow-md transition-shadow"
       data-testid={`card-job-match-${job.id}`}
     >
       {/* Match score bar */}
-      <div className="h-1.5 bg-gray-100 dark:bg-gray-700">
+      <div className="h-1.5 bg-secondary dark:bg-gray-700">
         <div
           className={`h-full ${cfg.bar} transition-all duration-700`}
           style={{ width: `${job.matchScore}%` }}
@@ -60,19 +60,19 @@ function JobCard({ job }: { job: JobMatch }) {
       <div className="p-4">
         {/* Header row */}
         <div className="flex items-start gap-3">
-          <div className="w-9 h-9 rounded-lg bg-blue-50 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
-            <Briefcase className="h-4 w-4 text-blue-600 dark:text-blue-400" />
+          <div className="w-9 h-9 rounded-lg bg-primary/5 dark:bg-blue-900/30 flex items-center justify-center flex-shrink-0">
+            <Briefcase className="h-4 w-4 text-primary dark:text-blue-400" />
           </div>
           <div className="flex-1 min-w-0">
-            <p className="font-semibold text-gray-900 dark:text-white text-sm leading-tight line-clamp-2">
+            <p className="font-semibold text-foreground dark:text-white text-sm leading-tight line-clamp-2">
               {job.title}
             </p>
             <div className="flex items-center gap-1.5 mt-0.5 flex-wrap">
-              <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
+              <span className="text-xs text-muted-foreground dark:text-gray-400 flex items-center gap-1">
                 <Building2 className="h-3 w-3" /> {job.company}
               </span>
               <span className="text-gray-300 dark:text-gray-600 text-xs">·</span>
-              <span className="text-xs text-gray-500 dark:text-gray-400 flex items-center gap-1">
+              <span className="text-xs text-muted-foreground dark:text-gray-400 flex items-center gap-1">
                 <MapPin className="h-3 w-3" /> {job.country}
               </span>
             </div>
@@ -92,7 +92,7 @@ function JobCard({ job }: { job: JobMatch }) {
             </Badge>
           )}
           {job.jobCategory && (
-            <Badge variant="secondary" className="text-xs bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400 border-blue-100 dark:border-blue-800">
+            <Badge variant="secondary" className="text-xs bg-primary/5 dark:bg-blue-900/20 text-primary dark:text-blue-400 border-primary/20 dark:border-blue-800">
               {job.jobCategory}
             </Badge>
           )}
@@ -114,7 +114,7 @@ function JobCard({ job }: { job: JobMatch }) {
           {expanded ? <ChevronUp className="h-3 w-3 ml-auto" /> : <ChevronDown className="h-3 w-3 ml-auto" />}
         </button>
         {expanded && (
-          <p className="mt-1.5 text-xs text-gray-600 dark:text-gray-400 bg-amber-50 dark:bg-amber-900/20 rounded-lg px-3 py-2 leading-relaxed">
+          <p className="mt-1.5 text-xs text-muted-foreground dark:text-gray-400 bg-amber-50 dark:bg-amber-900/20 rounded-lg px-3 py-2 leading-relaxed">
             {job.matchReason}
           </p>
         )}
@@ -122,7 +122,7 @@ function JobCard({ job }: { job: JobMatch }) {
         {/* Apply button — URL resolved server-side via /api/go/job */}
         <Button
           size="sm"
-          className="w-full mt-3 h-8 bg-blue-600 hover:bg-blue-700 text-white text-xs"
+          className="w-full mt-3 h-8 bg-primary hover:bg-primary/90 text-white text-xs"
           onClick={() => openJob(job.id, "visa")}
           data-testid={`btn-apply-${job.id}`}
         >
@@ -158,7 +158,7 @@ function BrowseRecommendations() {
   if (loading) return (
     <div className="space-y-1.5 mb-4">
       {[1, 2].map(i => (
-        <div key={i} className="h-12 rounded-lg bg-gray-100 dark:bg-gray-800 animate-pulse" />
+        <div key={i} className="h-12 rounded-lg bg-secondary dark:bg-gray-800 animate-pulse" />
       ))}
     </div>
   );
@@ -175,10 +175,10 @@ function BrowseRecommendations() {
           <div
             key={job.id}
             data-testid={`card-browse-job-${job.id}`}
-            className="flex items-center justify-between gap-3 rounded-lg border border-gray-100 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 px-3 py-2.5"
+            className="flex items-center justify-between gap-3 rounded-lg border border-border/60 dark:border-gray-700 bg-muted/50 dark:bg-gray-800/60 px-3 py-2.5"
           >
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-gray-800 dark:text-gray-200" data-testid={`text-browse-title-${job.id}`}>
+              <p className="truncate text-sm font-medium text-foreground dark:text-gray-200" data-testid={`text-browse-title-${job.id}`}>
                 {job.title}
               </p>
               <p className="text-xs text-gray-400 dark:text-gray-500 truncate">
@@ -191,7 +191,7 @@ function BrowseRecommendations() {
                 target="_blank"
                 rel="noopener noreferrer"
                 data-testid={`link-browse-apply-${job.id}`}
-                className="shrink-0 text-xs font-medium text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-0.5"
+                className="shrink-0 text-xs font-medium text-primary dark:text-blue-400 hover:underline flex items-center gap-0.5"
               >
                 Apply <ExternalLink className="h-3 w-3" />
               </a>
@@ -311,7 +311,7 @@ export function DashboardJobRecommendations() {
     <div>
       <div className="flex items-center justify-between mb-3">
         <div className="flex items-center gap-2">
-          <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">
+          <h3 className="text-sm font-semibold text-muted-foreground dark:text-gray-400 uppercase tracking-wide">
             Recommended Jobs
           </h3>
           <Badge className="text-[10px] bg-amber-100 dark:bg-amber-900/30 text-amber-700 dark:text-amber-400 border-0 px-1.5 py-0">
@@ -345,16 +345,16 @@ export function DashboardJobRecommendations() {
 
           {/* CV input form — shown when no results yet */}
           {!hasResults && (
-            <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 p-4 shadow-sm">
+            <div className="bg-card dark:bg-gray-800 rounded-2xl border border-border/60 dark:border-gray-700 p-4 shadow-sm">
               <div className="flex items-start gap-3 mb-4">
                 <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center flex-shrink-0">
                   <TrendingUp className="h-5 w-5 text-white" />
                 </div>
                 <div>
-                  <p className="font-semibold text-gray-900 dark:text-white text-sm">
+                  <p className="font-semibold text-foreground dark:text-white text-sm">
                     Find your best-fit overseas jobs
                   </p>
-                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                  <p className="text-xs text-muted-foreground dark:text-gray-400 mt-0.5">
                     Upload your CV (PDF or Word) and AI will score and rank the best matches from our live job database.
                   </p>
                 </div>
@@ -371,21 +371,21 @@ export function DashboardJobRecommendations() {
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="w-full rounded-xl border-2 border-dashed border-blue-300 dark:border-blue-700 bg-blue-50/50 dark:bg-blue-950/20 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors p-4 flex flex-col items-center justify-center text-center mb-3 min-h-[120px]"
+                className="w-full rounded-xl border-2 border-dashed border-primary/20 dark:border-blue-700 bg-blue-50/50 dark:bg-blue-950/20 hover:bg-blue-50 dark:hover:bg-blue-950/40 transition-colors p-4 flex flex-col items-center justify-center text-center mb-3 min-h-[120px]"
                 data-testid="dropzone-cv-file"
               >
-                <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center mb-2">
+                <div className="w-10 h-10 rounded-full bg-primary text-white flex items-center justify-center mb-2">
                   <Upload className="h-5 w-5" />
                 </div>
                 {cvFile ? (
                   <>
-                    <p className="text-sm font-semibold text-gray-900 dark:text-white">{cvFile.name}</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{(cvFile.size / 1024).toFixed(0)} KB · tap to choose another</p>
+                    <p className="text-sm font-semibold text-foreground dark:text-white">{cvFile.name}</p>
+                    <p className="text-xs text-muted-foreground dark:text-gray-400 mt-0.5">{(cvFile.size / 1024).toFixed(0)} KB · tap to choose another</p>
                   </>
                 ) : (
                   <>
-                    <p className="text-sm font-semibold text-gray-900 dark:text-white">Tap to upload your CV</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">PDF or Word (.docx) · up to 5 MB</p>
+                    <p className="text-sm font-semibold text-foreground dark:text-white">Tap to upload your CV</p>
+                    <p className="text-xs text-muted-foreground dark:text-gray-400 mt-0.5">PDF or Word (.docx) · up to 5 MB</p>
                   </>
                 )}
               </button>
@@ -416,7 +416,7 @@ export function DashboardJobRecommendations() {
           {/* Results */}
           {hasResults && (
             <div className="space-y-3">
-              <p className="text-xs text-gray-500 dark:text-gray-400">
+              <p className="text-xs text-muted-foreground dark:text-gray-400">
                 Top {jobs.length} jobs matched to your CV — sorted by AI compatibility score.
               </p>
               {jobs.map((job) => (

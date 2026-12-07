@@ -17,10 +17,10 @@ import { rtdb } from "@/lib/firebase";
 
 const STATUS_COLORS: Record<string, string> = {
   pending: "bg-yellow-100 text-yellow-800 border-yellow-200",
-  confirmed: "bg-blue-100 text-blue-800 border-blue-200",
+  confirmed: "bg-primary/10 text-primary border-primary/20",
   completed: "bg-green-100 text-green-800 border-green-200",
   cancelled: "bg-red-100 text-red-800 border-red-200",
-  no_show: "bg-slate-100 text-slate-600 border-slate-200",
+  no_show: "bg-secondary text-muted-foreground border-border",
 };
 
 const STATUS_ICONS: Record<string, any> = {
@@ -171,8 +171,8 @@ export default function AdminConsultationsPage() {
       <div className="space-y-6">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-slate-800">Consultation Bookings</h1>
-            <p className="text-slate-500 text-sm mt-1">Manage and respond to WhatsApp consultation requests</p>
+            <h1 className="text-2xl font-bold text-foreground">Consultation Bookings</h1>
+            <p className="text-muted-foreground text-sm mt-1">Manage and respond to WhatsApp consultation requests</p>
           </div>
           <Button
             variant="outline"
@@ -195,14 +195,14 @@ export default function AdminConsultationsPage() {
                 <Send className="h-4 w-4" />
                 Push Consultation Signup to Landing Page Feed
               </CardTitle>
-              <p className="text-xs text-slate-500 mt-0.5">
+              <p className="text-xs text-muted-foreground mt-0.5">
                 For clients who signed up via WhatsApp or phone. Appears instantly in the "Recently Joined" section on the landing page. Duplicate check: same name + location within 5 minutes is blocked.
               </p>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
                 <div>
-                  <label className="text-xs font-medium text-slate-600 mb-1 block">First Name *</label>
+                  <label className="text-xs font-medium text-muted-foreground mb-1 block">First Name *</label>
                   <Input
                     placeholder="e.g. John"
                     value={pushName}
@@ -211,7 +211,7 @@ export default function AdminConsultationsPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-slate-600 mb-1 block">Location (from) *</label>
+                  <label className="text-xs font-medium text-muted-foreground mb-1 block">Location (from) *</label>
                   <Input
                     placeholder="e.g. Mombasa, Kenya"
                     value={pushLocation}
@@ -220,7 +220,7 @@ export default function AdminConsultationsPage() {
                   />
                 </div>
                 <div>
-                  <label className="text-xs font-medium text-slate-600 mb-1 block">Destination (going to) *</label>
+                  <label className="text-xs font-medium text-muted-foreground mb-1 block">Destination (going to) *</label>
                   <Input
                     placeholder="e.g. Dubai, UAE"
                     value={pushDestination}
@@ -255,11 +255,11 @@ export default function AdminConsultationsPage() {
             <button
               key={s}
               onClick={() => setStatusFilter(s)}
-              className={`rounded-lg border p-3 text-left transition-all ${statusFilter === s ? "border-teal-500 bg-teal-50" : "border-slate-200 bg-white hover:border-slate-300"}`}
+              className={`rounded-lg border p-3 text-left transition-all ${statusFilter === s ? "border-teal-500 bg-teal-50" : "border-border bg-card hover:border-slate-300"}`}
               data-testid={`filter-status-${s}`}
             >
-              <div className="text-xl font-bold text-slate-800">{counts[s] ?? 0}</div>
-              <div className="text-xs text-slate-500 capitalize mt-0.5">{s}</div>
+              <div className="text-xl font-bold text-foreground">{counts[s] ?? 0}</div>
+              <div className="text-xs text-muted-foreground capitalize mt-0.5">{s}</div>
             </button>
           ))}
         </div>
@@ -296,7 +296,7 @@ export default function AdminConsultationsPage() {
         {isLoading ? (
           <div className="space-y-3">
             {[1, 2, 3].map(i => (
-              <div key={i} className="h-24 rounded-lg bg-slate-100 animate-pulse" />
+              <div key={i} className="h-24 rounded-lg bg-secondary animate-pulse" />
             ))}
           </div>
         ) : filtered.length === 0 ? (
@@ -312,7 +312,7 @@ export default function AdminConsultationsPage() {
               return (
                 <Card
                   key={c.id}
-                  className="cursor-pointer hover:shadow-md transition-shadow border-slate-200"
+                  className="cursor-pointer hover:shadow-md transition-shadow border-border"
                   onClick={() => openDetail(c)}
                   data-testid={`card-consultation-${c.id}`}
                 >
@@ -323,20 +323,20 @@ export default function AdminConsultationsPage() {
                           <User className="h-5 w-5 text-teal-600" />
                         </div>
                         <div className="min-w-0">
-                          <div className="font-semibold text-slate-800 truncate">{c.userName || "Unknown"}</div>
+                          <div className="font-semibold text-foreground truncate">{c.userName || "Unknown"}</div>
                           <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">
                             {c.userPhone && (
-                              <span className="flex items-center gap-1 text-xs text-slate-500">
+                              <span className="flex items-center gap-1 text-xs text-muted-foreground">
                                 <Phone className="h-3 w-3" />{c.userPhone}
                               </span>
                             )}
                             {c.userEmail && (
-                              <span className="flex items-center gap-1 text-xs text-slate-500">
+                              <span className="flex items-center gap-1 text-xs text-muted-foreground">
                                 <Mail className="h-3 w-3" />{c.userEmail}
                               </span>
                             )}
                           </div>
-                          <div className="flex items-center gap-1 mt-1 text-xs text-slate-600">
+                          <div className="flex items-center gap-1 mt-1 text-xs text-muted-foreground">
                             <MessageSquare className="h-3 w-3" />
                             <span className="truncate">{c.topic}</span>
                           </div>
@@ -348,7 +348,7 @@ export default function AdminConsultationsPage() {
                           {c.status || "pending"}
                         </Badge>
                         <div className="text-right">
-                          <div className="flex items-center gap-1 text-xs text-slate-500">
+                          <div className="flex items-center gap-1 text-xs text-muted-foreground">
                             <Calendar className="h-3 w-3" />
                             {date.toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}
                           </div>
@@ -360,7 +360,7 @@ export default function AdminConsultationsPage() {
                       </div>
                     </div>
                     {c.notes && (
-                      <div className="mt-3 text-xs text-slate-500 bg-slate-50 rounded p-2 line-clamp-2">{c.notes}</div>
+                      <div className="mt-3 text-xs text-muted-foreground bg-muted/50 rounded p-2 line-clamp-2">{c.notes}</div>
                     )}
                   </CardContent>
                 </Card>
@@ -380,48 +380,48 @@ export default function AdminConsultationsPage() {
             <div className="space-y-5">
               <div className="grid grid-cols-2 gap-3 text-sm">
                 <div>
-                  <div className="text-slate-500 text-xs mb-1">Name</div>
+                  <div className="text-muted-foreground text-xs mb-1">Name</div>
                   <div className="font-medium">{selected.userName || "—"}</div>
                 </div>
                 <div>
-                  <div className="text-slate-500 text-xs mb-1">Status</div>
+                  <div className="text-muted-foreground text-xs mb-1">Status</div>
                   <Badge className={`text-xs border ${STATUS_COLORS[selected.status || "pending"]}`}>
                     {selected.status || "pending"}
                   </Badge>
                 </div>
                 <div>
-                  <div className="text-slate-500 text-xs mb-1">WhatsApp</div>
+                  <div className="text-muted-foreground text-xs mb-1">WhatsApp</div>
                   <a href={`https://wa.me/${selected.userPhone?.replace(/[^0-9]/g, "")}`} target="_blank" rel="noopener noreferrer" className="font-medium text-teal-600 hover:underline">
                     {selected.userPhone || "—"}
                   </a>
                 </div>
                 <div>
-                  <div className="text-slate-500 text-xs mb-1">Email</div>
+                  <div className="text-muted-foreground text-xs mb-1">Email</div>
                   <div className="font-medium">{selected.userEmail || "—"}</div>
                 </div>
                 <div>
-                  <div className="text-slate-500 text-xs mb-1">Date</div>
+                  <div className="text-muted-foreground text-xs mb-1">Date</div>
                   <div className="font-medium">{new Date(selected.scheduledDate).toLocaleDateString("en-KE", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</div>
                 </div>
                 <div>
-                  <div className="text-slate-500 text-xs mb-1">Time</div>
+                  <div className="text-muted-foreground text-xs mb-1">Time</div>
                   <div className="font-medium">{new Date(selected.scheduledDate).toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" })}</div>
                 </div>
                 <div className="col-span-2">
-                  <div className="text-slate-500 text-xs mb-1">Topic</div>
+                  <div className="text-muted-foreground text-xs mb-1">Topic</div>
                   <div className="font-medium">{selected.topic}</div>
                 </div>
                 {selected.notes && (
                   <div className="col-span-2">
-                    <div className="text-slate-500 text-xs mb-1">User Notes</div>
-                    <div className="text-sm bg-slate-50 rounded p-2">{selected.notes}</div>
+                    <div className="text-muted-foreground text-xs mb-1">User Notes</div>
+                    <div className="text-sm bg-muted/50 rounded p-2">{selected.notes}</div>
                   </div>
                 )}
               </div>
 
               <div className="border-t pt-4 space-y-3">
                 <div>
-                  <label className="text-sm font-medium text-slate-700 block mb-1">Update Status</label>
+                  <label className="text-sm font-medium text-foreground/80 block mb-1">Update Status</label>
                   <Select value={newStatus} onValueChange={setNewStatus}>
                     <SelectTrigger data-testid="select-update-status">
                       <SelectValue />
@@ -436,7 +436,7 @@ export default function AdminConsultationsPage() {
                   </Select>
                 </div>
                 <div>
-                  <label className="text-sm font-medium text-slate-700 block mb-1">Admin Notes</label>
+                  <label className="text-sm font-medium text-foreground/80 block mb-1">Admin Notes</label>
                   <Textarea
                     value={adminNotes}
                     onChange={e => setAdminNotes(e.target.value)}

@@ -787,7 +787,7 @@ export default function LinkedinOptimizePage() {
                       className={`px-3 py-1.5 text-xs font-semibold rounded-t flex items-center gap-1.5 border-b-2 transition-colors ${
                         active
                           ? "text-blue-300 border-blue-400"
-                          : "text-gray-500 border-transparent hover:text-gray-300"
+                          : "text-muted-foreground border-transparent hover:text-gray-300"
                       }`}
                       data-testid={`tab-${t.k}`}
                     >
@@ -815,11 +815,11 @@ export default function LinkedinOptimizePage() {
                   <Button
                     onClick={() => fileInputRef.current?.click()}
                     disabled={uploading || !draftId}
-                    className="bg-blue-600 hover:bg-blue-700 text-white"
+                    className="bg-primary hover:bg-primary/90 text-white"
                   >
                     {uploading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Parsing...</> : <><Upload className="h-4 w-4 mr-2" />Choose file</>}
                   </Button>
-                  <div className="text-[11px] text-gray-500">Max 8 MB. Text-based PDFs work best.</div>
+                  <div className="text-[11px] text-muted-foreground">Max 8 MB. Text-based PDFs work best.</div>
                 </div>
               )}
 
@@ -837,7 +837,7 @@ export default function LinkedinOptimizePage() {
                   <Button
                     onClick={parsePasted}
                     disabled={uploading || !pastedText.trim() || !draftId}
-                    className="bg-blue-600 hover:bg-blue-700 text-white"
+                    className="bg-primary hover:bg-primary/90 text-white"
                   >
                     {uploading ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" />Parsing...</> : "Parse profile"}
                   </Button>
@@ -922,7 +922,7 @@ export default function LinkedinOptimizePage() {
                     );
                   })}
                 </div>
-                <p className="text-[11px] text-gray-500">
+                <p className="text-[11px] text-muted-foreground">
                   We compute a Country Match score for every market you pick.
                 </p>
               </div>
@@ -1067,7 +1067,7 @@ export default function LinkedinOptimizePage() {
               <Card className="bg-slate-900/60 backdrop-blur border-slate-800">
                 <CardContent className="pt-5 flex flex-col items-center gap-3">
                   <ScoreGauge value={scores?.overall ?? 0} label="Profile strength" />
-                  <div className="text-[11px] text-gray-500">Target: 95+</div>
+                  <div className="text-[11px] text-muted-foreground">Target: 95+</div>
                 </CardContent>
               </Card>
 
@@ -1128,7 +1128,7 @@ export default function LinkedinOptimizePage() {
                         {r.ok
                           ? <CheckCircle2 className="h-3.5 w-3.5 text-green-500" />
                           : <div className="h-3.5 w-3.5 rounded-full border border-gray-600" />}
-                        <span className={r.ok ? "text-gray-300" : "text-gray-500"}>{r.k}</span>
+                        <span className={r.ok ? "text-gray-300" : "text-muted-foreground"}>{r.k}</span>
                       </div>
                     ))}
                   </CardContent>
@@ -1171,7 +1171,7 @@ export default function LinkedinOptimizePage() {
                       <div key={i} className="flex items-center justify-between text-xs p-2 rounded bg-slate-800/40 border border-slate-700">
                         <div>
                           <div className="text-gray-200">{v.note}</div>
-                          <div className="text-gray-500">{new Date(v.at).toLocaleString()}</div>
+                          <div className="text-muted-foreground">{new Date(v.at).toLocaleString()}</div>
                         </div>
                         <Button size="sm" variant="ghost" onClick={() => restoreVersion(i)}
                                 className="text-blue-300 hover:text-blue-100 hover:bg-blue-900/30 h-6 px-2">
@@ -1198,7 +1198,7 @@ export default function LinkedinOptimizePage() {
                     </div>
                   ))}
                   {progress.length === 0 && (
-                    <div className="text-sm text-gray-500 py-2">Warming up the AI...</div>
+                    <div className="text-sm text-muted-foreground py-2">Warming up the AI...</div>
                   )}
                 </CardContent>
               </Card>
@@ -1234,7 +1234,7 @@ export default function LinkedinOptimizePage() {
                     </div>
                   </CardHeader>
                   <CardContent className="space-y-2 text-sm">
-                    <div className="text-xs text-gray-500">Before</div>
+                    <div className="text-xs text-muted-foreground">Before</div>
                     <div className="p-2 rounded bg-slate-800/40 text-gray-400 line-through">
                       {input.currentHeadline || "—"}
                     </div>
@@ -1246,7 +1246,7 @@ export default function LinkedinOptimizePage() {
                     {/* 5 headline variants */}
                     {headlineVariants && (
                       <div className="pt-3 space-y-2">
-                        <div className="text-xs text-gray-500 font-semibold uppercase tracking-wide">
+                        <div className="text-xs text-muted-foreground font-semibold uppercase tracking-wide">
                           Pick a different angle
                         </div>
                         {[
@@ -1262,7 +1262,7 @@ export default function LinkedinOptimizePage() {
                             <button
                               key={v.k}
                               onClick={() => pickHeadline(val)}
-                              className="w-full text-left p-2 rounded border border-slate-700 bg-slate-800/40 hover:border-blue-500 hover:bg-blue-950/30 transition-colors"
+                              className="w-full text-left p-2 rounded border border-slate-700 bg-slate-800/40 hover:border-primary/40 hover:bg-blue-950/30 transition-colors"
                               data-testid={`headline-variant-${v.k}`}
                             >
                               <div className="text-[10px] uppercase tracking-wide text-blue-400 mb-0.5">{v.label}</div>
@@ -1293,7 +1293,7 @@ export default function LinkedinOptimizePage() {
                           className={`text-[11px] px-2.5 py-1 rounded-full border transition-colors ${
                             toneLoading === t
                               ? "bg-blue-500/30 border-blue-400 text-blue-100"
-                              : "bg-slate-800/50 border-slate-700 text-gray-300 hover:border-blue-500 hover:text-blue-200"
+                              : "bg-slate-800/50 border-slate-700 text-gray-300 hover:border-primary/40 hover:text-blue-200"
                           }`}
                           data-testid={`tone-${t}`}
                         >
@@ -1362,7 +1362,7 @@ export default function LinkedinOptimizePage() {
                         <Badge key={i} className="bg-emerald-950/40 border border-emerald-800/50 text-emerald-100">{k}</Badge>
                       ))}
                     </div>
-                    <p className="text-[11px] text-gray-500 mt-2">
+                    <p className="text-[11px] text-muted-foreground mt-2">
                       These are terms international recruiters type into LinkedIn search.
                       Weave them into your profile naturally.
                     </p>
@@ -1422,7 +1422,7 @@ export default function LinkedinOptimizePage() {
                       )}
                       {(kwAnalysis.suggestions?.length ?? 0) > 0 && (
                         <div className="pt-1 border-t border-slate-800">
-                          <div className="text-[10px] uppercase tracking-wide text-gray-500 mb-1 font-semibold">How to weave them in</div>
+                          <div className="text-[10px] uppercase tracking-wide text-muted-foreground mb-1 font-semibold">How to weave them in</div>
                           <ul className="space-y-1 text-gray-300">
                             {kwAnalysis.suggestions!.map((s, i) => <li key={i}>• {s}</li>)}
                           </ul>
@@ -1448,18 +1448,18 @@ export default function LinkedinOptimizePage() {
                   </CardHeader>
                   {recruiterView && (
                     <CardContent className="space-y-3 text-xs">
-                      <div className="p-3 rounded-lg bg-white/95 text-gray-900 shadow-md">
-                        <div className="text-[10px] uppercase text-gray-500 mb-1 tracking-wide font-semibold">Search result preview</div>
+                      <div className="p-3 rounded-lg bg-white/95 text-foreground shadow-md">
+                        <div className="text-[10px] uppercase text-muted-foreground mb-1 tracking-wide font-semibold">Search result preview</div>
                         <div className="font-bold text-sm">{input.fullName || "Candidate"}</div>
-                        <div className="text-xs text-gray-700 mb-1">{recruiterView.headline}</div>
-                        <div className="text-[11px] text-gray-600 line-clamp-3">{recruiterView.aboutSnippet}</div>
+                        <div className="text-xs text-foreground/80 mb-1">{recruiterView.headline}</div>
+                        <div className="text-[11px] text-muted-foreground line-clamp-3">{recruiterView.aboutSnippet}</div>
                       </div>
                       <div>
-                        <span className="text-[10px] uppercase text-gray-500 font-semibold">Verdict: </span>
+                        <span className="text-[10px] uppercase text-muted-foreground font-semibold">Verdict: </span>
                         <span className="text-gray-200">{recruiterView.recruiterVerdict}</span>
                       </div>
                       <div className="flex items-center gap-2">
-                        <span className="text-[10px] uppercase text-gray-500 font-semibold">Visibility</span>
+                        <span className="text-[10px] uppercase text-muted-foreground font-semibold">Visibility</span>
                         <Badge className={
                           recruiterView.visibilityRating === "Very High" ? "bg-green-500/25 text-green-100 border-green-500/40" :
                           recruiterView.visibilityRating === "High"      ? "bg-blue-500/25  text-blue-100  border-blue-500/40"  :
@@ -1470,7 +1470,7 @@ export default function LinkedinOptimizePage() {
                       <div className="text-gray-300"><b className="text-gray-100">Recruiter would say:</b> "{recruiterView.experienceSummary}"</div>
                       {(recruiterView.topSkills?.length ?? 0) > 0 && (
                         <div>
-                          <div className="text-[10px] uppercase text-gray-500 mb-1 font-semibold">Top skills recruiters notice</div>
+                          <div className="text-[10px] uppercase text-muted-foreground mb-1 font-semibold">Top skills recruiters notice</div>
                           <div className="flex flex-wrap gap-1">
                             {recruiterView.topSkills!.map((s, i) => (
                               <Badge key={i} className="bg-indigo-950/40 border border-indigo-800/50 text-indigo-100 text-[10px]">{s}</Badge>
@@ -1494,17 +1494,17 @@ export default function LinkedinOptimizePage() {
                     <div className="grid grid-cols-3 gap-2">
                       <Button size="sm" variant={showTools === "network" ? "default" : "outline"}
                               onClick={() => setShowTools(showTools === "network" ? "none" : "network")}
-                              className={showTools === "network" ? "bg-blue-600 text-white" : "border-slate-700 text-gray-300"}>
+                              className={showTools === "network" ? "bg-primary text-white" : "border-slate-700 text-gray-300"}>
                         <MessagesSquare className="h-3.5 w-3.5 mr-1" />Networking
                       </Button>
                       <Button size="sm" variant={showTools === "post" ? "default" : "outline"}
                               onClick={() => setShowTools(showTools === "post" ? "none" : "post")}
-                              className={showTools === "post" ? "bg-blue-600 text-white" : "border-slate-700 text-gray-300"}>
+                              className={showTools === "post" ? "bg-primary text-white" : "border-slate-700 text-gray-300"}>
                         <FileText className="h-3.5 w-3.5 mr-1" />Post
                       </Button>
                       <Button size="sm" variant={showTools === "interview" ? "default" : "outline"}
                               onClick={() => setShowTools(showTools === "interview" ? "none" : "interview")}
-                              className={showTools === "interview" ? "bg-blue-600 text-white" : "border-slate-700 text-gray-300"}>
+                              className={showTools === "interview" ? "bg-primary text-white" : "border-slate-700 text-gray-300"}>
                         <Users className="h-3.5 w-3.5 mr-1" />Interview
                       </Button>
                     </div>
@@ -1574,7 +1574,7 @@ export default function LinkedinOptimizePage() {
                     {showTools === "interview" && (
                       <div className="space-y-2 pt-2 border-t border-slate-800">
                         <Button size="sm" onClick={loadInterviewPrep} disabled={toolBusy}
-                                className="bg-blue-600 hover:bg-blue-700 text-white">
+                                className="bg-primary hover:bg-primary/90 text-white">
                           {toolBusy ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : null}
                           Generate 5 questions
                         </Button>
@@ -1618,7 +1618,7 @@ export default function LinkedinOptimizePage() {
                         data-testid="input-refine"
                       />
                       <Button onClick={refine} disabled={refining || !chatMsg.trim()}
-                              className="bg-blue-600 hover:bg-blue-700 text-white">
+                              className="bg-primary hover:bg-primary/90 text-white">
                         {refining ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
                       </Button>
                     </div>
@@ -1641,7 +1641,7 @@ export default function LinkedinOptimizePage() {
           </Card>
         )}
 
-        <div className="text-[11px] text-gray-600 text-center pt-4">
+        <div className="text-[11px] text-muted-foreground text-center pt-4">
           AI-generated content is a suggestion. Always verify facts before publishing to LinkedIn.
         </div>
       </div>

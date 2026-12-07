@@ -97,11 +97,11 @@ export function LandingTrustStrip() {
       lbl: "text-emerald-700/80 dark:text-emerald-300/80",
     },
     blue: {
-      bg: "bg-blue-50 dark:bg-blue-950/30",
-      border: "border-blue-200 dark:border-blue-800",
+      bg: "bg-primary/5 dark:bg-blue-950/30",
+      border: "border-primary/20 dark:border-blue-800",
       iconBg: "bg-blue-500/15",
-      iconFg: "text-blue-600 dark:text-blue-400",
-      num: "text-blue-700 dark:text-blue-300",
+      iconFg: "text-primary dark:text-blue-400",
+      num: "text-primary dark:text-blue-300",
       lbl: "text-blue-700/80 dark:text-blue-300/80",
     },
     amber: {
@@ -134,11 +134,11 @@ export function LandingTrustStrip() {
       data-testid="landing-trust-strip"
     >
       {/* Pulse + "updated" line so users see this is genuinely live, not a static graphic */}
-      <div className="flex items-center justify-center gap-2 mb-3 text-xs text-slate-600 dark:text-slate-300">
+      <div className="flex items-center justify-center gap-2 mb-3 text-xs text-muted-foreground dark:text-slate-300">
         <span className="inline-flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
         <span className="font-semibold uppercase tracking-wider">Live from our database</span>
         {stats?.generatedAt && (
-          <span className="text-slate-500 dark:text-slate-400">· updated {timeAgo(stats.generatedAt)}</span>
+          <span className="text-muted-foreground dark:text-slate-400">· updated {timeAgo(stats.generatedAt)}</span>
         )}
       </div>
 
@@ -158,10 +158,10 @@ export function LandingTrustStrip() {
                 <p className={`text-2xl sm:text-3xl font-bold tabular-nums leading-none ${cls.num}`}>
                   {c.value}
                 </p>
-                <p className="text-sm font-semibold mt-2 leading-snug text-slate-900 dark:text-slate-100">
+                <p className="text-sm font-semibold mt-2 leading-snug text-foreground dark:text-slate-100">
                   {c.label}
                 </p>
-                <p className="text-xs sm:text-[13px] mt-1 leading-snug text-slate-600 dark:text-slate-300">
+                <p className="text-xs sm:text-[13px] mt-1 leading-snug text-muted-foreground dark:text-slate-300">
                   {c.sublabel}
                 </p>
               </div>

@@ -461,7 +461,7 @@ export default function PayPage() {
         <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-muted-foreground py-2">
           <span className="flex items-center gap-1"><Shield className="w-3.5 h-3.5 text-green-500" /> Secure payment</span>
           <span className="flex items-center gap-1"><Star className="w-3.5 h-3.5 text-yellow-500" /> 4.8 / 5 rating</span>
-          <span className="flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-blue-500" /> Instant delivery</span>
+          <span className="flex items-center gap-1"><Zap className="w-3.5 h-3.5 text-primary" /> Instant delivery</span>
         </div>
 
         <p className="text-xs text-center text-muted-foreground pb-4">

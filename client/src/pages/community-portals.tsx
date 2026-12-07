@@ -83,7 +83,7 @@ export default function CommunityPortalsPage() {
           <Users className="h-4 w-4" />
           Community Verified
         </div>
-        <h1 className="text-3xl font-bold text-gray-900 dark:text-gray-100">
+        <h1 className="text-3xl font-bold text-foreground dark:text-gray-100">
           Job Portal Directory
         </h1>
         <p className="text-muted-foreground max-w-xl mx-auto">
@@ -174,7 +174,7 @@ export default function CommunityPortalsPage() {
                 <Icon className="h-4 w-4 text-teal-600" />
               </div>
               <div>
-                <p className="text-sm font-semibold text-gray-800 dark:text-gray-200">{title}</p>
+                <p className="text-sm font-semibold text-foreground dark:text-gray-200">{title}</p>
                 <p className="text-xs text-muted-foreground mt-0.5">{desc}</p>
               </div>
             </CardContent>
@@ -185,7 +185,7 @@ export default function CommunityPortalsPage() {
       {/* Submissions list */}
       <div className="space-y-3">
         <div className="flex items-center justify-between">
-          <h2 className="font-semibold text-gray-800 dark:text-gray-200">
+          <h2 className="font-semibold text-foreground dark:text-gray-200">
             Pending Community Submissions
             {portals.length > 0 && (
               <Badge variant="outline" className="ml-2 text-xs">{portals.length}</Badge>
@@ -205,7 +205,7 @@ export default function CommunityPortalsPage() {
           <Card className="border-dashed">
             <CardContent className="p-10 text-center">
               <Globe className="h-10 w-10 text-muted-foreground mx-auto mb-2" />
-              <p className="font-medium text-gray-700 dark:text-gray-200">No submissions yet</p>
+              <p className="font-medium text-foreground/80 dark:text-gray-200">No submissions yet</p>
               <p className="text-sm text-muted-foreground mt-1">Be the first to suggest a trusted portal.</p>
             </CardContent>
           </Card>
@@ -247,7 +247,7 @@ export default function CommunityPortalsPage() {
                   <div className="flex-1 min-w-0">
                     <div className="flex items-start justify-between gap-2 flex-wrap">
                       <div>
-                        <p className="font-semibold text-gray-800 dark:text-gray-200 leading-tight">
+                        <p className="font-semibold text-foreground dark:text-gray-200 leading-tight">
                           {portal.name}
                         </p>
                         <a

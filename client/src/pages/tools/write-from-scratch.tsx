@@ -69,7 +69,7 @@ const DOC_TYPES: DocTypeMeta[] = [
     title: "CV / Resume",
     blurb: "One-page ATS-friendly CV built from your name, role, and years of experience.",
     icon: FileText,
-    color: "text-blue-600",
+    color: "text-primary",
   },
   {
     key: "cover_letter",
@@ -747,7 +747,7 @@ function RecentDraftsCard({ drafts }: { drafts: RecentDraft[] }) {
       return { label: "Ready to download",  color: "text-emerald-700 dark:text-emerald-300", bg: "bg-emerald-50 dark:bg-emerald-950/30" };
     }
     if (d.status === "paid") {
-      return { label: "Paid — resume to finish", color: "text-blue-700 dark:text-blue-300", bg: "bg-blue-50 dark:bg-blue-950/30" };
+      return { label: "Paid — resume to finish", color: "text-primary dark:text-blue-300", bg: "bg-primary/5 dark:bg-blue-950/30" };
     }
     if (d.status === "pending_payment") {
       return { label: "Saved — finish payment", color: "text-amber-700 dark:text-amber-300", bg: "bg-amber-50 dark:bg-amber-950/30" };

@@ -80,9 +80,9 @@ export default function ScoutJobsIndex() {
       <div className="space-y-2">
         <div className="flex items-center gap-2">
           <Globe className="h-6 w-6 text-teal-500" />
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Job Scouts</h1>
+          <h1 className="text-2xl font-bold text-foreground dark:text-white">Job Scouts</h1>
         </div>
-        <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+        <p className="text-sm text-muted-foreground dark:text-gray-400 leading-relaxed">
           Real jobs posted by individuals already living in destination countries.
           Not recruitment agents, real people who know of real openings and can
           connect you directly to the employer.
@@ -149,14 +149,14 @@ export default function ScoutJobsIndex() {
 
       {/* ── Listings ─────────────────────────────────────────────────── */}
       {isLoading ? (
-        <div className="text-sm text-gray-500 py-8 text-center">Loading scout jobs...</div>
+        <div className="text-sm text-muted-foreground py-8 text-center">Loading scout jobs...</div>
       ) : error ? (
         <div className="text-sm text-red-500 py-8 text-center">Could not load listings. Please refresh.</div>
       ) : filtered.length === 0 ? (
         <Card className="border-dashed">
           <CardContent className="pt-6 pb-6 text-center space-y-3">
             <Info className="h-8 w-8 text-gray-400 mx-auto" />
-            <p className="text-sm text-gray-600 dark:text-gray-400">
+            <p className="text-sm text-muted-foreground dark:text-gray-400">
               No scout jobs match your filters yet. Try clearing filters, or be
               the first to post if you know of a real opening.
             </p>
@@ -175,11 +175,11 @@ export default function ScoutJobsIndex() {
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 mb-1">
                         <Briefcase className="h-4 w-4 text-teal-500 flex-shrink-0" />
-                        <h3 className="font-semibold text-gray-900 dark:text-white truncate">
+                        <h3 className="font-semibold text-foreground dark:text-white truncate">
                           {j.job_title}
                         </h3>
                       </div>
-                      <div className="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
+                      <div className="flex items-center gap-2 text-xs text-muted-foreground dark:text-gray-400">
                         <MapPin className="h-3 w-3" />
                         <span>
                           {j.job_country}
@@ -197,7 +197,7 @@ export default function ScoutJobsIndex() {
                       </div>
                     )}
                   </div>
-                  <p className="text-sm text-gray-600 dark:text-gray-400 line-clamp-2 leading-relaxed">
+                  <p className="text-sm text-muted-foreground dark:text-gray-400 line-clamp-2 leading-relaxed">
                     {j.job_description}
                   </p>
                   <div className="text-[11px] text-gray-400 dark:text-gray-500 flex items-center gap-2">

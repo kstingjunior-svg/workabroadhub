@@ -485,7 +485,7 @@ export default function KenyaCareers() {
                 aria-label="Search employers by name or industry"
                 data-testid="kc-employer-search-input"
               />
-              <span className="block text-[12px] text-slate-500 truncate">e.g. Naivas, Bank, Hospital, Retail</span>
+              <span className="block text-[12px] text-muted-foreground truncate">e.g. Naivas, Bank, Hospital, Retail</span>
             </span>
           </label>
           <SelectBox icon={<MapPin className="h-5 w-5 text-sky-400" aria-hidden="true" />} label="County" value={dirCounty} onChange={setDirCounty} testId="kc-employer-county"
@@ -506,7 +506,7 @@ export default function KenyaCareers() {
               role="tab"
               aria-selected={dirChip === c.key}
               onClick={() => setDirChip(c.key)}
-              className={`shrink-0 h-10 px-5 rounded-full text-[14px] font-medium transition ring-1 ${dirChip === c.key ? "bg-blue-600 ring-blue-400 text-white shadow-[0_6px_18px_-6px_rgba(37,99,235,0.8)]" : "bg-[#0a1430] ring-white/10 text-slate-200 hover:ring-white/25"}`}
+              className={`shrink-0 h-10 px-5 rounded-full text-[14px] font-medium transition ring-1 ${dirChip === c.key ? "bg-primary ring-blue-400 text-white shadow-[0_6px_18px_-6px_rgba(37,99,235,0.8)]" : "bg-[#0a1430] ring-white/10 text-slate-200 hover:ring-white/25"}`}
               data-testid={`kc-chip-${c.key}`}
             >
               {c.label}
@@ -666,7 +666,7 @@ export default function KenyaCareers() {
 
             {!loading && jobs.length === 0 && !error && (
               <div className="rounded-2xl bg-[#0a1430] ring-1 ring-white/10 p-8 text-center" data-testid="empty-state">
-                <Briefcase className="h-10 w-10 mx-auto mb-3 text-slate-500" aria-hidden="true" />
+                <Briefcase className="h-10 w-10 mx-auto mb-3 text-muted-foreground" aria-hidden="true" />
                 {hasAnyFilter ? (
                   <>
                     <p className="font-semibold">{emptySuggestions?.message ?? "No jobs match those filters yet."}</p>
@@ -739,7 +739,7 @@ export default function KenyaCareers() {
                       <p className="text-[11px] text-slate-400 mt-1.5 line-clamp-1">Subjects: {j.subjects.join(" · ")}</p>
                     )}
                   </div>
-                  <ChevronRight className="h-5 w-5 text-slate-500 shrink-0 mt-1" aria-hidden="true" />
+                  <ChevronRight className="h-5 w-5 text-muted-foreground shrink-0 mt-1" aria-hidden="true" />
                 </div>
               </Link>
             ))}
@@ -840,7 +840,7 @@ function SelectBox({ icon, label, value, onChange, options, testId }: {
           aria-label={label}
           data-testid={testId}
         >
-          {options.map((o) => <option key={o.v} value={o.v} className="text-slate-900">{o.l}</option>)}
+          {options.map((o) => <option key={o.v} value={o.v} className="text-foreground">{o.l}</option>)}
         </select>
       </span>
       <ChevronDown className="pointer-events-none absolute right-5 h-5 w-5 text-slate-300" aria-hidden="true" />
@@ -869,7 +869,7 @@ function EmployerCard({ e, followed, busy, onFollow }: { e: Employer; followed: 
     <article className="flex flex-col rounded-2xl bg-[#0a1430] ring-1 ring-white/10 hover:ring-blue-500/40 transition p-3.5" data-testid={`featured-employer-${e.slug ?? e.id}`}>
       <div className="flex items-start gap-3">
         {e.logoUrl ? (
-          <img src={e.logoUrl} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover bg-white" loading="lazy" />
+          <img src={e.logoUrl} alt="" className="h-12 w-12 shrink-0 rounded-xl object-cover bg-card" loading="lazy" />
         ) : (
           <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gradient-to-br ${avatarColour(e.name)} text-[22px] font-bold text-white`} aria-hidden="true">
             {e.name.trim().charAt(0).toUpperCase()}
@@ -928,7 +928,7 @@ function Pager({ page, count, onPage }: { page: number; count: number; onPage: (
       {nums.map((n, i) => n === "…"
         ? <span key={`e${i}`} className="px-1 text-slate-400">…</span>
         : <button key={n} type="button" onClick={() => onPage(n)} aria-current={n === page ? "page" : undefined}
-            className={`${btn} ${n === page ? "bg-blue-600 ring-blue-400 text-white" : "bg-[#0a1430] ring-white/10 text-slate-200 hover:ring-white/25"}`}>{n}</button>)}
+            className={`${btn} ${n === page ? "bg-primary ring-blue-400 text-white" : "bg-[#0a1430] ring-white/10 text-slate-200 hover:ring-white/25"}`}>{n}</button>)}
       <button type="button" className={`${btn} ring-white/10 bg-[#0a1430] disabled:opacity-40`} disabled={page === count} onClick={() => onPage(page + 1)} aria-label="Next page">
         <ChevronRight className="h-4 w-4" aria-hidden="true" />
       </button>

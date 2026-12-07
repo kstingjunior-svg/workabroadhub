@@ -93,10 +93,10 @@ export default function HubHomepage() {
           <Sparkles className="h-4 w-4 text-orange-500" />
           <span className="text-xs font-semibold tracking-widest text-orange-700 uppercase">Global Work Visa Hub</span>
         </div>
-        <h1 className="text-4xl sm:text-6xl font-serif font-bold tracking-tight text-slate-800" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>
+        <h1 className="text-4xl sm:text-6xl font-serif font-bold tracking-tight text-foreground" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>
           Where does your journey begin?
         </h1>
-        <p className="mt-5 text-base sm:text-lg text-slate-600 max-w-2xl mx-auto leading-relaxed">
+        <p className="mt-5 text-base sm:text-lg text-muted-foreground max-w-2xl mx-auto leading-relaxed">
           Tell us your dream job and where you'd like to land. We'll walk with you from your first question to your first day at work abroad — no bureaucracy, no jargon.
         </p>
       </section>
@@ -106,27 +106,27 @@ export default function HubHomepage() {
         <Card className="rounded-3xl border-0 shadow-xl shadow-orange-100/40">
           <CardContent className="p-6 sm:p-8 space-y-4">
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold tracking-wide text-slate-500 uppercase">Your dream job</label>
+              <label className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Your dream job</label>
               <div className="relative">
                 <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <Input
                   value={occupation}
                   onChange={(e) => setOccupation(e.target.value)}
                   placeholder="e.g. I'm a registered nurse from Nairobi"
-                  className="pl-11 h-12 rounded-2xl border-slate-200 focus:border-orange-400"
+                  className="pl-11 h-12 rounded-2xl border-border focus:border-orange-400"
                   data-testid="hub-input-occupation"
                 />
               </div>
             </div>
             <div className="space-y-1.5">
-              <label className="text-xs font-semibold tracking-wide text-slate-500 uppercase">Where would you like to land? <span className="text-slate-400 normal-case font-normal">— optional</span></label>
+              <label className="text-xs font-semibold tracking-wide text-muted-foreground uppercase">Where would you like to land? <span className="text-slate-400 normal-case font-normal">— optional</span></label>
               <div className="relative">
                 <Globe className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                 <Input
                   value={destination}
                   onChange={(e) => setDestination(e.target.value)}
                   placeholder="e.g. Germany, or leave blank and we'll suggest"
-                  className="pl-11 h-12 rounded-2xl border-slate-200 focus:border-orange-400"
+                  className="pl-11 h-12 rounded-2xl border-border focus:border-orange-400"
                   data-testid="hub-input-destination"
                 />
               </div>
@@ -154,10 +154,10 @@ export default function HubHomepage() {
         {!plan && (
           <div className="mt-4 rounded-[30px] bg-amber-50/80 border border-amber-100 p-5 sm:p-6 flex flex-col sm:flex-row items-start sm:items-center gap-4 justify-between" data-testid="hub-free-score-banner">
             <div className="flex-1">
-              <div className="text-slate-800 font-serif text-lg" style={{ fontFamily: "Georgia, serif" }}>
+              <div className="text-foreground font-serif text-lg" style={{ fontFamily: "Georgia, serif" }}>
                 Get your full 85% Suitability Score — free
               </div>
-              <p className="text-sm text-slate-600 mt-1 leading-relaxed">
+              <p className="text-sm text-muted-foreground mt-1 leading-relaxed">
                 No account, no card, no ads. We'll show you where you stand today. If you want the exact roadmap to 100%, that's KES 650 (~$4.99) — otherwise keep exploring at your own pace.
               </p>
             </div>
@@ -196,21 +196,21 @@ export default function HubHomepage() {
                 </div>
                 <div>
                   <div className="text-xs font-semibold tracking-widest text-emerald-700 uppercase">Your Suitability Score</div>
-                  <div className="text-lg font-bold text-slate-800">
+                  <div className="text-lg font-bold text-foreground">
                     You match {plan.suitabilityScore}% of what {plan.recommendedCountryName} is looking for
                   </div>
                 </div>
               </div>
-              <p className="text-slate-700 leading-relaxed whitespace-pre-wrap">{plan.narrativePlan}</p>
+              <p className="text-foreground/80 leading-relaxed whitespace-pre-wrap">{plan.narrativePlan}</p>
 
               {plan.gapsToClose.length > 0 && (
                 <div className="mt-6 space-y-2">
-                  <div className="text-xs font-semibold tracking-widest text-slate-500 uppercase">A preview of what would take you to 100%</div>
+                  <div className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">A preview of what would take you to 100%</div>
                   {/* Show the first 2 gaps free, blur the rest behind the unlock upsell */}
                   {plan.gapsToClose.slice(0, 2).map((g, i) => (
-                    <div key={i} className="rounded-2xl bg-white border border-slate-100 p-4">
-                      <div className="font-semibold text-slate-800">{g.item}</div>
-                      <div className="text-sm text-slate-600 mt-1">{g.whyItMatters}</div>
+                    <div key={i} className="rounded-2xl bg-card border border-border/60 p-4">
+                      <div className="font-semibold text-foreground">{g.item}</div>
+                      <div className="text-sm text-muted-foreground mt-1">{g.whyItMatters}</div>
                       <div className="text-xs text-orange-700 font-medium mt-1">Typically {g.howLong}</div>
                     </div>
                   ))}
@@ -222,10 +222,10 @@ export default function HubHomepage() {
                       <div className="flex items-start gap-3">
                         <Lock className="h-5 w-5 text-amber-700 flex-shrink-0 mt-0.5" />
                         <div className="flex-1">
-                          <div className="text-sm font-semibold text-slate-800">
+                          <div className="text-sm font-semibold text-foreground">
                             +{plan.gapsToClose.length - 2} more shortcuts to reach 100%
                           </div>
-                          <p className="text-xs text-slate-600 mt-1 leading-relaxed">
+                          <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
                             {plan.upsellHints.unlockFullScore.reason} Get the full per-step gap analysis and a week-by-week 90-day glide path.
                           </p>
                           <Link href={`/services/order/hub_score_unlock?country=${encodeURIComponent(plan.recommendedCountryName)}`}>
@@ -257,16 +257,16 @@ export default function HubHomepage() {
 
           {plan.topThreeCountries.length > 0 && (
             <div className="mt-6">
-              <div className="text-xs font-semibold tracking-widest text-slate-500 uppercase mb-3 px-1">Other countries that fit you</div>
+              <div className="text-xs font-semibold tracking-widest text-muted-foreground uppercase mb-3 px-1">Other countries that fit you</div>
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 {plan.topThreeCountries.map((t) => (
                   <Link key={t.slug} href={`/hub/countries/${t.slug}`}>
-                    <Card className="rounded-2xl border-slate-100 hover:border-orange-300 transition cursor-pointer h-full">
+                    <Card className="rounded-2xl border-border/60 hover:border-orange-300 transition cursor-pointer h-full">
                       <CardContent className="p-4">
                         <div className="text-3xl mb-2">{t.flag}</div>
-                        <div className="font-bold text-slate-800">{t.name}</div>
+                        <div className="font-bold text-foreground">{t.name}</div>
                         <div className="text-xs text-emerald-700 font-semibold mt-1">Match: {t.matchScore}%</div>
-                        <div className="text-sm text-slate-600 mt-2 leading-snug">{t.whyThisFits}</div>
+                        <div className="text-sm text-muted-foreground mt-2 leading-snug">{t.whyThisFits}</div>
                       </CardContent>
                     </Card>
                   </Link>
@@ -280,11 +280,11 @@ export default function HubHomepage() {
       {/* Country grid — always visible */}
       <section className="max-w-6xl mx-auto px-4 sm:px-6 pb-16">
         <div className="mb-4 flex items-baseline justify-between">
-          <h2 className="text-xl sm:text-2xl font-bold text-slate-800" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>Explore countries</h2>
-          <span className="text-xs text-slate-500">{countries.length} welcoming Kenyans right now</span>
+          <h2 className="text-xl sm:text-2xl font-bold text-foreground" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>Explore countries</h2>
+          <span className="text-xs text-muted-foreground">{countries.length} welcoming Kenyans right now</span>
         </div>
         {isLoading ? (
-          <div className="py-12 text-center text-slate-500"><Loader2 className="h-5 w-5 animate-spin inline mr-2" /> Loading countries…</div>
+          <div className="py-12 text-center text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin inline mr-2" /> Loading countries…</div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
             {countries.map((c) => (
@@ -301,12 +301,12 @@ export default function HubHomepage() {
                         Doors open here
                       </Badge>
                     </div>
-                    <h3 className="text-xl font-bold text-slate-800">{c.name}</h3>
-                    <div className="flex items-center gap-1 text-xs text-slate-500 mt-0.5">
+                    <h3 className="text-xl font-bold text-foreground">{c.name}</h3>
+                    <div className="flex items-center gap-1 text-xs text-muted-foreground mt-0.5">
                       <MapPin className="h-3 w-3" /> {c.region}
                     </div>
-                    <p className="text-sm text-slate-600 mt-3 leading-relaxed line-clamp-3 min-h-[3.75rem]">{c.welcome_tagline}</p>
-                    <div className="mt-4 flex items-center justify-between text-xs text-slate-500">
+                    <p className="text-sm text-muted-foreground mt-3 leading-relaxed line-clamp-3 min-h-[3.75rem]">{c.welcome_tagline}</p>
+                    <div className="mt-4 flex items-center justify-between text-xs text-muted-foreground">
                       <span>{c.pathway_count} pathway{Number(c.pathway_count) === 1 ? "" : "s"}</span>
                       <span className="text-orange-700 font-semibold group-hover:translate-x-1 transition-transform">Explore →</span>
                     </div>
@@ -321,7 +321,7 @@ export default function HubHomepage() {
       {/* Warm footer */}
       <section className="bg-white/60 border-t border-orange-100">
         <div className="max-w-4xl mx-auto px-4 sm:px-6 py-10 text-center">
-          <p className="text-slate-600 leading-relaxed">
+          <p className="text-muted-foreground leading-relaxed">
             This isn't paperwork. It's a plan. We'll walk with you from your first question to your first day at work abroad.
           </p>
           <div className="mt-4 flex justify-center gap-3">

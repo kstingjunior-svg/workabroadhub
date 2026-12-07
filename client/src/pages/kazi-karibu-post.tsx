@@ -97,18 +97,18 @@ export default function KaziKaribuPost() {
   }
   if (!user) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-muted/50 dark:bg-slate-950 flex items-center justify-center p-4">
         <Card className="max-w-md">
           <CardContent className="p-6 text-center">
             <Briefcase className="h-10 w-10 text-emerald-600 mx-auto mb-3" />
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Sign in to post</h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300 mb-4">
+            <h2 className="text-xl font-bold text-foreground dark:text-white mb-2">Sign in to post</h2>
+            <p className="text-sm text-muted-foreground dark:text-slate-300 mb-4">
               Every Kazi Karibu post is tied to a verified account so applicants can trust it's real.
             </p>
             <Button onClick={() => navigate("/login?redirect=/kazi-karibu/post")} className="w-full bg-emerald-600 hover:bg-emerald-700 text-white">
               Sign in
             </Button>
-            <p className="mt-3 text-xs text-slate-500">
+            <p className="mt-3 text-xs text-muted-foreground">
               No account? <Link href="/signup"><span className="underline text-emerald-700">Create one in 30 seconds</span></Link>
             </p>
           </CardContent>
@@ -231,14 +231,14 @@ export default function KaziKaribuPost() {
   // ── Step: category selection ──────────────────────────────────────────
   if (step === "category") {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen bg-muted/50 dark:bg-slate-950">
         <div className="max-w-3xl mx-auto px-4 py-6">
           <Link href="/kazi-karibu"><Button variant="ghost" size="sm" className="mb-4"><ArrowLeft className="h-4 w-4 mr-1" /> Back</Button></Link>
           <Card>
             <CardContent className="p-6 md:p-8">
               <div className="mb-2 text-xs uppercase font-semibold text-emerald-700">Step 1 of 2</div>
-              <h1 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">What kind of job?</h1>
-              <p className="text-sm text-slate-600 dark:text-slate-300 mb-6">Pick the category that best matches the work.</p>
+              <h1 className="text-2xl font-bold text-foreground dark:text-white mb-2">What kind of job?</h1>
+              <p className="text-sm text-muted-foreground dark:text-slate-300 mb-6">Pick the category that best matches the work.</p>
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
                 {KAZI_KARIBU_CATEGORIES.map((cat) => {
                   const Icon = CATEGORY_ICONS[cat.id] ?? Briefcase;
@@ -250,11 +250,11 @@ export default function KaziKaribuPost() {
                       className={`p-4 rounded-lg border text-left transition ${
                         isSelected
                           ? "border-emerald-500 bg-emerald-50 dark:bg-emerald-900/30"
-                          : "border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-emerald-400"
+                          : "border-border dark:border-slate-800 bg-card dark:bg-slate-900 hover:border-emerald-400"
                       }`}
                       data-testid={`cat-btn-${cat.id}`}
                     >
-                      <Icon className={`h-6 w-6 mb-2 ${isSelected ? "text-emerald-700" : "text-slate-500"}`} />
+                      <Icon className={`h-6 w-6 mb-2 ${isSelected ? "text-emerald-700" : "text-muted-foreground"}`} />
                       <div className="text-sm font-medium">{cat.label}</div>
                     </button>
                   );
@@ -281,15 +281,15 @@ export default function KaziKaribuPost() {
   if (step === "details" || step === "submitting") {
     const canSubmit = title.trim().length >= 5 && description.trim().length >= 30 && county && !!loc;
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen bg-muted/50 dark:bg-slate-950">
         <div className="max-w-3xl mx-auto px-4 py-6">
           <Button variant="ghost" size="sm" className="mb-4" onClick={() => setStep("category")}><ArrowLeft className="h-4 w-4 mr-1" /> Change category</Button>
           <Card>
             <CardContent className="p-6 md:p-8 space-y-4">
               <div>
                 <div className="mb-2 text-xs uppercase font-semibold text-emerald-700">Step 2 of 2</div>
-                <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Post details</h1>
-                <p className="text-sm text-slate-600 dark:text-slate-300">Category: <strong>{KAZI_KARIBU_CATEGORIES.find(c => c.id === category)?.label}</strong></p>
+                <h1 className="text-2xl font-bold text-foreground dark:text-white">Post details</h1>
+                <p className="text-sm text-muted-foreground dark:text-slate-300">Category: <strong>{KAZI_KARIBU_CATEGORIES.find(c => c.id === category)?.label}</strong></p>
               </div>
 
               {ruleHits.length > 0 && (
@@ -322,7 +322,7 @@ export default function KaziKaribuPost() {
                 <select
                   value={county}
                   onChange={(e) => setCounty(e.target.value)}
-                  className="w-full border border-slate-300 dark:border-slate-700 rounded px-3 py-2 bg-white dark:bg-slate-900"
+                  className="w-full border border-border dark:border-slate-700 rounded px-3 py-2 bg-card dark:bg-slate-900"
                   data-testid="input-county"
                 >
                   <option value="">Select county</option>
@@ -349,7 +349,7 @@ export default function KaziKaribuPost() {
                   maxLength={120}
                   data-testid="input-title"
                 />
-                <p className="text-xs text-slate-500 mt-1">{title.length}/120</p>
+                <p className="text-xs text-muted-foreground mt-1">{title.length}/120</p>
               </div>
 
               <div>
@@ -362,7 +362,7 @@ export default function KaziKaribuPost() {
                   maxLength={4000}
                   data-testid="input-description"
                 />
-                <p className="text-xs text-slate-500 mt-1">{description.length}/4000 · minimum 30 characters</p>
+                <p className="text-xs text-muted-foreground mt-1">{description.length}/4000 · minimum 30 characters</p>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -394,7 +394,7 @@ export default function KaziKaribuPost() {
                   <select
                     value={budgetPeriod}
                     onChange={(e) => setBudgetPeriod(e.target.value)}
-                    className="w-full border border-slate-300 dark:border-slate-700 rounded px-3 py-2 bg-white dark:bg-slate-900"
+                    className="w-full border border-border dark:border-slate-700 rounded px-3 py-2 bg-card dark:bg-slate-900"
                     data-testid="input-budget-period"
                   >
                     {KAZI_KARIBU_BUDGET_PERIODS.map((p) => (<option key={p.id} value={p.id}>{p.label}</option>))}
@@ -405,7 +405,7 @@ export default function KaziKaribuPost() {
                   <select
                     value={duration}
                     onChange={(e) => setDuration(e.target.value)}
-                    className="w-full border border-slate-300 dark:border-slate-700 rounded px-3 py-2 bg-white dark:bg-slate-900"
+                    className="w-full border border-border dark:border-slate-700 rounded px-3 py-2 bg-card dark:bg-slate-900"
                     data-testid="input-duration"
                   >
                     {KAZI_KARIBU_DURATIONS.map((d) => (<option key={d.id} value={d.id}>{d.label}</option>))}
@@ -414,20 +414,20 @@ export default function KaziKaribuPost() {
               </div>
 
               {/* ── Phone visibility toggle ─────────────────────────────── */}
-              <div className="rounded-lg border border-slate-200 dark:border-slate-700 p-3">
+              <div className="rounded-lg border border-border dark:border-slate-700 p-3">
                 <label className="flex items-start gap-2.5 cursor-pointer">
                   <input
                     type="checkbox"
                     checked={posterShowsPhone}
                     onChange={(e) => setPosterShowsPhone(e.target.checked)}
-                    className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                    className="mt-0.5 h-4 w-4 rounded border-border text-emerald-600 focus:ring-emerald-500"
                     data-testid="input-shows-phone"
                   />
                   <div>
-                    <div className="text-sm font-medium text-slate-900 dark:text-white">
+                    <div className="text-sm font-medium text-foreground dark:text-white">
                       Show my phone directly on the post
                     </div>
-                    <div className="text-xs text-slate-500 mt-0.5">
+                    <div className="text-xs text-muted-foreground mt-0.5">
                       {posterShowsPhone
                         ? "Signed-in browsers will see your number and can call you directly. Fastest way to hire."
                         : "Applicants must express interest first — you review profiles, then choose who to share your number with. Fewer calls but slower."}
@@ -436,7 +436,7 @@ export default function KaziKaribuPost() {
                 </label>
               </div>
 
-              <div className="pt-3 border-t border-slate-200 dark:border-slate-800">
+              <div className="pt-3 border-t border-border dark:border-slate-800">
                 <div className="mb-3 rounded-lg bg-emerald-50 dark:bg-emerald-900/20 border border-emerald-200 dark:border-emerald-800 p-3 text-xs text-emerald-800 dark:text-emerald-200">
                   <strong>First post is free.</strong> Subsequent posts are KES 100 each, valid for 7 days. Applicants apply free.
                 </div>
@@ -464,19 +464,19 @@ export default function KaziKaribuPost() {
   // ── Step: payment (awaiting M-Pesa) ───────────────────────────────────
   if (step === "payment" || step === "polling") {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-muted/50 dark:bg-slate-950 flex items-center justify-center p-4">
         <Card className="max-w-md w-full">
           <CardContent className="p-6 text-center">
             <Loader2 className="h-10 w-10 text-emerald-600 mx-auto animate-spin mb-3" />
-            <h2 className="text-xl font-bold text-slate-900 dark:text-white mb-2">Check your phone</h2>
-            <p className="text-sm text-slate-600 dark:text-slate-300 mb-4">
+            <h2 className="text-xl font-bold text-foreground dark:text-white mb-2">Check your phone</h2>
+            <p className="text-sm text-muted-foreground dark:text-slate-300 mb-4">
               We've sent an M-Pesa prompt for <strong>KES {amountKes}</strong> to pay for your post.
               Approve it, then wait here — we'll publish your job the moment payment lands.
             </p>
             {transactionRef && (
               <p className="text-xs text-slate-400">Reference: {transactionRef}</p>
             )}
-            <p className="mt-4 text-xs text-slate-500">Don't close this page. Nanjila will review your post in seconds after payment.</p>
+            <p className="mt-4 text-xs text-muted-foreground">Don't close this page. Nanjila will review your post in seconds after payment.</p>
           </CardContent>
         </Card>
       </div>
@@ -485,7 +485,7 @@ export default function KaziKaribuPost() {
 
   // ── Step: done ────────────────────────────────────────────────────────
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-muted/50 dark:bg-slate-950 flex items-center justify-center p-4">
       <Card className="max-w-md w-full">
         <CardContent className="p-8 text-center">
           {finalState === "live" ? (
@@ -493,8 +493,8 @@ export default function KaziKaribuPost() {
               <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-emerald-100 mb-4">
                 <Check className="h-8 w-8 text-emerald-600" />
               </div>
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Your job is live!</h2>
-              <p className="text-sm text-slate-600 dark:text-slate-300 mb-6">{finalMessage}</p>
+              <h2 className="text-2xl font-bold text-foreground dark:text-white mb-2">Your job is live!</h2>
+              <p className="text-sm text-muted-foreground dark:text-slate-300 mb-6">{finalMessage}</p>
               <div className="space-y-2">
                 <Link href={`/kazi-karibu/job/${postId}`}>
                   <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white">View my post</Button>
@@ -509,8 +509,8 @@ export default function KaziKaribuPost() {
               <div className="inline-flex items-center justify-center w-14 h-14 rounded-full bg-amber-100 mb-4">
                 <Sparkles className="h-8 w-8 text-amber-600" />
               </div>
-              <h2 className="text-2xl font-bold text-slate-900 dark:text-white mb-2">Under review</h2>
-              <p className="text-sm text-slate-600 dark:text-slate-300 mb-6">{finalMessage}</p>
+              <h2 className="text-2xl font-bold text-foreground dark:text-white mb-2">Under review</h2>
+              <p className="text-sm text-muted-foreground dark:text-slate-300 mb-6">{finalMessage}</p>
               <Link href="/kazi-karibu/my-posts">
                 <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white">My posts</Button>
               </Link>

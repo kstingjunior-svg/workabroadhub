@@ -46,11 +46,11 @@ const EMPTY: Form = {
 
 const STATE_STYLE: Record<string, string> = {
   live: "bg-emerald-100 text-emerald-800", held: "bg-amber-100 text-amber-800",
-  pending_moderation: "bg-amber-100 text-amber-800", removed: "bg-slate-200 text-slate-700",
-  rejected: "bg-rose-100 text-rose-800", expired: "bg-slate-200 text-slate-700", awaiting_payment: "bg-sky-100 text-sky-800",
+  pending_moderation: "bg-amber-100 text-amber-800", removed: "bg-muted text-foreground/80",
+  rejected: "bg-rose-100 text-rose-800", expired: "bg-muted text-foreground/80", awaiting_payment: "bg-sky-100 text-sky-800",
 };
 
-const input = "w-full rounded-md border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 px-3 py-2 text-sm";
+const input = "w-full rounded-md border border-border dark:border-slate-700 bg-card dark:bg-slate-900 px-3 py-2 text-sm";
 
 export default function AdminKaziKaribu() {
   const qc = useQueryClient();
@@ -132,14 +132,14 @@ export default function AdminKaziKaribu() {
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
             <h1 className="text-2xl font-bold">Kazi Karibu jobs</h1>
-            <p className="text-sm text-slate-500">Post jobs for employers yourself. They go live straight away, show the employer's contact, and count in every job total.</p>
+            <p className="text-sm text-muted-foreground">Post jobs for employers yourself. They go live straight away, show the employer's contact, and count in every job total.</p>
           </div>
           <a href="/kazi-karibu" target="_blank" rel="noreferrer" className="text-sm text-emerald-700 underline inline-flex items-center gap-1">Open Kazi Karibu <ExternalLink className="h-3.5 w-3.5" /></a>
         </div>
 
         <div className="grid grid-cols-3 gap-3">
           {[["Live now", data?.counts.live], ["Waiting for review", data?.counts.waiting], ["Unfinished drafts", data?.counts.drafts]].map(([l, n]) => (
-            <Card key={String(l)}><CardContent className="p-4"><div className="text-xs text-slate-500">{l}</div><div className="text-2xl font-bold">{n ?? "…"}</div></CardContent></Card>
+            <Card key={String(l)}><CardContent className="p-4"><div className="text-xs text-muted-foreground">{l}</div><div className="text-2xl font-bold">{n ?? "…"}</div></CardContent></Card>
           ))}
         </div>
 
@@ -204,8 +204,8 @@ export default function AdminKaziKaribu() {
                 </label>
               </div>
 
-              <div className="rounded-lg border border-slate-200 dark:border-slate-700 p-3 space-y-3">
-                <div className="text-sm font-semibold">Employer contact <span className="font-normal text-slate-500">— shown to signed-in applicants instead of your details. Add at least one.</span></div>
+              <div className="rounded-lg border border-border dark:border-slate-700 p-3 space-y-3">
+                <div className="text-sm font-semibold">Employer contact <span className="font-normal text-muted-foreground">— shown to signed-in applicants instead of your details. Add at least one.</span></div>
                 <div className="grid sm:grid-cols-3 gap-3">
                   <label className="text-sm">Contact name
                     <input className={input} value={form.contactName} onChange={(e) => set("contactName", e.target.value)} placeholder="e.g. Mrs Wanjiru" />
@@ -246,7 +246,7 @@ export default function AdminKaziKaribu() {
         </div>
 
         {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : error ? <p className="text-rose-600 text-sm">{String((error as Error).message)}</p> : posts.length === 0 ? (
-          <p className="text-sm text-slate-500">No posts here yet.</p>
+          <p className="text-sm text-muted-foreground">No posts here yet.</p>
         ) : (
           <div className="space-y-2">
             {posts.map((p) => (
@@ -254,17 +254,17 @@ export default function AdminKaziKaribu() {
                 <CardContent className="p-4 flex flex-col sm:flex-row sm:items-start gap-3 justify-between">
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className={`text-xs px-2 py-0.5 rounded-full ${STATE_STYLE[p.is_live ? "live" : p.moderation_state] ?? "bg-slate-100"}`}>
+                      <span className={`text-xs px-2 py-0.5 rounded-full ${STATE_STYLE[p.is_live ? "live" : p.moderation_state] ?? "bg-secondary"}`}>
                         {p.is_live ? "live" : p.moderation_state === "live" ? "expired" : p.moderation_state.replace(/_/g, " ")}
                       </span>
                       {p.posted_by_admin && <span className="text-xs px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">posted by admin</span>}
                       <span className="font-semibold">{p.title}</span>
                     </div>
-                    <div className="text-xs text-slate-500 mt-1">
+                    <div className="text-xs text-muted-foreground mt-1">
                       {catLabel(p.category)} · {p.sub_county ? `${p.sub_county}, ` : ""}{p.county}
                       {p.employer_name ? ` · ${p.employer_name}` : ""} · contact: {p.contact_phone || p.contact_email || p.poster_phone || p.poster_email || "—"}
                     </div>
-                    <div className="text-xs text-slate-500">
+                    <div className="text-xs text-muted-foreground">
                       Published {dt(p.published_at)} · ends {dt(p.expires_at)} · {p.interests} interested · {p.contact_views} contact views
                     </div>
                     {p.latest_note && !p.is_live && <div className="text-xs text-amber-700 mt-1">Note: {p.latest_note}</div>}

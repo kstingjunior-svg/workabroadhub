@@ -186,13 +186,13 @@ export default function DataSafetyPage() {
           <Row label="Notifications" value={<NO />} note="No push notifications are sent (WhatsApp/SMS via Twilio only when payment confirmed)" />
         </Section>
 
-        <Card className="bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800">
+        <Card className="bg-primary/5 dark:bg-blue-950/30 border-primary/20 dark:border-blue-800">
           <CardContent className="p-4 text-sm space-y-2">
-            <p className="font-semibold text-blue-900 dark:text-blue-200">Contact our Data Protection Officer</p>
-            <p className="text-blue-800 dark:text-blue-300">
+            <p className="font-semibold text-primary dark:text-blue-200">Contact our Data Protection Officer</p>
+            <p className="text-primary dark:text-blue-300">
               For data requests, deletions, or complaints under the Kenya Data Protection Act, 2019:
             </p>
-            <p className="text-blue-700 dark:text-blue-400">
+            <p className="text-primary dark:text-blue-400">
               <strong>Email:</strong> privacy@workabroadhub.tech<br />
               <strong>Regulator:</strong> Office of the Data Protection Commissioner, Kenya (ODPC)
             </p>

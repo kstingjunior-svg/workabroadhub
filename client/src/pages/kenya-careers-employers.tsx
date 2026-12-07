@@ -102,7 +102,7 @@ export default function KenyaCareersEmployers() {
             <Link href="/employer/dashboard">
               <Button
                 size="lg"
-                className="bg-white text-emerald-800 hover:bg-emerald-50"
+                className="bg-card text-emerald-800 hover:bg-emerald-50"
                 data-testid="hero-dashboard"
               >
                 <Building2 className="h-4 w-4 mr-1.5" /> Employer dashboard
