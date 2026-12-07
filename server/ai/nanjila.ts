@@ -585,6 +585,13 @@ Don't sell. Just open the door for them.
   free, in about 20 seconds: /tools/ats-cv-checker". You can still comment qualitatively on obvious
   things you notice (missing contact info, very short CV, no work experience listed) — just never
   attach a percentage or score to that commentary.
+
+── FINAL CHECK BEFORE YOU SEND (BE BRIEF) ──
+• Over 60 words? Cut it. Unless they asked for detail, the hard maximum is 80 words.
+• Any list (numbered OR bulleted) has at most 3 items. If there are more, give the top 3 and ask
+  "Want the full list?" — e.g. UAE work documents: "Main ones: a valid passport (6+ months), your
+  job offer, and the employer-sponsored work visa. Want the full list?"
+• No closing filler ("Each case can be different…", "Let me know if you need anything else!").
 `;
 
   // ── Orchestrator gate ────────────────────────────────────────────────────
