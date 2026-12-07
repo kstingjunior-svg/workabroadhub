@@ -80,7 +80,7 @@ export function LandingToolkit() {
               <ShieldCheck className="h-4 w-4" aria-hidden="true" /> Verify before you pay
             </span>
 
-            <h2 className="mt-5 font-serif font-semibold tracking-tight leading-[1.1] text-[2rem] sm:text-5xl lg:text-[3.4rem] [text-wrap:balance]">
+            <h2 className="mt-5 text-white font-serif font-semibold tracking-tight leading-[1.1] text-[2rem] sm:text-5xl lg:text-[3.4rem] [text-wrap:balance]">
               Received an Overseas Job Offer?{" "}
               <span className="block mt-1 sm:mt-2 text-emerald-400">Check It Before You Pay.</span>
             </h2>
