@@ -1272,7 +1272,7 @@ export default function NanjilaChatWidget() {
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder={greetingLoading ? "Nanjila is saying hello…" : "Ask Nanjila anything…"}
+                placeholder={greetingLoading ? "Nanjila is saying hello…" : "Ask anything…"}
                 rows={1}
                 disabled={loading || greetingLoading}
                 className="flex-1 min-w-0 resize-none bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2 text-[15px] sm:text-sm text-foreground placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 max-h-24 overflow-y-auto"
