@@ -3,6 +3,7 @@ import { useLocation } from "wouter";
 import nanjilaAvatarUrl from "@assets/generated_images/nanjila_avatar_288.webp";
 import { fetchCsrfToken } from "@/lib/queryClient";
 import { AiDisclaimer } from "@/components/ai-disclaimer";
+import { useNanjilaIdleNudge, CHATTED_KEY } from "@/hooks/use-nanjila-idle-nudge";
 import { playVoice, stopVoice, setMuted, subscribeVoice, voiceState, waitVoiceEnd } from "@/lib/nanjila-voice-player";
 import {
   MAX_TURN_MS, type TurnHandle, browserRecognizer, canRecord, isIOS, micErrorMessage,
@@ -255,6 +256,8 @@ function SpeakingWaves({ active, dark = false }: { active: boolean; dark?: boole
 // ── Main Widget ───────────────────────────────────────────────────────────────
 export default function NanjilaChatWidget() {
   const [open, setOpen] = useState(false);
+  // 2026-12-07: offers help once per visit when a visitor seems stuck (on-device only).
+  useNanjilaIdleNudge();
   const [bouncing, setBouncing] = useState(false);
   const [expanded, setExpanded] = useState(false);
   // Lift the closed pill above the mobile bottom nav when that nav is shown.
@@ -368,16 +371,13 @@ export default function NanjilaChatWidget() {
       setOpen(true);
       if (opener) {
         hasGreeted.current = true;
-        setMessages((prev) =>
-          prev.length === 0
-            ? [{
-                id: `greeting_${Date.now()}`,
-                role: "nanjila",
-                text: opener,
-                timestamp: new Date(),
-              }]
-            : prev
-        );
+        setSessionId((prev) => prev || `web_${Date.now()}_${Math.random().toString(36).slice(2)}`);
+        // Seed her opener — or, if she already greeted earlier in this visit,
+        // add it as a new message so the visitor sees she's checking in.
+        setMessages((prev) => [
+          ...prev,
+          { id: `nudge_${Date.now()}`, role: "nanjila", text: opener, timestamp: new Date() },
+        ]);
       }
     }
     window.addEventListener("nanjila:open", onOpen as EventListener);
@@ -491,6 +491,7 @@ export default function NanjilaChatWidget() {
   const sendMessage = useCallback(async (text: string, file?: File): Promise<string | null> => {
     if (!text.trim() && !file) return null;
     if (loading) return null;
+    try { sessionStorage.setItem(CHATTED_KEY, "1"); } catch { /* ignore */ }
 
     // Interrupt Nanjila — the user is talking now.
     stopVoice();

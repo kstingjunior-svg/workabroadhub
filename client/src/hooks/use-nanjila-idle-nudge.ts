@@ -1,114 +1,171 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// useNanjilaIdleNudge — proactive 10-minute intervention.
+// useNanjilaStruggleNudge — Nanjila offers help when a visitor seems stuck.
 //
-// User feedback: "if a person spends 10 minutes on the site without deciding
-// what they want to do, Nanjila can automatically intervene and ask them,
-// how can she help?"
+// 2026-12-07 (Tony): "if somebody has spent maybe 10 minutes trying to
+// struggle, she has to come up herself and ask if there is anything she could
+// help with". The old version fired after 10 minutes of NO activity — so a
+// visitor busily clicking around and struggling never triggered it, and it
+// only ran for signed-in members.
 //
-// Behaviour:
-//   • Resets a 10-minute timer on every user activity (mousemove, click,
-//     keydown, touch, scroll, route change).
-//   • When the timer expires AND no nudge has fired in this session, opens
-//     Nanjila by dispatching a window CustomEvent("nanjila:open") with a
-//     context-aware opener message based on the current route.
-//   • Skips: when Nanjila is already open, when the user has chatted in
-//     this tab, on /admin pages, when the user is mid-checkout.
-//   • Once nudged this session, won't fire again. localStorage cooldown of
-//     24h to prevent daily annoyance across return visits.
+// Now (Tony's choices: on-device only, ~3 minutes, once per visit):
+//   • Runs for every visitor (mounted by the chat widget).
+//   • Everything stays in the visitor's own browser (sessionStorage) —
+//     nothing new is sent to or stored on our servers.
+//   • After ~3 minutes of ACTIVE time in the visit, Nanjila opens ONCE with a
+//     line that fits what they're doing, if any struggle sign shows:
+//       – left a payment / checkout page without paying
+//       – typed into a form and left it unfinished
+//       – going back and forth between Pricing / Services / Tools
+//       – opening the same page again and again (3+ times)
+//       – 3+ active minutes on one page (not guides / articles)
+//   • Never on admin, payment, checkout, sign-up or login pages; never while
+//     her chat is open; never if they already chatted with her this visit.
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { useLocation } from "wouter";
 
-const IDLE_MS          = 10 * 60 * 1000;        // 10 minutes
-const SESSION_NUDGED   = "wah:nanjila-nudged-session";
-const LAST_NUDGE_KEY   = "wah:nanjila-last-nudge-at";
-const NUDGE_COOLDOWN   = 24 * 60 * 60 * 1000;   // 24h between nudges
-const SKIP_PATH_RES    = [/^\/admin/, /^\/payment/, /^\/services\/order\//, /^\/login/, /^\/auth/];
-const ACTIVITY_EVENTS  = ["mousemove", "mousedown", "keydown", "touchstart", "scroll", "wheel"];
+export const STRUGGLE_MIN_ACTIVE_MS = 3 * 60 * 1000;
+const TICK_MS = 5000;
+const ACTIVE_WINDOW_MS = 20_000;
+const STATE_KEY = "wah:nj-visit";
+const NUDGED_KEY = "wah:nanjila-nudged-session";
+export const CHATTED_KEY = "wah:nj-chatted";
 
-// Build a route-specific opening message Nanjila will say when she pops up
-// proactively. Each one references where the user actually is so it doesn't
-// feel like a generic chatbot pop-up — it feels like someone noticed them.
-function openerFor(path: string): string {
-  if (path.startsWith("/country/")) {
-    const slug = path.split("/")[2] || "";
-    const name = slug.charAt(0).toUpperCase() + slug.slice(1).replace(/[-_]/g, " ");
-    return `Hey — I noticed you've been on the ${name} dashboard for a while. Want me to walk you through how Kenyans actually land jobs there? I can show you the visa pathway, the highest-paying roles, and which portals to apply on first.`;
+const SKIP_RE = /^\/(admin|payment|pay|checkout|services\/order|login|signup|sign-up|register|auth)/;
+const PAY_RE = /^\/(payment|pay|checkout|services\/order)/;
+const DECISION_RE = /^\/(pricing|services|tools)(\/|$)/;
+const READING_RE = /^\/(guides|blog|articles|news)(\/|$)/;
+const ACTIVITY_EVENTS = ["mousemove", "mousedown", "keydown", "touchstart", "scroll", "wheel"] as const;
+
+export interface VisitState {
+  activeMs: number;
+  pageActiveMs: number;
+  page: string;
+  counts: Record<string, number>;
+  lastDecision: string | null;
+  decisionSwitches: number;
+  payAbandoned: boolean;
+  formAbandoned: boolean;
+  formPath: string | null;
+}
+
+function freshState(path: string): VisitState {
+  return { activeMs: 0, pageActiveMs: 0, page: path, counts: {}, lastDecision: null, decisionSwitches: 0, payAbandoned: false, formAbandoned: false, formPath: null };
+}
+function load(path: string): VisitState {
+  try {
+    const raw = sessionStorage.getItem(STATE_KEY);
+    if (raw) return { ...freshState(path), ...JSON.parse(raw) };
+  } catch { /* private mode */ }
+  return freshState(path);
+}
+function save(s: VisitState) {
+  try { sessionStorage.setItem(STATE_KEY, JSON.stringify(s)); } catch { /* ignore */ }
+}
+
+/** Record a page change. Pure — exported for tests. */
+export function onNavigate(s: VisitState, to: string): VisitState {
+  const from = s.page;
+  const next: VisitState = { ...s, counts: { ...s.counts } };
+  if (from && from !== to) {
+    if (PAY_RE.test(from) && !PAY_RE.test(to)) next.payAbandoned = true;
+    if (s.formPath && s.formPath === from) { next.formAbandoned = true; next.formPath = null; }
+    next.pageActiveMs = 0;
   }
-  if (path.startsWith("/guides/")) {
-    return `Hey, I see you're reading through one of our guides — pretty thorough one, that. Quick question: are you most interested in the visa side, the CV/application side, or how to vet the employer? I can save you the scrolling.`;
+  next.page = to;
+  next.counts[to] = (next.counts[to] ?? 0) + 1;
+  const m = DECISION_RE.exec(to);
+  if (m) {
+    const section = m[1];
+    if (next.lastDecision && next.lastDecision !== section) next.decisionSwitches += 1;
+    next.lastDecision = section;
   }
-  if (path.startsWith("/services") || path.startsWith("/pricing")) {
-    return `Hey, I saw you looking at services. Mind if I ask what you're trying to fix? Sometimes the right answer isn't the most expensive one — I'd rather point you to the KES 200 CV Revamp if that's all you need.`;
-  }
-  if (path.startsWith("/tools/")) {
-    return `Quick one — I noticed you're using one of our free tools. If anything's confusing or your result didn't make sense, just tell me what you got and I'll explain plainly.`;
-  }
-  if (path.startsWith("/nea-agencies") || path.startsWith("/verify-us") || path.startsWith("/report-scam")) {
-    return `I see you're checking the agency verification side — smart move. If you have a specific agency name or licence number in mind, paste it and I'll tell you everything I know about them.`;
-  }
-  if (path === "/" || path.startsWith("/landing")) {
-    return `Hey — I've been watching you browse around. I'm Nanjila, the overseas-careers advisor here. What's the actual goal: a job abroad, a CV fix, or you just exploring? Tell me in one line and I'll point you the right way.`;
-  }
-  return `Hey — I noticed you've been here a while. I'm Nanjila, the advisor on WorkAbroad Hub. Anything I can help you find or figure out? One question is enough to get started.`;
+  return next;
+}
+
+export type StruggleSignal = "pay" | "form" | "compare" | "repeat" | "dwell";
+
+/** Which struggle sign (if any) should make Nanjila step in now. Pure. */
+export function struggleSignal(s: VisitState): StruggleSignal | null {
+  if (s.activeMs < STRUGGLE_MIN_ACTIVE_MS) return null;
+  if (SKIP_RE.test(s.page)) return null;
+  if (s.payAbandoned) return "pay";
+  if (s.formAbandoned) return "form";
+  if (s.decisionSwitches >= 3) return "compare";
+  if (Object.values(s.counts).some((n) => n >= 3)) return "repeat";
+  if (s.pageActiveMs >= STRUGGLE_MIN_ACTIVE_MS && !READING_RE.test(s.page) && s.page !== "/") return "dwell";
+  return null;
+}
+
+function niceName(slug: string): string {
+  return slug.replace(/[-_]/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
+}
+
+/** Short, friendly opener for the situation. No prices (they change). Pure. */
+export function openerFor(signal: StruggleSignal, path: string): string {
+  if (signal === "pay") return "Hi, it's Nanjila. Looks like the payment didn't go through, or you changed your mind. Anything I can clear up first? M-Pesa and PayPal both work.";
+  if (signal === "form") return "Hi, it's Nanjila. Got stuck on that form? Tell me what's unclear and I'll help you finish it.";
+  if (signal === "compare") return "Hi, it's Nanjila. Comparing options? Tell me your goal in one line and I'll point you to the one that fits.";
+  if (path.startsWith("/country/")) return `Hi, it's Nanjila. Looking at ${niceName(path.split("/")[2] || "this country")}? Want the quick version: the visa route and where to apply?`;
+  if (path.startsWith("/tools/")) return "Hi, it's Nanjila. Need a hand with this tool? Tell me what you're trying to check.";
+  if (/^\/(nea-agencies|verify|report-scam)/.test(path)) return "Hi, it's Nanjila. Checking an agency? Send me the name or licence number and I'll check it now.";
+  if (/^\/(jobs|kazi-karibu|kenya-jobs|scout-jobs|visa-sponsorship)/.test(path)) return "Hi, it's Nanjila. Not finding the right job? Tell me your trade and where you want to work.";
+  if (/^\/(pricing|services)/.test(path)) return "Hi, it's Nanjila. Not sure which option you need? Tell me your goal and I'll suggest the right one.";
+  return "Hi, it's Nanjila. Anything I can help you find? One line is enough.";
 }
 
 export function useNanjilaIdleNudge(): void {
   const [location] = useLocation();
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const firedThisSession = useRef<boolean>(false);
 
+  // Page changes.
+  useEffect(() => {
+    save(onNavigate(load(location), location));
+  }, [location]);
+
+  // Activity, forms, and the once-per-visit check.
   useEffect(() => {
     if (typeof window === "undefined") return;
-
-    // Hard-skip on routes where a popup would be hostile (mid-checkout etc).
-    if (SKIP_PATH_RES.some((re) => re.test(location))) {
-      if (timerRef.current) clearTimeout(timerRef.current);
-      return;
-    }
-
-    // Session-level latch — once nudged in this tab, leave them alone.
-    try {
-      if (sessionStorage.getItem(SESSION_NUDGED) === "1") {
-        firedThisSession.current = true;
-        return;
-      }
-    } catch {}
-
-    // 24h cooldown across visits.
-    try {
-      const last = Number(localStorage.getItem(LAST_NUDGE_KEY) || 0);
-      if (last && Date.now() - last < NUDGE_COOLDOWN) return;
-    } catch {}
-
-    const fire = () => {
-      if (firedThisSession.current) return;
-      firedThisSession.current = true;
-      try {
-        sessionStorage.setItem(SESSION_NUDGED, "1");
-        localStorage.setItem(LAST_NUDGE_KEY, String(Date.now()));
-      } catch {}
-      try {
-        window.dispatchEvent(new CustomEvent("nanjila:open", {
-          detail: { reason: "idle-10min", opener: openerFor(location), path: location },
-        }));
-      } catch {}
+    let lastActive = Date.now();
+    const markActive = () => { lastActive = Date.now(); };
+    const inWidget = (t: EventTarget | null) =>
+      t instanceof Element && Boolean(t.closest('[data-testid="nanjila-chat-widget"]'));
+    const onInput = (e: Event) => {
+      if (inWidget(e.target)) return;
+      const s = load(window.location.pathname);
+      if (s.formPath !== window.location.pathname) { s.formPath = window.location.pathname; save(s); }
     };
+    const onSubmit = () => { const s = load(window.location.pathname); s.formPath = null; save(s); };
 
-    const reset = () => {
-      if (firedThisSession.current) return;
-      if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(fire, IDLE_MS);
-    };
+    for (const evt of ACTIVITY_EVENTS) window.addEventListener(evt, markActive, { passive: true });
+    document.addEventListener("input", onInput, true);
+    document.addEventListener("submit", onSubmit, true);
 
-    // Start the timer + listen for activity.
-    reset();
-    for (const evt of ACTIVITY_EVENTS) window.addEventListener(evt, reset, { passive: true });
+    const timer = setInterval(() => {
+      try { if (sessionStorage.getItem(NUDGED_KEY) === "1") return; } catch { return; }
+      if (document.visibilityState !== "visible") return;
+      if (Date.now() - lastActive > ACTIVE_WINDOW_MS) return;
+      const s = load(window.location.pathname);
+      s.activeMs += TICK_MS;
+      s.pageActiveMs += TICK_MS;
+      save(s);
+
+      const signal = struggleSignal(s);
+      if (!signal) return;
+      try { if (sessionStorage.getItem(CHATTED_KEY) === "1") return; } catch { /* ignore */ }
+      if (document.querySelector('[data-testid="nanjila-chat-window"]')) return;
+
+      try { sessionStorage.setItem(NUDGED_KEY, "1"); } catch { /* ignore */ }
+      window.dispatchEvent(new CustomEvent("nanjila:open", {
+        detail: { reason: `struggle-${signal}`, opener: openerFor(signal, s.page), path: s.page },
+      }));
+    }, TICK_MS);
 
     return () => {
-      for (const evt of ACTIVITY_EVENTS) window.removeEventListener(evt, reset);
-      if (timerRef.current) clearTimeout(timerRef.current);
+      clearInterval(timer);
+      for (const evt of ACTIVITY_EVENTS) window.removeEventListener(evt, markActive);
+      document.removeEventListener("input", onInput, true);
+      document.removeEventListener("submit", onSubmit, true);
     };
-  }, [location]);
+  }, []);
 }

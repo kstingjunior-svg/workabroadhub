@@ -25,7 +25,6 @@ import { prefetchCriticalData } from "./lib/queryClient";
 import { startServicesPriceWatcher } from "@/lib/services";
 import { useHeartbeat } from "@/hooks/use-heartbeat";
 import { useBehaviorTracker } from "@/hooks/use-behavior-tracker";
-import { useNanjilaIdleNudge } from "@/hooks/use-nanjila-idle-nudge";
 import { LiveActivityFeed } from "@/components/live-activity-feed";
 import { InstallAppPrompt } from "@/components/install-app-prompt";
 import { GlobalBackButton } from "@/components/global-back-button";
@@ -940,7 +939,7 @@ function Router() {
   // Keep session alive and refresh active-user tracker every 60 s
   useHeartbeat();
   useBehaviorTracker();
-  useNanjilaIdleNudge();
+  // useNanjilaIdleNudge now lives in the Nanjila widget (runs for every visitor).
 
   // Poll for service price changes every 10 s — reload if prices changed
   useEffect(() => {
