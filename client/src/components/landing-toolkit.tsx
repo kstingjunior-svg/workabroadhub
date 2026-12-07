@@ -66,34 +66,62 @@ export function LandingToolkit() {
     <section id="free-tools" className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-white via-emerald-50/40 to-white dark:from-slate-950 dark:via-emerald-950/10 dark:to-slate-950 border-y border-emerald-100 dark:border-emerald-900/30">
       <div className="max-w-6xl mx-auto">
 
-        {/* Headline + primary CTA */}
-        <div className="text-center max-w-3xl mx-auto mb-10 sm:mb-14">
-          <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold uppercase tracking-wider">
-            <ShieldCheck className="h-3.5 w-3.5" /> Check before you apply
-          </span>
-          <h2 className="mt-4 text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight text-slate-900 dark:text-white leading-tight">
-            Stop losing overseas jobs to <span className="text-emerald-600 dark:text-emerald-400">ATS and scams</span>
-          </h2>
-          <p className="mt-4 text-base sm:text-lg text-slate-600 dark:text-slate-300">
-            Free ATS CV check + scam, visa &amp; offer-letter screening built for Kenyans. <strong className="text-slate-900 dark:text-white">From KES 300.</strong>
-          </p>
-          <div className="mt-6 flex flex-col sm:flex-row items-center justify-center gap-3">
-            <Link href="/tools/ats-cv-checker" data-testid="link-toolkit-hero-cta"
-              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[52px] px-7 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-base shadow-lg shadow-emerald-600/25 transition">
-              <ShieldCheck className="h-5 w-5" /> Check My CV Free — 30 seconds
-            </Link>
+        {/* 2026-12-07 (Tony's brief): document-screening hero. Purpose: get
+            people to screen what an agent / employer / intermediary sent them
+            BEFORE paying, signing or committing. Always dark navy (same family
+            as the career-services block). Honesty: screening flags
+            inconsistencies, warning signs and the official way to confirm —
+            it never guarantees a document is genuine. The ATS CV check is a
+            separate FREE career service; document screening is paid. */}
+        <div className="relative overflow-hidden rounded-3xl bg-[#07101f] text-white px-5 py-10 sm:px-10 sm:py-14 lg:px-16 lg:py-16 mb-10 sm:mb-14 shadow-xl ring-1 ring-white/5" data-testid="toolkit-hero">
+          <div className="pointer-events-none absolute inset-x-0 -top-32 h-64 bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.18),transparent_70%)]" aria-hidden="true" />
+          <div className="relative mx-auto max-w-3xl text-center">
+            <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3.5 py-1.5 text-xs sm:text-[13px] font-bold uppercase tracking-[0.14em] text-emerald-300">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" /> Verify before you pay
+            </span>
+
+            <h2 className="mt-5 font-serif font-semibold tracking-tight leading-[1.1] text-[2rem] sm:text-5xl lg:text-[3.4rem] [text-wrap:balance]">
+              Received an Overseas Job Offer?{" "}
+              <span className="block mt-1 sm:mt-2 text-emerald-400">Check It Before You Pay.</span>
+            </h2>
+
+            <p className="mt-5 text-lg sm:text-xl font-semibold text-white/95">
+              Verify your documents. Spot red flags. Protect your money.
+            </p>
+
+            <p className="mt-3 text-[15px] sm:text-lg leading-relaxed text-slate-300 max-w-2xl mx-auto">
+              Screen your visa, job offer letter, recruitment advert, agency details or IELTS result before sending money or signing anything.
+            </p>
+
+            <div className="mt-8 flex justify-center">
+              <a href="#document-screening" data-testid="link-toolkit-hero-cta"
+                onClick={(e) => { const el = document.getElementById("document-screening"); if (el) { e.preventDefault(); el.scrollIntoView({ behavior: "smooth", block: "start" }); (el.querySelector("a") as HTMLElement | null)?.focus({ preventScroll: true }); } }}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 min-h-[56px] px-8 sm:px-10 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#04121c] font-extrabold text-base sm:text-lg tracking-wide shadow-lg shadow-emerald-500/25 transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/60">
+                <FileSearch className="h-5 w-5" aria-hidden="true" /> CHECK MY DOCUMENT NOW
+              </a>
+            </div>
+
+            <p className="mt-4 text-sm sm:text-[15px] font-medium text-slate-300">
+              Clear findings. Evidence-based checks. Better decisions.
+            </p>
+
+            {/* Genuine platform numbers (live from our records) */}
+            <p className="mt-6 text-sm text-slate-400">
+              <strong className="text-white tabular-nums">{plus((c.visaScreens ?? 0) + (c.offerScreens ?? 0))}</strong> visas &amp; offer letters screened ·{" "}
+              <strong className="text-white tabular-nums">{plus(c.scamChecks)}</strong> job-scam checks ·{" "}
+              <strong className="text-white tabular-nums">{plus(c.cvChecks)}</strong> CVs checked
+            </p>
+            <p className="mt-2 text-xs text-slate-500 max-w-xl mx-auto">
+              Document screening from KES 300 per check. Screening flags inconsistencies, warning signs and the official way to confirm — it can't guarantee a document is genuine.
+            </p>
           </div>
-          <p className="mt-3 text-sm text-slate-500 dark:text-slate-400">
-            <strong className="text-slate-700 dark:text-slate-200">{plus(c.cvChecks)}</strong> CVs checked ·{" "}
-            <strong className="text-slate-700 dark:text-slate-200">{plus((c.visaScreens ?? 0) + (c.offerScreens ?? 0))}</strong> visas &amp; offer letters screened
-          </p>
         </div>
 
         {/* Tools — mock-up layout: featured free card + 5 tools in a 3-col grid */}
-        <div className="rounded-3xl bg-slate-50/80 dark:bg-slate-900/40 border border-slate-200/70 dark:border-slate-800 p-4 sm:p-6 lg:p-8">
+        <div id="document-screening" className="scroll-mt-24 rounded-3xl bg-slate-50/80 dark:bg-slate-900/40 border border-slate-200/70 dark:border-slate-800 p-4 sm:p-6 lg:p-8">
           <div className="text-center mb-6 sm:mb-8">
-            <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Everything you need before you apply</h3>
-            <p className="mt-1 text-sm sm:text-base text-slate-500 dark:text-slate-400">Smart checks. Clear evidence. Better decisions.</p>
+            <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white">Choose what to check</h3>
+            <p className="mt-1 text-sm sm:text-base text-slate-500 dark:text-slate-400">Document screening from KES 300 · plus a free ATS CV check for your applications.</p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -105,6 +133,7 @@ export function LandingToolkit() {
                 <div>
                   <h4 className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400 leading-tight">Check ATS CV</h4>
                   <p className="text-base font-bold text-slate-700 dark:text-slate-200">— Always Free</p>
+                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-700/80 dark:text-emerald-300/80">Separate free career service</p>
                 </div>
               </div>
               <div className="my-4 h-px bg-emerald-200 dark:bg-emerald-900" />
@@ -145,7 +174,7 @@ export function LandingToolkit() {
         </div>
 
         {/* Real numbers */}
-        <div className="mt-12 grid grid-cols-2 md:grid-cols-4 gap-3">
+        <div className="mt-12 grid grid-cols-2 lg:grid-cols-4 gap-3">
           {[
             { v: plus(c.cvChecks), l: "CVs checked for ATS" },
             { v: plus(c.scamChecks), l: "job-scam checks" },
