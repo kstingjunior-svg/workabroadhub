@@ -167,19 +167,19 @@ export default function UploadCVPage() {
       : "#ef4444";
 
   return (
-    <div className="min-h-screen bg-[#F9F8F6] dark:bg-gray-900">
+    <div className="min-h-screen bg-[hsl(var(--secondary))] dark:bg-gray-900">
       <div className="max-w-3xl mx-auto px-4 py-12">
 
         {/* ── Hero ── */}
         <div className="text-center mb-10">
-          <div className="inline-flex items-center gap-2 bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-full px-4 py-1.5 text-xs font-medium text-[#5A6A7A] dark:text-gray-400 mb-5">
+          <div className="inline-flex items-center gap-2 bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-full px-4 py-1.5 text-xs font-medium text-[hsl(var(--muted-foreground))] dark:text-gray-400 mb-5">
             <Sparkles size={13} className="text-amber-500" />
             Nanjila reads your CV · Matches in under 60 seconds
           </div>
-          <h1 className="text-4xl sm:text-5xl font-serif font-medium text-[#1A2530] dark:text-white mb-4 leading-tight">
+          <h1 className="text-4xl sm:text-5xl font-serif font-medium text-[hsl(var(--foreground))] dark:text-white mb-4 leading-tight">
             📄 Upload Your CV.<br />Get Matched Instantly.
           </h1>
-          <p className="text-lg text-[#5A6A7A] dark:text-gray-400 max-w-xl mx-auto">
+          <p className="text-lg text-[hsl(var(--muted-foreground))] dark:text-gray-400 max-w-xl mx-auto">
             Nanjila will analyse your experience and show you overseas jobs you qualify for — in under 60 seconds.
           </p>
         </div>
@@ -194,8 +194,8 @@ export default function UploadCVPage() {
             data-testid="cv-upload-dropzone"
             className={`relative flex flex-col items-center justify-center gap-4 rounded-3xl border-2 border-dashed cursor-pointer transition-all duration-200 py-16 px-8 bg-white dark:bg-gray-800 ${
               dragOver
-                ? "border-[#4A7C59] bg-[#F0FBF4] dark:bg-gray-700"
-                : "border-[#D1CEC8] dark:border-gray-600 hover:border-[#4A7C59] hover:bg-[#F9F8F6] dark:hover:bg-gray-700"
+                ? "border-[hsl(var(--primary))] bg-[#F0FBF4] dark:bg-gray-700"
+                : "border-[hsl(var(--border))] dark:border-gray-600 hover:border-[hsl(var(--primary))] hover:bg-[hsl(var(--secondary))] dark:hover:bg-gray-700"
             }`}
           >
             <input
@@ -209,16 +209,16 @@ export default function UploadCVPage() {
 
             {isPending ? (
               <>
-                <Loader2 size={48} className="text-[#4A7C59] animate-spin" />
+                <Loader2 size={48} className="text-[hsl(var(--primary))] animate-spin" />
                 <div className="text-center">
-                  <p className="text-lg font-semibold text-[#1A2530] dark:text-white">Nanjila is analysing your CV…</p>
-                  <p className="text-sm text-[#5A6A7A] dark:text-gray-400 mt-1">Matching against 1,200+ overseas jobs</p>
+                  <p className="text-lg font-semibold text-[hsl(var(--foreground))] dark:text-white">Nanjila is analysing your CV…</p>
+                  <p className="text-sm text-[hsl(var(--muted-foreground))] dark:text-gray-400 mt-1">Matching against 1,200+ overseas jobs</p>
                 </div>
                 <div className="flex gap-3 mt-2">
                   {["Reading CV", "Extracting skills", "Matching jobs"].map((step, i) => (
                     <span
                       key={step}
-                      className="text-xs px-3 py-1 rounded-full text-[#4A7C59] font-medium"
+                      className="text-xs px-3 py-1 rounded-full text-[hsl(var(--primary))] font-medium"
                       style={{ background: "#E8F5E9", opacity: 0.6 + i * 0.2 }}
                     >
                       {step}
@@ -228,10 +228,10 @@ export default function UploadCVPage() {
               </>
             ) : file ? (
               <>
-                <CheckCircle size={48} className="text-[#4A7C59]" />
+                <CheckCircle size={48} className="text-[hsl(var(--primary))]" />
                 <div className="text-center">
-                  <p className="text-lg font-semibold text-[#1A2530] dark:text-white">{file.name}</p>
-                  <p className="text-sm text-[#5A6A7A] dark:text-gray-400 mt-1">
+                  <p className="text-lg font-semibold text-[hsl(var(--foreground))] dark:text-white">{file.name}</p>
+                  <p className="text-sm text-[hsl(var(--muted-foreground))] dark:text-gray-400 mt-1">
                     {(file.size / 1024 / 1024).toFixed(2)} MB · Analysis complete
                   </p>
                 </div>
@@ -239,19 +239,19 @@ export default function UploadCVPage() {
             ) : (
               <>
                 <div className="h-20 w-20 rounded-2xl bg-[#F0FBF4] dark:bg-gray-700 flex items-center justify-center">
-                  <Upload size={36} className="text-[#4A7C59]" />
+                  <Upload size={36} className="text-[hsl(var(--primary))]" />
                 </div>
                 <div className="text-center">
-                  <p className="text-xl font-semibold text-[#1A2530] dark:text-white mb-1">
+                  <p className="text-xl font-semibold text-[hsl(var(--foreground))] dark:text-white mb-1">
                     📁 Drop your CV here or click to choose
                   </p>
-                  <p className="text-sm text-[#7A8A9A] dark:text-gray-500">PDF or Word · Max 10 MB</p>
+                  <p className="text-sm text-[hsl(var(--muted-foreground))] dark:text-gray-500">PDF or Word · Max 10 MB</p>
                 </div>
                 <button
                   type="button"
                   data-testid="button-choose-cv"
                   className="mt-2 px-8 py-3 rounded-full text-white font-semibold text-sm transition-all"
-                  style={{ background: "#1A2530" }}
+                  style={{ background: "hsl(var(--navy))" }}
                   onClick={(e) => { e.stopPropagation(); fileRef.current?.click(); }}
                 >
                   Choose CV File
@@ -265,7 +265,7 @@ export default function UploadCVPage() {
         {result && (
           <div className="space-y-5">
             {/* Score card */}
-            <div className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-2xl p-6">
+            <div className="bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-6">
               <div className="flex flex-col sm:flex-row items-center gap-6">
                 {/* Score ring */}
                 <div className="relative h-32 w-32 shrink-0">
@@ -282,14 +282,14 @@ export default function UploadCVPage() {
                   </svg>
                   <div className="absolute inset-0 flex flex-col items-center justify-center">
                     <span className="text-3xl font-bold" style={{ color: scoreColor }}>{result.score}</span>
-                    <span className="text-xs text-[#7A8A9A] font-medium">{result.grade}</span>
+                    <span className="text-xs text-[hsl(var(--muted-foreground))] font-medium">{result.grade}</span>
                   </div>
                 </div>
                 <div className="flex-1 text-center sm:text-left">
-                  <h2 className="text-xl font-serif font-semibold text-[#1A2530] dark:text-white mb-2">
+                  <h2 className="text-xl font-serif font-semibold text-[hsl(var(--foreground))] dark:text-white mb-2">
                     Your CV ATS Score
                   </h2>
-                  <p className="text-sm text-[#5A6A7A] dark:text-gray-400 leading-relaxed">{result.summary}</p>
+                  <p className="text-sm text-[hsl(var(--muted-foreground))] dark:text-gray-400 leading-relaxed">{result.summary}</p>
                   <div className="mt-4 flex flex-wrap gap-2 justify-center sm:justify-start">
                     <span className="text-xs px-3 py-1 rounded-full font-medium" style={{ background: result.score >= 70 ? "#E8F5E9" : "#FEF9C3", color: result.score >= 70 ? "#166534" : "#854d0e" }}>
                       {result.score >= 70 ? "✅ ATS-Safe" : result.score >= 45 ? "⚠️ Needs improvement" : "❌ High rejection risk"}
@@ -306,12 +306,12 @@ export default function UploadCVPage() {
 
             {/* Strengths */}
             {result.strengths && result.strengths.length > 0 && (
-              <div className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-2xl p-5">
-                <h3 className="text-sm font-semibold text-[#1A2530] dark:text-white uppercase tracking-wide mb-3">✅ Strengths</h3>
+              <div className="bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-5">
+                <h3 className="text-sm font-semibold text-[hsl(var(--foreground))] dark:text-white uppercase tracking-wide mb-3">✅ Strengths</h3>
                 <ul className="space-y-2">
                   {result.strengths.map((s, i) => (
-                    <li key={i} className="flex items-start gap-2 text-sm text-[#5A6A7A] dark:text-gray-400">
-                      <CheckCircle size={14} className="text-[#4A7C59] shrink-0 mt-0.5" />
+                    <li key={i} className="flex items-start gap-2 text-sm text-[hsl(var(--muted-foreground))] dark:text-gray-400">
+                      <CheckCircle size={14} className="text-[hsl(var(--primary))] shrink-0 mt-0.5" />
                       {s}
                     </li>
                   ))}
@@ -321,11 +321,11 @@ export default function UploadCVPage() {
 
             {/* Suggestions */}
             {result.suggestions && result.suggestions.length > 0 && (
-              <div className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-2xl p-5">
-                <h3 className="text-sm font-semibold text-[#1A2530] dark:text-white uppercase tracking-wide mb-3">💡 Improvements</h3>
+              <div className="bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-5">
+                <h3 className="text-sm font-semibold text-[hsl(var(--foreground))] dark:text-white uppercase tracking-wide mb-3">💡 Improvements</h3>
                 <ul className="space-y-2">
                   {result.suggestions.map((s, i) => (
-                    <li key={i} className="flex items-start gap-2 text-sm text-[#5A6A7A] dark:text-gray-400">
+                    <li key={i} className="flex items-start gap-2 text-sm text-[hsl(var(--muted-foreground))] dark:text-gray-400">
                       <ChevronRight size={14} className="text-amber-500 shrink-0 mt-0.5" />
                       {s}
                     </li>
@@ -335,10 +335,10 @@ export default function UploadCVPage() {
             )}
 
             {/* Country matches */}
-            <div className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-2xl p-5">
+            <div className="bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-5">
               <div className="flex items-center gap-2 mb-4">
-                <Globe size={16} className="text-[#4A7C59]" />
-                <h3 className="text-sm font-semibold text-[#1A2530] dark:text-white uppercase tracking-wide">
+                <Globe size={16} className="text-[hsl(var(--primary))]" />
+                <h3 className="text-sm font-semibold text-[hsl(var(--foreground))] dark:text-white uppercase tracking-wide">
                   ✨ Your Top Destination Matches
                 </h3>
               </div>
@@ -346,11 +346,11 @@ export default function UploadCVPage() {
                 {MATCH_COUNTRIES.map((c) => (
                   <div
                     key={c.name}
-                    className="flex flex-col items-center text-center p-3 rounded-xl bg-[#F9F8F6] dark:bg-gray-700 border border-[#EDE9E2] dark:border-gray-600"
+                    className="flex flex-col items-center text-center p-3 rounded-xl bg-[hsl(var(--secondary))] dark:bg-gray-700 border border-[hsl(var(--secondary))] dark:border-gray-600"
                   >
                     <span className="text-3xl mb-1">{c.flag}</span>
-                    <span className="text-xs font-semibold text-[#1A2530] dark:text-white">{c.name}</span>
-                    <span className="text-[10px] text-[#7A8A9A] dark:text-gray-500 mt-0.5">{c.desc}</span>
+                    <span className="text-xs font-semibold text-[hsl(var(--foreground))] dark:text-white">{c.name}</span>
+                    <span className="text-[10px] text-[hsl(var(--muted-foreground))] dark:text-gray-500 mt-0.5">{c.desc}</span>
                   </div>
                 ))}
               </div>
@@ -372,13 +372,13 @@ export default function UploadCVPage() {
 
             {/* CV-matched jobs */}
             {matchedJobs.length > 0 && (
-              <div className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-2xl p-5">
-                <h2 className="text-lg font-bold text-[#1A2530] dark:text-white mb-3">🔥 Jobs Matching Your CV</h2>
+              <div className="bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-5">
+                <h2 className="text-lg font-bold text-[hsl(var(--foreground))] dark:text-white mb-3">🔥 Jobs Matching Your CV</h2>
                 <div className="space-y-2">
                   {matchedJobs.map(job => (
-                    <div key={job.id} data-testid={`card-cv-match-${job.id}`} className="rounded-xl bg-[#F9F8F6] dark:bg-gray-700 border border-[#EDE9E2] dark:border-gray-600 px-4 py-3">
-                      <p className="text-sm font-medium text-[#1A2530] dark:text-gray-100" data-testid={`text-cv-match-title-${job.id}`}>
-                        {job.title} <span className="text-[#4A7C59] dark:text-emerald-400">(Score: {job.score})</span>
+                    <div key={job.id} data-testid={`card-cv-match-${job.id}`} className="rounded-xl bg-[hsl(var(--secondary))] dark:bg-gray-700 border border-[hsl(var(--secondary))] dark:border-gray-600 px-4 py-3">
+                      <p className="text-sm font-medium text-[hsl(var(--foreground))] dark:text-gray-100" data-testid={`text-cv-match-title-${job.id}`}>
+                        {job.title} <span className="text-[hsl(var(--primary))] dark:text-emerald-400">(Score: {job.score})</span>
                       </p>
                     </div>
                   ))}
@@ -392,7 +392,7 @@ export default function UploadCVPage() {
                 href="/global-opportunities"
                 data-testid="link-view-opportunities"
                 className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full text-white font-semibold text-sm transition-all hover:opacity-90"
-                style={{ background: "#1A2530" }}
+                style={{ background: "hsl(var(--navy))" }}
                 onClick={() => trackFunnelEvent("clicked_apply", { destination: "global_opportunities", atsScore: result?.score })}
               >
                 View All Overseas Jobs <ArrowRight size={16} />
@@ -400,7 +400,7 @@ export default function UploadCVPage() {
               <Link
                 href="/tools/ats-cv-checker"
                 data-testid="link-full-ats"
-                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-sm border-2 border-[#1A2530] dark:border-white text-[#1A2530] dark:text-white transition-all hover:bg-[#1A2530] hover:text-white dark:hover:bg-white dark:hover:text-[#1A2530]"
+                className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full font-semibold text-sm border-2 border-[hsl(var(--foreground))] dark:border-white text-[hsl(var(--foreground))] dark:text-white transition-all hover:bg-[hsl(var(--navy))] hover:text-white dark:hover:bg-white dark:hover:text-[hsl(var(--foreground))]"
               >
                 Full ATS Report
               </Link>
@@ -410,7 +410,7 @@ export default function UploadCVPage() {
             <button
               onClick={() => { setFile(null); setResult(null); }}
               data-testid="button-reupload-cv"
-              className="w-full text-sm text-[#7A8A9A] dark:text-gray-500 hover:text-[#1A2530] dark:hover:text-white transition-colors py-2"
+              className="w-full text-sm text-[hsl(var(--muted-foreground))] dark:text-gray-500 hover:text-[hsl(var(--foreground))] dark:hover:text-white transition-colors py-2"
             >
               ↑ Upload a different CV
             </button>
@@ -418,7 +418,7 @@ export default function UploadCVPage() {
         )}
 
         {/* ── WhatsApp alternative ── */}
-        <div className="mt-8 flex items-center justify-center gap-3 text-sm text-[#5A6A7A] dark:text-gray-400">
+        <div className="mt-8 flex items-center justify-center gap-3 text-sm text-[hsl(var(--muted-foreground))] dark:text-gray-400">
           <MessageCircle size={16} className="text-[#25D366]" />
           <span>Prefer WhatsApp?</span>
           <a
@@ -426,7 +426,7 @@ export default function UploadCVPage() {
             target="_blank"
             rel="noopener noreferrer"
             data-testid="link-whatsapp-cv"
-            className="font-semibold text-[#1A2530] dark:text-white underline underline-offset-2 hover:text-[#4A7C59] dark:hover:text-emerald-400 transition-colors"
+            className="font-semibold text-[hsl(var(--foreground))] dark:text-white underline underline-offset-2 hover:text-[hsl(var(--primary))] dark:hover:text-emerald-400 transition-colors"
           >
             Send CV to Nanjila →
           </a>
@@ -439,10 +439,10 @@ export default function UploadCVPage() {
             { step: "2", icon: "📖", title: "Nanjila reads it", desc: "Skills, experience, qualifications — every line." },
             { step: "3", icon: "🌍", title: "Get matched", desc: "See which countries & jobs you qualify for now." },
           ].map((s) => (
-            <div key={s.step} className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-2xl p-5">
+            <div key={s.step} className="bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-5">
               <div className="text-3xl mb-2">{s.icon}</div>
-              <h3 className="text-sm font-semibold text-[#1A2530] dark:text-white mb-1">{s.title}</h3>
-              <p className="text-xs text-[#7A8A9A] dark:text-gray-500">{s.desc}</p>
+              <h3 className="text-sm font-semibold text-[hsl(var(--foreground))] dark:text-white mb-1">{s.title}</h3>
+              <p className="text-xs text-[hsl(var(--muted-foreground))] dark:text-gray-500">{s.desc}</p>
             </div>
           ))}
         </div>

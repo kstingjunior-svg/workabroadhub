@@ -444,7 +444,7 @@ export default function Landing() {
         <section
           id="hero"
           aria-labelledby="hero-heading"
-          style={{ backgroundColor: '#F4F2EE' }}
+          style={{ backgroundColor: 'hsl(var(--background))' }}
           className="px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pb-16"
         >
           <div className="max-w-6xl mx-auto">
@@ -452,7 +452,7 @@ export default function Landing() {
             {/* Live feed bar — real data */}
             <div
               className="bg-white px-3 sm:px-5 pt-3 pb-4 mb-6"
-              style={{ border: '1px solid #E2DDD5', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}
+              style={{ border: '1px solid hsl(var(--border))', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}
               data-testid="live-feed-bar"
             >
               {/* Stats rows — stack on mobile, inline on sm+ */}
@@ -468,7 +468,7 @@ export default function Landing() {
                 {(() => {
                   const latest = fbSignups[0] ?? (recentActivity?.[0] ? { type: recentActivity[0].type, location: recentActivity[0].location ?? 'Kenya' } : null);
                   return latest ? (
-                    <div className="px-2.5 py-1 text-xs w-full sm:w-auto" style={{ background: '#F9F8F6', color: '#2A3A4A' }}>
+                    <div className="px-2.5 py-1 text-xs w-full sm:w-auto" style={{ background: 'hsl(var(--secondary))', color: 'hsl(var(--navy))' }}>
                       {latest.type === 'signup'
                         ? <>Someone from <strong>{latest.location}</strong> just joined</>
                         : <>Someone from <strong>{latest.location}</strong> just upgraded to Pro</>}
@@ -498,10 +498,10 @@ export default function Landing() {
               // content forcing the page 40px wider than a 768px tablet, and the
               // two-column split now starts at lg (1024px) — tablets stack.
               className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-0 bg-white"
-              style={{ border: '1px solid #E2DDD5' }}
+              style={{ border: '1px solid hsl(var(--border))' }}
             >
               {/* LEFT: Human message */}
-              <div className="p-6 sm:p-9 border-b lg:border-b-0 lg:border-r" style={{ borderColor: '#E2DDD5' }}>
+              <div className="p-6 sm:p-9 border-b lg:border-b-0 lg:border-r" style={{ borderColor: 'hsl(var(--border))' }}>
                 <h1
                   id="hero-heading"
                   className="leading-tight mb-3"
@@ -509,7 +509,7 @@ export default function Landing() {
                     fontFamily: "var(--font-serif)",
                     fontWeight: 600,
                     fontSize: 'clamp(2rem, 4vw, 2.8rem)',
-                    color: '#1A2530',
+                    color: 'hsl(var(--foreground))',
                     letterSpacing: '-0.01em',
                   }}
                   data-testid="hero-heading"
@@ -517,7 +517,7 @@ export default function Landing() {
                   Your career abroad.<br />Guided by professionals.
                 </h1>
 
-                <p className="text-base mb-1" style={{ color: '#3A4A5A' }}>
+                <p className="text-base mb-1" style={{ color: 'hsl(var(--foreground)/0.86)' }}>
                   Curated portals. No recruitment fees. No fake promises.
                 </p>
 
@@ -525,13 +525,13 @@ export default function Landing() {
                 <div
                   className="my-6 p-5 text-sm leading-relaxed"
                   style={{
-                    background: '#EDE9E2',
-                    borderLeft: '6px solid #8B7A66',
-                    color: '#3A4A5A',
+                    background: 'hsl(var(--secondary))',
+                    borderLeft: '6px solid hsl(var(--primary))',
+                    color: 'hsl(var(--foreground)/0.86)',
                   }}
                   data-testid="disclaimer-box"
                 >
-                  <strong className="block mb-2 text-xs uppercase tracking-wider" style={{ color: '#1A2530' }}>
+                  <strong className="block mb-2 text-xs uppercase tracking-wider" style={{ color: 'hsl(var(--foreground))' }}>
                     Official Disclaimer — Please Read
                   </strong>
                   WorkAbroad Hub is NOT a recruitment agency. We do not charge for job placements, visas, or interviews. Your KES 4,500 consultation fee covers personalized guidance, access to our verified portal database, and recruitment agency licence checker. All job applications are made directly by you on official employer websites.
@@ -539,8 +539,8 @@ export default function Landing() {
 
                 {/* Consultation includes */}
                 <div>
-                  <p className="font-semibold text-sm mb-3" style={{ color: '#1A2530' }}>Consultation Includes:</p>
-                  <ul className="space-y-2 text-sm" style={{ color: '#3A4A5A' }}>
+                  <p className="font-semibold text-sm mb-3" style={{ color: 'hsl(var(--foreground))' }}>Consultation Includes:</p>
+                  <ul className="space-y-2 text-sm" style={{ color: 'hsl(var(--foreground)/0.86)' }}>
                     {[
                       '1-on-1 WhatsApp session with advisor',
                       `Access to ${platform.portalsLabel} job portals in ${platform.countries} countries`,
@@ -548,7 +548,7 @@ export default function Landing() {
                       'Country-specific CV templates',
                     ].map((item) => (
                       <li key={item} className="flex items-start gap-2">
-                        <CheckCircle className="h-4 w-4 flex-shrink-0 mt-0.5" style={{ color: '#4A6A5E' }} />
+                        <CheckCircle className="h-4 w-4 flex-shrink-0 mt-0.5" style={{ color: 'hsl(var(--primary))' }} />
                         {item}
                       </li>
                     ))}
@@ -571,7 +571,7 @@ export default function Landing() {
                     🛡️ Check an Agency Free
                   </a>
 
-                  <p className="text-xs leading-relaxed" style={{ color: '#5C6A7A' }}>
+                  <p className="text-xs leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     No recruitment fees · Updated weekly · Kenya-focused guidance
                   </p>
                 </div>
@@ -581,20 +581,20 @@ export default function Landing() {
                   <button
                     onClick={openSignUp}
                     className="text-sm font-semibold underline underline-offset-2 hover:text-emerald-700 transition-colors"
-                    style={{ color: '#1A2530' }}
+                    style={{ color: 'hsl(var(--foreground))' }}
                     data-testid="button-hero-cta"
                   >
                     Create a free account →
                   </button>
                   <Link href="/agency-portal" className="text-sm underline underline-offset-2 hover:text-emerald-700 transition-colors"
-                    style={{ color: '#5C6A7A' }}
+                    style={{ color: 'hsl(var(--muted-foreground))' }}
                     data-testid="button-hero-agency-cta">
                     Are you a recruiter? List your agency →
                   </Link>
                   <a
                     href="#how-it-works"
                     className="text-sm underline underline-offset-2 hover:text-emerald-700 transition-colors"
-                    style={{ color: '#5C6A7A' }}
+                    style={{ color: 'hsl(var(--muted-foreground))' }}
                     data-testid="link-how-it-works"
                   >
                     See How It Works
@@ -610,15 +610,15 @@ export default function Landing() {
                   style={{
                     fontFamily: "var(--font-serif)",
                     fontWeight: 600,
-                    color: '#1A2530',
-                    borderBottom: '2px solid #D1CEC8',
+                    color: 'hsl(var(--foreground))',
+                    borderBottom: '2px solid hsl(var(--border))',
                     paddingBottom: '0.75rem',
                     marginBottom: '1.25rem',
                   }}
                 >
                   Agency Licence Checker
                 </h2>
-                <p className="text-sm mb-5" style={{ color: '#5C6A7A' }}>
+                <p className="text-sm mb-5" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   Licensed recruitment agencies from Kenya's public licence register. Updated regularly.
                 </p>
 
@@ -659,7 +659,7 @@ export default function Landing() {
 
             {/* 2026-12-07 UI audit: live statistics row — full width under the
                 hero panel (was squeezed inside the left column). */}
-            <div className="mt-6 bg-white p-5 sm:p-6" style={{ border: '1px solid #E2DDD5' }}>
+            <div className="mt-6 bg-white p-5 sm:p-6" style={{ border: '1px solid hsl(var(--border))' }}>
               <LandingTrustStrip />
             </div>
 
@@ -690,18 +690,18 @@ export default function Landing() {
               return (
                 <div
                   className="mt-4 bg-white p-5"
-                  style={{ border: '1px solid #E2DDD5' }}
+                  style={{ border: '1px solid hsl(var(--border))' }}
                   data-testid="recent-activity-panel"
                 >
-                  <div className="flex justify-between items-center pb-3 mb-4" style={{ borderBottom: '1px solid #E2DDD5' }}>
+                  <div className="flex justify-between items-center pb-3 mb-4" style={{ borderBottom: '1px solid hsl(var(--border))' }}>
                     <h3
                       className="text-base font-semibold"
-                      style={{ fontFamily: "var(--font-serif)", color: '#1A2530' }}
+                      style={{ fontFamily: "var(--font-serif)", color: 'hsl(var(--foreground))' }}
                     >
                       Recently Joined
                     </h3>
-                    <span className="flex items-center gap-1.5 text-xs" style={{ color: '#4A6A5E' }}>
-                      <span className="inline-block h-1.5 w-1.5 rounded-full animate-pulse" style={{ background: '#4A6A5E' }} />
+                    <span className="flex items-center gap-1.5 text-xs" style={{ color: 'hsl(var(--primary))' }}>
+                      <span className="inline-block h-1.5 w-1.5 rounded-full animate-pulse" style={{ background: 'hsl(var(--primary))' }} />
                       Live
                     </span>
                   </div>
@@ -710,19 +710,19 @@ export default function Landing() {
                       <div
                         key={ev.key}
                         className="flex items-center gap-2 px-3 py-2 text-xs"
-                        style={{ background: '#EDE9E2', color: '#2A3A4A' }}
+                        style={{ background: 'hsl(var(--secondary))', color: 'hsl(var(--navy))' }}
                         data-testid={`activity-chip-${ev.key}`}
                       >
-                        <span className="inline-block h-2 w-2 rounded-full flex-shrink-0" style={{ background: '#4A6A5E' }} />
+                        <span className="inline-block h-2 w-2 rounded-full flex-shrink-0" style={{ background: 'hsl(var(--primary))' }} />
                         <span>
                           {ev.type === 'signup' ? 'Joined' : 'Upgraded'} from{' '}
                           <strong>{ev.location}</strong>
                         </span>
-                        <span style={{ color: '#7A8A9A' }}>{ev.timeAgo}</span>
+                        <span style={{ color: 'hsl(var(--muted-foreground))' }}>{ev.timeAgo}</span>
                       </div>
                     ))}
                   </div>
-                  <p className="mt-3 text-xs" style={{ color: '#7A8A9A' }}>
+                  <p className="mt-3 text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     ⚡ Real registrations updated live. No fake data.
                   </p>
                 </div>

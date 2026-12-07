@@ -159,30 +159,30 @@ export default function MyDocuments() {
   }
 
   return (
-    <div className="min-h-screen bg-[#F4F2EE]" data-testid="page-my-documents">
+    <div className="min-h-screen bg-[hsl(var(--background))]" data-testid="page-my-documents">
       <div className="max-w-6xl mx-auto px-4 py-6">
 
         {/* ── Header ─────────────────────────────────────────────────────────── */}
-        <div className="flex items-center justify-between pb-5 mb-6 border-b border-[#D1CEC8]">
+        <div className="flex items-center justify-between pb-5 mb-6 border-b border-[hsl(var(--border))]">
           <div className="flex items-center gap-3">
             <button
               onClick={() => navigate("/")}
-              className="p-2 rounded-full border border-[#D1CEC8] hover:border-[#1A2530] bg-white transition-colors"
+              className="p-2 rounded-full border border-[hsl(var(--border))] hover:border-[hsl(var(--foreground))] bg-white transition-colors"
               data-testid="button-back"
             >
-              <ArrowLeft className="h-4 w-4 text-[#1A2530]" />
+              <ArrowLeft className="h-4 w-4 text-[hsl(var(--foreground))]" />
             </button>
             <div>
-              <h4 className="font-bold text-xl text-[#1A2530] tracking-tight">WORKABROAD HUB</h4>
-              <p className="text-xs text-[#7A8A9A]">My Documents</p>
+              <h4 className="font-bold text-xl text-[hsl(var(--foreground))] tracking-tight">WORKABROAD HUB</h4>
+              <p className="text-xs text-[hsl(var(--muted-foreground))]">My Documents</p>
             </div>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-sm font-medium text-[#3A4A5A] hidden sm:block" data-testid="text-username">
+            <span className="text-sm font-medium text-[hsl(var(--foreground)/0.86)] hidden sm:block" data-testid="text-username">
               {firstName}
             </span>
             <div
-              className="w-10 h-10 rounded-full bg-[#D8CFC0] flex items-center justify-center font-bold text-[#1A2530]"
+              className="w-10 h-10 rounded-full bg-[#D8CFC0] flex items-center justify-center font-bold text-[hsl(var(--foreground))]"
               data-testid="avatar-initial"
             >
               {initial}
@@ -191,11 +191,11 @@ export default function MyDocuments() {
         </div>
 
         {/* ── Welcome Card ────────────────────────────────────────────────────── */}
-        <div className="bg-white border border-[#E2DDD5] rounded-[20px] p-5 mb-5">
-          <h1 className="text-2xl font-bold text-[#1A2530] mb-1">
+        <div className="bg-white border border-[hsl(var(--border))] rounded-[20px] p-5 mb-5">
+          <h1 className="text-2xl font-bold text-[hsl(var(--foreground))] mb-1">
             Welcome back, <span data-testid="text-display-name">{firstName}</span>!
           </h1>
-          <p className="text-sm text-[#5A6A7A]">Manage your documents, track purchases, and access your career resources.</p>
+          <p className="text-sm text-[hsl(var(--muted-foreground))]">Manage your documents, track purchases, and access your career resources.</p>
         </div>
 
         {/* ── Stats Grid ──────────────────────────────────────────────────────── */}
@@ -220,26 +220,26 @@ export default function MyDocuments() {
           ].map(card => (
             <div
               key={card.label}
-              className="bg-white border border-[#E2DDD5] rounded-[16px] p-4"
+              className="bg-white border border-[hsl(var(--border))] rounded-[16px] p-4"
               data-testid={`stat-${card.label.toLowerCase().replace(/\s+/g, "-")}`}
             >
-              <p className="text-[10px] uppercase tracking-widest text-[#7A8A9A] mb-1">{card.label}</p>
-              <p className="text-xl font-bold text-[#1A2530] leading-none mb-1">{card.value}</p>
-              <p className="text-[11px] text-[#5A6A7A]">{card.sub}</p>
+              <p className="text-[10px] uppercase tracking-widest text-[hsl(var(--muted-foreground))] mb-1">{card.label}</p>
+              <p className="text-xl font-bold text-[hsl(var(--foreground))] leading-none mb-1">{card.value}</p>
+              <p className="text-[11px] text-[hsl(var(--muted-foreground))]">{card.sub}</p>
             </div>
           ))}
         </div>
 
         {/* ── Tabs ────────────────────────────────────────────────────────────── */}
-        <div className="flex gap-1 border-b border-[#E2DDD5] mb-5">
+        <div className="flex gap-1 border-b border-[hsl(var(--border))] mb-5">
           {(["documents", "purchases", "subscriptions"] as Tab[]).map(tab => (
             <button
               key={tab}
               onClick={() => setActiveTab(tab)}
               className={`px-4 py-3 text-sm font-medium border-b-2 -mb-px transition-colors capitalize ${
                 activeTab === tab
-                  ? "border-[#1A2530] text-[#1A2530]"
-                  : "border-transparent text-[#7A8A9A] hover:text-[#1A2530]"
+                  ? "border-[hsl(var(--foreground))] text-[hsl(var(--foreground))]"
+                  : "border-transparent text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))]"
               }`}
               data-testid={`tab-${tab}`}
             >
@@ -250,11 +250,11 @@ export default function MyDocuments() {
 
         {/* ── Documents Tab ───────────────────────────────────────────────────── */}
         {activeTab === "documents" && (
-          <div className="bg-white border border-[#E2DDD5] rounded-[20px] p-5">
+          <div className="bg-white border border-[hsl(var(--border))] rounded-[20px] p-5">
             <div className="flex items-center justify-between mb-5">
-              <h2 className="text-lg font-bold text-[#1A2530]">Your Documents</h2>
+              <h2 className="text-lg font-bold text-[hsl(var(--foreground))]">Your Documents</h2>
               <Link href="/services">
-                <span className="text-xs font-medium text-[#3A4A5A] px-3 py-1.5 border border-[#D1CEC8] rounded-lg hover:border-[#1A2530] cursor-pointer transition-colors">
+                <span className="text-xs font-medium text-[hsl(var(--foreground)/0.86)] px-3 py-1.5 border border-[hsl(var(--border))] rounded-lg hover:border-[hsl(var(--foreground))] cursor-pointer transition-colors">
                   + Browse Services
                 </span>
               </Link>
@@ -263,7 +263,7 @@ export default function MyDocuments() {
             {(docsLoading || ordersLoading) ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {[1, 2, 3].map(i => (
-                  <div key={i} className="bg-[#F9F8F6] border border-[#EAE5DE] rounded-[16px] p-5">
+                  <div key={i} className="bg-[hsl(var(--secondary))] border border-[hsl(var(--border))] rounded-[16px] p-5">
                     <Skeleton className="h-8 w-8 rounded mb-3" />
                     <Skeleton className="h-5 w-3/4 mb-2" />
                     <Skeleton className="h-4 w-1/2 mb-4" />
@@ -275,12 +275,12 @@ export default function MyDocuments() {
                 ))}
               </div>
             ) : (userDocsData?.documents.length ?? 0) === 0 && completedOrders.length === 0 ? (
-              <div className="text-center py-14 text-[#7A8A9A]" data-testid="empty-documents">
+              <div className="text-center py-14 text-[hsl(var(--muted-foreground))]" data-testid="empty-documents">
                 <div className="text-5xl mb-3">📄</div>
-                <h3 className="font-semibold text-[#1A2530] mb-1">No documents yet</h3>
+                <h3 className="font-semibold text-[hsl(var(--foreground))] mb-1">No documents yet</h3>
                 <p className="text-sm mb-4">Purchase a service to generate your first document!</p>
                 <Link href="/services">
-                  <span className="inline-block bg-[#1A2530] text-white text-sm font-medium px-5 py-2.5 rounded-full cursor-pointer hover:bg-[#2A3540] transition-colors">
+                  <span className="inline-block bg-[hsl(var(--navy))] text-white text-sm font-medium px-5 py-2.5 rounded-full cursor-pointer hover:bg-[#2A3540] transition-colors">
                     Browse Services →
                   </span>
                 </Link>
@@ -300,12 +300,12 @@ export default function MyDocuments() {
                   return (
                     <div
                       key={doc.id}
-                      className="bg-[#F9F8F6] border border-[#EAE5DE] rounded-[16px] p-5 hover:border-[#8B7A66] hover:shadow-sm transition-all"
+                      className="bg-[hsl(var(--secondary))] border border-[hsl(var(--border))] rounded-[16px] p-5 hover:border-[hsl(var(--primary))] hover:shadow-sm transition-all"
                       data-testid={`card-deliverable-${doc.id}`}
                     >
                       <div className="text-3xl mb-3">{icon}</div>
-                      <h3 className="font-semibold text-[#1A2530] text-base mb-1 leading-snug">{doc.serviceName}</h3>
-                      <div className="text-[11px] text-[#7A8A9A] mb-4 space-y-0.5">
+                      <h3 className="font-semibold text-[hsl(var(--foreground))] text-base mb-1 leading-snug">{doc.serviceName}</h3>
+                      <div className="text-[11px] text-[hsl(var(--muted-foreground))] mb-4 space-y-0.5">
                         <div>Generated: {date}</div>
                         <div className="flex items-center gap-1">
                           Status:{" "}
@@ -314,26 +314,26 @@ export default function MyDocuments() {
                           </span>
                         </div>
                         {doc.downloadCount > 0 && (
-                          <div className="text-[10px] text-[#7A8A9A]">Downloaded {doc.downloadCount}×</div>
+                          <div className="text-[10px] text-[hsl(var(--muted-foreground))]">Downloaded {doc.downloadCount}×</div>
                         )}
                       </div>
                       <div className="flex flex-wrap gap-2">
                         <a
                           href={doc.fileUrl}
                           download={doc.fileName}
-                          className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[#D1CEC8] rounded-lg bg-white hover:border-[#1A2530] transition-colors"
+                          className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[hsl(var(--border))] rounded-lg bg-white hover:border-[hsl(var(--foreground))] transition-colors"
                           data-testid={`button-download-deliverable-${doc.id}`}
                         >
                           <Download className="h-3.5 w-3.5" /> Download
                         </a>
                         <Link href={`/order/${doc.orderId}`}>
-                          <span className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[#D1CEC8] rounded-lg bg-white hover:border-[#1A2530] transition-colors cursor-pointer">
+                          <span className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[hsl(var(--border))] rounded-lg bg-white hover:border-[hsl(var(--foreground))] transition-colors cursor-pointer">
                             <Eye className="h-3.5 w-3.5" /> View
                           </span>
                         </Link>
                         <button
                           onClick={() => shareViaWhatsApp({ id: doc.orderId, serviceName: doc.serviceName })}
-                          className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[#D1CEC8] rounded-lg bg-white hover:bg-[#25D366] hover:text-white hover:border-[#25D366] transition-colors"
+                          className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[hsl(var(--border))] rounded-lg bg-white hover:bg-[#25D366] hover:text-white hover:border-[#25D366] transition-colors"
                           data-testid={`button-whatsapp-deliverable-${doc.id}`}
                           title="Share via WhatsApp"
                         >
@@ -354,13 +354,13 @@ export default function MyDocuments() {
                     return (
                       <div
                         key={order.id}
-                        className="bg-[#F9F8F6] border border-[#EAE5DE] rounded-[16px] p-5 hover:border-[#8B7A66] hover:shadow-sm transition-all cursor-pointer"
+                        className="bg-[hsl(var(--secondary))] border border-[hsl(var(--border))] rounded-[16px] p-5 hover:border-[hsl(var(--primary))] hover:shadow-sm transition-all cursor-pointer"
                         onClick={() => setViewingOrder(order)}
                         data-testid={`card-document-${order.id}`}
                       >
                         <div className="text-3xl mb-3">{icon}</div>
-                        <h3 className="font-semibold text-[#1A2530] text-base mb-1 leading-snug">{order.serviceName}</h3>
-                        <div className="text-[11px] text-[#7A8A9A] mb-4 space-y-0.5">
+                        <h3 className="font-semibold text-[hsl(var(--foreground))] text-base mb-1 leading-snug">{order.serviceName}</h3>
+                        <div className="text-[11px] text-[hsl(var(--muted-foreground))] mb-4 space-y-0.5">
                           <div>Generated: {date}</div>
                           <div>
                             Status:{" "}
@@ -372,7 +372,7 @@ export default function MyDocuments() {
                         <div className="flex flex-wrap gap-2" onClick={e => e.stopPropagation()}>
                           <button
                             onClick={() => setViewingOrder(order)}
-                            className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[#D1CEC8] rounded-lg bg-white hover:border-[#1A2530] transition-colors"
+                            className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[hsl(var(--border))] rounded-lg bg-white hover:border-[hsl(var(--foreground))] transition-colors"
                             data-testid={`button-view-${order.id}`}
                           >
                             <Eye className="h-3.5 w-3.5" /> View
@@ -382,14 +382,14 @@ export default function MyDocuments() {
                               const content = getAiContent(order);
                               if (content) downloadText(content, `${order.serviceName}_${Date.now()}.txt`);
                             }}
-                            className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[#D1CEC8] rounded-lg bg-white hover:border-[#1A2530] transition-colors"
+                            className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[hsl(var(--border))] rounded-lg bg-white hover:border-[hsl(var(--foreground))] transition-colors"
                             data-testid={`button-download-${order.id}`}
                           >
                             <Download className="h-3.5 w-3.5" /> Download
                           </button>
                           <button
                             onClick={() => shareViaWhatsApp({ id: order.id, serviceName: order.serviceName, content: getAiContent(order) })}
-                            className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[#D1CEC8] rounded-lg bg-white hover:bg-[#25D366] hover:text-white hover:border-[#25D366] transition-colors"
+                            className="flex items-center gap-1 text-xs font-medium px-2.5 py-1.5 border border-[hsl(var(--border))] rounded-lg bg-white hover:bg-[#25D366] hover:text-white hover:border-[#25D366] transition-colors"
                             data-testid={`button-whatsapp-${order.id}`}
                             title="Share via WhatsApp"
                           >
@@ -406,20 +406,20 @@ export default function MyDocuments() {
 
         {/* ── Purchases Tab ───────────────────────────────────────────────────── */}
         {activeTab === "purchases" && (
-          <div className="bg-white border border-[#E2DDD5] rounded-[20px] p-5">
-            <h2 className="text-lg font-bold text-[#1A2530] mb-5">Purchase History</h2>
+          <div className="bg-white border border-[hsl(var(--border))] rounded-[20px] p-5">
+            <h2 className="text-lg font-bold text-[hsl(var(--foreground))] mb-5">Purchase History</h2>
 
             {paymentsLoading ? (
               <div className="space-y-3">
                 {[1, 2, 3].map(i => <Skeleton key={i} className="h-12 w-full rounded" />)}
               </div>
             ) : !paymentsData?.payments?.length ? (
-              <div className="text-center py-14 text-[#7A8A9A]" data-testid="empty-purchases">
+              <div className="text-center py-14 text-[hsl(var(--muted-foreground))]" data-testid="empty-purchases">
                 <div className="text-5xl mb-3">💰</div>
-                <h3 className="font-semibold text-[#1A2530] mb-1">No purchases yet</h3>
+                <h3 className="font-semibold text-[hsl(var(--foreground))] mb-1">No purchases yet</h3>
                 <p className="text-sm mb-4">Your payment history will appear here.</p>
                 <Link href="/services">
-                  <span className="inline-block bg-[#1A2530] text-white text-sm font-medium px-5 py-2.5 rounded-full cursor-pointer">
+                  <span className="inline-block bg-[hsl(var(--navy))] text-white text-sm font-medium px-5 py-2.5 rounded-full cursor-pointer">
                     Browse Services →
                   </span>
                 </Link>
@@ -428,9 +428,9 @@ export default function MyDocuments() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm" data-testid="table-purchases">
                   <thead>
-                    <tr className="border-b border-[#E2DDD5]">
+                    <tr className="border-b border-[hsl(var(--border))]">
                       {["Date", "Service / Type", "Amount", "Gateway", "Reference", "Status"].map(h => (
-                        <th key={h} className="text-left py-2.5 pr-4 text-[10px] uppercase tracking-wider text-[#7A8A9A] font-semibold">
+                        <th key={h} className="text-left py-2.5 pr-4 text-[10px] uppercase tracking-wider text-[hsl(var(--muted-foreground))] font-semibold">
                           {h}
                         </th>
                       ))}
@@ -442,16 +442,16 @@ export default function MyDocuments() {
                       const isOk = p.status === "completed" || p.status === "success";
                       const isFail = p.status === "failed";
                       return (
-                        <tr key={p.id} className="border-b border-[#F0EDE8]" data-testid={`row-payment-${p.id}`}>
-                          <td className="py-3 pr-4 text-[#5A6A7A]">{date}</td>
-                          <td className="py-3 pr-4 font-medium text-[#1A2530]">
+                        <tr key={p.id} className="border-b border-[hsl(var(--secondary))]" data-testid={`row-payment-${p.id}`}>
+                          <td className="py-3 pr-4 text-[hsl(var(--muted-foreground))]">{date}</td>
+                          <td className="py-3 pr-4 font-medium text-[hsl(var(--foreground))]">
                             {p.planId ? `Pro Plan (${p.planId})` : p.type === "service" ? "Service" : p.type}
                           </td>
-                          <td className="py-3 pr-4 font-bold text-[#1A2530]">
+                          <td className="py-3 pr-4 font-bold text-[hsl(var(--foreground))]">
                             KES {Number(p.amount).toLocaleString()}
                           </td>
-                          <td className="py-3 pr-4 text-[#5A6A7A] capitalize">{p.gateway}</td>
-                          <td className="py-3 pr-4 font-mono text-[11px] text-[#7A8A9A]">
+                          <td className="py-3 pr-4 text-[hsl(var(--muted-foreground))] capitalize">{p.gateway}</td>
+                          <td className="py-3 pr-4 font-mono text-[11px] text-[hsl(var(--muted-foreground))]">
                             {p.transactionRef?.slice(0, 14) || "—"}
                           </td>
                           <td className="py-3">
@@ -475,35 +475,35 @@ export default function MyDocuments() {
 
         {/* ── Subscriptions Tab ───────────────────────────────────────────────── */}
         {activeTab === "subscriptions" && (
-          <div className="bg-white border border-[#E2DDD5] rounded-[20px] p-5">
-            <h2 className="text-lg font-bold text-[#1A2530] mb-5">Active Subscriptions</h2>
+          <div className="bg-white border border-[hsl(var(--border))] rounded-[20px] p-5">
+            <h2 className="text-lg font-bold text-[hsl(var(--foreground))] mb-5">Active Subscriptions</h2>
 
             {!activeSub ? (
-              <div className="text-center py-14 text-[#7A8A9A]" data-testid="empty-subscriptions">
+              <div className="text-center py-14 text-[hsl(var(--muted-foreground))]" data-testid="empty-subscriptions">
                 <div className="text-5xl mb-3">⭐</div>
-                <h3 className="font-semibold text-[#1A2530] mb-1">No active subscriptions</h3>
+                <h3 className="font-semibold text-[hsl(var(--foreground))] mb-1">No active subscriptions</h3>
                 <p className="text-sm mb-4">Start career consultation for full advisor support!</p>
                 <Link href="/pricing">
-                  <span className="inline-block bg-[#1A2530] text-white text-sm font-medium px-5 py-2.5 rounded-full cursor-pointer">
+                  <span className="inline-block bg-[hsl(var(--navy))] text-white text-sm font-medium px-5 py-2.5 rounded-full cursor-pointer">
                     View Plans →
                   </span>
                 </Link>
               </div>
             ) : (
               <div className="space-y-3" data-testid="list-subscriptions">
-                <div className="bg-[#F9F8F6] border border-[#EAE5DE] rounded-[16px] p-5 flex items-center justify-between gap-4 flex-wrap">
+                <div className="bg-[hsl(var(--secondary))] border border-[hsl(var(--border))] rounded-[16px] p-5 flex items-center justify-between gap-4 flex-wrap">
                   <div>
-                    <h3 className="font-semibold text-[#1A2530] mb-1">
+                    <h3 className="font-semibold text-[hsl(var(--foreground))] mb-1">
                       ⭐ {planData?.plan?.planName || "Pro Plan"}
                     </h3>
-                    <p className="text-[13px] text-[#5A6A7A]">
+                    <p className="text-[13px] text-[hsl(var(--muted-foreground))]">
                       Started:{" "}
                       {planData?.subscription?.startDate
                         ? new Date(planData.subscription.startDate).toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric" })
                         : "—"}
                     </p>
                     {planData?.subscription?.endDate && (
-                      <p className="text-[13px] text-[#5A6A7A]">
+                      <p className="text-[13px] text-[hsl(var(--muted-foreground))]">
                         Expires:{" "}
                         {new Date(planData.subscription.endDate).toLocaleDateString("en-KE", { day: "numeric", month: "long", year: "numeric" })}
                       </p>
@@ -516,7 +516,7 @@ export default function MyDocuments() {
                     {planData?.subscription?.endDate && (() => {
                       const daysLeft = Math.max(0, Math.ceil((new Date(planData.subscription!.endDate!).getTime() - Date.now()) / 86400000));
                       return (
-                        <p className={`text-xs font-medium ${daysLeft < 30 ? "text-amber-600" : "text-[#5A6A7A]"}`}>
+                        <p className={`text-xs font-medium ${daysLeft < 30 ? "text-amber-600" : "text-[hsl(var(--muted-foreground))]"}`}>
                           {daysLeft} days remaining
                         </p>
                       );
@@ -544,11 +544,11 @@ export default function MyDocuments() {
           {viewingOrder && (
             <>
               <DialogHeader>
-                <DialogTitle className="text-lg font-bold text-[#1A2530] flex items-center gap-2">
+                <DialogTitle className="text-lg font-bold text-[hsl(var(--foreground))] flex items-center gap-2">
                   <span>{getDocumentIcon(viewingOrder)}</span>
                   <span data-testid="modal-title">{viewingOrder.serviceName}</span>
                 </DialogTitle>
-                <p className="text-xs text-[#7A8A9A]">
+                <p className="text-xs text-[hsl(var(--muted-foreground))]">
                   Generated on{" "}
                   {new Date(viewingOrder.createdAt ?? Date.now()).toLocaleDateString("en-KE", {
                     day: "numeric", month: "long", year: "numeric",
@@ -557,7 +557,7 @@ export default function MyDocuments() {
               </DialogHeader>
 
               <div
-                className="bg-[#F9F8F6] rounded-[12px] p-4 text-sm leading-relaxed whitespace-pre-wrap text-[#1A2530] font-mono max-h-64 overflow-y-auto border border-[#EAE5DE]"
+                className="bg-[hsl(var(--secondary))] rounded-[12px] p-4 text-sm leading-relaxed whitespace-pre-wrap text-[hsl(var(--foreground))] font-mono max-h-64 overflow-y-auto border border-[hsl(var(--border))]"
                 data-testid="modal-content"
               >
                 {getAiContent(viewingOrder) || "Content not available."}
@@ -569,7 +569,7 @@ export default function MyDocuments() {
                     placeholder="Describe what changes you'd like..."
                     value={revisionText}
                     onChange={e => setRevisionText(e.target.value)}
-                    className="resize-none text-sm border-[#D1CEC8] focus:border-[#1A2530]"
+                    className="resize-none text-sm border-[hsl(var(--border))] focus:border-[hsl(var(--foreground))]"
                     rows={3}
                     data-testid="input-revision"
                   />
@@ -585,7 +585,7 @@ export default function MyDocuments() {
                     const content = getAiContent(viewingOrder);
                     if (content) downloadText(content, `${viewingOrder.serviceName}_${Date.now()}.txt`);
                   }}
-                  className="flex items-center gap-1.5 bg-[#1A2530] text-white text-sm font-medium px-4 py-2 rounded-full hover:bg-[#2A3540] transition-colors"
+                  className="flex items-center gap-1.5 bg-[hsl(var(--navy))] text-white text-sm font-medium px-4 py-2 rounded-full hover:bg-[#2A3540] transition-colors"
                   data-testid="button-modal-download-txt"
                 >
                   <Download className="h-3.5 w-3.5" /> Download TXT
@@ -594,7 +594,7 @@ export default function MyDocuments() {
                 {/* 2 — Export PDF (btn-primary) */}
                 <button
                   onClick={() => window.open(`/api/document/${viewingOrder.id}/pdf`, "_blank")}
-                  className="flex items-center gap-1.5 bg-[#1A2530] text-white text-sm font-medium px-4 py-2 rounded-full hover:bg-[#2A3540] transition-colors"
+                  className="flex items-center gap-1.5 bg-[hsl(var(--navy))] text-white text-sm font-medium px-4 py-2 rounded-full hover:bg-[#2A3540] transition-colors"
                   data-testid="button-modal-download-pdf"
                 >
                   <FileDown className="h-3.5 w-3.5" /> Export PDF
@@ -617,7 +617,7 @@ export default function MyDocuments() {
                 {!showRevisionInput ? (
                   <button
                     onClick={() => setShowRevisionInput(true)}
-                    className="flex items-center gap-1.5 text-sm font-medium px-4 py-2 border border-[#D1CEC8] rounded-full hover:border-[#1A2530] bg-white transition-colors"
+                    className="flex items-center gap-1.5 text-sm font-medium px-4 py-2 border border-[hsl(var(--border))] rounded-full hover:border-[hsl(var(--foreground))] bg-white transition-colors"
                     data-testid="button-request-revision"
                   >
                     <RefreshCw className="h-3.5 w-3.5" /> Request Revision
@@ -629,7 +629,7 @@ export default function MyDocuments() {
                       revisionMutation.mutate({ orderId: viewingOrder.id, notes: revisionText });
                     }}
                     disabled={revisionMutation.isPending || !revisionText.trim()}
-                    className="flex items-center gap-1.5 text-sm font-medium px-4 py-2 bg-[#4A7C59] text-white rounded-full hover:bg-[#3A6A49] transition-colors disabled:opacity-50"
+                    className="flex items-center gap-1.5 text-sm font-medium px-4 py-2 bg-[hsl(var(--primary))] text-white rounded-full hover:bg-[#3A6A49] transition-colors disabled:opacity-50"
                     data-testid="button-submit-revision"
                   >
                     <Send className="h-3.5 w-3.5" />
@@ -640,7 +640,7 @@ export default function MyDocuments() {
                 {/* Copy Link — supplementary, stays last */}
                 <button
                   onClick={() => copyShareLink(viewingOrder.id)}
-                  className="flex items-center gap-1.5 text-sm font-medium px-4 py-2 border border-[#D1CEC8] rounded-full hover:border-[#1A2530] bg-white transition-colors"
+                  className="flex items-center gap-1.5 text-sm font-medium px-4 py-2 border border-[hsl(var(--border))] rounded-full hover:border-[hsl(var(--foreground))] bg-white transition-colors"
                   data-testid="button-copy-link"
                 >
                   <Share2 className="h-3.5 w-3.5" /> Copy Link
@@ -648,7 +648,7 @@ export default function MyDocuments() {
 
                 <Link href={`/order/${viewingOrder.id}`}>
                   <button
-                    className="flex items-center gap-1.5 text-sm font-medium px-4 py-2 border border-[#D1CEC8] rounded-full hover:border-[#1A2530] bg-white transition-colors"
+                    className="flex items-center gap-1.5 text-sm font-medium px-4 py-2 border border-[hsl(var(--border))] rounded-full hover:border-[hsl(var(--foreground))] bg-white transition-colors"
                     data-testid="button-full-order"
                   >
                     <FileText className="h-3.5 w-3.5" /> Full Order

@@ -200,7 +200,7 @@ function QuickActionCard({ emoji, title, description, badgeText, badgeColor, hre
 }) {
   const inner = (
     <div
-      className={`relative bg-white dark:bg-gray-800 border border-[#EAE5DE] dark:border-gray-700 rounded-xl p-4 text-left hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer ${locked ? "opacity-80" : ""}`}
+      className={`relative bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-xl p-4 text-left hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer ${locked ? "opacity-80" : ""}`}
       data-testid={`qcard-${title.toLowerCase().replace(/\s+/g, '-')}`}
     >
       {locked && (
@@ -231,9 +231,9 @@ function QuickActionCard({ emoji, title, description, badgeText, badgeColor, hre
 
 /* ── Credits Widget ── */
 const CREDIT_CONFIG: Record<CreditType, { label: string; icon: string; color: string }> = {
-  job_applications:       { label: "Job Applications", icon: "📨", color: "#4A7C59" },
-  cv_services:            { label: "CV Services",       icon: "📄", color: "#1A2530" },
-  university_applications:{ label: "University Appl.",  icon: "🎓", color: "#5A6A7A" },
+  job_applications:       { label: "Job Applications", icon: "📨", color: "hsl(var(--primary))" },
+  cv_services:            { label: "CV Services",       icon: "📄", color: "hsl(var(--foreground))" },
+  university_applications:{ label: "University Appl.",  icon: "🎓", color: "hsl(var(--muted-foreground))" },
   employer_verification:  { label: "Employer Verify",   icon: "🛡️", color: "#E6A700" },
 };
 
@@ -246,7 +246,7 @@ function CreditsWidget({ userId }: { userId: string | number | undefined }) {
 
   return (
     <div
-      className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-2xl p-5"
+      className="bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-5"
       data-testid="section-credits"
     >
       <div className="flex items-center justify-between mb-4">
@@ -260,14 +260,14 @@ function CreditsWidget({ userId }: { userId: string | number | undefined }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {creditEntries.map(([type, credit]) => {
-          const cfg = CREDIT_CONFIG[type] || { label: type, icon: "🔑", color: "#4A7C59" };
+          const cfg = CREDIT_CONFIG[type] || { label: type, icon: "🔑", color: "hsl(var(--primary))" };
           const pct = credit.total > 0 ? Math.round((credit.used / credit.total) * 100) : 0;
           const expired = credit.expiryDate && credit.expiryDate < Date.now();
 
           return (
             <div
               key={type}
-              className="bg-[#F9F8F6] dark:bg-gray-700/50 rounded-xl p-4 border border-[#EAE5DE] dark:border-gray-600"
+              className="bg-[hsl(var(--secondary))] dark:bg-gray-700/50 rounded-xl p-4 border border-[hsl(var(--border))] dark:border-gray-600"
               data-testid={`card-credit-${type}`}
             >
               <div className="flex items-start justify-between mb-2">
@@ -318,7 +318,7 @@ function CreditsWidget({ userId }: { userId: string | number | undefined }) {
 
       {/* Recent applications from Firebase */}
       {apps.length > 0 && (
-        <div className="mt-4 pt-4 border-t border-[#EAE5DE] dark:border-gray-700">
+        <div className="mt-4 pt-4 border-t border-[hsl(var(--border))] dark:border-gray-700">
           <p className="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-3">📋 Recent Submissions</p>
           <div className="space-y-2">
             {apps.slice(0, 3).map((app) => (
@@ -367,7 +367,7 @@ function RealTimeStatsBar() {
 
   return (
     <div
-      className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+      className="bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3"
       data-testid="section-realtime-stats"
     >
       {/* Left: LIVE badge + online count */}
@@ -393,8 +393,8 @@ function RealTimeStatsBar() {
       </div>
 
       {/* Centre: latest signup feed */}
-      <div className="bg-[#F9F8F6] dark:bg-gray-700/50 px-4 py-1.5 rounded-full text-sm flex items-center gap-2 flex-1 min-w-0 max-w-xs">
-        <span className="text-[#4A7C59] dark:text-green-400 shrink-0">🆕</span>
+      <div className="bg-[hsl(var(--secondary))] dark:bg-gray-700/50 px-4 py-1.5 rounded-full text-sm flex items-center gap-2 flex-1 min-w-0 max-w-xs">
+        <span className="text-[hsl(var(--primary))] dark:text-green-400 shrink-0">🆕</span>
         <span className="truncate text-gray-700 dark:text-gray-200 text-xs" data-testid="text-signup-feed">
           {feed}
         </span>
@@ -432,7 +432,7 @@ function ActiveVisitorsMini() {
 
   return (
     <div
-      className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-xl px-4 py-3 flex items-center gap-4 flex-wrap"
+      className="bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-xl px-4 py-3 flex items-center gap-4 flex-wrap"
       data-testid="section-active-visitors"
     >
       <div className="flex items-center gap-1.5 text-sm font-medium text-gray-600 dark:text-gray-300">
@@ -445,7 +445,7 @@ function ActiveVisitorsMini() {
           <div
             key={v.id}
             title={v.firstName || "Member"}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-[#1A2530] border-2 border-white dark:border-gray-800"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-[hsl(var(--foreground))] border-2 border-white dark:border-gray-800"
             style={{
               background: "#D8CFC0",
               marginLeft: i === 0 ? 0 : -8,
@@ -476,10 +476,10 @@ function RecentSignupsPanel() {
 
   return (
     <div
-      className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-2xl p-5"
+      className="bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-5"
       data-testid="section-recent-signups"
     >
-      <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#EAE5DE] dark:border-gray-700">
+      <div className="flex items-center justify-between mb-4 pb-3 border-b border-[hsl(var(--border))] dark:border-gray-700">
         <h4 className="text-base font-semibold text-gray-900 dark:text-white">
           📋 Recently Joined
         </h4>
@@ -495,8 +495,8 @@ function RecentSignupsPanel() {
           return (
             <li key={s.id} className="flex items-center gap-3">
               <div
-                className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold text-[#1A2530] shrink-0"
-                style={{ background: "#EDE9E2" }}
+                className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold text-[hsl(var(--foreground))] shrink-0"
+                style={{ background: "hsl(var(--secondary))" }}
               >
                 {initial}
               </div>
@@ -531,7 +531,7 @@ function SupportTeamSection({ isPro, onUpgrade }: { isPro: boolean; onUpgrade: (
   const waBase = import.meta.env.VITE_SUPPORT_WHATSAPP || "254111467601";
   return (
     <div
-      className="rounded-2xl border border-[#E2DDD5] dark:border-gray-700 bg-white dark:bg-gray-800 p-5"
+      className="rounded-2xl border border-[hsl(var(--border))] dark:border-gray-700 bg-white dark:bg-gray-800 p-5"
       data-testid="section-support-team"
     >
       {/* Header */}
@@ -557,7 +557,7 @@ function SupportTeamSection({ isPro, onUpgrade }: { isPro: boolean; onUpgrade: (
           <div key={a.initials} className="flex items-start gap-3">
             {/* Avatar */}
             <div
-              className="w-14 h-14 rounded-full flex items-center justify-center text-base font-bold text-[#1A2530] shrink-0"
+              className="w-14 h-14 rounded-full flex items-center justify-center text-base font-bold text-[hsl(var(--foreground))] shrink-0"
               style={{ background: "#D8CFC0" }}
             >
               {a.initials}
@@ -591,7 +591,7 @@ function SupportTeamSection({ isPro, onUpgrade }: { isPro: boolean; onUpgrade: (
       </div>
 
       {/* Note */}
-      <p className="mt-5 text-xs text-gray-500 dark:text-gray-400 bg-[#F9F8F6] dark:bg-gray-700/50 rounded-lg px-3 py-2.5 leading-relaxed">
+      <p className="mt-5 text-xs text-gray-500 dark:text-gray-400 bg-[hsl(var(--secondary))] dark:bg-gray-700/50 rounded-lg px-3 py-2.5 leading-relaxed">
         💬 <strong className="text-gray-700 dark:text-gray-300">Real people, on WhatsApp</strong> · we reply during working hours.
       </p>
     </div>
@@ -602,7 +602,7 @@ function SupportTeamSection({ isPro, onUpgrade }: { isPro: boolean; onUpgrade: (
 const BOTTOM_SERVICES = [
   {
     badge: "3 FREE / DAY",
-    badgeColor: "bg-[#4A7C59] text-white",
+    badgeColor: "bg-[hsl(var(--primary))] text-white",
     icon: "🤖",
     title: "AI Visa Assistant",
     desc: "Ask any visa or immigration question — get instant AI-powered answers.",
@@ -612,7 +612,7 @@ const BOTTOM_SERVICES = [
   },
   {
     badge: "NEW",
-    badgeColor: "bg-amber-400 text-[#1A2530]",
+    badgeColor: "bg-amber-400 text-[hsl(var(--foreground))]",
     icon: "🎓",
     title: "Study Abroad",
     desc: "Scholarships, student visas & university guides for 6 countries.",
@@ -641,7 +641,7 @@ function BottomServicesGrid() {
           ⚡ Tools to Accelerate Your Search
         </h2>
         <Link href="/services">
-          <span className="text-xs font-semibold text-[#1A2530] dark:text-gray-200 border-b-2 border-[#8B7A66] pb-0.5 hover:opacity-80 transition-opacity cursor-pointer">
+          <span className="text-xs font-semibold text-[hsl(var(--foreground))] dark:text-gray-200 border-b-2 border-[hsl(var(--primary))] pb-0.5 hover:opacity-80 transition-opacity cursor-pointer">
             Browse all services →
           </span>
         </Link>
@@ -650,7 +650,7 @@ function BottomServicesGrid() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {BOTTOM_SERVICES.map((s) => (
           <Link key={s.title} href={s.href}>
-            <div className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-2xl p-5 hover:border-[#8B7A66] hover:shadow-md transition-all duration-200 cursor-pointer h-full flex gap-4 items-start">
+            <div className="bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-5 hover:border-[hsl(var(--primary))] hover:shadow-md transition-all duration-200 cursor-pointer h-full flex gap-4 items-start">
               <div className="text-2xl flex-shrink-0 mt-0.5">{s.icon}</div>
               <div className="flex-1 min-w-0">
                 <span className={`inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full mb-2 tracking-wide ${s.badgeColor}`}>
@@ -663,7 +663,7 @@ function BottomServicesGrid() {
                 <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-gray-400 dark:text-gray-500 mb-2.5">
                   {s.meta.map((m) => <span key={m}>{m}</span>)}
                 </div>
-                <span className="text-xs font-semibold text-[#1A2530] dark:text-gray-200">{s.cta}</span>
+                <span className="text-xs font-semibold text-[hsl(var(--foreground))] dark:text-gray-200">{s.cta}</span>
               </div>
             </div>
           </Link>
@@ -686,7 +686,7 @@ function QuickAccessRow() {
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3" data-testid="section-quick-access">
       {QUICK_ACCESS.map((item) => (
         <Link key={item.title} href={item.href}>
-          <div className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-xl p-4 text-center hover:border-[#8B7A66] hover:shadow-sm transition-all duration-200 cursor-pointer">
+          <div className="bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-xl p-4 text-center hover:border-[hsl(var(--primary))] hover:shadow-sm transition-all duration-200 cursor-pointer">
             <div className="text-2xl mb-2">{item.icon}</div>
             <h5 className="text-sm font-semibold text-gray-900 dark:text-white mb-1 leading-snug">{item.title}</h5>
             <p className="text-[11px] text-gray-400 dark:text-gray-500">{item.desc}</p>
@@ -712,12 +712,12 @@ function ReferralBannerSection({ refCode }: { refCode?: string }) {
   return (
     <div
       className="rounded-2xl p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-5"
-      style={{ background: "linear-gradient(135deg, #1A2530 0%, #2A3A4A 100%)" }}
+      style={{ background: "linear-gradient(135deg, hsl(var(--navy)) 0%, hsl(var(--navy)) 100%)" }}
       data-testid="section-referral-banner"
     >
       <div className="text-white">
         <h3 className="text-xl font-semibold mb-1">🎁 Invite friends. Earn KES 450.</h3>
-        <p className="text-sm" style={{ color: "#B8C5D0" }}>
+        <p className="text-sm" style={{ color: "hsl(var(--border))" }}>
           Share your referral code. When they sign up, you get KES 450 via M-Pesa.
         </p>
       </div>
@@ -727,20 +727,20 @@ function ReferralBannerSection({ refCode }: { refCode?: string }) {
           className="rounded-xl px-5 py-3 text-center"
           style={{ background: "rgba(255,255,255,0.1)", border: "1px dashed rgba(255,255,255,0.3)" }}
         >
-          <div className="text-[10px] uppercase tracking-widest mb-1" style={{ color: "#B8C5D0" }}>Your referral code</div>
+          <div className="text-[10px] uppercase tracking-widest mb-1" style={{ color: "hsl(var(--border))" }}>Your referral code</div>
           <code className="text-white text-xl font-bold tracking-widest">{code}</code>
         </div>
 
         <div className="flex flex-col gap-2">
           <button
             onClick={copyCode}
-            className="bg-[#4A7C59] hover:bg-[#3A6A4A] text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors"
+            className="bg-[hsl(var(--primary))] hover:bg-[#3A6A4A] text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors"
             data-testid="button-copy-referral-code"
           >
             {copied ? "✅ Copied!" : "📋 Copy Code"}
           </button>
           <Link href="/referrals">
-            <span className="text-[11px] text-center block" style={{ color: "#B8C5D0" }}>
+            <span className="text-[11px] text-center block" style={{ color: "hsl(var(--border))" }}>
               View earnings →
             </span>
           </Link>
@@ -763,7 +763,7 @@ function TrustBanner() {
 
   return (
     <div
-      className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-2xl px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 flex-wrap"
+      className="bg-white dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 flex-wrap"
       data-testid="section-trust-banner"
     >
       <div>
@@ -789,7 +789,7 @@ function TrustBanner() {
       </div>
 
       <Link href="/nea-agencies">
-        <span className="bg-[#1A2530] dark:bg-gray-700 text-white text-sm font-medium px-4 py-2 rounded-lg hover:opacity-90 transition-opacity cursor-pointer">
+        <span className="bg-[hsl(var(--navy))] dark:bg-gray-700 text-white text-sm font-medium px-4 py-2 rounded-lg hover:opacity-90 transition-opacity cursor-pointer">
           Check Agency Licence →
         </span>
       </Link>
@@ -850,12 +850,12 @@ function AiMatchBox() {
 
   return (
     <div
-      className="rounded-2xl border border-[#E2DDD5] dark:border-gray-700 bg-white dark:bg-gray-900 p-5 shadow-sm"
+      className="rounded-2xl border border-[hsl(var(--border))] dark:border-gray-700 bg-white dark:bg-gray-900 p-5 shadow-sm"
       data-testid="section-ai-match-box"
     >
       {/* Badge row */}
       <div className="flex items-center gap-2 mb-4">
-        <span className="bg-[#1A2530] dark:bg-gray-100 text-white dark:text-gray-900 text-[10px] font-bold px-2.5 py-0.5 rounded-full tracking-widest uppercase">
+        <span className="bg-[hsl(var(--navy))] dark:bg-gray-100 text-white dark:text-gray-900 text-[10px] font-bold px-2.5 py-0.5 rounded-full tracking-widest uppercase">
           AI-Powered
         </span>
         <span className="text-gray-500 dark:text-gray-400 text-xs">⚡ Instant matching from 1,200+ live jobs</span>
@@ -874,7 +874,7 @@ function AiMatchBox() {
           </p>
 
           {/* Input wrapper */}
-          <div className="bg-[#F9F8F6] dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-600 rounded-xl p-3 mb-3">
+          <div className="bg-[hsl(var(--secondary))] dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-600 rounded-xl p-3 mb-3">
             <label className="text-xs font-semibold text-gray-800 dark:text-gray-200 block mb-2">
               📋 What do you do?
             </label>
@@ -885,7 +885,7 @@ function AiMatchBox() {
               onChange={(e) => setProfession(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleFind()}
               placeholder="e.g., Registered Nurse, Site Engineer, Accountant…"
-              className="w-full px-3 py-2.5 text-sm rounded-lg border border-[#D1CEC8] dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#1A2530]/20 dark:focus:ring-gray-100/20 transition"
+              className="w-full px-3 py-2.5 text-sm rounded-lg border border-[hsl(var(--border))] dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[hsl(var(--foreground))]/20 dark:focus:ring-gray-100/20 transition"
               data-testid="input-profession"
             />
             <div className="flex items-center justify-between mt-2 flex-wrap gap-1">
@@ -900,7 +900,7 @@ function AiMatchBox() {
 
           <button
             onClick={handleFind}
-            className="w-full bg-[#1A2530] dark:bg-gray-100 text-white dark:text-gray-900 text-sm font-semibold py-3 rounded-lg hover:bg-[#2A3A4A] dark:hover:bg-white active:scale-[0.98] transition-all duration-150"
+            className="w-full bg-[hsl(var(--navy))] dark:bg-gray-100 text-white dark:text-gray-900 text-sm font-semibold py-3 rounded-lg hover:bg-[hsl(var(--navy))] dark:hover:bg-white active:scale-[0.98] transition-all duration-150"
             data-testid="button-find-matching-jobs"
           >
             Find Matching Jobs →
@@ -911,18 +911,18 @@ function AiMatchBox() {
         </div>
 
         {/* ── RIGHT: preview panel ── */}
-        <div className="bg-[#F9F8F6] dark:bg-gray-800 rounded-xl p-4">
+        <div className="bg-[hsl(var(--secondary))] dark:bg-gray-800 rounded-xl p-4">
           <p className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-3">
             📊 Jobs that typically match your profile
           </p>
           {previewMatches ? (
             <div className="flex flex-col gap-2">
               {previewMatches.map((m) => (
-                <div key={m.title} className="bg-white dark:bg-gray-700 rounded-lg p-2.5 border border-[#EAE5DE] dark:border-gray-600">
+                <div key={m.title} className="bg-white dark:bg-gray-700 rounded-lg p-2.5 border border-[hsl(var(--border))] dark:border-gray-600">
                   <p className="text-xs font-semibold text-gray-900 dark:text-white mb-1 leading-snug">{m.title}</p>
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] text-gray-500 dark:text-gray-400">{m.flag} {m.location}</span>
-                    <span className="text-[11px] font-bold text-[#4A7C59]">{m.score}% match</span>
+                    <span className="text-[11px] font-bold text-[hsl(var(--primary))]">{m.score}% match</span>
                   </div>
                 </div>
               ))}
@@ -931,7 +931,7 @@ function AiMatchBox() {
             <>
               {/* Skeleton placeholders */}
               {[1, 2, 3].map((i) => (
-                <div key={i} className="bg-white dark:bg-gray-700 rounded-lg p-2.5 border border-[#EAE5DE] dark:border-gray-600 mb-2">
+                <div key={i} className="bg-white dark:bg-gray-700 rounded-lg p-2.5 border border-[hsl(var(--border))] dark:border-gray-600 mb-2">
                   <div className="h-3 bg-gray-200 dark:bg-gray-600 rounded w-3/4 mb-2 animate-pulse" />
                   <div className="h-2.5 bg-gray-100 dark:bg-gray-500 rounded w-1/2 animate-pulse" />
                 </div>

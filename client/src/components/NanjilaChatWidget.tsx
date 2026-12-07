@@ -952,7 +952,7 @@ export default function NanjilaChatWidget() {
             style={{
               background: isSpeaking
                 ? "linear-gradient(135deg, #0d3d2e 0%, #134e38 100%)"
-                : "linear-gradient(135deg, #1A2530 0%, #2A3A4A 100%)",
+                : "linear-gradient(135deg, hsl(var(--navy)) 0%, hsl(var(--navy)) 100%)",
               transition: "background 0.6s ease",
             }}
           >
@@ -972,7 +972,7 @@ export default function NanjilaChatWidget() {
                 className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2"
                 style={{
                   background: isSpeaking ? "#4ade80" : "#4CAF50",
-                  borderColor: isSpeaking ? "#0d3d2e" : "#1A2530",
+                  borderColor: isSpeaking ? "#0d3d2e" : "hsl(var(--foreground))",
                   transition: "background 0.4s ease",
                 }}
               />
@@ -1331,7 +1331,7 @@ export default function NanjilaChatWidget() {
           className={`absolute inset-0 rounded-full overflow-hidden border-none outline-none cursor-pointer ${bouncing ? "nanjila-bounce" : "nanjila-fab"}`}
           style={{
             background: open
-              ? "linear-gradient(135deg, #1A2530 0%, #2A3A4A 100%)"
+              ? "linear-gradient(135deg, hsl(var(--navy)) 0%, hsl(var(--navy)) 100%)"
               : "linear-gradient(145deg, #128C7E 0%, #25D366 100%)",
             boxShadow: isSpeaking
               ? "0 8px 28px rgba(74,222,128,0.6)"

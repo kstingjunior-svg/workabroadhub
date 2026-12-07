@@ -250,7 +250,7 @@ export default function RevenueLivePage() {
               bg: "bg-purple-50 dark:bg-purple-900/20",
             },
           ].map((kpi) => (
-            <Card key={kpi.label} className="border border-[#E2DDD5] dark:border-gray-700">
+            <Card key={kpi.label} className="border border-[hsl(var(--border))] dark:border-gray-700">
               <CardContent className="pt-5">
                 <div className={`inline-flex p-2 rounded-lg mb-3 ${kpi.bg}`}>{kpi.icon}</div>
                 <p className="text-xs font-medium text-gray-500 dark:text-gray-400">{kpi.label}</p>
@@ -263,7 +263,7 @@ export default function RevenueLivePage() {
 
         {/* ── 2026-06 founder ask: per-tier counts ──────────────────────── */}
         {summary?.tierBreakdown && (
-          <Card className="border border-[#E2DDD5] dark:border-gray-700">
+          <Card className="border border-[hsl(var(--border))] dark:border-gray-700">
             <CardHeader className="pb-2">
               <CardTitle className="text-base font-semibold">Paid Users by Tier</CardTitle>
               <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
@@ -300,7 +300,7 @@ export default function RevenueLivePage() {
 
         {/* ── 2026-06 founder ask: recent payers feed ──────────────────── */}
         {summary?.recentPayers && summary.recentPayers.length > 0 && (
-          <Card className="border border-[#E2DDD5] dark:border-gray-700">
+          <Card className="border border-[hsl(var(--border))] dark:border-gray-700">
             <CardHeader className="pb-2">
               <CardTitle className="text-base font-semibold flex items-center gap-2">
                 Recent Payers
@@ -314,7 +314,7 @@ export default function RevenueLivePage() {
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
                   <thead>
-                    <tr className="border-b border-[#E2DDD5] dark:border-gray-700 text-left">
+                    <tr className="border-b border-[hsl(var(--border))] dark:border-gray-700 text-left">
                       <th className="pb-2 font-semibold text-gray-600 dark:text-gray-400">When</th>
                       <th className="pb-2 font-semibold text-gray-600 dark:text-gray-400">Name</th>
                       <th className="pb-2 font-semibold text-gray-600 dark:text-gray-400">Email / Phone</th>
@@ -341,7 +341,7 @@ export default function RevenueLivePage() {
                         p.tier === "yearly_referral" ? "KES 3,600 (Ref)" :
                         "Other";
                       return (
-                        <tr key={p.id} className="border-b border-[#F0EDE8] dark:border-gray-700/50 last:border-0" data-testid={`payer-${p.id}`}>
+                        <tr key={p.id} className="border-b border-[hsl(var(--secondary))] dark:border-gray-700/50 last:border-0" data-testid={`payer-${p.id}`}>
                           <td className="py-2 text-gray-700 dark:text-gray-300 whitespace-nowrap">
                             {sameDay ? when.toLocaleTimeString("en-KE", { hour: "2-digit", minute: "2-digit" }) : when.toLocaleDateString("en-KE")}
                           </td>
@@ -388,7 +388,7 @@ export default function RevenueLivePage() {
         )}
 
         {/* Daily Revenue Trend */}
-        <Card className="border border-[#E2DDD5] dark:border-gray-700">
+        <Card className="border border-[hsl(var(--border))] dark:border-gray-700">
           <CardHeader className="pb-2">
             <CardTitle className="text-base font-semibold">Daily Revenue (Last 30 Days)</CardTitle>
           </CardHeader>
@@ -400,11 +400,11 @@ export default function RevenueLivePage() {
             ) : (
               <ResponsiveContainer width="100%" height={220}>
                 <LineChart data={dailyChart}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2DDD5" />
+                  <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                   <XAxis dataKey="date" tick={{ fontSize: 11 }} />
                   <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${(v/1000).toFixed(0)}K`} />
                   <Tooltip formatter={(v: number) => [`KES ${v.toLocaleString()}`, "Revenue"]} />
-                  <Line type="monotone" dataKey="Total" stroke="#1A2530" strokeWidth={2} dot={{ r: 3 }} />
+                  <Line type="monotone" dataKey="Total" stroke="hsl(var(--foreground))" strokeWidth={2} dot={{ r: 3 }} />
                 </LineChart>
               </ResponsiveContainer>
             )}
@@ -414,7 +414,7 @@ export default function RevenueLivePage() {
         {/* Row: Monthly bar + Today pie */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           {/* Monthly totals */}
-          <Card className="border border-[#E2DDD5] dark:border-gray-700">
+          <Card className="border border-[hsl(var(--border))] dark:border-gray-700">
             <CardHeader className="pb-2">
               <CardTitle className="text-base font-semibold">Monthly Totals</CardTitle>
             </CardHeader>
@@ -426,11 +426,11 @@ export default function RevenueLivePage() {
               ) : (
                 <ResponsiveContainer width="100%" height={220}>
                   <BarChart data={monthlyChart}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2DDD5" />
+                    <CartesianGrid strokeDasharray="3 3" stroke="hsl(var(--border))" />
                     <XAxis dataKey="month" tick={{ fontSize: 11 }} />
                     <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => `${(v/1000).toFixed(0)}K`} />
                     <Tooltip formatter={(v: number) => [`KES ${v.toLocaleString()}`, "Revenue"]} />
-                    <Bar dataKey="Total" fill="#4A7C59" radius={[4, 4, 0, 0]} />
+                    <Bar dataKey="Total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               )}
@@ -438,7 +438,7 @@ export default function RevenueLivePage() {
           </Card>
 
           {/* Today category breakdown */}
-          <Card className="border border-[#E2DDD5] dark:border-gray-700">
+          <Card className="border border-[hsl(var(--border))] dark:border-gray-700">
             <CardHeader className="pb-2">
               <CardTitle className="text-base font-semibold">
                 Today's Breakdown
@@ -467,7 +467,7 @@ export default function RevenueLivePage() {
         </div>
 
         {/* This month by category */}
-        <Card className="border border-[#E2DDD5] dark:border-gray-700">
+        <Card className="border border-[hsl(var(--border))] dark:border-gray-700">
           <CardHeader className="pb-2">
             <CardTitle className="text-base font-semibold">This Month by Category</CardTitle>
           </CardHeader>
@@ -505,7 +505,7 @@ export default function RevenueLivePage() {
         </Card>
 
         {/* Raw daily table */}
-        <Card className="border border-[#E2DDD5] dark:border-gray-700">
+        <Card className="border border-[hsl(var(--border))] dark:border-gray-700">
           <CardHeader className="pb-2">
             <CardTitle className="text-base font-semibold">Daily Records (Latest 14 days)</CardTitle>
           </CardHeader>
@@ -513,7 +513,7 @@ export default function RevenueLivePage() {
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-[#E2DDD5] dark:border-gray-700 text-left">
+                  <tr className="border-b border-[hsl(var(--border))] dark:border-gray-700 text-left">
                     <th className="pb-2 font-semibold text-gray-600 dark:text-gray-400">Date</th>
                     <th className="pb-2 font-semibold text-gray-600 dark:text-gray-400 text-right">Revenue</th>
                     <th className="pb-2 font-semibold text-gray-600 dark:text-gray-400 text-right">Txns</th>
@@ -528,7 +528,7 @@ export default function RevenueLivePage() {
                     .reverse()
                     .slice(0, 14)
                     .map((d) => (
-                      <tr key={d.date} className="border-b border-[#F0EDE8] dark:border-gray-700/50 last:border-0">
+                      <tr key={d.date} className="border-b border-[hsl(var(--secondary))] dark:border-gray-700/50 last:border-0">
                         <td className="py-2 text-gray-700 dark:text-gray-300 font-medium">{d.date}</td>
                         <td className="py-2 text-right font-semibold text-gray-900 dark:text-white">
                           KES {d.total.toLocaleString()}

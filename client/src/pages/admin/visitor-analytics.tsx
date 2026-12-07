@@ -140,7 +140,7 @@ export default function AdminVisitorAnalytics() {
                     <YAxis type="category" dataKey="name" width={150} tick={{ fontSize: 12 }} />
                     <Tooltip />
                     <Legend />
-                    <Bar dataKey="live" name="Live now" fill="#2F8F5B" />
+                    <Bar dataKey="live" name="Live now" fill="hsl(var(--primary))" />
                     <Bar dataKey="today" name="Today (entry section)" fill="#94A3B8" />
                   </BarChart>
                 </ResponsiveContainer>
@@ -161,7 +161,7 @@ export default function AdminVisitorAnalytics() {
                         <YAxis allowDecimals={false} />
                         <Tooltip />
                         <Legend />
-                        <Line type="monotone" dataKey="live" name="Live (peak per 10 min)" stroke="#2F8F5B" dot={false} />
+                        <Line type="monotone" dataKey="live" name="Live (peak per 10 min)" stroke="hsl(var(--primary))" dot={false} />
                         <Line type="monotone" dataKey="signedIn" name="Signed in" stroke="#2563EB" dot={false} />
                       </LineChart>
                     </ResponsiveContainer>
@@ -179,7 +179,7 @@ export default function AdminVisitorAnalytics() {
                       <Tooltip />
                       <Legend />
                       <Bar dataKey="newVisitors" name="New unique visitors" fill="#94A3B8" />
-                      <Line type="monotone" dataKey="avgLive" name="Average live" stroke="#2F8F5B" dot={false} connectNulls />
+                      <Line type="monotone" dataKey="avgLive" name="Average live" stroke="hsl(var(--primary))" dot={false} connectNulls />
                     </ComposedChart>
                   </ResponsiveContainer>
                 </div>
@@ -216,7 +216,7 @@ export default function AdminVisitorAnalytics() {
                     <Legend />
                     <Bar yAxisId="l" dataKey="uniqueVisitors" name="Unique visitors" fill="#94A3B8" />
                     <Bar yAxisId="l" dataKey="newRegistrations" name="New registrations" fill="#2563EB" />
-                    <Line yAxisId="r" type="monotone" dataKey="conversionRate" name="Conversion %" stroke="#2F8F5B" dot={false} connectNulls={false} />
+                    <Line yAxisId="r" type="monotone" dataKey="conversionRate" name="Conversion %" stroke="hsl(var(--primary))" dot={false} connectNulls={false} />
                   </ComposedChart>
                 </ResponsiveContainer>
               </div>

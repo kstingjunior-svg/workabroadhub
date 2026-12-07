@@ -70,7 +70,7 @@ export function DashboardProUpsell() {
   return (
     <section className="mb-6" aria-label="WorkAbroad Hub Pro">
       <div
-        className="relative overflow-hidden rounded-[28px] text-[#2b1408] shadow-[0_30px_60px_-25px_rgba(0,0,0,.7)] ring-1 ring-black/10"
+        className="relative overflow-hidden rounded-[28px] text-[hsl(var(--foreground))] shadow-[0_30px_60px_-25px_rgba(0,0,0,.7)] ring-1 ring-black/10"
         style={{ background: "linear-gradient(155deg,#f6b25a 0%,#ee8a34 38%,#dc6a26 72%,#c4561f 100%)" }}
         data-testid="pro-card"
       >
@@ -80,14 +80,14 @@ export function DashboardProUpsell() {
 
         <div className="relative px-5 py-7 sm:px-9 sm:py-9 max-w-3xl mx-auto">
           {/* Eyebrow */}
-          <div className="flex items-center justify-center gap-2 text-[#4a2410]">
+          <div className="flex items-center justify-center gap-2 text-[hsl(var(--foreground))]">
             <Crown className="h-5 w-5" />
             <span className="text-[13px] font-semibold tracking-[0.22em] uppercase">WorkAbroad Hub <span className="text-[#8a2a12]">Pro</span></span>
           </div>
-          <div className="mx-auto mt-3 flex items-center justify-center gap-2 opacity-60"><span className="h-px w-16 bg-[#4a2410]" /><span className="h-1.5 w-1.5 rounded-full bg-[#4a2410]" /><span className="h-px w-16 bg-[#4a2410]" /></div>
+          <div className="mx-auto mt-3 flex items-center justify-center gap-2 opacity-60"><span className="h-px w-16 bg-[hsl(var(--navy))]" /><span className="h-1.5 w-1.5 rounded-full bg-[hsl(var(--navy))]" /><span className="h-px w-16 bg-[hsl(var(--navy))]" /></div>
 
           {/* Anchor */}
-          <h3 className="mt-5 text-center font-serif text-[26px] sm:text-[34px] leading-tight text-[#2b1408]">Your personal career advisor</h3>
+          <h3 className="mt-5 text-center font-serif text-[26px] sm:text-[34px] leading-tight text-[hsl(var(--foreground))]">Your personal career advisor</h3>
           <div className="mt-1 flex items-baseline justify-center gap-2" aria-label={`About ${kes(perDay)} a day`}>
             <span className="font-serif font-bold tracking-tight text-[#fff6ea] drop-shadow-[0_2px_0_rgba(120,40,10,.25)] text-[64px] sm:text-[92px] leading-none">{kes(perDay)}</span>
             <span className="font-serif text-2xl sm:text-3xl text-[#fff6ea]/90">/day</span>
@@ -99,7 +99,7 @@ export function DashboardProUpsell() {
           {/* Features */}
           <ul className="mt-6 grid gap-x-8 gap-y-2.5 sm:grid-cols-2">
             {PRO_FEATURES.map((f) => (
-              <li key={f} className="flex items-start gap-2.5 text-[15px] text-[#2b1408]">
+              <li key={f} className="flex items-start gap-2.5 text-[15px] text-[hsl(var(--foreground))]">
                 <span className="mt-0.5 h-5 w-5 shrink-0 rounded-full bg-[#7a2e12] text-[#ffe9cf] flex items-center justify-center"><Check className="h-3 w-3" strokeWidth={3} /></span>
                 <span className="leading-snug">{f}</span>
               </li>
@@ -110,12 +110,12 @@ export function DashboardProUpsell() {
           <div className="mt-7 grid grid-cols-2 gap-3 sm:gap-4" role="radiogroup" aria-label="Choose your plan">
             <button
               type="button" role="radio" aria-checked={plan === "monthly"} onClick={() => setPlan("monthly")}
-              className={`rounded-2xl border-2 p-3 sm:p-4 text-left transition active:scale-[0.99] ${plan === "monthly" ? "border-[#2b1408] bg-[#fff1df]/40" : "border-[#2b1408]/25 hover:border-[#2b1408]/50 bg-transparent"}`}
+              className={`rounded-2xl border-2 p-3 sm:p-4 text-left transition active:scale-[0.99] ${plan === "monthly" ? "border-[hsl(var(--foreground))] bg-[#fff1df]/40" : "border-[hsl(var(--foreground))]/25 hover:border-[hsl(var(--foreground))]/50 bg-transparent"}`}
               data-testid="pro-plan-monthly"
             >
-              <div className="text-sm font-semibold text-[#4a2410]">Monthly</div>
-              <div className="mt-1 font-serif text-2xl sm:text-3xl text-[#2b1408] whitespace-nowrap">{kes(monthly)}<span className="text-sm font-sans">/mo</span></div>
-              <div className="mt-1 text-xs text-[#4a2410]/80">{kes(monthlyYear)} a year if you keep paying monthly</div>
+              <div className="text-sm font-semibold text-[hsl(var(--foreground))]">Monthly</div>
+              <div className="mt-1 font-serif text-2xl sm:text-3xl text-[hsl(var(--foreground))] whitespace-nowrap">{kes(monthly)}<span className="text-sm font-sans">/mo</span></div>
+              <div className="mt-1 text-xs text-[hsl(var(--foreground))]/80">{kes(monthlyYear)} a year if you keep paying monthly</div>
             </button>
             <button
               type="button" role="radio" aria-checked={plan === "pro"} onClick={() => setPlan("pro")}
@@ -135,7 +135,7 @@ export function DashboardProUpsell() {
 
           {/* Loss-aversion comparison */}
           {saving > 0 && (
-            <div className="mt-4 rounded-xl border border-[#2b1408]/20 bg-[#fff6ea]/25 px-4 py-2.5 text-center text-sm text-[#3a1a0a]">
+            <div className="mt-4 rounded-xl border border-[hsl(var(--foreground))]/20 bg-[#fff6ea]/25 px-4 py-2.5 text-center text-sm text-[#3a1a0a]">
               Paying monthly would cost you <b>{kes(monthlyYear)}</b> a year — choose yearly and avoid losing <b>{kes(saving)}</b>.
             </div>
           )}
@@ -143,7 +143,7 @@ export function DashboardProUpsell() {
           {/* CTA */}
           <button
             type="button" onClick={go}
-            className="mt-5 w-full h-14 rounded-2xl bg-[#fff6ea] text-[#2b1408] text-lg font-bold shadow-[0_10px_24px_-10px_rgba(60,20,5,.8)] hover:bg-white active:scale-[0.99] transition inline-flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#fff6ea]/60"
+            className="mt-5 w-full h-14 rounded-2xl bg-[#fff6ea] text-[hsl(var(--foreground))] text-lg font-bold shadow-[0_10px_24px_-10px_rgba(60,20,5,.8)] hover:bg-white active:scale-[0.99] transition inline-flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-[#fff6ea]/60"
             data-testid="button-upgrade-pro"
           >
             Upgrade to Pro <ArrowRight className="h-5 w-5" />
@@ -153,9 +153,9 @@ export function DashboardProUpsell() {
           </p>
 
           {/* Payment methods + trust */}
-          <div className="mt-5 border-t border-[#2b1408]/20 pt-4 flex items-center justify-center gap-5 text-[15px] font-bold">
+          <div className="mt-5 border-t border-[hsl(var(--foreground))]/20 pt-4 flex items-center justify-center gap-5 text-[15px] font-bold">
             <span className="text-[#0f7a3d]">M-PESA</span>
-            <span className="h-5 w-px bg-[#2b1408]/25" />
+            <span className="h-5 w-px bg-[hsl(var(--navy))]/25" />
             <span><span className="text-[#1d3d8f]">Pay</span><span className="text-[#2a8bd8]">Pal</span></span>
           </div>
           <p className="mt-1 text-center text-[11px] text-[#3a1a0a]/80">M-Pesa Paybill 4153025 · PayPal for payments from outside Kenya</p>

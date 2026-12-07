@@ -51,12 +51,12 @@ export default function ForgotPassword() {
   return (
     <div
       className="min-h-screen flex items-center justify-center p-6"
-      style={{ background: "linear-gradient(135deg, #F4F2EE 0%, #FFFFFF 100%)" }}
+      style={{ background: "linear-gradient(135deg, hsl(var(--background)) 0%, #FFFFFF 100%)" }}
     >
       <div className="w-full max-w-[420px]">
         <button
           onClick={() => navigate("/login")}
-          className="flex items-center gap-1.5 text-sm text-[#7A8A9A] hover:text-[#1A2530] mb-6 transition-colors"
+          className="flex items-center gap-1.5 text-sm text-[hsl(var(--muted-foreground))] hover:text-[hsl(var(--foreground))] mb-6 transition-colors"
           data-testid="link-back-login"
         >
           <ArrowLeft className="h-4 w-4" />
@@ -64,22 +64,22 @@ export default function ForgotPassword() {
         </button>
 
         <div
-          className="bg-white rounded-[24px] p-10 border border-[#E2DDD5]"
+          className="bg-white rounded-[24px] p-10 border border-[hsl(var(--border))]"
           style={{ boxShadow: "0 20px 40px -10px rgba(0,0,0,0.05)" }}
           data-testid="forgot-password-card"
         >
           <div className="mb-7">
             <div className="flex items-center gap-2 mb-4">
               <span className="text-xl">🌍</span>
-              <span className="text-sm font-semibold text-[#1A2530]">WorkAbroad Hub</span>
+              <span className="text-sm font-semibold text-[hsl(var(--foreground))]">WorkAbroad Hub</span>
             </div>
             <h1
-              className="text-[2rem] font-semibold text-[#1A2530] leading-tight mb-1"
+              className="text-[2rem] font-semibold text-[hsl(var(--foreground))] leading-tight mb-1"
               style={{ fontFamily: "var(--font-serif)" }}
             >
               Reset your password
             </h1>
-            <p className="text-[#5A6A7A] text-sm">
+            <p className="text-[hsl(var(--muted-foreground))] text-sm">
               Enter your email or phone number. We'll send a reset link to the email on your account.
             </p>
           </div>
@@ -89,8 +89,8 @@ export default function ForgotPassword() {
               <div className="inline-flex items-center justify-center w-14 h-14 bg-green-50 rounded-full mb-4">
                 <Mail className="h-7 w-7 text-green-600" />
               </div>
-              <h2 className="text-lg font-semibold text-[#1A2530] mb-2">Check your inbox</h2>
-              <p className="text-sm text-[#5A6A7A] mb-6">
+              <h2 className="text-lg font-semibold text-[hsl(var(--foreground))] mb-2">Check your inbox</h2>
+              <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6">
                 {sentMsg || "Reset link sent. Check your inbox (and spam)."}
               </p>
               {/* 2026-10: faster path — no new password needed. */}
@@ -103,7 +103,7 @@ export default function ForgotPassword() {
               </button>
               <button
                 onClick={() => navigate("/login")}
-                className="w-full py-[14px] bg-[#1A2530] text-white font-semibold text-base rounded-[12px] hover:bg-[#2A3A4A] transition-colors"
+                className="w-full py-[14px] bg-[hsl(var(--navy))] text-white font-semibold text-base rounded-[12px] hover:bg-[hsl(var(--navy))] transition-colors"
                 data-testid="btn-back-to-login"
               >
                 Back to Sign In
@@ -126,7 +126,7 @@ export default function ForgotPassword() {
                   <button
                     type="button"
                     onClick={() => navigate(`/signup${email.includes("@") ? `?email=${encodeURIComponent(email.trim().toLowerCase())}` : ""}`)}
-                    className="w-full py-2.5 bg-[#1A2530] text-white font-semibold rounded-[10px] hover:bg-[#2A3A4A]"
+                    className="w-full py-2.5 bg-[hsl(var(--navy))] text-white font-semibold rounded-[10px] hover:bg-[hsl(var(--navy))]"
                     data-testid="btn-forgot-create-account"
                   >
                     Create my free account
@@ -135,7 +135,7 @@ export default function ForgotPassword() {
               )}
 
               <div>
-                <label className="block text-sm font-medium text-[#1A2530] mb-1.5">
+                <label className="block text-sm font-medium text-[hsl(var(--foreground))] mb-1.5">
                   Email or phone number <span className="text-red-500">*</span>
                 </label>
                 <input
@@ -151,7 +151,7 @@ export default function ForgotPassword() {
                   required
                   autoComplete="username"
                   data-testid="input-forgot-email"
-                  className="w-full px-[14px] py-[14px] border-[1.5px] border-[#E2DDD5] rounded-[12px] text-base text-[#1A2530] placeholder:text-[#B0BAC4] focus:outline-none focus:border-[#1A2530] disabled:opacity-60 transition-colors"
+                  className="w-full px-[14px] py-[14px] border-[1.5px] border-[hsl(var(--border))] rounded-[12px] text-base text-[hsl(var(--foreground))] placeholder:text-[#B0BAC4] focus:outline-none focus:border-[hsl(var(--foreground))] disabled:opacity-60 transition-colors"
                 />
               </div>
 
@@ -159,19 +159,19 @@ export default function ForgotPassword() {
                 type="submit"
                 disabled={loading}
                 data-testid="btn-send-reset"
-                className="w-full py-[14px] bg-[#1A2530] text-white font-semibold text-base rounded-[12px] hover:bg-[#2A3A4A] active:bg-[#0F1A24] disabled:opacity-60 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
+                className="w-full py-[14px] bg-[hsl(var(--navy))] text-white font-semibold text-base rounded-[12px] hover:bg-[hsl(var(--navy))] active:bg-[#0F1A24] disabled:opacity-60 disabled:cursor-not-allowed transition-colors flex items-center justify-center gap-2"
               >
                 {loading
                   ? <><Loader2 className="h-4 w-4 animate-spin" /> Sending…</>
                   : "Send Reset Instructions →"}
               </button>
 
-              <p className="text-center text-sm text-[#5A6A7A]">
+              <p className="text-center text-sm text-[hsl(var(--muted-foreground))]">
                 Remembered it?{" "}
                 <button
                   type="button"
                   onClick={() => navigate("/login")}
-                  className="text-[#1A2530] font-medium hover:underline"
+                  className="text-[hsl(var(--foreground))] font-medium hover:underline"
                   data-testid="link-back-to-login"
                 >
                   Sign in
@@ -181,12 +181,12 @@ export default function ForgotPassword() {
           )}
         </div>
 
-        <p className="text-center text-xs text-[#7A8A9A] mt-5 space-x-3">
-          <Link href="/privacy-policy" className="hover:text-[#1A2530] transition-colors">Privacy Policy</Link>
+        <p className="text-center text-xs text-[hsl(var(--muted-foreground))] mt-5 space-x-3">
+          <Link href="/privacy-policy" className="hover:text-[hsl(var(--foreground))] transition-colors">Privacy Policy</Link>
           <span>·</span>
-          <Link href="/terms-of-service" className="hover:text-[#1A2530] transition-colors">Terms</Link>
+          <Link href="/terms-of-service" className="hover:text-[hsl(var(--foreground))] transition-colors">Terms</Link>
           <span>·</span>
-          <Link href="/contact" className="hover:text-[#1A2530] transition-colors">Help</Link>
+          <Link href="/contact" className="hover:text-[hsl(var(--foreground))] transition-colors">Help</Link>
         </p>
       </div>
     </div>

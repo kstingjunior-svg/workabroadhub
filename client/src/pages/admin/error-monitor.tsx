@@ -81,7 +81,7 @@ function StatCard({
   label: string; value: number; sub: string; accent: string; icon: React.ElementType;
 }) {
   return (
-    <Card className="border" style={{ borderColor: "#E2DDD5" }}>
+    <Card className="border" style={{ borderColor: "hsl(var(--border))" }}>
       <CardContent className="pt-5 pb-4 px-5">
         <div className="flex items-start justify-between">
           <div>
@@ -115,7 +115,7 @@ function ErrorRow({
   return (
     <div
       className={`rounded-lg border p-4 transition-opacity ${entry.resolved ? "opacity-50" : ""}`}
-      style={{ borderColor: "#E2DDD5", background: entry.resolved ? "#FAFAF8" : "#FFFFFF" }}
+      style={{ borderColor: "hsl(var(--border))", background: entry.resolved ? "#FAFAF8" : "#FFFFFF" }}
       data-testid={`error-row-${entry.id}`}
     >
       <div className="flex items-start justify-between gap-3 flex-wrap">
@@ -370,7 +370,7 @@ export default function ErrorMonitor() {
         {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold" style={{ color: "#1A2530" }}>
+            <h1 className="text-2xl font-bold" style={{ color: "hsl(var(--foreground))" }}>
               Error Monitor
             </h1>
             <p className="text-sm text-muted-foreground mt-0.5">
@@ -406,28 +406,28 @@ export default function ErrorMonitor() {
             label="Backend Unresolved"
             value={backendUnresolved}
             sub={`of ${backendErrors.length} total`}
-            accent={backendUnresolved > ALERT_THRESHOLD ? "#D92D20" : "#1A2530"}
+            accent={backendUnresolved > ALERT_THRESHOLD ? "#D92D20" : "hsl(var(--foreground))"}
             icon={Monitor}
           />
           <StatCard
             label="Frontend Unresolved"
             value={frontendUnresolved}
             sub={`of ${frontendErrors.length} total`}
-            accent={frontendUnresolved > 5 ? "#E6A700" : "#1A2530"}
+            accent={frontendUnresolved > 5 ? "#E6A700" : "hsl(var(--foreground))"}
             icon={Globe}
           />
           <StatCard
             label="Total Backend"
             value={backendErrors.length}
             sub="all time"
-            accent="#4A7C59"
+            accent="hsl(var(--primary))"
             icon={AlertOctagon}
           />
           <StatCard
             label="Total Frontend"
             value={frontendErrors.length}
             sub="all time"
-            accent="#4A7C59"
+            accent="hsl(var(--primary))"
             icon={AlertOctagon}
           />
         </div>

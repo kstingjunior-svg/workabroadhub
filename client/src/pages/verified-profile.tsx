@@ -45,7 +45,7 @@ function VerifiedBadge({ label = "Verified" }: { label?: string }) {
 
 function SelfReportedBadge({ label = "Self-reported" }: { label?: string }) {
   return (
-    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[#F4F2EE] text-[#5A6A7A] text-[11px] font-semibold rounded-full">
+    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 bg-[hsl(var(--background))] text-[hsl(var(--muted-foreground))] text-[11px] font-semibold rounded-full">
       <Circle className="h-2 w-2 fill-current" /> {label}
     </span>
   );
@@ -80,22 +80,22 @@ export default function VerifiedProfilePublic() {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center" style={{ background: "linear-gradient(135deg, #F4F2EE 0%, #FFFFFF 100%)" }}>
-        <Loader2 className="h-6 w-6 animate-spin text-[#1A2530]" />
+      <div className="min-h-screen flex items-center justify-center" style={{ background: "linear-gradient(135deg, hsl(var(--background)) 0%, #FFFFFF 100%)" }}>
+        <Loader2 className="h-6 w-6 animate-spin text-[hsl(var(--foreground))]" />
       </div>
     );
   }
 
   if (error || !profile) {
     return (
-      <div className="min-h-screen flex items-center justify-center p-6" style={{ background: "linear-gradient(135deg, #F4F2EE 0%, #FFFFFF 100%)" }}>
-        <div className="bg-white border border-[#E2DDD5] rounded-[24px] p-10 max-w-md w-full text-center" style={{ boxShadow: "0 20px 40px -10px rgba(0,0,0,0.05)" }}>
+      <div className="min-h-screen flex items-center justify-center p-6" style={{ background: "linear-gradient(135deg, hsl(var(--background)) 0%, #FFFFFF 100%)" }}>
+        <div className="bg-white border border-[hsl(var(--border))] rounded-[24px] p-10 max-w-md w-full text-center" style={{ boxShadow: "0 20px 40px -10px rgba(0,0,0,0.05)" }}>
           <div className="text-5xl mb-4">🔍</div>
-          <h2 className="text-xl font-bold text-[#1A2530] mb-2">Profile not found</h2>
-          <p className="text-sm text-[#5A6A7A] mb-6">{error}</p>
+          <h2 className="text-xl font-bold text-[hsl(var(--foreground))] mb-2">Profile not found</h2>
+          <p className="text-sm text-[hsl(var(--muted-foreground))] mb-6">{error}</p>
           <button
             onClick={() => navigate("/")}
-            className="inline-flex items-center gap-2 bg-[#1A2530] text-white text-sm font-semibold px-6 py-3 rounded-full hover:bg-[#2A3A4A] transition-colors"
+            className="inline-flex items-center gap-2 bg-[hsl(var(--navy))] text-white text-sm font-semibold px-6 py-3 rounded-full hover:bg-[hsl(var(--navy))] transition-colors"
             data-testid="button-visit-home"
           >
             <Globe className="h-4 w-4" /> Visit WorkAbroad Hub
@@ -112,14 +112,14 @@ export default function VerifiedProfilePublic() {
     : null;
 
   return (
-    <div className="min-h-screen" style={{ background: "linear-gradient(135deg, #F4F2EE 0%, #FFFFFF 100%)" }}>
-      <div className="border-b border-[#E2DDD5] bg-white/80 backdrop-blur-sm sticky top-0 z-10">
+    <div className="min-h-screen" style={{ background: "linear-gradient(135deg, hsl(var(--background)) 0%, #FFFFFF 100%)" }}>
+      <div className="border-b border-[hsl(var(--border))] bg-white/80 backdrop-blur-sm sticky top-0 z-10">
         <div className="max-w-2xl mx-auto px-5 py-3 flex items-center justify-between">
           <button onClick={() => navigate("/")} className="flex items-center gap-2 group">
             <span className="text-xl">🌍</span>
-            <span className="text-sm font-bold text-[#1A2530] group-hover:text-[#2A3A4A] transition-colors">WorkAbroad Hub</span>
+            <span className="text-sm font-bold text-[hsl(var(--foreground))] group-hover:text-[hsl(var(--foreground))] transition-colors">WorkAbroad Hub</span>
           </button>
-          <Link href="/" className="flex items-center gap-1.5 text-xs font-semibold text-[#1A2530] border border-[#E2DDD5] px-3.5 py-1.5 rounded-full hover:border-[#1A2530] bg-white transition-colors"
+          <Link href="/" className="flex items-center gap-1.5 text-xs font-semibold text-[hsl(var(--foreground))] border border-[hsl(var(--border))] px-3.5 py-1.5 rounded-full hover:border-[hsl(var(--foreground))] bg-white transition-colors"
             data-testid="link-get-started">
             Get Started <ArrowRight className="h-3 w-3" />
           </Link>
@@ -128,16 +128,16 @@ export default function VerifiedProfilePublic() {
 
       <div className="max-w-2xl mx-auto px-5 py-10 space-y-5">
         {/* Identity card */}
-        <div className="bg-white border border-[#E2DDD5] rounded-[24px] p-8" style={{ boxShadow: "0 20px 40px -10px rgba(0,0,0,0.06)" }}>
+        <div className="bg-white border border-[hsl(var(--border))] rounded-[24px] p-8" style={{ boxShadow: "0 20px 40px -10px rgba(0,0,0,0.06)" }}>
           <div className="flex items-center gap-2 mb-2">
-            <span className="inline-block px-2.5 py-0.5 bg-[#1A2530] text-white text-[11px] font-semibold rounded-full">
+            <span className="inline-block px-2.5 py-0.5 bg-[hsl(var(--navy))] text-white text-[11px] font-semibold rounded-full">
               Verified Migration Profile
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-[#1A2530] leading-tight mb-3" style={{ fontFamily: "var(--font-serif)" }} data-testid="heading-profile-name">
+          <h1 className="text-2xl font-bold text-[hsl(var(--foreground))] leading-tight mb-3" style={{ fontFamily: "var(--font-serif)" }} data-testid="heading-profile-name">
             {fullName}
           </h1>
-          <div className="space-y-1.5 text-sm text-[#5A6A7A]">
+          <div className="space-y-1.5 text-sm text-[hsl(var(--muted-foreground))]">
             {identity.country && (
               <div className="flex items-center gap-2"><MapPin className="h-3.5 w-3.5" /> {identity.country}</div>
             )}
@@ -161,33 +161,33 @@ export default function VerifiedProfilePublic() {
 
         {/* IELTS card */}
         {ielts && (
-          <div className="bg-white border border-[#E2DDD5] rounded-[20px] p-6" style={{ boxShadow: "0 8px 20px -8px rgba(0,0,0,0.05)" }}>
+          <div className="bg-white border border-[hsl(var(--border))] rounded-[20px] p-6" style={{ boxShadow: "0 8px 20px -8px rgba(0,0,0,0.05)" }}>
             <div className="flex items-center justify-between mb-4">
-              <h2 className="font-bold text-[#1A2530] flex items-center gap-2">
+              <h2 className="font-bold text-[hsl(var(--foreground))] flex items-center gap-2">
                 <GraduationCap className="h-4 w-4" /> IELTS Score
               </h2>
               <VerifiedBadge label="TRF Verified" />
             </div>
             <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 text-center">
               <div>
-                <p className="text-2xl font-bold text-[#1A2530]" data-testid="text-ielts-overall">{ielts.overallBand ?? "—"}</p>
-                <p className="text-[11px] text-[#7A8A9A]">Overall</p>
+                <p className="text-2xl font-bold text-[hsl(var(--foreground))]" data-testid="text-ielts-overall">{ielts.overallBand ?? "—"}</p>
+                <p className="text-[11px] text-[hsl(var(--muted-foreground))]">Overall</p>
               </div>
               <div>
-                <p className="font-semibold text-[#1A2530]">{ielts.listeningBand ?? "—"}</p>
-                <p className="text-[11px] text-[#7A8A9A]">Listening</p>
+                <p className="font-semibold text-[hsl(var(--foreground))]">{ielts.listeningBand ?? "—"}</p>
+                <p className="text-[11px] text-[hsl(var(--muted-foreground))]">Listening</p>
               </div>
               <div>
-                <p className="font-semibold text-[#1A2530]">{ielts.readingBand ?? "—"}</p>
-                <p className="text-[11px] text-[#7A8A9A]">Reading</p>
+                <p className="font-semibold text-[hsl(var(--foreground))]">{ielts.readingBand ?? "—"}</p>
+                <p className="text-[11px] text-[hsl(var(--muted-foreground))]">Reading</p>
               </div>
               <div>
-                <p className="font-semibold text-[#1A2530]">{ielts.writingBand ?? "—"}</p>
-                <p className="text-[11px] text-[#7A8A9A]">Writing</p>
+                <p className="font-semibold text-[hsl(var(--foreground))]">{ielts.writingBand ?? "—"}</p>
+                <p className="text-[11px] text-[hsl(var(--muted-foreground))]">Writing</p>
               </div>
               <div>
-                <p className="font-semibold text-[#1A2530]">{ielts.speakingBand ?? "—"}</p>
-                <p className="text-[11px] text-[#7A8A9A]">Speaking</p>
+                <p className="font-semibold text-[hsl(var(--foreground))]">{ielts.speakingBand ?? "—"}</p>
+                <p className="text-[11px] text-[hsl(var(--muted-foreground))]">Speaking</p>
               </div>
             </div>
             <p className="text-[11px] text-[#9AAAB8] mt-3">Verified via {ielts.verifiedVia}</p>
@@ -196,20 +196,20 @@ export default function VerifiedProfilePublic() {
 
         {/* CV / ATS card */}
         {(cv || ats) && (
-          <div className="bg-white border border-[#E2DDD5] rounded-[20px] p-6" style={{ boxShadow: "0 8px 20px -8px rgba(0,0,0,0.05)" }}>
+          <div className="bg-white border border-[hsl(var(--border))] rounded-[20px] p-6" style={{ boxShadow: "0 8px 20px -8px rgba(0,0,0,0.05)" }}>
             <div className="flex items-center justify-between mb-3">
-              <h2 className="font-bold text-[#1A2530] flex items-center gap-2">
+              <h2 className="font-bold text-[hsl(var(--foreground))] flex items-center gap-2">
                 <FileText className="h-4 w-4" /> CV &amp; ATS Assessment
               </h2>
               <SelfReportedBadge label="AI-reviewed" />
             </div>
             {ats && (
-              <p className="text-sm text-[#1A2530] mb-2">
+              <p className="text-sm text-[hsl(var(--foreground))] mb-2">
                 ATS score: <span className="font-bold">{ats.score ?? "—"}</span>{ats.grade ? ` (${ats.grade})` : ""}
               </p>
             )}
             {cv && (
-              <p className="text-sm text-[#5A6A7A] bg-[#F9F8F6] border border-[#EAE5DE] rounded-[12px] p-4 whitespace-pre-wrap" data-testid="text-cv-preview">
+              <p className="text-sm text-[hsl(var(--muted-foreground))] bg-[hsl(var(--secondary))] border border-[hsl(var(--border))] rounded-[12px] p-4 whitespace-pre-wrap" data-testid="text-cv-preview">
                 {cv.preview}…
               </p>
             )}
@@ -217,14 +217,14 @@ export default function VerifiedProfilePublic() {
         )}
 
         {/* CTA banner */}
-        <div className="bg-white border border-[#E2DDD5] rounded-[20px] p-6 flex flex-col sm:flex-row items-center gap-4" style={{ boxShadow: "0 8px 20px -8px rgba(0,0,0,0.05)" }}>
+        <div className="bg-white border border-[hsl(var(--border))] rounded-[20px] p-6 flex flex-col sm:flex-row items-center gap-4" style={{ boxShadow: "0 8px 20px -8px rgba(0,0,0,0.05)" }}>
           <div className="flex-1">
-            <p className="font-bold text-[#1A2530] mb-1">Hiring or recruiting from Kenya?</p>
-            <p className="text-sm text-[#5A6A7A]">
+            <p className="font-bold text-[hsl(var(--foreground))] mb-1">Hiring or recruiting from Kenya?</p>
+            <p className="text-sm text-[hsl(var(--muted-foreground))]">
               WorkAbroad Hub gives every worker a reusable, verified profile like this one — no re-proving credentials at every agent.
             </p>
           </div>
-          <Link href="/" className="flex items-center gap-2 bg-[#1A2530] text-white text-sm font-bold px-6 py-3 rounded-full hover:bg-[#2A3A4A] transition-colors whitespace-nowrap flex-shrink-0"
+          <Link href="/" className="flex items-center gap-2 bg-[hsl(var(--navy))] text-white text-sm font-bold px-6 py-3 rounded-full hover:bg-[hsl(var(--navy))] transition-colors whitespace-nowrap flex-shrink-0"
             data-testid="btn-cta-getstarted">
             Get Started <Share2 className="h-4 w-4" />
           </Link>

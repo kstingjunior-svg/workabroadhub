@@ -99,16 +99,16 @@ export default function ContactPage() {
   return (
     <div
       className="min-h-screen"
-      style={{ background: "linear-gradient(135deg, #F4F2EE 0%, #FFFFFF 100%)", color: "#1E2A36", fontFamily: "var(--font-sans)" }}
+      style={{ background: "linear-gradient(135deg, hsl(var(--background)) 0%, #FFFFFF 100%)", color: "#1E2A36", fontFamily: "var(--font-sans)" }}
     >
       <div className="max-w-5xl mx-auto px-4 py-10 sm:py-14">
 
         {/* ── Header ── */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl sm:text-5xl font-medium mb-2" style={{ fontFamily: "var(--font-serif)", color: "#1A2530" }}>
+          <h1 className="text-4xl sm:text-5xl font-medium mb-2" style={{ fontFamily: "var(--font-serif)", color: "hsl(var(--foreground))" }}>
             We're Here to Help
           </h1>
-          <p className="text-lg mb-5" style={{ color: "#5A6A7A" }}>
+          <p className="text-lg mb-5" style={{ color: "hsl(var(--muted-foreground))" }}>
             Reach us via WhatsApp, email, or book a scheduled consultation.
           </p>
           <span
@@ -128,14 +128,14 @@ export default function ContactPage() {
             rel="noopener noreferrer"
             data-testid="link-contact-whatsapp"
             className="block rounded-3xl p-8 text-center transition-all duration-300 hover:-translate-y-1 no-underline"
-            style={{ background: "#fff", border: "1px solid #E2DDD5", color: "inherit", textDecoration: "none" }}
-            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = "#8B7A66"; (e.currentTarget as HTMLElement).style.boxShadow = "0 8px 24px rgba(0,0,0,0.06)"; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = "#E2DDD5"; (e.currentTarget as HTMLElement).style.boxShadow = "none"; }}
+            style={{ background: "#fff", border: "1px solid hsl(var(--border))", color: "inherit", textDecoration: "none" }}
+            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = "hsl(var(--primary))"; (e.currentTarget as HTMLElement).style.boxShadow = "0 8px 24px rgba(0,0,0,0.06)"; }}
+            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = "hsl(var(--border))"; (e.currentTarget as HTMLElement).style.boxShadow = "none"; }}
           >
-            <div className="w-18 h-18 rounded-full flex items-center justify-center mx-auto mb-5 text-4xl" style={{ width: 72, height: 72, background: "#F9F8F6" }}>💬</div>
-            <h3 className="text-2xl font-medium mb-2" style={{ fontFamily: "var(--font-serif)", color: "#1A2530" }}>WhatsApp</h3>
-            <p className="font-medium mb-1" style={{ color: "#1A2530" }}>+254 111 467 601</p>
-            <p className="text-sm mb-5" style={{ color: "#7A8A9A" }}>Fastest response — typically within 2 hours</p>
+            <div className="w-18 h-18 rounded-full flex items-center justify-center mx-auto mb-5 text-4xl" style={{ width: 72, height: 72, background: "hsl(var(--secondary))" }}>💬</div>
+            <h3 className="text-2xl font-medium mb-2" style={{ fontFamily: "var(--font-serif)", color: "hsl(var(--foreground))" }}>WhatsApp</h3>
+            <p className="font-medium mb-1" style={{ color: "hsl(var(--foreground))" }}>+254 111 467 601</p>
+            <p className="text-sm mb-5" style={{ color: "hsl(var(--muted-foreground))" }}>Fastest response — typically within 2 hours</p>
             <span className="inline-block rounded-full px-6 py-2.5 text-white font-medium text-sm" style={{ background: "#25D366" }}>
               Chat on WhatsApp →
             </span>
@@ -146,15 +146,15 @@ export default function ContactPage() {
             href="mailto:support@workabroadhub.tech?subject=Support%20Request%20-%20WorkAbroad%20Hub"
             data-testid="link-contact-email"
             className="block rounded-3xl p-8 text-center transition-all duration-300 hover:-translate-y-1 no-underline"
-            style={{ background: "#fff", border: "1px solid #E2DDD5", color: "inherit", textDecoration: "none" }}
-            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = "#8B7A66"; (e.currentTarget as HTMLElement).style.boxShadow = "0 8px 24px rgba(0,0,0,0.06)"; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = "#E2DDD5"; (e.currentTarget as HTMLElement).style.boxShadow = "none"; }}
+            style={{ background: "#fff", border: "1px solid hsl(var(--border))", color: "inherit", textDecoration: "none" }}
+            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = "hsl(var(--primary))"; (e.currentTarget as HTMLElement).style.boxShadow = "0 8px 24px rgba(0,0,0,0.06)"; }}
+            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = "hsl(var(--border))"; (e.currentTarget as HTMLElement).style.boxShadow = "none"; }}
           >
-            <div className="rounded-full flex items-center justify-center mx-auto mb-5 text-4xl" style={{ width: 72, height: 72, background: "#F9F8F6" }}>✉️</div>
-            <h3 className="text-2xl font-medium mb-2" style={{ fontFamily: "var(--font-serif)", color: "#1A2530" }}>Email</h3>
-            <p className="font-medium mb-1 break-all" style={{ color: "#1A2530", fontSize: "0.97rem" }}>support@workabroadhub.tech</p>
-            <p className="text-sm mb-5" style={{ color: "#7A8A9A" }}>For detailed queries, documents, or complaints</p>
-            <span className="inline-block rounded-full px-6 py-2.5 text-white font-medium text-sm" style={{ background: "#1A2530" }}>
+            <div className="rounded-full flex items-center justify-center mx-auto mb-5 text-4xl" style={{ width: 72, height: 72, background: "hsl(var(--secondary))" }}>✉️</div>
+            <h3 className="text-2xl font-medium mb-2" style={{ fontFamily: "var(--font-serif)", color: "hsl(var(--foreground))" }}>Email</h3>
+            <p className="font-medium mb-1 break-all" style={{ color: "hsl(var(--foreground))", fontSize: "0.97rem" }}>support@workabroadhub.tech</p>
+            <p className="text-sm mb-5" style={{ color: "hsl(var(--muted-foreground))" }}>For detailed queries, documents, or complaints</p>
+            <span className="inline-block rounded-full px-6 py-2.5 text-white font-medium text-sm" style={{ background: "hsl(var(--navy))" }}>
               Send an Email →
             </span>
           </a>
@@ -162,24 +162,24 @@ export default function ContactPage() {
           {/* Location */}
           <div
             className="rounded-3xl p-8 text-center transition-all duration-300 hover:-translate-y-1 cursor-pointer"
-            style={{ background: "#fff", border: "1px solid #E2DDD5" }}
+            style={{ background: "#fff", border: "1px solid hsl(var(--border))" }}
             onClick={() => window.open(GOOGLE_MAPS_URL, "_blank", "noopener")}
             data-testid="card-contact-location"
-            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = "#8B7A66"; (e.currentTarget as HTMLElement).style.boxShadow = "0 8px 24px rgba(0,0,0,0.06)"; }}
-            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = "#E2DDD5"; (e.currentTarget as HTMLElement).style.boxShadow = "none"; }}
+            onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = "hsl(var(--primary))"; (e.currentTarget as HTMLElement).style.boxShadow = "0 8px 24px rgba(0,0,0,0.06)"; }}
+            onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = "hsl(var(--border))"; (e.currentTarget as HTMLElement).style.boxShadow = "none"; }}
           >
-            <div className="rounded-full flex items-center justify-center mx-auto mb-5 text-4xl" style={{ width: 72, height: 72, background: "#F9F8F6" }}>📍</div>
-            <h3 className="text-2xl font-medium mb-2" style={{ fontFamily: "var(--font-serif)", color: "#1A2530" }}>Location</h3>
-            <p className="font-medium mb-1" style={{ color: "#1A2530" }}>Kahawa Wendani, Nairobi</p>
-            <p className="text-sm mb-5" style={{ color: "#7A8A9A" }}>Consultations are conducted online via WhatsApp</p>
-            <span className="inline-block rounded-full px-6 py-2.5 font-medium text-sm" style={{ border: "1.5px solid #D1CEC8", color: "#3A4A5A", background: "transparent" }}>
+            <div className="rounded-full flex items-center justify-center mx-auto mb-5 text-4xl" style={{ width: 72, height: 72, background: "hsl(var(--secondary))" }}>📍</div>
+            <h3 className="text-2xl font-medium mb-2" style={{ fontFamily: "var(--font-serif)", color: "hsl(var(--foreground))" }}>Location</h3>
+            <p className="font-medium mb-1" style={{ color: "hsl(var(--foreground))" }}>Kahawa Wendani, Nairobi</p>
+            <p className="text-sm mb-5" style={{ color: "hsl(var(--muted-foreground))" }}>Consultations are conducted online via WhatsApp</p>
+            <span className="inline-block rounded-full px-6 py-2.5 font-medium text-sm" style={{ border: "1.5px solid hsl(var(--border))", color: "hsl(var(--foreground)/0.86)", background: "transparent" }}>
               View on Map →
             </span>
           </div>
         </div>
 
         {/* ── Map + Google reviews (2026-12, Google Business Profile) ── */}
-        <div className="rounded-3xl overflow-hidden mb-10" style={{ background: "#fff", border: "1px solid #E2DDD5" }} data-testid="section-contact-map">
+        <div className="rounded-3xl overflow-hidden mb-10" style={{ background: "#fff", border: "1px solid hsl(var(--border))" }} data-testid="section-contact-map">
           <iframe
             title="WorkAbroad Hub on Google Maps"
             src={GOOGLE_MAPS_EMBED_URL}
@@ -190,16 +190,16 @@ export default function ContactPage() {
             data-testid="iframe-contact-map"
           />
           <div className="flex flex-col sm:flex-row items-center justify-between gap-3 p-5">
-            <p className="text-sm text-center sm:text-left" style={{ color: "#5A6A7A" }}>
+            <p className="text-sm text-center sm:text-left" style={{ color: "hsl(var(--muted-foreground))" }}>
               Used WorkAbroad Hub? Your honest review helps other job seekers find safe help.
             </p>
             <div className="flex gap-3 shrink-0">
               <a href={GOOGLE_MAPS_URL} target="_blank" rel="noopener noreferrer" data-testid="link-contact-directions"
-                 className="rounded-full px-5 py-2 text-sm font-medium" style={{ border: "1.5px solid #D1CEC8", color: "#3A4A5A" }}>
+                 className="rounded-full px-5 py-2 text-sm font-medium" style={{ border: "1.5px solid hsl(var(--border))", color: "hsl(var(--foreground)/0.86)" }}>
                 Open in Google Maps
               </a>
               <a href={GOOGLE_REVIEW_URL} target="_blank" rel="noopener noreferrer" data-testid="link-contact-google-review"
-                 className="rounded-full px-5 py-2 text-sm font-medium text-white" style={{ background: "#1A2530" }}>
+                 className="rounded-full px-5 py-2 text-sm font-medium text-white" style={{ background: "hsl(var(--navy))" }}>
                 Review us on Google
               </a>
             </div>
@@ -207,17 +207,17 @@ export default function ContactPage() {
         </div>
 
         {/* ── Contact Form ── */}
-        <div className="rounded-3xl p-6 sm:p-10 mb-10" style={{ background: "#fff", border: "1px solid #E2DDD5" }}>
+        <div className="rounded-3xl p-6 sm:p-10 mb-10" style={{ background: "#fff", border: "1px solid hsl(var(--border))" }}>
           <div className="mb-7">
-            <h2 className="text-3xl font-medium" style={{ fontFamily: "var(--font-serif)", color: "#1A2530" }}>Send Us a Message</h2>
-            <p className="mt-1" style={{ color: "#5A6A7A" }}>We'll get back to you within 24 hours</p>
+            <h2 className="text-3xl font-medium" style={{ fontFamily: "var(--font-serif)", color: "hsl(var(--foreground))" }}>Send Us a Message</h2>
+            <p className="mt-1" style={{ color: "hsl(var(--muted-foreground))" }}>We'll get back to you within 24 hours</p>
           </div>
 
           {submitted ? (
             <div className="flex flex-col items-center py-10 gap-4 text-center">
               <CheckCircle className="h-12 w-12" style={{ color: "#25D366" }} />
-              <h3 className="text-xl font-semibold" style={{ color: "#1A2530" }}>Message sent successfully!</h3>
-              <p style={{ color: "#5A6A7A" }}>Thank you — we'll respond within 24 hours.</p>
+              <h3 className="text-xl font-semibold" style={{ color: "hsl(var(--foreground))" }}>Message sent successfully!</h3>
+              <p style={{ color: "hsl(var(--muted-foreground))" }}>Thank you — we'll respond within 24 hours.</p>
               <Button
                 variant="outline"
                 onClick={() => setSubmitted(false)}
@@ -232,11 +232,11 @@ export default function ContactPage() {
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 mb-5">
                   <FormField control={form.control} name="fullName" render={({ field }) => (
                     <FormItem>
-                      <FormLabel style={{ color: "#3A4A5A", fontWeight: 500, fontSize: "0.9rem" }}>Full Name *</FormLabel>
+                      <FormLabel style={{ color: "hsl(var(--foreground)/0.86)", fontWeight: 500, fontSize: "0.9rem" }}>Full Name *</FormLabel>
                       <FormControl>
                         <Input placeholder="John Doe" {...field} data-testid="input-contact-name"
                           className="rounded-2xl text-base"
-                          style={{ border: "1.5px solid #E2DDD5", padding: "14px 16px", height: "auto" }}
+                          style={{ border: "1.5px solid hsl(var(--border))", padding: "14px 16px", height: "auto" }}
                         />
                       </FormControl>
                       <FormMessage />
@@ -245,11 +245,11 @@ export default function ContactPage() {
 
                   <FormField control={form.control} name="email" render={({ field }) => (
                     <FormItem>
-                      <FormLabel style={{ color: "#3A4A5A", fontWeight: 500, fontSize: "0.9rem" }}>Email Address *</FormLabel>
+                      <FormLabel style={{ color: "hsl(var(--foreground)/0.86)", fontWeight: 500, fontSize: "0.9rem" }}>Email Address *</FormLabel>
                       <FormControl>
                         <Input type="email" placeholder="john@example.com" {...field} data-testid="input-contact-email"
                           className="rounded-2xl text-base"
-                          style={{ border: "1.5px solid #E2DDD5", padding: "14px 16px", height: "auto" }}
+                          style={{ border: "1.5px solid hsl(var(--border))", padding: "14px 16px", height: "auto" }}
                         />
                       </FormControl>
                       <FormMessage />
@@ -258,11 +258,11 @@ export default function ContactPage() {
 
                   <FormField control={form.control} name="phone" render={({ field }) => (
                     <FormItem>
-                      <FormLabel style={{ color: "#3A4A5A", fontWeight: 500, fontSize: "0.9rem" }}>Phone Number <span style={{ color: "#7A8A9A" }}>(Optional)</span></FormLabel>
+                      <FormLabel style={{ color: "hsl(var(--foreground)/0.86)", fontWeight: 500, fontSize: "0.9rem" }}>Phone Number <span style={{ color: "hsl(var(--muted-foreground))" }}>(Optional)</span></FormLabel>
                       <FormControl>
                         <Input type="tel" placeholder="07XXXXXXXXX" {...field} data-testid="input-contact-phone"
                           className="rounded-2xl text-base"
-                          style={{ border: "1.5px solid #E2DDD5", padding: "14px 16px", height: "auto" }}
+                          style={{ border: "1.5px solid hsl(var(--border))", padding: "14px 16px", height: "auto" }}
                         />
                       </FormControl>
                       <FormMessage />
@@ -271,12 +271,12 @@ export default function ContactPage() {
 
                   <FormField control={form.control} name="topic" render={({ field }) => (
                     <FormItem>
-                      <FormLabel style={{ color: "#3A4A5A", fontWeight: 500, fontSize: "0.9rem" }}>Topic *</FormLabel>
+                      <FormLabel style={{ color: "hsl(var(--foreground)/0.86)", fontWeight: 500, fontSize: "0.9rem" }}>Topic *</FormLabel>
                       <Select onValueChange={field.onChange} defaultValue={field.value}>
                         <FormControl>
                           <SelectTrigger data-testid="select-contact-topic"
                             className="rounded-2xl text-base"
-                            style={{ border: "1.5px solid #E2DDD5", padding: "14px 16px", height: "auto" }}
+                            style={{ border: "1.5px solid hsl(var(--border))", padding: "14px 16px", height: "auto" }}
                           >
                             <SelectValue placeholder="Select a topic" />
                           </SelectTrigger>
@@ -293,14 +293,14 @@ export default function ContactPage() {
 
                   <FormField control={form.control} name="message" render={({ field }) => (
                     <FormItem className="sm:col-span-2">
-                      <FormLabel style={{ color: "#3A4A5A", fontWeight: 500, fontSize: "0.9rem" }}>Message *</FormLabel>
+                      <FormLabel style={{ color: "hsl(var(--foreground)/0.86)", fontWeight: 500, fontSize: "0.9rem" }}>Message *</FormLabel>
                       <FormControl>
                         <Textarea
                           placeholder="Please describe your question or issue in detail..."
                           {...field}
                           data-testid="textarea-contact-message"
                           className="rounded-2xl text-base resize-y"
-                          style={{ border: "1.5px solid #E2DDD5", padding: "14px 16px", minHeight: 120 }}
+                          style={{ border: "1.5px solid hsl(var(--border))", padding: "14px 16px", minHeight: 120 }}
                         />
                       </FormControl>
                       <FormMessage />
@@ -313,7 +313,7 @@ export default function ContactPage() {
                   disabled={mutation.isPending}
                   data-testid="button-contact-submit"
                   className="w-full rounded-2xl text-base font-semibold py-4"
-                  style={{ background: "#1A2530", color: "#fff", height: "auto", border: "none" }}
+                  style={{ background: "hsl(var(--navy))", color: "#fff", height: "auto", border: "none" }}
                 >
                   {mutation.isPending ? "Sending..." : "Send Message →"}
                 </Button>
@@ -323,8 +323,8 @@ export default function ContactPage() {
         </div>
 
         {/* ── Quick Help ── */}
-        <div className="rounded-3xl p-6 sm:p-8 mb-10" style={{ background: "#F9F8F6" }}>
-          <h3 className="text-2xl font-medium mb-5" style={{ fontFamily: "var(--font-serif)", color: "#1A2530" }}>
+        <div className="rounded-3xl p-6 sm:p-8 mb-10" style={{ background: "hsl(var(--secondary))" }}>
+          <h3 className="text-2xl font-medium mb-5" style={{ fontFamily: "var(--font-serif)", color: "hsl(var(--foreground))" }}>
             🔍 Quick Help Topics
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
@@ -333,9 +333,9 @@ export default function ContactPage() {
                 <a
                   data-testid={`link-quickhelp-${h.label.toLowerCase().replace(/\s+/g, "-")}`}
                   className="block rounded-2xl p-4 text-center transition-all duration-200 no-underline"
-                  style={{ background: "#fff", border: "1px solid #E2DDD5", color: "#1A2530", textDecoration: "none" }}
+                  style={{ background: "#fff", border: "1px solid hsl(var(--border))", color: "hsl(var(--navy))", textDecoration: "none" }}
                   onMouseEnter={e => { (e.currentTarget as HTMLElement).style.borderColor = "#D4A017"; (e.currentTarget as HTMLElement).style.background = "#FFFDF5"; }}
-                  onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = "#E2DDD5"; (e.currentTarget as HTMLElement).style.background = "#fff"; }}
+                  onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = "hsl(var(--border))"; (e.currentTarget as HTMLElement).style.background = "#fff"; }}
                 >
                   <span className="block text-3xl mb-2">{h.emoji}</span>
                   <span className="text-sm font-medium">{h.label}</span>
@@ -347,15 +347,15 @@ export default function ContactPage() {
 
         {/* ── Business Hours + Privacy ── */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-8 mb-10">
-          <div className="rounded-3xl p-6 sm:p-8" style={{ background: "#fff", border: "1px solid #E2DDD5" }}>
-            <h3 className="text-xl font-semibold mb-4 flex items-center gap-2" style={{ color: "#1A2530" }}>
+          <div className="rounded-3xl p-6 sm:p-8" style={{ background: "#fff", border: "1px solid hsl(var(--border))" }}>
+            <h3 className="text-xl font-semibold mb-4 flex items-center gap-2" style={{ color: "hsl(var(--foreground))" }}>
               <Clock className="h-5 w-5" style={{ color: "#0e7490" }} /> Business Hours
             </h3>
             <div className="space-y-3">
               {hours.map(h => (
-                <div key={h.day} className="flex justify-between text-sm border-b pb-2" style={{ borderColor: "#F0EDE8" }}>
-                  <span style={{ color: "#5A6A7A", fontWeight: 500 }}>{h.day}</span>
-                  <span style={{ color: "#1A2530", fontWeight: 600 }}>{h.time}</span>
+                <div key={h.day} className="flex justify-between text-sm border-b pb-2" style={{ borderColor: "hsl(var(--secondary))" }}>
+                  <span style={{ color: "hsl(var(--muted-foreground))", fontWeight: 500 }}>{h.day}</span>
+                  <span style={{ color: "hsl(var(--foreground))", fontWeight: 600 }}>{h.time}</span>
                 </div>
               ))}
             </div>
@@ -364,11 +364,11 @@ export default function ContactPage() {
             </p>
           </div>
 
-          <div className="rounded-3xl p-6 sm:p-8" style={{ background: "#fff", border: "1px solid #E2DDD5" }}>
-            <h3 className="text-xl font-semibold mb-4 flex items-center gap-2" style={{ color: "#1A2530" }}>
+          <div className="rounded-3xl p-6 sm:p-8" style={{ background: "#fff", border: "1px solid hsl(var(--border))" }}>
+            <h3 className="text-xl font-semibold mb-4 flex items-center gap-2" style={{ color: "hsl(var(--foreground))" }}>
               <Shield className="h-5 w-5 text-blue-600" /> Data & Privacy (KDPA)
             </h3>
-            <div className="text-sm space-y-3" style={{ color: "#5A6A7A" }}>
+            <div className="text-sm space-y-3" style={{ color: "hsl(var(--muted-foreground))" }}>
               <p>Under the <strong>Kenya Data Protection Act 2019</strong>, you have the right to access, correct, or request deletion of your personal data.</p>
               <div className="rounded-xl p-3 text-xs" style={{ background: "#EFF6FF", border: "1px solid #DBEAFE" }}>
                 <div className="font-semibold mb-1" style={{ color: "#1E3A5F" }}>Data Controller</div>
@@ -391,8 +391,8 @@ export default function ContactPage() {
           <div className="flex items-start gap-3 flex-1">
             <AlertTriangle className="h-6 w-6 flex-shrink-0 mt-0.5" style={{ color: "#DC2626" }} />
             <div>
-              <div className="font-semibold" style={{ color: "#1A2530" }}>Encountered a scam?</div>
-              <p className="text-sm mt-0.5" style={{ color: "#5A6A7A" }}>
+              <div className="font-semibold" style={{ color: "hsl(var(--foreground))" }}>Encountered a scam?</div>
+              <p className="text-sm mt-0.5" style={{ color: "hsl(var(--muted-foreground))" }}>
                 If an agency asked you to pay a fee, took your documents without a contract, or disappeared after payment — report it immediately.
               </p>
             </div>
@@ -407,7 +407,7 @@ export default function ContactPage() {
         {/* ── Nanjila Banner ── */}
         <div
           className="rounded-3xl px-6 sm:px-10 py-7 flex flex-col sm:flex-row items-center justify-between gap-5"
-          style={{ background: "linear-gradient(135deg, #1A2530 0%, #2A3A4A 100%)", color: "#fff" }}
+          style={{ background: "linear-gradient(135deg, hsl(var(--navy)) 0%, hsl(var(--navy)) 100%)", color: "#fff" }}
         >
           <div className="flex flex-col sm:flex-row items-center gap-5 text-center sm:text-left">
             <img
@@ -419,7 +419,7 @@ export default function ContactPage() {
             />
             <div>
               <h4 className="text-xl font-semibold mb-1" style={{ color: "#fff" }}>Need instant help? Chat with Nanjila</h4>
-              <p style={{ color: "#B8C5D0" }}>Our AI assistant is available 24/7 on WhatsApp</p>
+              <p style={{ color: "hsl(var(--border))" }}>Our AI assistant is available 24/7 on WhatsApp</p>
             </div>
           </div>
           <a
@@ -449,7 +449,7 @@ export default function ContactPage() {
 
         {/* ── Footer Note ── */}
         <div className="text-center mt-10 text-sm" style={{ color: "#9AA8B4" }}>
-          <p>📞 Emergency? Call or WhatsApp <strong style={{ color: "#5A6A7A" }}>+254 111 467 601</strong></p>
+          <p>📞 Emergency? Call or WhatsApp <strong style={{ color: "hsl(var(--muted-foreground))" }}>+254 111 467 601</strong></p>
           <p className="mt-2">© 2026 WorkAbroad Hub. All rights reserved. · Nairobi, Kenya</p>
         </div>
 

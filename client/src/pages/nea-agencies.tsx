@@ -585,7 +585,7 @@ export default function NeaAgenciesPage() {
                       ? "5px solid #D92D20"
                       : isSuspended || isExpiringSoon
                       ? "5px solid #E6A700"
-                      : "5px solid #4A7C59",
+                      : "5px solid hsl(var(--primary))",
                   }}
                   data-testid={`card-agency-${agency.id}`}
                   onClick={() => handleAgencyClick(agency)}
