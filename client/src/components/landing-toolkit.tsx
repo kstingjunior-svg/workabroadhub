@@ -73,7 +73,7 @@ export function LandingToolkit() {
             inconsistencies, warning signs and the official way to confirm —
             it never guarantees a document is genuine. The ATS CV check is a
             separate FREE career service; document screening is paid. */}
-        <div className="relative overflow-hidden rounded-3xl bg-[#07101f] text-white px-5 py-10 sm:px-10 sm:py-14 lg:px-16 lg:py-16 mb-10 sm:mb-14 shadow-xl ring-1 ring-white/5" data-testid="toolkit-hero">
+        <div className="relative overflow-hidden rounded-3xl bg-[hsl(var(--navy))] text-white px-5 py-10 sm:px-10 sm:py-14 lg:px-16 lg:py-16 mb-10 sm:mb-14 shadow-xl ring-1 ring-white/5" data-testid="toolkit-hero">
           <div className="pointer-events-none absolute inset-x-0 -top-32 h-64 bg-[radial-gradient(ellipse_at_center,rgba(16,185,129,0.18),transparent_70%)]" aria-hidden="true" />
           <div className="relative mx-auto max-w-3xl text-center">
             <span className="inline-flex items-center gap-2 rounded-full border border-emerald-400/40 bg-emerald-400/10 px-3.5 py-1.5 text-xs sm:text-[13px] font-bold uppercase tracking-[0.14em] text-emerald-300">
@@ -96,7 +96,7 @@ export function LandingToolkit() {
             <div className="mt-8 flex justify-center">
               <a href="#document-screening" data-testid="link-toolkit-hero-cta"
                 onClick={(e) => { const el = document.getElementById("document-screening"); if (el) { e.preventDefault(); el.scrollIntoView({ behavior: "smooth", block: "start" }); (el.querySelector("a") as HTMLElement | null)?.focus({ preventScroll: true }); } }}
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 min-h-[56px] px-8 sm:px-10 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[#04121c] font-extrabold text-base sm:text-lg tracking-wide shadow-lg shadow-emerald-500/25 transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/60">
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 min-h-[56px] px-8 sm:px-10 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-[hsl(var(--navy))] font-extrabold text-base sm:text-lg tracking-wide shadow-lg shadow-emerald-500/25 transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-emerald-300/60">
                 <FileSearch className="h-5 w-5" aria-hidden="true" /> CHECK MY DOCUMENT NOW
               </a>
             </div>
