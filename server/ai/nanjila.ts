@@ -12,7 +12,7 @@ import type { UserEntitlement } from "../nanjila/capabilities/types";
 // still came back at 100+ words. Guarantee it: if a reply is long and the
 // user didn't ask for detail, condense it with one cheap call (keeps prices,
 // links and warnings). Fails open — on any error the original reply is sent.
-export const BREVITY_MAX_WORDS = 90;
+export const BREVITY_MAX_WORDS = 70;
 const DETAIL_ASKED = /\b(explain|in detail|details?|step[- ]by[- ]step|all the steps|full list|tell me more|elaborate|everything|why)\b/i;
 export function needsCondensing(reply: string, userMessage: string): boolean {
   const words = reply.trim().split(/\s+/).filter(Boolean).length;
