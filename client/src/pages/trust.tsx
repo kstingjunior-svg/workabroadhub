@@ -85,7 +85,7 @@ export default function TrustPage() {
         <Card>
           <CardContent className="p-6">
             <div className="flex flex-col sm:flex-row gap-6 items-start">
-              <div className="h-24 w-24 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-3xl shrink-0">
+              <div className="h-24 w-24 rounded-full bg-primary flex items-center justify-center text-white font-bold text-3xl shrink-0">
                 AM
               </div>
               <div className="flex-1 min-w-0 space-y-3">

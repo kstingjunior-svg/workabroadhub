@@ -1063,7 +1063,7 @@ function ActiveOrderMiniCard({ order }: { order: ServiceOrder | undefined }) {
         <div className="mt-auto">
           <div className="h-1.5 bg-secondary dark:bg-gray-700 rounded-full overflow-hidden mb-1.5">
             <div
-              className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-500"
+              className="h-full bg-primary rounded-full transition-all duration-500"
               style={{ width: `${progressPct}%` }}
             />
           </div>
@@ -1232,7 +1232,7 @@ export default function Dashboard() {
   if (subLoading) {
     return (
       <section className="min-h-screen bg-muted/50 dark:bg-gray-950" role="status" aria-busy="true" aria-label="Loading dashboard">
-        <div className="bg-gradient-to-r from-blue-900 to-indigo-900 px-5 py-4">
+        <div className="bg-[hsl(var(--navy))] px-5 py-4">
           <Skeleton className="h-6 w-40 bg-blue-800/60" />
           <Skeleton className="h-4 w-32 mt-2 bg-blue-800/60" />
         </div>
@@ -1248,16 +1248,16 @@ export default function Dashboard() {
   }
 
   return (
-    <section className="min-h-screen bg-muted/50 dark:bg-gray-950" aria-labelledby="dashboard-heading">
+    <section className="min-h-screen bg-background" aria-labelledby="dashboard-heading">
 
       {/* ── TOP BAR ────────────────────────────────────────────────────── */}
-      <header className="bg-gradient-to-r from-blue-900 to-indigo-900 text-white px-5 py-4 sticky top-0 z-30 shadow-lg" role="banner">
+      <header className="bg-[hsl(var(--navy))] text-white px-4 sm:px-6 py-3.5 sticky top-0 z-30 shadow-[0_8px_24px_-12px_rgba(11,27,51,0.5)] border-b border-white/5" role="banner">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <img src="/logo.png" alt="" className="h-10 w-10 rounded-xl object-cover shadow-md" aria-hidden="true" />
             <div>
               <h1 id="dashboard-heading" className="text-lg font-bold leading-tight">WorkAbroad Hub</h1>
-              <p className="text-xs text-blue-200 flex items-center gap-1.5">
+              <p className="text-xs text-white/70 flex items-center gap-1.5">
                 <span className={`h-1.5 w-1.5 rounded-full ${isPaid ? "bg-green-400" : "bg-yellow-400"}`} />
                 {isPaid ? "Account Active" : "Free Account"}
               </p>
@@ -1386,7 +1386,7 @@ export default function Dashboard() {
             My Overview page (button on the right). Keeps the dashboard
             focused on jobs and destinations. */}
         <div
-          className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600/90 to-indigo-700/90 dark:from-blue-700 dark:to-indigo-800 shadow-sm"
+          className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[hsl(var(--navy))] shadow-sm"
           data-testid="card-hero-welcome-thin"
         >
           <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -1436,7 +1436,7 @@ export default function Dashboard() {
         <div className="grid sm:grid-cols-2 gap-3" data-testid="section-primary-widgets">
           <Link
             href="/visa-guides"
-            className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 p-5 shadow-xl hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+            className="group relative overflow-hidden rounded-3xl bg-primary p-5 shadow-xl hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
             data-testid="widget-visa-application"
           >
             {/* Decorative orbs */}
@@ -1794,7 +1794,7 @@ export default function Dashboard() {
             Reading is free; posting is Pro or referrer-quota. */}
         <Link
           href="/community"
-          className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-violet-700 to-purple-700 p-4 shadow-xl hover:shadow-2xl hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 block"
+          className="group relative overflow-hidden rounded-3xl bg-[hsl(var(--navy))] p-4 shadow-xl hover:shadow-2xl hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 block"
           data-testid="widget-community"
         >
           <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-white/10 blur-2xl pointer-events-none" />
@@ -2219,7 +2219,7 @@ export default function Dashboard() {
 
         {/* GREEN CARD GUIDE */}
         <Link href="/green-card">
-          <div className="bg-gradient-to-br from-indigo-600 to-blue-700 rounded-2xl p-5 shadow-lg cursor-pointer hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] transition-all duration-200" data-testid="card-green-card-guide">
+          <div className="bg-primary rounded-2xl p-5 shadow-lg cursor-pointer hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] transition-all duration-200" data-testid="card-green-card-guide">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center flex-shrink-0">
                 <span className="text-2xl" aria-hidden="true">🇺🇸</span>

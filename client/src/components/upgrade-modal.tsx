@@ -681,7 +681,7 @@ export function UpgradeModal() {
                   setSelectedPlan("monthly");
                   setStep("pay");
                 }}
-                className="mt-4 w-full py-3 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 transition-all shadow-md flex items-center justify-center gap-2"
+                className="mt-4 w-full py-3 rounded-xl font-bold text-sm text-white bg-primary hover:bg-primary/90 transition-all shadow-md flex items-center justify-center gap-2"
                 data-testid="btn-trial-used-choose-monthly"
               >
                 Continue with Monthly Plan <ArrowRight className="h-4 w-4" />

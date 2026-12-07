@@ -451,7 +451,7 @@ export default function Referrals() {
 
         {/* Become Pro yourself CTA */}
         {totalEarned >= 600 && (
-          <Card className="bg-gradient-to-br from-blue-600 to-violet-600 text-white border-0">
+          <Card className="bg-primary text-white border-0">
             <CardContent className="p-4 flex items-center gap-3">
               <Crown className="h-6 w-6 shrink-0" />
               <div className="flex-1 min-w-0">

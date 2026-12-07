@@ -297,7 +297,7 @@ export default function Community() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       {/* Sticky header */}
-      <header className="sticky top-0 z-20 bg-gradient-to-r from-indigo-700 to-violet-700 text-white px-3 py-3 shadow-md">
+      <header className="sticky top-0 z-20 bg-[hsl(var(--navy))] text-white px-3 py-3 shadow-md">
         <div className="max-w-5xl mx-auto flex items-center gap-3">
           <Link href="/">
             <Button variant="ghost" size="icon" className="text-white hover:bg-white/15" data-testid="button-back">

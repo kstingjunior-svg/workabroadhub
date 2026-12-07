@@ -24,7 +24,7 @@ export function DashboardHeroCTA() {
         {/* 1. CV / Documents */}
         <Link
           href="/services"
-          className="group relative overflow-hidden rounded-2xl bg-gradient-to-br from-blue-500 to-blue-700 text-white p-5 hover:shadow-xl hover:scale-[1.02] transition-all"
+          className="group relative overflow-hidden rounded-2xl bg-primary text-white p-5 hover:shadow-xl hover:scale-[1.02] transition-all"
           data-testid="hero-cta-cv"
         >
           <div className="flex items-start justify-between mb-3">

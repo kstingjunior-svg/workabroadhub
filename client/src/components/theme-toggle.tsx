@@ -96,7 +96,7 @@ export function ThemeToggle() {
         "relative w-14 h-8 rounded-full p-1 transition-all duration-500",
         theme === "light"
           ? "bg-gradient-to-r from-blue-400 to-cyan-300"
-          : "bg-gradient-to-r from-indigo-800 to-purple-900"
+          : "bg-[hsl(var(--navy))]"
       )}
       aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
       data-testid="button-theme-toggle"

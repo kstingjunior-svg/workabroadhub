@@ -586,7 +586,7 @@ export default function LinkedinOptimizePage() {
             </p>
             <Button
               onClick={() => gate.prompt("linkedin_optimizer")}
-              className="bg-gradient-to-r from-blue-500 to-blue-700 text-white"
+              className="bg-primary text-white"
               data-testid="btn-linkedin-unlock"
             >
               Unlock LinkedIn Optimizer <ArrowRight className="h-4 w-4 ml-2" />
@@ -1049,7 +1049,7 @@ export default function LinkedinOptimizePage() {
                 onClick={startAnalysis}
                 disabled={!inputValid}
                 size="lg"
-                className="w-full bg-gradient-to-r from-blue-500 to-blue-700 hover:from-blue-600 hover:to-blue-800 text-white font-semibold"
+                className="w-full bg-primary hover:bg-primary/90 text-white font-semibold"
                 data-testid="button-start-analysis"
               >
                 <Sparkles className="h-4 w-4 mr-2" />

@@ -275,7 +275,7 @@ export default function InterviewPage() {
               </div>
 
               <Button
-                className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
+                className="w-full bg-primary hover:bg-primary/90 text-white"
                 onClick={startInterview}
                 disabled={loading || !country || !role.trim()}
                 data-testid="button-start-interview"
@@ -336,7 +336,7 @@ export default function InterviewPage() {
         {/* Progress bar */}
         <div className="h-2 bg-muted rounded-full overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 transition-all"
+            className="h-full bg-primary transition-all"
             style={{ width: `${(answeredCount / totalQuestions) * 100}%` }}
           />
         </div>

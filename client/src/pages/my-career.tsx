@@ -158,7 +158,7 @@ export default function MyCareer() {
       />
 
       {/* Header */}
-      <div className="bg-gradient-to-br from-blue-900 to-blue-800 text-white">
+      <div className="bg-[hsl(var(--navy))] text-white">
         <div className="max-w-5xl mx-auto p-4 sm:p-6">
           <Link href="/dashboard">
             <Button variant="ghost" size="sm" className="text-white hover:bg-white/10 mb-3">

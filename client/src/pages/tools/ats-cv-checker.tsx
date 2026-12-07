@@ -322,7 +322,7 @@ export default function ATSCVChecker() {
       />
 
       {/* Header */}
-      <div className="bg-gradient-to-r from-blue-600 to-blue-500 px-4 pt-10 pb-6 text-white">
+      <div className="bg-primary px-4 pt-10 pb-6 text-white">
         <Link href="/tools">
           <button className="flex items-center gap-1 text-blue-100 text-sm mb-4 hover:text-white" data-testid="link-back-tools">
             <ArrowLeft className="h-4 w-4" /> Tools

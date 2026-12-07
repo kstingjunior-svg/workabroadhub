@@ -268,7 +268,7 @@ export default function VisaAssistantPage() {
       <div className="min-h-screen bg-muted/50 dark:bg-gray-950 flex flex-col">
 
         {/* ── Header ─────────────────────────────────────────── */}
-        <div className="bg-gradient-to-r from-blue-700 to-indigo-700 text-white">
+        <div className="bg-[hsl(var(--navy))] text-white">
           <div className="max-w-4xl mx-auto px-4 py-6">
             <nav className="flex items-center gap-2 text-blue-200 text-sm mb-4" aria-label="Breadcrumb">
               <Link href="/"><span className="hover:text-white cursor-pointer">Home</span></Link>

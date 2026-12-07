@@ -180,7 +180,7 @@ export default function IeltsWriting() {
           <Button
             onClick={handleGrade}
             disabled={grading}
-            className="w-full sm:w-auto bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white font-bold"
+            className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white font-bold"
             size="lg"
             data-testid="button-grade-essay"
           >

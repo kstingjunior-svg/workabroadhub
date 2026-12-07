@@ -1060,7 +1060,7 @@ export default function Landing() {
             <div className="mt-12 sm:mt-16 text-center space-y-4">
               <Button
                 size="lg"
-                className="text-base px-8 py-6 h-auto whitespace-normal max-w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-lg shadow-blue-500/25 hover:shadow-xl transition-all duration-300"
+                className="text-base px-8 py-6 h-auto whitespace-normal max-w-full rounded-xl bg-primary hover:bg-primary/90 shadow-lg shadow-blue-500/25 hover:shadow-xl transition-all duration-300"
                 onClick={openSignUp}
                 data-testid="button-features-cta"
               >
@@ -1207,7 +1207,7 @@ export default function Landing() {
             </div>
             
             <div className="mt-12 text-center">
-              <Button size="lg" className="text-base px-8 py-6 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-lg" asChild data-testid="button-how-it-works-cta">
+              <Button size="lg" className="text-base px-8 py-6 rounded-xl bg-primary hover:bg-primary/90 shadow-lg" asChild data-testid="button-how-it-works-cta">
                 <Link href="/pricing">
                   Start Your Journey Today
                   <ArrowRight className="ml-2 h-5 w-5" />

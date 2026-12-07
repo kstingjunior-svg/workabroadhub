@@ -41,7 +41,7 @@ export default function BlogIndex() {
   return (
     <div className="min-h-screen bg-background">
       {/* Hero */}
-      <section className="bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-600 text-white">
+      <section className="bg-primary text-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
           <div className="flex items-center gap-2 text-sm mb-3 text-blue-100/80">
             <Link href="/"><span className="hover:text-white cursor-pointer">Home</span></Link>
@@ -85,7 +85,7 @@ export default function BlogIndex() {
                 className="cursor-pointer overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1 h-full flex flex-col"
                 data-testid={`blog-card-${post.slug}`}
               >
-                <div className="bg-gradient-to-br from-blue-500/10 via-indigo-500/10 to-purple-500/10 h-32 flex items-center justify-center text-5xl">
+                <div className="bg-primary h-32 flex items-center justify-center text-5xl">
                   {post.heroEmoji}
                 </div>
                 <CardContent className="p-5 flex flex-col flex-1">

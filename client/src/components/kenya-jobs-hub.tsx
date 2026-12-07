@@ -441,7 +441,7 @@ export function KenyaJobsHub() {
                 ))}
               </ul>
               <Link href="/kenya-careers/schools"
-                className="inline-flex items-center justify-center gap-3 h-[60px] px-7 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 ring-1 ring-blue-300/30 text-[17px] font-semibold whitespace-nowrap shadow-[0_10px_30px_-10px_rgba(37,99,235,0.9)] hover:brightness-110 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 w-full sm:w-auto"
+                className="inline-flex items-center justify-center gap-3 h-[60px] px-7 rounded-2xl bg-primary ring-1 ring-blue-300/30 text-[17px] font-semibold whitespace-nowrap shadow-[0_10px_30px_-10px_rgba(37,99,235,0.9)] hover:brightness-110 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-300 w-full sm:w-auto"
                 data-testid="kjh-post-school-vacancy">
                 <Briefcase className="h-5 w-5" aria-hidden="true" /> Post a School Vacancy <ArrowRight className="h-5 w-5" aria-hidden="true" />
               </Link>

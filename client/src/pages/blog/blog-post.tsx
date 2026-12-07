@@ -49,7 +49,7 @@ export default function BlogPost() {
   return (
     <div className="min-h-screen bg-background">
       {/* Breadcrumb + hero */}
-      <section className="bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-600 text-white">
+      <section className="bg-primary text-white">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
           <div className="flex items-center gap-2 text-sm mb-3 text-blue-100/80">
             <Link href="/"><span className="hover:text-white cursor-pointer flex items-center gap-1"><Home className="h-3.5 w-3.5" /> Home</span></Link>
@@ -81,7 +81,7 @@ export default function BlogPost() {
         {/* Author card */}
         <Card className="mt-10 bg-muted/30">
           <CardContent className="p-5 flex items-start gap-4">
-            <div className="h-12 w-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-lg shrink-0">
+            <div className="h-12 w-12 rounded-full bg-primary flex items-center justify-center text-white font-bold text-lg shrink-0">
               AM
             </div>
             <div className="flex-1 min-w-0">

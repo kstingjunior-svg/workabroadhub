@@ -244,7 +244,7 @@ export default function GreenCardPage() {
       <div className="min-h-screen bg-muted/50 dark:bg-gray-950">
 
         {/* ── Hero ─────────────────────────────────────────────────────── */}
-        <div className="bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-700 text-white">
+        <div className="bg-[hsl(var(--navy))] text-white">
           <div className="max-w-4xl mx-auto px-4 py-12 md:py-20">
             {/* Breadcrumb */}
             <nav className="flex items-center gap-2 text-blue-200 text-sm mb-6" aria-label="Breadcrumb">
@@ -405,7 +405,7 @@ export default function GreenCardPage() {
 
           {/* ── Official Apply Button ──────────────────────────────────── */}
           <section className="text-center py-6">
-            <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-8 text-white">
+            <div className="bg-primary rounded-2xl p-8 text-white">
               <Flag className="h-12 w-12 mx-auto mb-4 opacity-90" />
               <h2 className="text-2xl font-bold mb-2">Ready to Enter the DV Lottery?</h2>
               <p className="text-blue-100 mb-6 max-w-md mx-auto">

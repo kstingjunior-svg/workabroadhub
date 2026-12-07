@@ -339,7 +339,7 @@ export default function CalculatorPage() {
 
                 {/* Allocation: send-home vs personal */}
                 <div className="grid grid-cols-2 gap-3">
-                  <Card className="bg-gradient-to-br from-blue-500/10 to-indigo-500/10">
+                  <Card className="bg-primary">
                     <CardContent className="p-4">
                       <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-primary dark:text-blue-300 mb-1">
                         <Plane className="h-3.5 w-3.5" />
