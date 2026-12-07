@@ -857,10 +857,18 @@ export function AuthModal({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center px-4">
+    <div
+      className="fixed inset-0 z-[9999] flex items-center justify-center px-3 sm:px-4"
+      // 2026-12-07 UI audit: real dialog semantics + Escape to close.
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-modal-title"
+      onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}
+    >
       <div
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
         onClick={onClose}
+        aria-hidden="true"
       />
 
       <div
@@ -869,16 +877,19 @@ export function AuthModal({
         data-testid="auth-modal"
       >
         <button
+          type="button"
           onClick={onClose}
-          className="absolute top-4 right-4 h-8 w-8 rounded-full bg-muted flex items-center justify-center text-muted-foreground hover:bg-muted/80 transition-colors"
+          aria-label="Close"
+          data-testid="button-auth-close"
+          className="absolute top-3 right-3 h-10 w-10 rounded-full bg-muted flex items-center justify-center text-foreground/70 hover:bg-muted/80 hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <X className="h-4 w-4" />
+          <X className="h-5 w-5" aria-hidden="true" />
         </button>
 
         <div className="px-6 pt-8 pb-0 text-center">
           <AuthBrandMark size={tab === "signup" && stage !== "verify" ? 96 : 120} />
 
-          <h2 className="text-[26px] sm:text-[30px] leading-tight font-semibold tracking-tight text-foreground mt-5">
+          <h2 id="auth-modal-title" className="text-[24px] sm:text-[30px] leading-tight font-semibold tracking-tight text-foreground mt-5 [text-wrap:balance]">
             {stage === "verify"
               ? (codeLogin ? "Enter your sign-in code" : "Verify your email")
               : tab === "login"
@@ -1063,8 +1074,8 @@ export function AuthModal({
           )}
 
           {serverError && (
-            <div className="flex items-start gap-2 p-3 rounded-lg bg-red-50 border border-red-200 text-red-700 text-sm">
-              <AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5" />
+            <div role="alert" className="flex items-start gap-2 p-3 rounded-lg bg-red-50 border border-red-200 text-red-800 text-sm">
+              <AlertCircle className="h-4 w-4 flex-shrink-0 mt-0.5" aria-hidden="true" />
 
               <div className="flex-1">
                 <div>{serverError}</div>
@@ -1177,7 +1188,7 @@ export function AuthModal({
                 />
 
                 {fieldErrors.firstName && (
-                  <p className="text-xs text-red-500">
+                  <p role="alert" className="text-sm text-red-700 dark:text-red-400">
                     {
                       fieldErrors.firstName
                     }
@@ -1232,7 +1243,7 @@ export function AuthModal({
           <div className="space-y-1.5">
             <Label htmlFor="auth-email">
               {tab === "login" ? "Email or phone number" : "Email address"}{" "}
-              <span className="text-red-500">
+              <span className="text-red-700" aria-hidden="true">
                 *
               </span>
             </Label>
@@ -1254,6 +1265,8 @@ export function AuthModal({
               autoCorrect="off"
               spellCheck={false}
               data-testid="input-email"
+              aria-invalid={fieldErrors.email ? true : undefined}
+              aria-describedby={fieldErrors.email ? "auth-email-error" : undefined}
               className={
                 fieldErrors.email
                   ? "border-red-500"
@@ -1262,7 +1275,7 @@ export function AuthModal({
             />
 
             {fieldErrors.email && (
-              <p className="text-xs text-red-500">
+              <p id="auth-email-error" role="alert" className="text-sm text-red-700 dark:text-red-400">
                 {fieldErrors.email}
               </p>
             )}
@@ -1289,7 +1302,7 @@ export function AuthModal({
           <div className="space-y-1.5">
             <Label htmlFor="auth-password">
               Password{" "}
-              <span className="text-red-500">
+              <span className="text-red-700" aria-hidden="true">
                 *
               </span>
             </Label>
@@ -1318,7 +1331,9 @@ export function AuthModal({
                 autoComplete={tab === "signup" ? "new-password" : "current-password"}
                 autoFocus={tab === "login"}
                 data-testid="input-password"
-                className={`pr-10 ${
+                aria-invalid={fieldErrors.password ? true : undefined}
+                aria-describedby={fieldErrors.password ? "auth-password-error" : undefined}
+                className={`pr-12 ${
                   fieldErrors.password
                     ? "border-red-500"
                     : ""
@@ -1332,18 +1347,21 @@ export function AuthModal({
                     !showPassword
                   )
                 }
-                className="absolute right-3 top-1/2 -translate-y-1/2"
+                className="absolute right-1 top-1/2 -translate-y-1/2 h-10 w-10 inline-flex items-center justify-center rounded-full text-foreground/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                aria-label={showPassword ? "Hide password" : "Show password"}
+                aria-pressed={showPassword}
+                data-testid="button-toggle-password"
               >
                 {showPassword ? (
-                  <EyeOff className="h-4 w-4" />
+                  <EyeOff className="h-5 w-5" aria-hidden="true" />
                 ) : (
-                  <Eye className="h-4 w-4" />
+                  <Eye className="h-5 w-5" aria-hidden="true" />
                 )}
               </button>
             </div>
 
             {fieldErrors.password && (
-              <p className="text-xs text-red-500">
+              <p id="auth-password-error" role="alert" className="text-sm text-red-700 dark:text-red-400">
                 {fieldErrors.password}
               </p>
             )}
@@ -1422,7 +1440,7 @@ export function AuthModal({
                 {sendingCode ? "Sending code…" : "Forgot password? Sign in with an email code"}
               </button>
               <br />
-              <Link href="/forgot-password" className="text-xs text-muted-foreground hover:underline">
+              <Link href="/forgot-password" className="inline-block mt-1 py-1 text-sm text-muted-foreground underline-offset-2 hover:underline">
                 or reset my password
               </Link>
             </p>

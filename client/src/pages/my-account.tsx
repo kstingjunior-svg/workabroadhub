@@ -367,7 +367,7 @@ export default function MyAccountPage() {
             <p className="text-xs font-semibold uppercase tracking-widest text-[#4A7C59] mb-1">
               WORKABROAD HUB
             </p>
-            <h1 className="text-3xl font-semibold text-[#1A2530] dark:text-white" style={{ fontFamily: "'Crimson Pro', Georgia, serif" }}>
+            <h1 className="text-3xl font-semibold text-[#1A2530] dark:text-white" style={{ fontFamily: "var(--font-serif)" }}>
               My Account
             </h1>
             <p className="text-sm text-[#5A6A7A] dark:text-gray-400 mt-0.5">
@@ -468,7 +468,7 @@ export default function MyAccountPage() {
           >
             <h2
               className="text-xl font-semibold text-[#1A2530] dark:text-white mb-4"
-              style={{ fontFamily: "'Crimson Pro', Georgia, serif" }}
+              style={{ fontFamily: "var(--font-serif)" }}
             >
               💳 Payment Status
             </h2>
@@ -534,7 +534,7 @@ export default function MyAccountPage() {
           <div className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-2xl p-6 mb-6">
             <h2
               className="text-xl font-semibold text-[#1A2530] dark:text-white mb-4"
-              style={{ fontFamily: "'Crimson Pro', Georgia, serif" }}
+              style={{ fontFamily: "var(--font-serif)" }}
             >
               📋 Active Subscriptions
             </h2>
@@ -598,7 +598,7 @@ export default function MyAccountPage() {
           <div className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-2xl p-6 mb-6">
             <h2
               className="text-xl font-semibold text-[#1A2530] dark:text-white mb-1"
-              style={{ fontFamily: "'Crimson Pro', Georgia, serif" }}
+              style={{ fontFamily: "var(--font-serif)" }}
             >
               🎯 My Service Credits
             </h2>
@@ -733,7 +733,7 @@ export default function MyAccountPage() {
           <div className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-2xl p-6 mb-6">
             <h2
               className="text-xl font-semibold text-[#1A2530] dark:text-white mb-4"
-              style={{ fontFamily: "'Crimson Pro', Georgia, serif" }}
+              style={{ fontFamily: "var(--font-serif)" }}
             >
               📋 Recent Applications
             </h2>
@@ -824,7 +824,7 @@ export default function MyAccountPage() {
           <div className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-2xl p-6 mb-6">
             <h2
               className="text-xl font-semibold text-[#1A2530] dark:text-white mb-4"
-              style={{ fontFamily: "'Crimson Pro', Georgia, serif" }}
+              style={{ fontFamily: "var(--font-serif)" }}
             >
               💰 Payment History
             </h2>

@@ -122,49 +122,55 @@ export function LandingTrustStrip() {
     },
   };
 
+  // 2026-12-07 UI audit: the four cards used to sit inside the narrow left
+  // hero column with icon + text side by side → 45–90px of text width per
+  // card, labels wrapping one word per line (overlapping at 768px). Now a
+  // full-width row (rendered below the hero panel), stacked card layout,
+  // 2 columns on phones/tablets and 4 on desktop, readable type sizes.
   return (
-    <div
-      className="w-full max-w-5xl mx-auto px-4 sm:px-6 py-3 mb-4"
+    <section
+      className="w-full"
+      aria-label="Platform statistics"
       data-testid="landing-trust-strip"
     >
-      {/* Tiny pulse + "updated" line so users see this is genuinely live, not a static graphic */}
-      <div className="flex items-center justify-center gap-2 mb-2 text-[10px] text-slate-500 dark:text-slate-400">
-        <span className="inline-flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" />
-        <span className="font-medium uppercase tracking-wider">Live from our database</span>
+      {/* Pulse + "updated" line so users see this is genuinely live, not a static graphic */}
+      <div className="flex items-center justify-center gap-2 mb-3 text-xs text-slate-600 dark:text-slate-300">
+        <span className="inline-flex h-2 w-2 rounded-full bg-emerald-500 animate-pulse" aria-hidden="true" />
+        <span className="font-semibold uppercase tracking-wider">Live from our database</span>
         {stats?.generatedAt && (
-          <span className="text-slate-400 dark:text-slate-500">· updated {timeAgo(stats.generatedAt)}</span>
+          <span className="text-slate-500 dark:text-slate-400">· updated {timeAgo(stats.generatedAt)}</span>
         )}
       </div>
 
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-2 md:gap-3">
+      <ul className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4" role="list">
         {cards.map((c) => {
           const cls = TONE_CLS[c.tone];
           return (
-            <div
+            <li
               key={c.label}
-              className={`flex items-center gap-2.5 px-3 py-2.5 rounded-2xl border ${cls.bg} ${cls.border}`}
+              className={`flex flex-col gap-3 p-4 sm:p-5 rounded-2xl border ${cls.bg} ${cls.border} min-w-0`}
               data-testid={`trust-stat-${c.label.toLowerCase().replace(/\s+/g, "-")}`}
             >
-              <div className={`shrink-0 w-9 h-9 rounded-xl ${cls.iconBg} flex items-center justify-center`}>
-                <c.icon className={`h-4.5 w-4.5 ${cls.iconFg}`} />
+              <div className={`w-10 h-10 rounded-xl ${cls.iconBg} flex items-center justify-center`} aria-hidden="true">
+                <c.icon className={`h-5 w-5 ${cls.iconFg}`} />
               </div>
-              <div className="min-w-0 flex-1">
-                <div className={`text-base font-bold tabular-nums leading-none ${cls.num}`}>
+              <div className="min-w-0">
+                <p className={`text-2xl sm:text-3xl font-bold tabular-nums leading-none ${cls.num}`}>
                   {c.value}
-                </div>
-                <div className={`text-[11px] font-medium mt-0.5 leading-tight ${cls.lbl}`}>
+                </p>
+                <p className="text-sm font-semibold mt-2 leading-snug text-slate-900 dark:text-slate-100">
                   {c.label}
-                </div>
-                <div className={`text-[10px] mt-0.5 leading-tight ${cls.lbl} opacity-75`}>
+                </p>
+                <p className="text-xs sm:text-[13px] mt-1 leading-snug text-slate-600 dark:text-slate-300">
                   {c.sublabel}
-                </div>
+                </p>
               </div>
-            </div>
+            </li>
           );
         })}
-      </div>
+      </ul>
 
       {/* 2026-11: "Our members work at NHS / Hilton / Aramco…" removed — no record behind it. */}
-    </div>
+    </section>
   );
 }

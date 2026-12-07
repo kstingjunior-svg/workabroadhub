@@ -112,7 +112,7 @@ export default function SharedDocument() {
               <div className="flex-1 min-w-0">
                 <h1
                   className="text-2xl font-bold text-[#1A2530] leading-tight mb-1"
-                  style={{ fontFamily: "'Crimson Pro', Georgia, serif" }}
+                  style={{ fontFamily: "var(--font-serif)" }}
                   data-testid="heading-document-title"
                 >
                   {doc.serviceName}

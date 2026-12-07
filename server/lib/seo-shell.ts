@@ -33,6 +33,35 @@ const STATIC_META: Record<string, { title: string; description: string }> = {
     title: "Check a Recruitment Agency's NEA Licence — Kenya | WorkAbroad Hub",
     description: "Search the NEA register of licensed Kenyan recruitment agencies before you pay anyone for an overseas job. Spot expired licences and scams.",
   },
+  // 2026-12-07 UI/SEO audit: these public pages all shipped the homepage title.
+  "/about": {
+    title: "About WorkAbroad Hub — Career Guidance for Kenyans Working Abroad",
+    description: "Who we are and how we help Kenyans find overseas work safely: verified job portals, recruitment-agency licence checks, CV services and scam screening.",
+  },
+  "/faq": {
+    title: "Frequently Asked Questions | WorkAbroad Hub",
+    description: "Answers about plans, payments by M-Pesa or card, CV services, agency licence checks and how WorkAbroad Hub works. We are not a recruitment agency.",
+  },
+  "/contact": {
+    title: "Contact WorkAbroad Hub — WhatsApp, Phone & Email",
+    description: "Talk to the WorkAbroad Hub team in Kenya by WhatsApp, phone or email. Office in Kahawa Wendani, Nairobi.",
+  },
+  "/visa-guides": {
+    title: "Work Visa Guides for Kenyans — Country by Country | WorkAbroad Hub",
+    description: "Step-by-step work visa and job-search guides for Kenyans going abroad, with official links and scam warnings.",
+  },
+  "/green-card": {
+    title: "US Green Card (DV Lottery) Guide for Kenyans | WorkAbroad Hub",
+    description: "How the US Diversity Visa lottery works, the official entry site, deadlines and the scams to avoid.",
+  },
+  "/tools/ats-cv-checker": {
+    title: "Free ATS CV Checker — See Your CV Score | WorkAbroad Hub",
+    description: "Upload your CV and get a free ATS score with the exact fixes it needs before you apply for jobs abroad.",
+  },
+  "/report-scam": {
+    title: "Report a Fake Recruitment Agency or Job Scam | WorkAbroad Hub",
+    description: "Report a fraudulent agency or fake overseas job offer to protect other Kenyans. Anonymous reports accepted.",
+  },
   "/kazi-karibu/browse": {
     title: "Kazi Karibu — Local Shop, Hotel & Casual Jobs Near You in Kenya | WorkAbroad Hub",
     description: "Moderated local jobs near you in Kenya — shops, hotels, restaurants and casual work. Free to apply with a free account.",

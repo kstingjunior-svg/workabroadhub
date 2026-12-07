@@ -134,7 +134,7 @@ export default function VerifiedProfilePublic() {
               Verified Migration Profile
             </span>
           </div>
-          <h1 className="text-2xl font-bold text-[#1A2530] leading-tight mb-3" style={{ fontFamily: "'Crimson Pro', Georgia, serif" }} data-testid="heading-profile-name">
+          <h1 className="text-2xl font-bold text-[#1A2530] leading-tight mb-3" style={{ fontFamily: "var(--font-serif)" }} data-testid="heading-profile-name">
             {fullName}
           </h1>
           <div className="space-y-1.5 text-sm text-[#5A6A7A]">

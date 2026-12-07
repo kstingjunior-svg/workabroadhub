@@ -235,7 +235,7 @@ export default function ErrorPage({
       className="min-h-screen flex items-center justify-center px-4 py-8 sm:px-8 sm:py-12"
       style={{
         background: "linear-gradient(135deg, #F4F2EE 0%, #FFFFFF 100%)",
-        fontFamily: "'Inter', sans-serif",
+        fontFamily: "var(--font-sans)",
         color: "#1E2A36",
       }}
       data-testid="error-page"
@@ -262,7 +262,7 @@ export default function ErrorPage({
         <h1
           className="text-[1.5rem] sm:text-[2.2rem] mb-3 sm:mb-4 leading-tight break-words"
           style={{
-            fontFamily: "'Crimson Pro', serif",
+            fontFamily: "var(--font-serif)",
             fontWeight: 500,
             color: "#1A2530",
           }}

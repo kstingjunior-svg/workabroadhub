@@ -16,9 +16,16 @@ describe("per-URL SEO shell", () => {
     expect((out.match(/rel="canonical"/g) || []).length).toBe(1);
   });
   it("other pages get a self canonical and keep the default title", () => {
-    const out = renderShell(html, "/tools/ats-cv-checker/");
-    expect(out).toContain('href="https://workabroadhub.tech/tools/ats-cv-checker"');
+    const out = renderShell(html, "/tools/some-unlisted-page/");
+    expect(out).toContain('href="https://workabroadhub.tech/tools/some-unlisted-page"');
     expect(out).toMatch(/<title>WorkAbroad Hub - Find Verified/);
+  });
+  it("2026-12-07: about/faq/contact/guides/ATS checker get their own titles", () => {
+    for (const [p, t] of [["/about", "About WorkAbroad Hub"], ["/faq", "Frequently Asked Questions"], ["/contact", "Contact WorkAbroad Hub"], ["/visa-guides", "Work Visa Guides"], ["/tools/ats-cv-checker", "Free ATS CV Checker"]] as const) {
+      const out = renderShell(html, p);
+      expect(out).toContain(`<title>${t}`);
+      expect(out).toContain(`href="https://workabroadhub.tech${p}"`);
+    }
   });
   it("unsafe or odd paths fall back to the homepage canonical", () => {
     expect(canonicalPath('/x"><script>')).toBe("/");

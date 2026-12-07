@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useLocation, Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { LandingNeaSearch } from "@/components/landing-nea-search";
 import { LandingHowItWorks } from "@/components/landing-how-it-works";
 import { WeveBeenWhereYouAre } from "@/components/weve-been-where-you-are";
@@ -47,6 +48,11 @@ const SAMPLE_LICENCE = (() => {
   return { issued: fmt(issued), expires: fmt(expires), number: `RA/${issued.getFullYear()}/${mm}/123` };
 })();
 
+// 2026-12-07 UI audit: one style for every desktop nav item (no wrapping,
+// 44px tall hit area, visible keyboard focus) and every mobile menu row.
+const NAV_LINK = "inline-flex items-center gap-1 h-11 px-3 rounded-lg text-sm font-medium whitespace-nowrap text-foreground/80 hover:text-foreground hover:bg-accent/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const MOBILE_LINK = "flex items-center gap-2 min-h-[48px] px-3 rounded-lg text-[15px] font-medium text-foreground hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+
 export default function Landing() {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -70,6 +76,13 @@ export default function Landing() {
   // Login, and language selector into a hamburger panel below `md` keeps the
   // persistent bar down to logo + Sign Up + toggle, which always fits.
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  // Escape closes the mobile menu (keyboard users).
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setMobileMenuOpen(false); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [mobileMenuOpen]);
 
   // 2026-11: sign-up is the dedicated passwordless /signup page (name + email → code).
   const openSignUp = () => { setMobileMenuOpen(false); navigate("/signup"); };
@@ -299,123 +312,135 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Navigation */}
-      <nav 
-        className="fixed top-0 left-0 right-0 z-50 bg-background/80 backdrop-blur-md border-b"
+      <a href="#main-content" className="skip-link">Skip to main content</a>
+      {/* Navigation — 2026-12-07 UI audit.
+          Was: 10 links + language + 2 buttons + microcopy squeezed into one
+          row from 1024px → every label wrapped to two lines and the logo was
+          pushed off-screen at 1024px. Now: 5 primary links + a "More" menu,
+          labels never wrap, consistent hover/focus styling, and a proper
+          grouped mobile panel below 1024px. All link targets/test ids kept. */}
+      <nav
+        className="fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-md border-b"
         role="navigation"
         aria-label="Main navigation"
       >
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16 gap-2">
-            <div className="flex items-center gap-2 min-w-0 shrink">
-              <img src="/logo.png" alt="" className="h-9 w-9 rounded-xl object-cover shrink-0" aria-hidden="true" />
-              <span className="font-bold text-lg truncate" aria-label="WorkAbroad Hub - Home">WorkAbroad Hub</span>
+        <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between h-16 gap-2 lg:gap-4">
+            <Link href="/" className="flex items-center gap-2 min-w-0 shrink rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label="WorkAbroad Hub — home">
+              <img src="/logo.png" alt="" width={36} height={36} className="h-8 w-8 sm:h-9 sm:w-9 rounded-xl object-cover shrink-0" aria-hidden="true" />
+              <span className="font-bold text-[15px] leading-tight sm:text-lg whitespace-normal sm:whitespace-nowrap max-w-[6.5rem] sm:max-w-none">WorkAbroad Hub</span>
+            </Link>
+
+            <div className="hidden lg:flex items-center gap-0.5 xl:gap-1 min-w-0">
+              <a href="#countries" className={NAV_LINK} data-testid="link-countries">Countries</a>
+              <a href="#how-it-works" className={NAV_LINK} data-testid="link-how-it-works-nav">How it works</a>
+              <a href="#pricing" className={NAV_LINK} data-testid="link-pricing">Pricing</a>
+              <Link href="/visa-guides" className={NAV_LINK} data-testid="link-visa-guides-nav">Guides</Link>
+              <Link href="/visa-assistant" className={`${NAV_LINK} text-blue-700 hover:text-blue-800 font-semibold`} data-testid="link-visa-assistant-nav">
+                <Sparkles className="h-4 w-4" aria-hidden="true" /> AI Assistant
+              </Link>
+              <DropdownMenu>
+                <DropdownMenuTrigger className={NAV_LINK} data-testid="button-nav-more">
+                  More <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="min-w-[12rem]">
+                  <DropdownMenuItem asChild><a href="#features" data-testid="link-features">Features</a></DropdownMenuItem>
+                  <DropdownMenuItem asChild><Link href="/faq" data-testid="link-faq">FAQ</Link></DropdownMenuItem>
+                  <DropdownMenuItem asChild><Link href="/about" data-testid="link-about">About us</Link></DropdownMenuItem>
+                  <DropdownMenuItem asChild><Link href="/contact" data-testid="link-contact-nav">Contact</Link></DropdownMenuItem>
+                  <DropdownMenuItem asChild><Link href="/green-card" data-testid="link-green-card-nav">US Green Card guide</Link></DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
             </div>
-            <div className="hidden lg:flex items-center gap-8" role="menubar">
-              <a href="#features" className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium touch-target-min flex items-center" data-testid="link-features" role="menuitem">Features</a>
-              <a href="#countries" className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium touch-target-min flex items-center" data-testid="link-countries" role="menuitem">Countries</a>
-              <a href="#how-it-works" className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium touch-target-min flex items-center" data-testid="link-how-it-works-nav" role="menuitem">How It Works</a>
-              <a href="#pricing" className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium touch-target-min flex items-center" data-testid="link-pricing" role="menuitem">Pricing</a>
-              <Link href="/faq" className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium touch-target-min flex items-center" data-testid="link-faq" role="menuitem">FAQ</Link>
-              <Link href="/about" className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium touch-target-min flex items-center" data-testid="link-about" role="menuitem">About</Link>
-              <Link href="/contact" className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium touch-target-min flex items-center" data-testid="link-contact-nav" role="menuitem">Contact</Link>
-              <Link href="/visa-guides" className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium touch-target-min flex items-center" data-testid="link-visa-guides-nav" role="menuitem">Educational Guides</Link>
-              <Link href="/visa-assistant" className="text-sm font-semibold text-blue-600 hover:text-blue-700 transition-colors touch-target-min flex items-center gap-1" data-testid="link-visa-assistant-nav" role="menuitem">✨ AI Assistant</Link>
-              <Link href="/green-card" className="text-sm text-muted-foreground hover:text-foreground transition-colors font-medium touch-target-min flex items-center" data-testid="link-green-card-nav" role="menuitem">🇺🇸 Green Card</Link>
-            </div>
-            {/* Desktop-only utility group — Login, language, Sign Up all fit
-                fine at md+ widths, so this stays exactly as before there.
-                2026-09: added "New here? / Already registered?" microcopy
-                so first-time vs. returning visitors know which button is
-                theirs. Gated to xl+ (not lg) so the already-verified
-                1024-1279px layout is untouched — only wider screens, which
-                have the extra room, show the labels. */}
-            <div className="hidden lg:flex items-center gap-3">
+
+            <div className="hidden lg:flex items-center gap-2 shrink-0">
               <LanguageSelector />
-              <div className="flex items-center gap-1.5">
-                <span className="hidden xl:inline text-xs text-muted-foreground whitespace-nowrap">{t("common.alreadyRegistered")}</span>
-                <Button variant="ghost" size="sm" onClick={openLogin} data-testid="button-login" aria-label="Log in to your account">
-                  {t("common.login")}
-                </Button>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="hidden xl:inline text-xs text-muted-foreground whitespace-nowrap">{t("common.newHere")}</span>
-                <Button size="sm" onClick={openSignUp} data-testid="button-get-started" aria-label="Sign up for a new account">
-                  {t("common.signUp")}
-                </Button>
-              </div>
-            </div>
-            {/* Mobile-only: keep the primary CTA + a hamburger toggle
-                visible in the bar itself — everything else moves into the
-                collapsible panel below so the bar never overflows.
-                2026-09 (Tony's "login button is nowhere on phone" report):
-                Login used to live only inside the hamburger panel below.
-                That was fine when the auth modal let you switch from Sign Up
-                to Sign In with one tap — now that Login and Sign Up are two
-                fully separate modals with no in-modal switch, a returning
-                user landing on this page had no visible way in without
-                first discovering the hamburger. Login is now a compact
-                button right in the bar, same as Sign Up. */}
-            <div className="flex lg:hidden items-center gap-1.5 shrink-0">
-              <Button variant="outline" size="sm" onClick={openLogin} data-testid="button-login-mobile-bar" aria-label="Log in to your account" className="px-2.5 whitespace-nowrap">
+              <Button variant="ghost" size="sm" onClick={openLogin} data-testid="button-login" aria-label="Log in to your account" className="whitespace-nowrap">
                 {t("common.login")}
               </Button>
-              <Button size="sm" onClick={openSignUp} data-testid="button-get-started-mobile" aria-label="Sign up for a new account" className="px-3 whitespace-nowrap">
+              <Button size="sm" onClick={openSignUp} data-testid="button-get-started" aria-label="Sign up for a new account" className="whitespace-nowrap">
+                {t("common.signUp")}
+              </Button>
+            </div>
+
+            {/* Below 1024px: Login + Sign Up stay in the bar (2026-09: returning
+                users must see Login without opening the menu) + menu toggle. */}
+            <div className="flex lg:hidden items-center gap-1.5 shrink-0">
+              <Button variant="outline" size="sm" onClick={openLogin} data-testid="button-login-mobile-bar" aria-label="Log in to your account" className="px-2.5 h-10 whitespace-nowrap">
+                {t("common.login")}
+              </Button>
+              <Button size="sm" onClick={openSignUp} data-testid="button-get-started-mobile" aria-label="Sign up for a new account" className="px-3 h-10 whitespace-nowrap">
                 {t("common.signUp")}
               </Button>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((o) => !o)}
-                className="p-2 -mr-1 rounded-md text-foreground hover:bg-accent touch-target-min"
+                className="h-11 w-11 -mr-1 inline-flex items-center justify-center rounded-lg text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
                 aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-nav-panel"
                 data-testid="button-mobile-menu-toggle"
               >
-                {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+                {mobileMenuOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
               </button>
             </div>
           </div>
         </div>
 
-        {/* Mobile nav panel — full link list + Login + language selector,
-            collapsed by default so the bar above never has to fit them. */}
+        {/* Mobile / tablet menu panel */}
         {mobileMenuOpen && (
           <div
             id="mobile-nav-panel"
-            className="lg:hidden border-t bg-background px-4 py-3 max-h-[calc(100vh-4rem)] overflow-y-auto"
-            role="menu"
+            className="lg:hidden border-t bg-background shadow-lg max-h-[calc(100dvh-4rem)] overflow-y-auto"
             aria-label="Mobile navigation"
           >
-            <div className="flex flex-col gap-1">
-              <a href="#features" onClick={() => setMobileMenuOpen(false)} className="text-sm font-medium py-2.5 touch-target-min flex items-center" data-testid="link-features-mobile" role="menuitem">Features</a>
-              <a href="#countries" onClick={() => setMobileMenuOpen(false)} className="text-sm font-medium py-2.5 touch-target-min flex items-center" data-testid="link-countries-mobile" role="menuitem">Countries</a>
-              <a href="#how-it-works" onClick={() => setMobileMenuOpen(false)} className="text-sm font-medium py-2.5 touch-target-min flex items-center" data-testid="link-how-it-works-nav-mobile" role="menuitem">How It Works</a>
-              <a href="#pricing" onClick={() => setMobileMenuOpen(false)} className="text-sm font-medium py-2.5 touch-target-min flex items-center" data-testid="link-pricing-mobile" role="menuitem">Pricing</a>
-              <Link href="/faq" onClick={() => setMobileMenuOpen(false)} className="text-sm font-medium py-2.5 touch-target-min flex items-center" data-testid="link-faq-mobile" role="menuitem">FAQ</Link>
-              <Link href="/about" onClick={() => setMobileMenuOpen(false)} className="text-sm font-medium py-2.5 touch-target-min flex items-center" data-testid="link-about-mobile" role="menuitem">About</Link>
-              <Link href="/contact" onClick={() => setMobileMenuOpen(false)} className="text-sm font-medium py-2.5 touch-target-min flex items-center" data-testid="link-contact-nav-mobile" role="menuitem">Contact</Link>
-              <Link href="/visa-guides" onClick={() => setMobileMenuOpen(false)} className="text-sm font-medium py-2.5 touch-target-min flex items-center" data-testid="link-visa-guides-nav-mobile" role="menuitem">Educational Guides</Link>
-              <Link href="/visa-assistant" onClick={() => setMobileMenuOpen(false)} className="text-sm font-semibold text-blue-600 py-2.5 touch-target-min flex items-center gap-1" data-testid="link-visa-assistant-nav-mobile" role="menuitem">✨ AI Assistant</Link>
-              <Link href="/green-card" onClick={() => setMobileMenuOpen(false)} className="text-sm font-medium py-2.5 touch-target-min flex items-center" data-testid="link-green-card-nav-mobile" role="menuitem">🇺🇸 Green Card</Link>
-            </div>
-            {/* 2026-09: labeled the Login row so returning visitors who open
-                the menu see immediately that this is their button, rather
-                than a plain unlabeled "Login" easy to skip past. */}
-            <div className="flex items-center justify-between gap-3 pt-3 mt-2 border-t flex-wrap gap-y-2">
-              <LanguageSelector />
-              <div className="flex items-center gap-2 shrink-0">
-                <span className="hidden sm:inline text-xs text-muted-foreground whitespace-nowrap">{t("common.alreadyRegistered")}</span>
-                <Button variant="outline" size="sm" onClick={openLogin} data-testid="button-login-mobile" aria-label="Log in to your account">
-                  {t("common.login")}
-                </Button>
+            <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3">
+              <p className="px-3 pt-1 pb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Explore</p>
+              <ul className="grid sm:grid-cols-2 gap-x-4">
+                {([
+                  ["#countries", "Countries", "link-countries-mobile", false],
+                  ["#how-it-works", "How it works", "link-how-it-works-nav-mobile", false],
+                  ["#pricing", "Pricing", "link-pricing-mobile", false],
+                  ["#features", "Features", "link-features-mobile", false],
+                  ["/visa-guides", "Guides", "link-visa-guides-nav-mobile", true],
+                  ["/visa-assistant", "AI Assistant", "link-visa-assistant-nav-mobile", true],
+                  ["/green-card", "US Green Card guide", "link-green-card-nav-mobile", true],
+                  ["/faq", "FAQ", "link-faq-mobile", true],
+                  ["/about", "About us", "link-about-mobile", true],
+                  ["/contact", "Contact", "link-contact-nav-mobile", true],
+                ] as const).map(([href, label, testId, isRoute]) => (
+                  <li key={href}>
+                    {isRoute ? (
+                      <Link href={href} onClick={() => setMobileMenuOpen(false)} className={MOBILE_LINK} data-testid={testId}>
+                        {label === "AI Assistant" && <Sparkles className="h-4 w-4 text-blue-700" aria-hidden="true" />}
+                        {label}
+                      </Link>
+                    ) : (
+                      <a href={href} onClick={() => setMobileMenuOpen(false)} className={MOBILE_LINK} data-testid={testId}>{label}</a>
+                    )}
+                  </li>
+                ))}
+              </ul>
+              <div className="mt-3 pt-3 border-t flex flex-col sm:flex-row sm:items-center gap-3">
+                <div className="flex items-center gap-2 px-3">
+                  <span className="text-sm text-muted-foreground">Language</span>
+                  <LanguageSelector />
+                </div>
+                <div className="flex gap-2 sm:ml-auto">
+                  <Button variant="outline" onClick={() => { setMobileMenuOpen(false); openLogin(); }} data-testid="button-login-mobile" aria-label="Log in to your account" className="flex-1 sm:flex-none h-11">
+                    {t("common.login")}
+                  </Button>
+                  <Button onClick={() => { setMobileMenuOpen(false); openSignUp(); }} data-testid="button-signup-mobile-panel" className="flex-1 sm:flex-none h-11">
+                    {t("common.signUp")}
+                  </Button>
+                </div>
               </div>
             </div>
           </div>
         )}
       </nav>
 
-      <main className="pt-16" role="main">
+      <main id="main-content" tabIndex={-1} className="pt-16 focus:outline-none" role="main">
         {/* Hero Section - Human Centered Trust Panel */}
         <section
           id="hero"
@@ -470,16 +495,19 @@ export default function Landing() {
                 single 100%-width column on mobile; md: still switches to
                 the two-column layout unchanged. */}
             <div
-              className="grid grid-cols-1 md:grid-cols-[1fr_1.2fr] gap-0 bg-white"
+              // 2026-12-07 UI audit: minmax(0,…) stops the right column's
+              // content forcing the page 40px wider than a 768px tablet, and the
+              // two-column split now starts at lg (1024px) — tablets stack.
+              className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-0 bg-white"
               style={{ border: '1px solid #E2DDD5' }}
             >
               {/* LEFT: Human message */}
-              <div className="p-7 sm:p-9" style={{ borderRight: '1px solid #E2DDD5' }}>
+              <div className="p-6 sm:p-9 border-b lg:border-b-0 lg:border-r" style={{ borderColor: '#E2DDD5' }}>
                 <h1
                   id="hero-heading"
                   className="leading-tight mb-3"
                   style={{
-                    fontFamily: "'Crimson Pro', serif",
+                    fontFamily: "var(--font-serif)",
                     fontWeight: 600,
                     fontSize: 'clamp(2rem, 4vw, 2.8rem)',
                     color: '#1A2530',
@@ -535,7 +563,6 @@ export default function Landing() {
                     first step that maps to the platform's strongest hook.
                     Recruiter CTA demoted from competing yellow/outlined button
                     to a small text link so the job-seeker path dominates. */}
-                <LandingTrustStrip />
                 <div className="mt-8 flex flex-col gap-3">
                   <a
                     href="#nea-verify"
@@ -578,11 +605,11 @@ export default function Landing() {
 
               {/* RIGHT: agency licence database — `nea-verify` anchor used by the
                   hero CTA to smooth-scroll on click. */}
-              <div id="nea-verify" className="p-7 sm:p-9 scroll-mt-24">
+              <div id="nea-verify" className="p-6 sm:p-9 scroll-mt-24 min-w-0">
                 <h2
                   className="text-2xl mb-1"
                   style={{
-                    fontFamily: "'Crimson Pro', serif",
+                    fontFamily: "var(--font-serif)",
                     fontWeight: 600,
                     color: '#1A2530',
                     borderBottom: '2px solid #D1CEC8',
@@ -631,6 +658,12 @@ export default function Landing() {
               </div>
             </div>
 
+            {/* 2026-12-07 UI audit: live statistics row — full width under the
+                hero panel (was squeezed inside the left column). */}
+            <div className="mt-6 bg-white p-5 sm:p-6" style={{ border: '1px solid #E2DDD5' }}>
+              <LandingTrustStrip />
+            </div>
+
             {/* Recently Joined — Firebase real-time (falls back to REST API) */}
             {(() => {
               const fbItems = fbSignups.slice(0, 8);
@@ -664,7 +697,7 @@ export default function Landing() {
                   <div className="flex justify-between items-center pb-3 mb-4" style={{ borderBottom: '1px solid #E2DDD5' }}>
                     <h3
                       className="text-base font-semibold"
-                      style={{ fontFamily: "'Crimson Pro', serif", color: '#1A2530' }}
+                      style={{ fontFamily: "var(--font-serif)", color: '#1A2530' }}
                     >
                       Recently Joined
                     </h3>

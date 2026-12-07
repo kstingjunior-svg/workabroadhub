@@ -27,7 +27,7 @@ import {
 } from "@/components/ui/select";
 import { CheckCircle, Clock, Shield, AlertTriangle } from "lucide-react";
 import ConsultationBookingModal from "@/components/consultation-booking-modal";
-import nanjilaAvatarUrl from "@assets/generated_images/nanjila_avatar.png";
+import nanjilaAvatarUrl from "@assets/generated_images/nanjila_avatar_288.webp";
 
 const formSchema = z.object({
   fullName: z.string().min(2, "Full name is required"),
@@ -99,13 +99,13 @@ export default function ContactPage() {
   return (
     <div
       className="min-h-screen"
-      style={{ background: "linear-gradient(135deg, #F4F2EE 0%, #FFFFFF 100%)", color: "#1E2A36", fontFamily: "'Inter', sans-serif" }}
+      style={{ background: "linear-gradient(135deg, #F4F2EE 0%, #FFFFFF 100%)", color: "#1E2A36", fontFamily: "var(--font-sans)" }}
     >
       <div className="max-w-5xl mx-auto px-4 py-10 sm:py-14">
 
         {/* ── Header ── */}
         <div className="text-center mb-12">
-          <h1 className="text-4xl sm:text-5xl font-medium mb-2" style={{ fontFamily: "'Crimson Pro', Georgia, serif", color: "#1A2530" }}>
+          <h1 className="text-4xl sm:text-5xl font-medium mb-2" style={{ fontFamily: "var(--font-serif)", color: "#1A2530" }}>
             We're Here to Help
           </h1>
           <p className="text-lg mb-5" style={{ color: "#5A6A7A" }}>
@@ -133,7 +133,7 @@ export default function ContactPage() {
             onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = "#E2DDD5"; (e.currentTarget as HTMLElement).style.boxShadow = "none"; }}
           >
             <div className="w-18 h-18 rounded-full flex items-center justify-center mx-auto mb-5 text-4xl" style={{ width: 72, height: 72, background: "#F9F8F6" }}>💬</div>
-            <h3 className="text-2xl font-medium mb-2" style={{ fontFamily: "'Crimson Pro', Georgia, serif", color: "#1A2530" }}>WhatsApp</h3>
+            <h3 className="text-2xl font-medium mb-2" style={{ fontFamily: "var(--font-serif)", color: "#1A2530" }}>WhatsApp</h3>
             <p className="font-medium mb-1" style={{ color: "#1A2530" }}>+254 111 467 601</p>
             <p className="text-sm mb-5" style={{ color: "#7A8A9A" }}>Fastest response — typically within 2 hours</p>
             <span className="inline-block rounded-full px-6 py-2.5 text-white font-medium text-sm" style={{ background: "#25D366" }}>
@@ -151,7 +151,7 @@ export default function ContactPage() {
             onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = "#E2DDD5"; (e.currentTarget as HTMLElement).style.boxShadow = "none"; }}
           >
             <div className="rounded-full flex items-center justify-center mx-auto mb-5 text-4xl" style={{ width: 72, height: 72, background: "#F9F8F6" }}>✉️</div>
-            <h3 className="text-2xl font-medium mb-2" style={{ fontFamily: "'Crimson Pro', Georgia, serif", color: "#1A2530" }}>Email</h3>
+            <h3 className="text-2xl font-medium mb-2" style={{ fontFamily: "var(--font-serif)", color: "#1A2530" }}>Email</h3>
             <p className="font-medium mb-1 break-all" style={{ color: "#1A2530", fontSize: "0.97rem" }}>support@workabroadhub.tech</p>
             <p className="text-sm mb-5" style={{ color: "#7A8A9A" }}>For detailed queries, documents, or complaints</p>
             <span className="inline-block rounded-full px-6 py-2.5 text-white font-medium text-sm" style={{ background: "#1A2530" }}>
@@ -169,7 +169,7 @@ export default function ContactPage() {
             onMouseLeave={e => { (e.currentTarget as HTMLElement).style.borderColor = "#E2DDD5"; (e.currentTarget as HTMLElement).style.boxShadow = "none"; }}
           >
             <div className="rounded-full flex items-center justify-center mx-auto mb-5 text-4xl" style={{ width: 72, height: 72, background: "#F9F8F6" }}>📍</div>
-            <h3 className="text-2xl font-medium mb-2" style={{ fontFamily: "'Crimson Pro', Georgia, serif", color: "#1A2530" }}>Location</h3>
+            <h3 className="text-2xl font-medium mb-2" style={{ fontFamily: "var(--font-serif)", color: "#1A2530" }}>Location</h3>
             <p className="font-medium mb-1" style={{ color: "#1A2530" }}>Kahawa Wendani, Nairobi</p>
             <p className="text-sm mb-5" style={{ color: "#7A8A9A" }}>Consultations are conducted online via WhatsApp</p>
             <span className="inline-block rounded-full px-6 py-2.5 font-medium text-sm" style={{ border: "1.5px solid #D1CEC8", color: "#3A4A5A", background: "transparent" }}>
@@ -209,7 +209,7 @@ export default function ContactPage() {
         {/* ── Contact Form ── */}
         <div className="rounded-3xl p-6 sm:p-10 mb-10" style={{ background: "#fff", border: "1px solid #E2DDD5" }}>
           <div className="mb-7">
-            <h2 className="text-3xl font-medium" style={{ fontFamily: "'Crimson Pro', Georgia, serif", color: "#1A2530" }}>Send Us a Message</h2>
+            <h2 className="text-3xl font-medium" style={{ fontFamily: "var(--font-serif)", color: "#1A2530" }}>Send Us a Message</h2>
             <p className="mt-1" style={{ color: "#5A6A7A" }}>We'll get back to you within 24 hours</p>
           </div>
 
@@ -324,7 +324,7 @@ export default function ContactPage() {
 
         {/* ── Quick Help ── */}
         <div className="rounded-3xl p-6 sm:p-8 mb-10" style={{ background: "#F9F8F6" }}>
-          <h3 className="text-2xl font-medium mb-5" style={{ fontFamily: "'Crimson Pro', Georgia, serif", color: "#1A2530" }}>
+          <h3 className="text-2xl font-medium mb-5" style={{ fontFamily: "var(--font-serif)", color: "#1A2530" }}>
             🔍 Quick Help Topics
           </h3>
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">

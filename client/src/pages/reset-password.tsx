@@ -115,7 +115,7 @@ export default function ResetPassword() {
             </div>
             <h1
               className="text-[2rem] font-semibold text-[#1A2530] leading-tight mb-1"
-              style={{ fontFamily: "'Crimson Pro', Georgia, serif" }}
+              style={{ fontFamily: "var(--font-serif)" }}
             >
               Choose a new password
             </h1>

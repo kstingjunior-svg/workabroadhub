@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useLocation } from "wouter";
-import nanjilaAvatarUrl from "@assets/generated_images/nanjila_avatar.png";
+import nanjilaAvatarUrl from "@assets/generated_images/nanjila_avatar_288.webp";
 import { fetchCsrfToken } from "@/lib/queryClient";
 import { AiDisclaimer } from "@/components/ai-disclaimer";
 import { playVoice, stopVoice, setMuted, subscribeVoice, voiceState, waitVoiceEnd } from "@/lib/nanjila-voice-player";
