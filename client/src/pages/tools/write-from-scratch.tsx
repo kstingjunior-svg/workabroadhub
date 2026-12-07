@@ -3,7 +3,7 @@
  *
  * Fills the gap in the tools suite: every other AI tool forces the user to
  * upload something first. This one lets them start from zero: fill a short
- * form describing themselves, pay KES 300 (or free for Pro), get a
+ * form describing themselves, pay KES 300 (everyone, incl. plan members), get a
  * downloadable Word + PDF document.
  *
  * v1 documents: CV, cover letter, recruitment CV (Kenyan-agency Gulf format),

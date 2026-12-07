@@ -8,7 +8,7 @@
  *
  * Pricing:
  *   - Free users:   KES 300 per generation, one-off M-Pesa
- *   - Pro subs:     free (unlimited)
+ *   - Everyone (incl. Monthly/Yearly members): KES 300 per document (Tony, 2026-12-07)
  *
  * Endpoints:
  *

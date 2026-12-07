@@ -99,7 +99,7 @@ const TOOLS = [
     iconBg: "bg-rose-100 dark:bg-rose-900/30",
     iconColor: "text-rose-600 dark:text-rose-400",
     label: "Write from Scratch",
-    badge: "KES 300 · Pro Free",
+    badge: "KES 300 / document",
     badgeColor: "bg-rose-100 text-rose-700 dark:bg-rose-900/30 dark:text-rose-300",
     description: "No CV or letter to upload? Tell us who you are and what you need — we'll generate a CV, cover letter, recruitment CV, or reference letter from scratch. Download as Word or PDF.",
     cta: "Generate a Document",
