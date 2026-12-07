@@ -43,8 +43,10 @@ export async function enforceBrevity(reply: string, userMessage: string): Promis
           role: "system",
           content:
             "Rewrite this chat reply from Nanjila (a friendly Kenyan career advisor) as a short summary: " +
-            "at most 60 words, answer first, at most 3 short list items, keep every KES price, link (/path or URL), " +
-            "[red]/[green]/[amber] tag and safety warning exactly as written, keep her warm tone and the same language, " +
+            "at most 60 words, answer first, at most 3 short list items, keep every KES price and link (/path or URL) " +
+            "exactly, keep the meaning of any scam/safety warning in plain words (never write the label \"Safety warning\"), " +
+            "if you keep a [red]/[green]/[amber] colour tag keep the words inside it and close it (e.g. [red]red flag[/red]), " +
+            "keep her warm tone and the same language, " +
             "end with at most one short question such as \"Want the full steps?\". Output only the rewritten reply.",
         },
         { role: "user", content: reply },
