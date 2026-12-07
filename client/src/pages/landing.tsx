@@ -9,6 +9,7 @@ import { WeveBeenWhereYouAre } from "@/components/weve-been-where-you-are";
 import { LandingOurPromise } from "@/components/landing-our-promise";
 import { LandingFinalCta } from "@/components/landing-final-cta";
 import { LandingTrustStrip } from "@/components/landing-trust-strip";
+import { HomeHero } from "@/components/home-hero";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { PRO_FEATURES } from "@/lib/plan-features";
@@ -440,48 +441,17 @@ export default function Landing() {
       </nav>
 
       <main className="pt-16" role="main">
-        {/* Hero Section - Human Centered Trust Panel */}
+        {/* 2026-12 redesign: immersive AI hero (real data only). */}
+        <HomeHero onSignUp={openSignUp} />
+
+        {/* Trust panel — agency licence checker + disclaimer (was the hero) */}
         <section
           id="hero"
-          aria-labelledby="hero-heading"
+          aria-labelledby="trust-panel-heading"
           // 2026-12 redesign: soft emerald glow on the cloud canvas — no busy gradients.
           className="relative px-4 sm:px-6 lg:px-8 pt-6 sm:pt-10 pb-12 sm:pb-20 bg-background bg-[radial-gradient(60rem_28rem_at_50%_-6rem,hsl(var(--primary)/0.10),transparent_70%)]"
         >
           <div className="max-w-6xl mx-auto">
-
-            {/* Live feed bar — real data */}
-            <div
-              className="bg-card/90 backdrop-blur rounded-2xl border px-4 sm:px-6 pt-3 pb-3 mb-6 shadow-sm"
-              data-testid="live-feed-bar"
-            >
-              {/* Stats rows — stack on mobile, inline on sm+ */}
-              <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-y-2 sm:gap-x-6 text-sm">
-
-                {/* 2026-12-06: Live now · Visitors today · Registered members —
-                    all from the server's single source of truth. */}
-                <div className="w-full sm:w-auto">
-                  <PublicVisitorCounters />
-                </div>
-
-                {/* Latest signup activity — full-width on mobile */}
-                {(() => {
-                  const latest = fbSignups[0] ?? (recentActivity?.[0] ? { type: recentActivity[0].type, location: recentActivity[0].location ?? 'Kenya' } : null);
-                  return latest ? (
-                    <div className="rounded-full px-3 py-1 text-xs w-full sm:w-auto bg-secondary text-foreground">
-                      {latest.type === 'signup'
-                        ? <>Someone from <strong>{latest.location}</strong> just joined</>
-                        : <>Someone from <strong>{latest.location}</strong> just upgraded to Pro</>}
-                    </div>
-                  ) : null;
-                })()}
-
-              </div>
-
-              {/* 2026-12-06: removed the public "visitor chips" (other visitors'
-                  location + current page from the Firebase tracker) — individual
-                  visitor info is not shown publicly, and the live number now has
-                  one source (PublicVisitorCounters above). */}
-            </div>
 
             {/* Two-column trust panel — sharp corners, ministry look.
                 2026-09 (mobile overhaul): with no grid-template-columns set
@@ -503,13 +473,13 @@ export default function Landing() {
                 <span className="inline-flex items-center gap-2 rounded-full border border-primary/25 bg-primary/5 px-3 py-1 text-xs font-bold uppercase tracking-wider text-primary mb-4">
                   <Shield className="h-3.5 w-3.5" aria-hidden="true" /> Kenya-focused career guidance
                 </span>
-                <h1
-                  id="hero-heading"
-                  className="mb-4 text-[2.15rem] sm:text-5xl lg:text-[3.1rem] font-extrabold leading-[1.06] tracking-[-0.035em] text-foreground"
-                  data-testid="hero-heading"
+                <h2
+                  id="trust-panel-heading"
+                  className="mb-4 text-[1.9rem] sm:text-4xl lg:text-[2.5rem] font-extrabold leading-[1.08] tracking-[-0.03em] text-foreground"
+                  data-testid="trust-panel-heading"
                 >
                   Your career abroad.<br /><span className="text-primary">Guided by professionals.</span>
-                </h1>
+                </h2>
 
                 <p className="text-base sm:text-lg mb-1 text-muted-foreground">
                   Curated portals. No recruitment fees. No fake promises.
@@ -555,7 +525,7 @@ export default function Landing() {
                   <a
                     href="#nea-verify"
                     className="w-full sm:w-auto inline-block px-8 py-4 font-bold text-base text-center bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl shadow-lg shadow-emerald-600/30 transition-colors"
-                    data-testid="button-hero-cta-verify"
+                    data-testid="button-panel-cta-verify"
                   >
                     🛡️ Check an Agency Free
                   </a>
@@ -571,7 +541,7 @@ export default function Landing() {
                     onClick={openSignUp}
                     className="text-sm font-semibold underline underline-offset-2 hover:text-emerald-700 transition-colors"
                     style={{ color: 'hsl(var(--foreground))' }}
-                    data-testid="button-hero-cta"
+                    data-testid="button-panel-cta"
                   >
                     Create a free account →
                   </button>
