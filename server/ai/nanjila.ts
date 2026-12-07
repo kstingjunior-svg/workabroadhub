@@ -18,6 +18,19 @@ export function needsCondensing(reply: string, userMessage: string): boolean {
   const words = reply.trim().split(/\s+/).filter(Boolean).length;
   return words > BREVITY_MAX_WORDS && !DETAIL_ASKED.test(userMessage || "");
 }
+/** Clean up condensing artefacts: unbalanced colour tags, two closing questions. */
+export function tidyCondensed(text: string): string {
+  let t = text;
+  for (const c of ["red", "green", "amber"]) {
+    const opens = (t.match(new RegExp(`\\[${c}\\]`, "gi")) || []).length;
+    const closes = (t.match(new RegExp(`\\[\\/${c}\\]`, "gi")) || []).length;
+    if (opens !== closes) t = t.replace(new RegExp(`\\[\\/?${c}\\]`, "gi"), "");
+  }
+  // "Need more details? Want the full steps?" → keep only the last question.
+  t = t.replace(/([^.!?\n]+\?)\s+([^.!?\n]+\?)\s*$/, "$2");
+  return t.replace(/[ \t]+$/gm, "").trim();
+}
+
 export async function enforceBrevity(reply: string, userMessage: string): Promise<string> {
   if (!needsCondensing(reply, userMessage)) return reply;
   try {
@@ -39,7 +52,7 @@ export async function enforceBrevity(reply: string, userMessage: string): Promis
     });
     const short = r.choices[0]?.message?.content?.trim();
     if (!short || short.length >= reply.length) return reply;
-    return await sanitizeReply(short);
+    return await sanitizeReply(tidyCondensed(short));
   } catch (e: any) {
     console.warn("[Nanjila] brevity condense failed:", e?.message);
     return reply;

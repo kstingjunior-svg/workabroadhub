@@ -5,7 +5,7 @@ vi.mock("../../server/lib/openai", () => ({ openai: { chat: { completions: { cre
 vi.mock("../../server/db", () => ({ pool: { query: vi.fn(async () => ({ rows: [] })) } }));
 vi.mock("../../server/ai/price-sanitizer", () => ({ sanitizeReply: async (s: string) => s, invalidatePriceWhitelist: () => {} }));
 
-import { needsCondensing, enforceBrevity } from "../../server/ai/nanjila";
+import { needsCondensing, enforceBrevity, tidyCondensed } from "../../server/ai/nanjila";
 
 const long = Array.from({ length: 120 }, (_, i) => `word${i}`).join(" ");
 
@@ -26,5 +26,11 @@ describe("Nanjila brevity guard", () => {
   it("fails open — sends the original if condensing errors", async () => {
     create.mockRejectedValueOnce(new Error("down"));
     expect(await enforceBrevity(long, "How do I apply?")).toBe(long);
+  });
+
+  it("tidies condensing artefacts", () => {
+    expect(tidyCondensed("Do this. Want the full steps? [green]")).toBe("Do this. Want the full steps?");
+    expect(tidyCondensed("Steps above.\n\nNeed more details? Want the full steps?")).toBe("Steps above.\n\nWant the full steps?");
+    expect(tidyCondensed("[red]Never pay upfront[/red]. Want the full steps?")).toBe("[red]Never pay upfront[/red]. Want the full steps?");
   });
 });
