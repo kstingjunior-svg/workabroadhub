@@ -43,9 +43,9 @@ const TTL_MS = 5 * 60 * 1000;
 // the model continues to regurgitate. Add any newly-discovered hallucinated
 // price here — it will be force-rewritten even if some other service happens
 // to be priced at the same number.
-const FORBIDDEN_PRICES = new Set<number>([3500, 3000, 2500, 1500, 4500]);
-// Note: 4500 was the OLD Pro yearly price; the current Pro plan price lives
-// in the plans table and the sanitizer's whitelist will route it correctly.
+// 2026-12-07: 4500 removed — it IS the current Yearly plan price, and the
+// blacklist was rewriting Nanjila's correct "Yearly is KES 4,500" replies.
+const FORBIDDEN_PRICES = new Set<number>([3500, 3000, 2500, 1500]);
 
 async function getPriceWhitelist(): Promise<PriceRow[]> {
   const now = Date.now();
@@ -65,6 +65,17 @@ async function getPriceWhitelist(): Promise<PriceRow[]> {
       `),
     ]);
     const rows = [...svc.rows, ...plans.rows];
+    // 2026-12-07: every other live charge (KES-per-check scans, Write from
+    // Scratch, Assisted Apply packs, listings, Yearly saving) — previously
+    // missing, so correct figures like "KES 300 per check" got rewritten.
+    try {
+      const { getPriceCatalogue } = await import("./nanjila-catalogue");
+      const cat = await getPriceCatalogue();
+      for (const it of cat.items) rows.push({ slug: it.key, name: it.name, price: it.price });
+      for (const d of cat.derived) rows.push({ slug: d.key, name: d.name, price: d.price });
+    } catch (e: any) {
+      console.warn("[price-sanitizer] catalogue fetch failed:", e?.message);
+    }
     WHITELIST_CACHE = { rows, fetchedAt: now };
     return rows;
   } catch (err: any) {
@@ -84,6 +95,15 @@ export function invalidatePriceWhitelist(): void {
 // quote when it hallucinates a price. Order matters — earlier matches win.
 // Specific patterns FIRST so they don't get swallowed by broader catch-alls.
 const SLUG_KEYWORDS: Array<{ slug: string; rx: RegExp }> = [
+  // ── Pay-per-check verification tools (2026-12-07) ──────────────────────
+  { slug: "tool_offer_check",     rx: /offer[- ]letter|offer[- ]check|job offer/i },
+  { slug: "tool_visa_check",      rx: /visa (screening|check|scan|verif)|visa document|screen (a|your|the) visa/i },
+  { slug: "tool_ielts_verify",    rx: /IELTS|\bTRF\b/i },
+  { slug: "tool_job_scam_check",  rx: /scam check|job scam|scam checker/i },
+  // ── Write from Scratch / Assisted Apply ────────────────────────────────
+  { slug: "write_retailor",       rx: /tailor (it|a|the|your).{0,30}(another|other|different) job|re-?tailor/i },
+  { slug: "write_cv",             rx: /from scratch|write my cv|write (you )?a (new )?cv/i },
+  { slug: "pack_starter_pack",    rx: /Assisted Apply|Starter Pack|application pack|job pack/i },
   // ── CV services (most-hallucinated category) ────────────────────────────
   { slug: "ats_cv_optimization",  rx: /\bATS\b.{0,30}\bCV\b|\bCV\b.{0,30}\bATS\b|ATS CV Optim|ATS optim|ATS [Cc]ompat/i },
   { slug: "cv_rewrite",           rx: /Country[- ]Specific|CV [Rr]ewrite|UAE[- ]format|UK[- ]format|target country|tailored to.{0,30}country/i },
@@ -189,7 +209,16 @@ export async function sanitizeReply(reply: string): Promise<string> {
 
   for (const hit of matches.reverse()) {
     const isForbidden = FORBIDDEN_PRICES.has(hit.amount);
-    const isValid = validPrices.has(hit.amount);
+    let isValid = validPrices.has(hit.amount);
+    // 2026-12-07: KES 100 is still a real price (re-tailoring, Kazi Karibu
+    // post), but it is ALSO the old per-check price of the verification
+    // tools. When it sits right after a tool name, it's the stale figure.
+    if (isValid && hit.amount !== slugToPrice.get("tool_offer_check")) {
+      const before = reply.slice(Math.max(0, hit.index - 80), hit.index);
+      const toolNear = /offer[- ]letter|offer[- ]check|visa (screening|check|scan)|IELTS|TRF|scam check|job scam|per check|per scan/i.test(before);
+      const otherNear = /tailor|kazi karibu|post(ing)? a job|listing/i.test(before);
+      if (toolNear && !otherNear && slugToPrice.has("tool_offer_check") && hit.amount < slugToPrice.get("tool_offer_check")!) isValid = false;
+    }
     if (isValid && !isForbidden) continue;
 
     const ctxStart = Math.max(0, hit.index - 120);

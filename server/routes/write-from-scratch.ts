@@ -97,9 +97,9 @@ import {
   type WriteFromScratchInput,
 } from "../services/writeFromScratch/generator";
 
-const PRICE_KES = 300;
+export const PRICE_KES = 300;
 /** 2026-11: "Tailor for another job" — re-use a CV you already paid for, new job description. */
-const RETAILOR_PRICE_KES = 100;
+export const RETAILOR_PRICE_KES = 100;
 const TAILORABLE: WriteFromScratchDocType[] = ["cv", "recruitment_cv", "cover_letter"];
 
 /** Trim + cap the free-text fields we added for tailoring. */

@@ -23803,27 +23803,30 @@ Tone examples:
           // here was poisoning the chat history — the model then echoed that
           // figure back on every subsequent turn even after the LIVE PRICE
           // OVERRIDE in the system prompt told it otherwise.)
-          let atsLiveCopy = "*CV optimization* for ATS systems";
-          let cvFixCopy   = "*CV Revamp* — quick polish";
+          // 2026-12-07: prices come from Nanjila's full catalogue (the same
+          // code/tables that charge them) — the old copy offered a retired
+          // "ATS optimization" service and "visa guidance".
+          const kesFmt = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
+          let cvFixCopy  = "*CV Revamp* — we improve the CV you already have";
+          let packsCopy  = "*Assisted Apply* — we prepare job applications for you";
+          let visaCopy   = "*Visa Screening* — check a visa before you pay anyone";
           try {
-            const { rows: priceRows } = await pool.query<{ slug: string; price: number }>(
-              `SELECT slug, price FROM services
-                WHERE slug IN ('ats_cv_optimization','cv_fix_lite')
-                  AND is_active = true`,
-            );
-            const atsRow    = priceRows.find((r) => r.slug === "ats_cv_optimization");
-            const fixRow    = priceRows.find((r) => r.slug === "cv_fix_lite");
-            if (atsRow) atsLiveCopy = `*CV optimization* for ATS systems (KES ${atsRow.price.toLocaleString("en-KE")})`;
-            if (fixRow) cvFixCopy   = `*CV Revamp* — quick polish (KES ${fixRow.price.toLocaleString("en-KE")})`;
+            const { getPriceCatalogue } = await import("./ai/nanjila-catalogue");
+            const cat = await getPriceCatalogue();
+            const fix   = cat.items.find((i) => i.key === "cv_fix_lite");
+            const packs = cat.items.filter((i) => i.key.startsWith("pack_"));
+            const visa  = cat.items.find((i) => i.key === "tool_visa_check");
+            if (fix)  cvFixCopy = `*CV Revamp* — we improve the CV you already have (${kesFmt(fix.price)})`;
+            if (packs.length) packsCopy = `*Assisted Apply* — we prepare job applications for you (packs from ${kesFmt(Math.min(...packs.map((x) => x.price)))})`;
+            if (visa) visaCopy = `*Visa Screening* — check a visa before you pay anyone (${kesFmt(visa.price)} per check)`;
           } catch (e: any) {
             console.warn("[Nanjila CV reply] live price lookup failed:", e?.message);
           }
 
           reply += `If you wish to apply for a job abroad or find visa-sponsored opportunities, I can help you with:\n`;
           reply += `• ${cvFixCopy}\n`;
-          reply += `• ${atsLiveCopy}\n`;
-          reply += `• *Job application packs* — we submit on your behalf\n`;
-          reply += `• *Visa guidance* for your target country\n\n`;
+          reply += `• ${packsCopy}\n`;
+          reply += `• ${visaCopy}\n\n`;
           reply += `What would you like to do next?`;
 
           session.messages.push({ role: "user", content: "I uploaded my CV for analysis" });
@@ -23917,47 +23920,22 @@ Tone examples:
         // older Render DBs — that one missing column threw the whole SELECT and
         // silently disabled the price override. Fall back to a minimal column
         // set so the override block ALWAYS lands.
-        const livePricesRows = await pool.query<{ slug: string; name: string; price: number; currency: string | null }>(`
-          SELECT slug, name, price, COALESCE(currency,'KES') AS currency
-            FROM services
-           WHERE is_active = true AND price > 0
-           ORDER BY price ASC
-        `);
-        const livePlansRows = await pool.query<{ plan_id: string; plan_name: string; price: number; billing_period: string }>(`
-          SELECT plan_id, plan_name, price, billing_period
-            FROM plans
-           WHERE is_active = true AND price > 0
-           ORDER BY price ASC
-        `);
-        const svcLines = livePricesRows.rows.map((r) =>
-          `  - ${r.name}: ${r.currency ?? "KES"} ${r.price.toLocaleString("en-KE")}`
-        ).join("\n");
-        const planLines = livePlansRows.rows.map((p) =>
-          `  - ${p.plan_name}: KES ${p.price.toLocaleString("en-KE")} (${p.billing_period})`
-        ).join("\n");
+        // 2026-12-07: every charge on the platform (see server/ai/nanjila-catalogue.ts).
+        const { getPriceCatalogue, formatCatalogueForPrompt } = await import("./ai/nanjila-catalogue");
+        const catalogueBlock = formatCatalogueForPrompt(await getPriceCatalogue());
         systemPrompt += `
 
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
-🔒 LIVE PRICE OVERRIDE — pulled from production DB just now.
+🔒 LIVE PRICE OVERRIDE — every charge on WorkAbroad Hub, pulled just now.
    Ignore any older price figures above. THESE are the only correct prices.
 ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
 
-SERVICES (current as of this very message):
-${svcLines || "  (catalogue empty — direct user to /services)"}
+${catalogueBlock}
 
-SUBSCRIPTION PLANS:
-${planLines || "  (plans temporarily unavailable)"}
-  - Free Plan: KES 0
-
-If anything above contradicts an earlier section in this prompt, the
-LIVE PRICE OVERRIDE wins. Never quote a price not in this list.
-
-━━━ FORBIDDEN NUMBERS (NEVER use these — they're old pre-2026 prices) ━━━
-NEVER quote KES 3,500 / 3500 / "three thousand five hundred" for ANYTHING,
-especially NOT for any CV service. The CORRECT CV prices are in the SERVICES
-block above — CV Revamp KES 200, Write from Scratch KES 300 (the KES 499 / 699 rewrites are retired).
-Also forbidden: KES 3,000, KES 2,500, KES 1,500, KES 4,500 — all old.
-If your instinct says "3,500", STOP and re-read the SERVICES block above.`;
+The offer-letter, visa, IELTS and job-scam checks are paid per check — never call them free,
+and they are not included in Monthly/Yearly. Never quote a price not in this list.
+Old prices you must NEVER quote: KES 3,500, KES 3,000, KES 2,500, KES 1,500, KES 100 per check,
+the KES 99 one-day trial. (KES 4,500 is correct ONLY as the Yearly plan.)`;
       } catch (priceErr: any) {
         console.warn("[Nanjila chat] live price override failed:", priceErr?.message);
       }

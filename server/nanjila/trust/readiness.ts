@@ -75,7 +75,7 @@ async function scoreCvStrength(userId: string): Promise<ReadinessScore> {
     nextAction: score < 70
       ? "Run CV Revamp to raise your ATS score past 70."
       : score < 90
-        ? "Consider ATS CV Optimization (KES 499) to hit 90+."
+        ? "Polish the last details with a CV Revamp (see /services) to hit 90+."
         : "Refresh your CV every 3 months to keep the score fresh.",
   };
 }

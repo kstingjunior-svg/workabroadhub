@@ -55,7 +55,7 @@ async function assertEmailVerified(req: Request, res: Response, userId: string):
   }
 }
 
-const PRICE_KES = 200;
+export const PRICE_KES = 200;
 const VALID_INDUSTRIES = [
   "hospitality", "care", "nursing", "farming", "driving", "construction",
   "cleaning", "chef", "trade", "security", "office", "other",
