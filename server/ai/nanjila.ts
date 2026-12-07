@@ -7,6 +7,45 @@ import { applyPersonaGuards } from "./persona-guards";
 import { orchestrate, shouldUseOrchestrator } from "../nanjila/orchestrator";
 import type { UserEntitlement } from "../nanjila/capabilities/types";
 
+// ── 2026-12-07 (Tony): every answer is a summary ─────────────────────────────
+// The BE BRIEF prompt rule handles most replies, but "how do I…" questions
+// still came back at 100+ words. Guarantee it: if a reply is long and the
+// user didn't ask for detail, condense it with one cheap call (keeps prices,
+// links and warnings). Fails open — on any error the original reply is sent.
+export const BREVITY_MAX_WORDS = 90;
+const DETAIL_ASKED = /\b(explain|in detail|details?|step[- ]by[- ]step|all the steps|full list|tell me more|elaborate|everything|why)\b/i;
+export function needsCondensing(reply: string, userMessage: string): boolean {
+  const words = reply.trim().split(/\s+/).filter(Boolean).length;
+  return words > BREVITY_MAX_WORDS && !DETAIL_ASKED.test(userMessage || "");
+}
+export async function enforceBrevity(reply: string, userMessage: string): Promise<string> {
+  if (!needsCondensing(reply, userMessage)) return reply;
+  try {
+    const r = await openai.chat.completions.create({
+      model: "gpt-4o-mini",
+      temperature: 0.3,
+      max_tokens: 200,
+      messages: [
+        {
+          role: "system",
+          content:
+            "Rewrite this chat reply from Nanjila (a friendly Kenyan career advisor) as a short summary: " +
+            "at most 60 words, answer first, at most 3 short list items, keep every KES price, link (/path or URL), " +
+            "[red]/[green]/[amber] tag and safety warning exactly as written, keep her warm tone and the same language, " +
+            "end with at most one short question such as \"Want the full steps?\". Output only the rewritten reply.",
+        },
+        { role: "user", content: reply },
+      ],
+    });
+    const short = r.choices[0]?.message?.content?.trim();
+    if (!short || short.length >= reply.length) return reply;
+    return await sanitizeReply(short);
+  } catch (e: any) {
+    console.warn("[Nanjila] brevity condense failed:", e?.message);
+    return reply;
+  }
+}
+
 // ─── Live pricing cache ──────────────────────────────────────────────────────
 // Nanjila's biggest credibility failure was quoting stale prices ("CV at KES
 // 3,500" when the real ATS Optimization is KES 499). Fix: fetch the live
@@ -632,7 +671,7 @@ Don't sell. Just open the door for them.
       });
       // orchestrate() runs sanitizeReply + applyPersonaGuards internally —
       // the returned reply is safe to send straight back.
-      return result.reply;
+      return await enforceBrevity(result.reply, message);
     } catch (err: any) {
       console.warn(
         "[Nanjila] Orchestrator failed, falling back to legacy path:",
@@ -667,7 +706,7 @@ Don't sell. Just open the door for them.
   if (signatureApplied) {
     console.log(`[Nanjila] Signature applied: ${signatureApplied}`);
   }
-  return reply;
+  return await enforceBrevity(reply, message);
 }
 
 export async function checkUserServices(
