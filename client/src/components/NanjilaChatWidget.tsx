@@ -259,6 +259,10 @@ export default function NanjilaChatWidget() {
   const [expanded, setExpanded] = useState(false);
   // Lift the closed pill above the mobile bottom nav when that nav is shown.
   const [hasBottomNav, setHasBottomNav] = useState(false);
+  // The cookie/data-consent banner sits at the very bottom (z 9999) until it
+  // is answered — lift the sheet / pill above it so the input stays visible.
+  const [consentH, setConsentH] = useState(0);
+  const [isDesktop, setIsDesktop] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -335,11 +339,22 @@ export default function NanjilaChatWidget() {
     const check = () => {
       const nav = document.querySelector("nav.safe-area-bottom") as HTMLElement | null;
       setHasBottomNav(Boolean(nav && getComputedStyle(nav).display !== "none"));
+      const banner = document.querySelector('[data-testid="banner-data-consent"]') as HTMLElement | null;
+      setConsentH(banner ? Math.round(banner.getBoundingClientRect().height) : 0);
+      setIsDesktop(window.matchMedia("(min-width: 640px)").matches);
     };
     check();
     const t = setTimeout(check, 600);
+    const t2 = setTimeout(check, 2500);
+    // The consent banner goes away on a tap → re-measure after any click.
+    const onClick = () => setTimeout(check, 60);
+    document.addEventListener("click", onClick, true);
     window.addEventListener("resize", check);
-    return () => { clearTimeout(t); window.removeEventListener("resize", check); };
+    return () => {
+      clearTimeout(t); clearTimeout(t2);
+      document.removeEventListener("click", onClick, true);
+      window.removeEventListener("resize", check);
+    };
   }, [location]);
 
   // ── Proactive open trigger ────────────────────────────────────────────────
@@ -960,7 +975,7 @@ export default function NanjilaChatWidget() {
     setOpen(false);
   }
 
-  const iconBtn = "flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60";
+  const iconBtn = "flex-shrink-0 w-10 h-10 sm:w-8 sm:h-8 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60";
 
   const panelCls = expanded
     ? "fixed inset-0 sm:inset-auto sm:right-6 sm:bottom-6 sm:top-6 sm:w-[min(720px,calc(100vw-48px))] rounded-none sm:rounded-2xl"
@@ -971,7 +986,11 @@ export default function NanjilaChatWidget() {
       {open && (
         <div
           className={`${panelCls} z-[999] flex flex-col overflow-hidden bg-slate-50 border border-slate-200/80`}
-          style={{ boxShadow: "0 -8px 40px rgba(11,27,51,0.18), 0 12px 48px rgba(11,27,51,0.16)", animation: "nanjilaSlideUp 0.22s ease-out" }}
+          style={{
+            boxShadow: "0 -8px 40px rgba(11,27,51,0.18), 0 12px 48px rgba(11,27,51,0.16)",
+            animation: "nanjilaSlideUp 0.22s ease-out",
+            ...(consentH > 0 && !expanded ? { bottom: consentH + (isDesktop ? 24 : 0) } : {}),
+          }}
           role="dialog"
           aria-label="Nanjila, WorkAbroad Hub assistant"
           data-testid="nanjila-chat-window"
@@ -1230,7 +1249,7 @@ export default function NanjilaChatWidget() {
             <div className="flex items-end gap-1.5 min-w-0">
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-slate-500 hover:text-emerald-700 hover:bg-slate-100 transition-colors disabled:opacity-40"
+                className="flex-shrink-0 w-11 h-11 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-slate-500 hover:text-emerald-700 hover:bg-slate-100 transition-colors disabled:opacity-40"
                 title="Upload CV (PDF or Word)"
                 aria-label="Attach a file"
                 data-testid="nanjila-attach-btn"
@@ -1265,7 +1284,7 @@ export default function NanjilaChatWidget() {
                 <button
                   onClick={startConversation}
                   disabled={greetingLoading || (loading && convo === "off")}
-                  className={`flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all disabled:opacity-40 ${
+                  className={`flex-shrink-0 w-11 h-11 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all disabled:opacity-40 ${
                     convo !== "off" ? "bg-emerald-600 text-white" : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200"
                   }`}
                   title={convo !== "off" ? "End conversation" : "Talk to Nanjila — hands-free conversation"}
@@ -1280,7 +1299,7 @@ export default function NanjilaChatWidget() {
                 <button
                   onClick={toggleMic}
                   disabled={loading || greetingLoading || transcribing || convo !== "off"}
-                  className={`flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all disabled:opacity-40 ${
+                  className={`flex-shrink-0 w-11 h-11 sm:w-9 sm:h-9 rounded-full flex items-center justify-center transition-all disabled:opacity-40 ${
                     listening ? "bg-red-500 text-white animate-pulse" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                   }`}
                   title={listening ? "Tap to stop — then review & tap send" : "Tap to speak — mic stays on until you tap again"}
@@ -1297,7 +1316,7 @@ export default function NanjilaChatWidget() {
               <button
                 onClick={() => sendMessage(input)}
                 disabled={loading || greetingLoading || !input.trim()}
-                className="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-white bg-[hsl(var(--primary))] hover:opacity-90 transition-all disabled:opacity-40"
+                className="flex-shrink-0 w-11 h-11 sm:w-9 sm:h-9 rounded-full flex items-center justify-center text-white bg-[hsl(var(--primary))] hover:opacity-90 transition-all disabled:opacity-40"
                 aria-label="Send message"
                 data-testid="nanjila-send-btn"
               >
@@ -1327,7 +1346,9 @@ export default function NanjilaChatWidget() {
           onClick={handleFabClick}
           className={`fixed right-3 sm:right-6 z-[999] flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full bg-white border border-slate-200 text-left cursor-pointer hover:shadow-xl transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${bouncing ? "nanjila-bounce" : ""}`}
           style={{
-            bottom: hasBottomNav ? "calc(76px + env(safe-area-inset-bottom))" : "calc(16px + env(safe-area-inset-bottom))",
+            bottom: consentH > 0
+              ? `${consentH + 12}px`
+              : hasBottomNav ? "calc(76px + env(safe-area-inset-bottom))" : "calc(16px + env(safe-area-inset-bottom))",
             boxShadow: "0 8px 28px rgba(11,27,51,0.18)",
           }}
           aria-label="Chat with Nanjila AI"
