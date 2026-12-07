@@ -153,6 +153,19 @@ describe("caching + cost control", () => {
     expect(ttsCalls.every((c) => c.url.includes(VOICE))).toBe(true);
   }, 120_000);
 
+  it("speaks only a short summary of long replies (fixed phrases stay whole)", async () => {
+    const v = await load({ ELEVENLABS_API_KEY: "k", NANJIRA_VOICE_ID: VOICE });
+    const long = "Seraphic is licensed by NEA. Their licence is valid to 2027. " + "More detail follows here. ".repeat(30);
+    const s1 = v.spokenSummary(v.speechText(long), 120);
+    expect(s1.length).toBeLessThanOrEqual(121);
+    expect(s1.endsWith(".")).toBe(true);
+    expect(s1.startsWith("Seraphic is licensed by NEA.")).toBe(true);
+    await v.registerSpeech(long, "reply"); await flush();
+    expect(ttsCalls[0].body.text.length).toBeLessThanOrEqual(321);
+    await v.registerSpeech(long, "welcome_first", { pinned: true }); await flush();
+    expect(ttsCalls[1].body.text.length).toBeGreaterThan(500);
+  }, 120_000);
+
   it("rejects unknown/forged audio hashes (can't synthesise arbitrary text)", async () => {
     const v = await load({ ELEVENLABS_API_KEY: "k", NANJIRA_VOICE_ID: VOICE });
     expect(await v.getSpeechAudio("../../etc/passwd")).toBeNull();

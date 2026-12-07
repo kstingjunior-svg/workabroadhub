@@ -49,6 +49,9 @@ export function voiceConfig() {
     monthlyBudgetUsd: Number(process.env.NANJIRA_TTS_MONTHLY_BUDGET_USD) > 0 ? Number(process.env.NANJIRA_TTS_MONTHLY_BUDGET_USD) : null,
     timeoutMs: num("NANJIRA_TTS_TIMEOUT_MS", 20_000, 3_000, 60_000),
     maxChars: num("NANJIRA_TTS_MAX_CHARS", 1500, 100, 5000),
+    // 2026-12-07 (Tony): she SPEAKS only a short summary of each live reply
+    // (the full answer stays on screen). Fixed phrases (pinned) are exempt.
+    replyMaxChars: num("NANJIRA_TTS_REPLY_MAX_CHARS", 320, 80, 5000),
   };
 }
 
@@ -92,6 +95,23 @@ export function speechText(raw: string): string {
     .replace(/\s+([.,!?])/g, "$1")
     .replace(/([.,!?])(?:\s*[.,])+/g, "$1")
     .trim();
+}
+
+/**
+ * Trim spoken text to whole sentences within `max` characters, so long
+ * answers cost a fraction of the voice credits and still sound complete.
+ */
+export function spokenSummary(text: string, max: number): string {
+  const t = text.trim();
+  if (t.length <= max) return t;
+  const cut = t.slice(0, max + 1);
+  let end = -1;
+  const re = /[.!?](?=\s|$)/g;
+  let m: RegExpExecArray | null;
+  while ((m = re.exec(cut)) !== null) end = m.index + 1;
+  if (end >= Math.min(60, max / 3)) return cut.slice(0, end).trim();
+  const sp = cut.lastIndexOf(" ", max);
+  return `${cut.slice(0, sp > 0 ? sp : max).replace(/[,;:\s]+$/, "")}.`;
 }
 
 export function speechHash(text: string): string {
@@ -258,7 +278,8 @@ export async function registerSpeech(rawText: string, kind = "reply", opts: { pi
   await validateConfig().catch(() => {});
   if (voiceDisabledReason()) return null;
   const c = voiceConfig();
-  const text = speechText(rawText).slice(0, c.maxChars);
+  const full = speechText(rawText).slice(0, c.maxChars);
+  const text = opts.pinned ? full : spokenSummary(full, Math.min(c.maxChars, c.replyMaxChars));
   if (text.length < 2) return null;
   const hash = speechHash(text);
   try {

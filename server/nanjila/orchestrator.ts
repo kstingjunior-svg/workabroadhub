@@ -107,6 +107,9 @@ export async function orchestrate(opts: OrchestrateOptions): Promise<Orchestrate
       completion = await openai.chat.completions.create({
         model,
         temperature: DEFAULT_TEMPERATURE,
+        // 2026-12-07 (Tony): replies are summaries — this is only a safety cap;
+        // the prompt's BE BRIEF rule keeps answers to ~50 words.
+        max_tokens: 350,
         messages,
         tools: tools.length > 0 ? tools : undefined,
         tool_choice: tools.length > 0 ? "auto" : undefined,

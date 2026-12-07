@@ -23939,6 +23939,7 @@ the KES 99 one-day trial. (KES 4,500 is correct ONLY as the Yearly plan.)`;
       } catch (priceErr: any) {
         console.warn("[Nanjila chat] live price override failed:", priceErr?.message);
       }
+      systemPrompt += "\n\nBE BRIEF: answer first, 1–3 short sentences (about 50 words), at most 3 short bullets, one link, one follow-up question. Summarise — never write long paragraphs unless the user asks for detail.";
       systemPrompt += "\n\nNOTE: You are in the in-site chat widget on WorkAbroad Hub's website. The greeting was already sent to the user — do NOT say 'Hello I'm Nanjila' or introduce yourself again. Start every reply by directly addressing what the user asked. Users can upload CVs directly via the attachment button in this chat.";
       if (dbUser) {
         // 2026-06 EXPIRATION FIX: dbUser.plan is the denormalised column —
