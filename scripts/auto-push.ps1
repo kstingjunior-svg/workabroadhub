@@ -41,6 +41,23 @@ try {
   if ((Test-Path ".git/MERGE_HEAD") -or (Test-Path ".git/rebase-merge") -or (Test-Path ".git/rebase-apply")) {
     Log "skip: merge/rebase in progress"; exit 0
   }
+  # 2026-12-07 (Tony approved): also publish the `redesign` branch (feeds the
+  # free staging service) and the backup tag. Never force, never touches main.
+  $rd = git rev-parse --verify --quiet refs/heads/redesign
+  if ($rd) {
+    git fetch origin redesign --quiet 2>$null
+    $remoteRd = git rev-parse --verify --quiet refs/remotes/origin/redesign
+    if ((-not $remoteRd) -or ($remoteRd.Trim() -ne $rd.Trim())) {
+      $isFF = $true
+      if ($remoteRd) { git merge-base --is-ancestor $remoteRd.Trim() $rd.Trim(); $isFF = ($LASTEXITCODE -eq 0) }
+      if ($isFF) {
+        $o = git push origin refs/heads/redesign:refs/heads/redesign 2>&1
+        if ($LASTEXITCODE -eq 0) { Log "pushed redesign branch" } else { Log ("redesign push FAILED: " + (($o | Out-String).Trim() -replace "\s+", " ")) }
+      } else { Log "skip redesign: diverged from GitHub - needs Tony" }
+    }
+  }
+  git push origin refs/tags/pre-redesign-2026-12-07 --quiet 2>$null
+
   $branch = (git rev-parse --abbrev-ref HEAD).Trim()
   if ($branch -ne "main") { exit 0 }
 
