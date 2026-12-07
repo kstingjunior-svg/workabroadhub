@@ -342,11 +342,11 @@ export default function NeaAgenciesPage() {
 
       <main className="max-w-4xl mx-auto px-4 py-6 space-y-6">
         {/* 2026-07: Play Store compliance — explicit source disclosure. */}
-        <Card className="bg-slate-50 dark:bg-slate-900/50 border-slate-300 dark:border-slate-700 mb-6" data-testid="source-info-box">
+        <Card className="bg-muted/50 dark:bg-slate-900/50 border-border dark:border-slate-700 mb-6" data-testid="source-info-box">
           <CardContent className="p-4">
             <div className="flex items-start gap-3">
-              <Info className="h-5 w-5 text-slate-600 dark:text-slate-400 mt-0.5 shrink-0" />
-              <div className="text-sm text-slate-800 dark:text-slate-200 space-y-2">
+              <Info className="h-5 w-5 text-muted-foreground dark:text-slate-400 mt-0.5 shrink-0" />
+              <div className="text-sm text-foreground dark:text-slate-200 space-y-2">
                 <p className="font-semibold">Source Information</p>
                 <p>Agency licence information displayed in WorkAbroadHub is sourced from the publicly available National Employment Authority (NEA) licence register.</p>
                 <p>WorkAbroad Hub is an independent private career advisory service and is not affiliated with the National Employment Authority or the Government of Kenya.</p>
@@ -388,11 +388,11 @@ export default function NeaAgenciesPage() {
           </CardContent>
         </Card>
 
-        <Card className="bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-900">
+        <Card className="bg-primary/5 dark:bg-blue-950/30 border-primary/20 dark:border-blue-900">
           <CardContent className="p-4">
             <div className="flex items-start gap-3">
-              <Info className="h-5 w-5 text-blue-600 mt-0.5 shrink-0" />
-              <div className="text-sm text-blue-800 dark:text-blue-200">
+              <Info className="h-5 w-5 text-primary mt-0.5 shrink-0" />
+              <div className="text-sm text-primary dark:text-slate-300">
                 <p className="font-medium">Protect Yourself from Job Scams</p>
                 <p className="mt-1">Before paying any recruitment fee, search for the agency below to check if they hold a valid recruitment agency licence. Unlicensed agents are illegal.</p>
               </div>
@@ -480,7 +480,7 @@ export default function NeaAgenciesPage() {
                         <div className="flex items-center gap-2">
                           <h3 className="font-semibold">{agency.agencyName}</h3>
                           {agency.isVerified && (
-                            <BadgeCheck className="h-5 w-5 text-blue-500" />
+                            <BadgeCheck className="h-5 w-5 text-primary" />
                           )}
                         </div>
                         <p className="text-sm text-muted-foreground">License: {agency.licenseNumber}</p>
@@ -585,7 +585,7 @@ export default function NeaAgenciesPage() {
                       ? "5px solid #D92D20"
                       : isSuspended || isExpiringSoon
                       ? "5px solid #E6A700"
-                      : "5px solid #4A7C59",
+                      : "5px solid hsl(var(--primary))",
                   }}
                   data-testid={`card-agency-${agency.id}`}
                   onClick={() => handleAgencyClick(agency)}
@@ -607,7 +607,7 @@ export default function NeaAgenciesPage() {
                               </Badge>
                             )}
                             {verifiedAgencyIds.has(agency.id) && (
-                              <BadgeCheck className="h-4.5 w-4.5 text-blue-500 shrink-0" />
+                              <BadgeCheck className="h-4.5 w-4.5 text-primary shrink-0" />
                             )}
                             {(() => {
                               const nc = checkAgencyName(agency.agencyName);
@@ -995,7 +995,7 @@ export default function NeaAgenciesPage() {
                         <p><strong>High Risk:</strong> Paying an unlicensed agency could result in loss of money with no legal recourse.</p>
                       </div>
                       <div className="flex items-start gap-2">
-                        <Info className="h-4 w-4 text-blue-500 mt-0.5 shrink-0" />
+                        <Info className="h-4 w-4 text-primary mt-0.5 shrink-0" />
                         <p><strong>Before Expiry:</strong> They could legally charge fees and process job applications.</p>
                       </div>
                       <div className="flex items-start gap-2">
@@ -1023,9 +1023,9 @@ export default function NeaAgenciesPage() {
                   )}
                 </div>
 
-                <div className="p-3 bg-blue-50 dark:bg-blue-950/30 rounded-lg">
-                  <h4 className="font-semibold text-blue-700 dark:text-blue-300 mb-2">What You Should Do</h4>
-                  <ol className="list-decimal list-inside text-sm space-y-1 text-blue-800 dark:text-blue-200">
+                <div className="p-3 bg-primary/5 dark:bg-blue-950/30 rounded-lg">
+                  <h4 className="font-semibold text-primary dark:text-blue-300 mb-2">What You Should Do</h4>
+                  <ol className="list-decimal list-inside text-sm space-y-1 text-primary dark:text-slate-300">
                     <li>Do NOT pay any money to this agency</li>
                     <li>Verify their status directly with the National Employment Authority (NEA)</li>
                     <li>Look for agencies with valid, active licenses</li>
@@ -1165,9 +1165,9 @@ export default function NeaAgenciesPage() {
                 {/* Step 2: Upload proof */}
                 {user && claimStep === 2 && (
                   <div className="space-y-3" data-testid="claim-step-2">
-                    <div className="p-3 bg-blue-50 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-800 rounded-lg text-sm text-blue-800 dark:text-blue-200">
+                    <div className="p-3 bg-primary/5 dark:bg-blue-950/30 border border-primary/20 dark:border-blue-800 rounded-lg text-sm text-primary dark:text-slate-300">
                       <p className="font-semibold">Required: License Proof</p>
-                      <p className="text-xs mt-0.5 text-blue-700 dark:text-blue-300">Upload your recruitment agency licence certificate, business registration certificate, or official government document proving ownership. Accepted: JPG, PNG, PDF (max 10MB each, up to 3 files).</p>
+                      <p className="text-xs mt-0.5 text-primary dark:text-blue-300">Upload your recruitment agency licence certificate, business registration certificate, or official government document proving ownership. Accepted: JPG, PNG, PDF (max 10MB each, up to 3 files).</p>
                     </div>
 
                     <div

@@ -83,7 +83,7 @@ export function KaziKaribuApplicantsPanel({ postId }: { postId: string }) {
 
   if (loading) {
     return (
-      <div className="mt-3 p-3 rounded bg-slate-50 dark:bg-slate-800/40 flex items-center gap-2 text-sm text-slate-500">
+      <div className="mt-3 p-3 rounded bg-muted/50 dark:bg-slate-800/40 flex items-center gap-2 text-sm text-muted-foreground">
         <Loader2 className="h-3.5 w-3.5 animate-spin" /> Loading applicants…
       </div>
     );
@@ -97,7 +97,7 @@ export function KaziKaribuApplicantsPanel({ postId }: { postId: string }) {
   }
   if (interests.length === 0) {
     return (
-      <div className="mt-3 p-3 rounded bg-slate-50 dark:bg-slate-800/40 text-sm text-slate-500 flex items-center gap-2">
+      <div className="mt-3 p-3 rounded bg-muted/50 dark:bg-slate-800/40 text-sm text-muted-foreground flex items-center gap-2">
         <Users className="h-4 w-4" /> No applicants yet. Applicants will appear here once they express interest.
       </div>
     );
@@ -105,7 +105,7 @@ export function KaziKaribuApplicantsPanel({ postId }: { postId: string }) {
 
   return (
     <div className="mt-3 space-y-2">
-      <div className="text-xs uppercase font-semibold text-slate-500 flex items-center gap-1.5 mb-1">
+      <div className="text-xs uppercase font-semibold text-muted-foreground flex items-center gap-1.5 mb-1">
         <Users className="h-3.5 w-3.5" />
         {interests.length} applicant{interests.length === 1 ? "" : "s"}
       </div>
@@ -116,12 +116,12 @@ export function KaziKaribuApplicantsPanel({ postId }: { postId: string }) {
         return (
           <div
             key={it.id}
-            className="p-3 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900"
+            className="p-3 rounded-lg border border-border dark:border-slate-700 bg-card dark:bg-slate-900"
             data-testid={`applicant-${it.id}`}
           >
             <div className="flex items-start justify-between gap-2 flex-wrap">
               <div className="flex-1 min-w-0">
-                <div className="font-medium text-sm text-slate-900 dark:text-white flex items-center gap-2 flex-wrap">
+                <div className="font-medium text-sm text-foreground dark:text-white flex items-center gap-2 flex-wrap">
                   {fullName}
                   {revealed && (
                     <Badge className="bg-emerald-100 text-emerald-800 border-emerald-300 text-[10px]">
@@ -135,31 +135,31 @@ export function KaziKaribuApplicantsPanel({ postId }: { postId: string }) {
                   )}
                 </div>
                 {snap.headline && (
-                  <div className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 line-clamp-1">
+                  <div className="text-xs text-muted-foreground dark:text-slate-300 mt-0.5 line-clamp-1">
                     {snap.headline}
                   </div>
                 )}
                 {(snap.city || snap.country) && (
-                  <div className="text-[11px] text-slate-500 mt-0.5">
+                  <div className="text-[11px] text-muted-foreground mt-0.5">
                     {[snap.city, snap.country].filter(Boolean).join(", ")}
                   </div>
                 )}
                 <div className="mt-1.5 space-y-0.5">
                   {snap.phone && (
-                    <div className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-200">
-                      <Phone className="h-3 w-3 text-slate-500" />
+                    <div className="flex items-center gap-1.5 text-xs text-foreground/80 dark:text-slate-200">
+                      <Phone className="h-3 w-3 text-muted-foreground" />
                       <a href={`tel:${snap.phone}`} className="hover:underline">{snap.phone}</a>
                     </div>
                   )}
                   {snap.email && (
-                    <div className="flex items-center gap-1.5 text-xs text-slate-700 dark:text-slate-200">
-                      <Mail className="h-3 w-3 text-slate-500" />
+                    <div className="flex items-center gap-1.5 text-xs text-foreground/80 dark:text-slate-200">
+                      <Mail className="h-3 w-3 text-muted-foreground" />
                       <a href={`mailto:${snap.email}`} className="hover:underline">{snap.email}</a>
                     </div>
                   )}
                 </div>
                 {it.message && (
-                  <div className="mt-2 text-xs text-slate-600 dark:text-slate-300 italic border-l-2 border-slate-200 dark:border-slate-700 pl-2">
+                  <div className="mt-2 text-xs text-muted-foreground dark:text-slate-300 italic border-l-2 border-border dark:border-slate-700 pl-2">
                     "{it.message}"
                   </div>
                 )}

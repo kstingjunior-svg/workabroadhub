@@ -101,8 +101,8 @@ export default function AgenciesReportedIndex() {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-100 dark:bg-red-950/40 text-red-700 dark:text-red-300 text-xs font-semibold">
             <ShieldAlert className="h-3.5 w-3.5" /> FRAUD INTELLIGENCE DIRECTORY
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Reported recruitment agencies</h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400 max-w-lg mx-auto leading-relaxed">
+          <h1 className="text-2xl font-bold text-foreground dark:text-white">Reported recruitment agencies</h1>
+          <p className="text-sm text-muted-foreground dark:text-gray-400 max-w-lg mx-auto leading-relaxed">
             Agencies, recruiters and websites the Kenyan community has flagged for suspected fraud. Every listing was reviewed by moderators before appearing here.
           </p>
         </div>
@@ -111,18 +111,18 @@ export default function AgenciesReportedIndex() {
         {totalStats && (
           <div className="grid grid-cols-3 gap-2">
             <Card><CardContent className="pt-4 pb-4 text-center">
-              <p className="text-2xl font-extrabold text-gray-900 dark:text-white">{totalStats.agencies}</p>
-              <p className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400 font-semibold">Agencies tracked</p>
+              <p className="text-2xl font-extrabold text-foreground dark:text-white">{totalStats.agencies}</p>
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground dark:text-gray-400 font-semibold">Agencies tracked</p>
             </CardContent></Card>
             <Card><CardContent className="pt-4 pb-4 text-center">
-              <p className="text-2xl font-extrabold text-gray-900 dark:text-white">{totalStats.reports}</p>
-              <p className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400 font-semibold">Community reports</p>
+              <p className="text-2xl font-extrabold text-foreground dark:text-white">{totalStats.reports}</p>
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground dark:text-gray-400 font-semibold">Community reports</p>
             </CardContent></Card>
             <Card><CardContent className="pt-4 pb-4 text-center">
               <p className="text-2xl font-extrabold text-red-600 dark:text-red-400">
                 {totalStats.loss > 0 ? `KES ${(totalStats.loss / 1000).toFixed(0)}k` : "—"}
               </p>
-              <p className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400 font-semibold">Total reported loss</p>
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground dark:text-gray-400 font-semibold">Total reported loss</p>
             </CardContent></Card>
           </div>
         )}
@@ -163,8 +163,8 @@ export default function AgenciesReportedIndex() {
           <CardContent className="pt-4 pb-4 flex items-start gap-3">
             <Flag className="h-5 w-5 text-red-600 dark:text-red-400 flex-shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="text-sm font-semibold text-gray-900 dark:text-white">Been scammed by an agency not listed here?</p>
-              <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">Your report protects the next job seeker.</p>
+              <p className="text-sm font-semibold text-foreground dark:text-white">Been scammed by an agency not listed here?</p>
+              <p className="text-xs text-muted-foreground dark:text-gray-400 mt-0.5">Your report protects the next job seeker.</p>
             </div>
             <Button
               onClick={() => navigate("/report-scam")}
@@ -179,7 +179,7 @@ export default function AgenciesReportedIndex() {
 
         {/* List */}
         {loading && (
-          <div className="flex flex-col items-center py-12 text-gray-500 dark:text-gray-400">
+          <div className="flex flex-col items-center py-12 text-muted-foreground dark:text-gray-400">
             <Loader2 className="h-8 w-8 animate-spin mb-2" />
             <p className="text-sm">Loading community reports…</p>
           </div>
@@ -188,7 +188,7 @@ export default function AgenciesReportedIndex() {
           <Card className="border-red-300 dark:border-red-900">
             <CardContent className="pt-6 pb-6 text-center">
               <AlertTriangle className="h-8 w-8 text-red-500 mx-auto mb-2" />
-              <p className="text-sm text-gray-700 dark:text-gray-300">{error}</p>
+              <p className="text-sm text-foreground/80 dark:text-gray-300">{error}</p>
             </CardContent>
           </Card>
         )}
@@ -196,7 +196,7 @@ export default function AgenciesReportedIndex() {
           <Card className="border-dashed">
             <CardContent className="pt-8 pb-8 text-center space-y-2">
               <Info className="h-8 w-8 text-gray-400 mx-auto" />
-              <p className="text-sm text-gray-700 dark:text-gray-300">
+              <p className="text-sm text-foreground/80 dark:text-gray-300">
                 {search || countryFilter || riskFilter
                   ? "No reported agencies match your filters. Try clearing them."
                   : "No published community reports yet. Be the first to help protect other Kenyans."}
@@ -222,14 +222,14 @@ export default function AgenciesReportedIndex() {
                   <CardContent className="pt-4 pb-4">
                     <div className="flex items-start justify-between gap-3">
                       <div className="flex items-start gap-3 min-w-0 flex-1">
-                        <div className="h-10 w-10 rounded-full bg-gray-100 dark:bg-gray-800 flex items-center justify-center flex-shrink-0">
-                          <Building2 className="h-5 w-5 text-gray-500 dark:text-gray-400" />
+                        <div className="h-10 w-10 rounded-full bg-secondary dark:bg-gray-800 flex items-center justify-center flex-shrink-0">
+                          <Building2 className="h-5 w-5 text-muted-foreground dark:text-gray-400" />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="font-bold text-gray-900 dark:text-white truncate group-hover:text-teal-600 dark:group-hover:text-teal-400">
+                          <p className="font-bold text-foreground dark:text-white truncate group-hover:text-teal-600 dark:group-hover:text-teal-400">
                             {a.displayName}
                           </p>
-                          <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">
+                          <p className="text-xs text-muted-foreground dark:text-gray-400 mt-0.5">
                             {a.country || "Unknown country"} · {a.approvedReportCount || a.reportCount} report{(a.approvedReportCount || a.reportCount) === 1 ? "" : "s"}
                             {a.totalReportedLossKes > 0 && ` · KES ${(a.totalReportedLossKes / 1000).toFixed(0)}k reported loss`}
                           </p>
@@ -247,9 +247,9 @@ export default function AgenciesReportedIndex() {
         )}
 
         {/* Legal footer */}
-        <div className="bg-gray-100 dark:bg-gray-900 rounded-md p-3 flex items-start gap-2">
-          <Info className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400 flex-shrink-0 mt-0.5" />
-          <p className="text-[11px] text-gray-600 dark:text-gray-400 leading-relaxed">
+        <div className="bg-secondary dark:bg-gray-900 rounded-md p-3 flex items-start gap-2">
+          <Info className="h-3.5 w-3.5 text-muted-foreground dark:text-gray-400 flex-shrink-0 mt-0.5" />
+          <p className="text-[11px] text-muted-foreground dark:text-gray-400 leading-relaxed">
             Community reports are allegations reviewed by our moderation team, not court findings. Always verify agencies through the Kenya National Employment Authority (neaims.nea.go.ke) before making decisions. For urgent fraud, contact Kenya DCI at reportscam@dci.go.ke.
           </p>
         </div>
@@ -266,7 +266,7 @@ function FilterChip({ active, onClick, children }: { active: boolean; onClick: (
       className={`text-xs px-3 py-1.5 rounded-full font-semibold transition ${
         active
           ? "bg-teal-600 text-white"
-          : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
+          : "bg-secondary dark:bg-gray-800 text-foreground/80 dark:text-gray-300 hover:bg-accent dark:hover:bg-gray-700"
       }`}
     >
       {children}

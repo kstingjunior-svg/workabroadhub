@@ -34,7 +34,7 @@ interface BookmarkRow {
 }
 
 const TYPE_META: Record<string, { label: string; icon: any; color: string }> = {
-  visa_job:   { label: "Visa Jobs",   icon: Briefcase, color: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300" },
+  visa_job:   { label: "Visa Jobs",   icon: Briefcase, color: "bg-primary/10 text-primary dark:bg-blue-900/30 dark:text-blue-300" },
   agency_job: { label: "Agency Jobs", icon: Building2, color: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300" },
   portal:     { label: "Job Portals", icon: Globe,     color: "bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-300" },
   service:    { label: "Services",    icon: Sparkles,  color: "bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300" },

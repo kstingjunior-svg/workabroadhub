@@ -42,13 +42,13 @@ export function ReportShareBar({ toolName, reportId }: ReportShareBarProps) {
   };
 
   return (
-    <Card className="border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/20">
+    <Card className="border-primary/20 dark:border-blue-800 bg-primary/5 dark:bg-blue-950/20">
       <CardContent className="p-4">
         <div className="flex items-center gap-2 mb-3">
-          <Share2 className="h-4 w-4 text-blue-500" />
-          <p className="text-sm font-semibold text-blue-900 dark:text-blue-200">Share Your Results</p>
+          <Share2 className="h-4 w-4 text-primary" />
+          <p className="text-sm font-semibold text-primary dark:text-slate-300">Share Your Results</p>
           <Link href={`/report/${toolName}/${reportId}`} className="ml-auto">
-            <Button variant="ghost" size="sm" className="h-7 text-xs gap-1 text-blue-600 dark:text-blue-400 px-2" data-testid="button-view-report">
+            <Button variant="ghost" size="sm" className="h-7 text-xs gap-1 text-primary dark:text-blue-400 px-2" data-testid="button-view-report">
               <ExternalLink className="h-3 w-3" /> View Full Report
             </Button>
           </Link>

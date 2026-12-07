@@ -427,7 +427,7 @@ export function UpgradeModal() {
                     {p.id === "pro" && monthlyPrice && yearlyPrice && monthlyPrice * 12 > yearlyPrice && (
                       <div className="mt-1 text-[11px] font-semibold text-emerald-300">≈ KES {Math.round(yearlyPrice / 12).toLocaleString("en-KE")}/month</div>
                     )}
-                    <div className={`mt-2 text-[11px] font-bold ${on ? "text-emerald-300" : "text-slate-500"}`}>{current ? "Your current plan" : on ? "✓ Selected" : "Tap to choose"}</div>
+                    <div className={`mt-2 text-[11px] font-bold ${on ? "text-emerald-300" : "text-muted-foreground"}`}>{current ? "Your current plan" : on ? "✓ Selected" : "Tap to choose"}</div>
                   </button>
                 );
               })}
@@ -664,11 +664,11 @@ export function UpgradeModal() {
             {/* Monthly card — the recommended default */}
             <div className="w-full rounded-2xl border-2 border-blue-400 bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-950/40 dark:to-indigo-950/40 p-5 shadow-lg shadow-blue-100 dark:shadow-blue-900/30">
               <div className="flex items-center justify-between mb-2">
-                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-blue-600 text-white">RECOMMENDED</span>
-                <span className="text-[11px] text-blue-700 dark:text-blue-300 font-medium">30 days</span>
+                <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-primary text-white">RECOMMENDED</span>
+                <span className="text-[11px] text-primary dark:text-blue-300 font-medium">30 days</span>
               </div>
               <div className="text-left">
-                <div className="text-2xl font-black text-blue-700 dark:text-blue-300">
+                <div className="text-2xl font-black text-primary dark:text-blue-300">
                   KES {(monthlyPrice ?? 1000).toLocaleString("en-KE")}
                 </div>
                 <div className="text-xs text-muted-foreground mt-1">
@@ -681,7 +681,7 @@ export function UpgradeModal() {
                   setSelectedPlan("monthly");
                   setStep("pay");
                 }}
-                className="mt-4 w-full py-3 rounded-xl font-bold text-sm text-white bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 transition-all shadow-md flex items-center justify-center gap-2"
+                className="mt-4 w-full py-3 rounded-xl font-bold text-sm text-white bg-primary hover:bg-primary/90 transition-all shadow-md flex items-center justify-center gap-2"
                 data-testid="btn-trial-used-choose-monthly"
               >
                 Continue with Monthly Plan <ArrowRight className="h-4 w-4" />
@@ -694,7 +694,7 @@ export function UpgradeModal() {
                 setSelectedPlan("pro");
                 setStep("pay");
               }}
-              className="w-full py-3 rounded-xl font-bold text-sm bg-white dark:bg-gray-900 border-2 border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-all text-amber-900 dark:text-amber-200 flex items-center justify-center gap-2"
+              className="w-full py-3 rounded-xl font-bold text-sm bg-card dark:bg-gray-900 border-2 border-amber-300 dark:border-amber-700 hover:bg-amber-50 dark:hover:bg-amber-950/30 transition-all text-amber-900 dark:text-amber-200 flex items-center justify-center gap-2"
               data-testid="btn-trial-used-choose-yearly"
             >
               👑 Or get Yearly — KES {(yearlyPrice ?? 4500).toLocaleString("en-KE")} · save even more

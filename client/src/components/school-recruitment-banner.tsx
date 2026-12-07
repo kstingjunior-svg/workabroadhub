@@ -70,7 +70,7 @@ export function SchoolRecruitmentBanner({ onBrowse }: { onBrowse?: () => void })
   return (
     <section
       aria-labelledby="srb-heading"
-      className="relative overflow-hidden rounded-2xl border border-blue-100 bg-white dark:bg-slate-900 dark:border-slate-800 shadow-sm"
+      className="relative overflow-hidden rounded-2xl border border-primary/20 bg-card dark:bg-slate-900 dark:border-slate-800 shadow-sm"
       data-testid="school-recruitment-banner"
     >
       <div className="grid md:grid-cols-[1.25fr_1fr] gap-6 p-5 sm:p-7 items-center">
@@ -79,19 +79,19 @@ export function SchoolRecruitmentBanner({ onBrowse }: { onBrowse?: () => void })
           <h2 id="srb-heading" className="mt-1.5 text-2xl sm:text-3xl font-bold tracking-tight text-blue-950 dark:text-white">
             Post Your Job Vacancies
           </h2>
-          <p className="mt-2 text-[15px] leading-relaxed text-slate-600 dark:text-slate-300">
+          <p className="mt-2 text-[15px] leading-relaxed text-muted-foreground dark:text-slate-300">
             Reach qualified teachers, school administrators, support staff, and education professionals across Kenya.
           </p>
           <ul className="mt-4 grid sm:grid-cols-2 gap-x-4 gap-y-2">
             {benefits.map((b) => (
-              <li key={b} className="flex items-start gap-2 text-sm text-slate-700 dark:text-slate-200">
+              <li key={b} className="flex items-start gap-2 text-sm text-foreground/80 dark:text-slate-200">
                 <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-emerald-600" aria-hidden="true" />
                 {b}
               </li>
             ))}
           </ul>
           <div className="mt-5 flex flex-col sm:flex-row gap-2.5">
-            <Link href="/kenya-careers/schools" className="inline-flex items-center justify-center gap-1.5 h-12 px-5 rounded-full bg-blue-700 hover:bg-blue-800 text-white font-semibold text-[15px] shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2" data-testid="btn-post-school-vacancy">
+            <Link href="/kenya-careers/schools" className="inline-flex items-center justify-center gap-1.5 h-12 px-5 rounded-full bg-primary hover:bg-primary/90 text-white font-semibold text-[15px] shadow-sm transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-400 focus-visible:ring-offset-2" data-testid="btn-post-school-vacancy">
               Post a School Vacancy <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
             <button
@@ -108,7 +108,7 @@ export function SchoolRecruitmentBanner({ onBrowse }: { onBrowse?: () => void })
           <SchoolIllustration className="w-full h-auto max-w-sm mx-auto drop-shadow-sm" />
         </div>
       </div>
-      <div className="h-1 w-full bg-gradient-to-r from-blue-600 via-emerald-500 to-orange-400" aria-hidden="true" />
+      <div className="h-1 w-full bg-[hsl(var(--navy))]" aria-hidden="true" />
     </section>
   );
 }

@@ -92,10 +92,10 @@ interface PaymentFunnel {
 
 const OUTCOME_STYLE: Record<string, string> = {
   paid: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300",
-  pending: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300",
-  customer: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300",
+  pending: "bg-primary/10 text-primary dark:bg-blue-900/30 dark:text-blue-300",
+  customer: "bg-secondary text-foreground/80 dark:bg-slate-800 dark:text-slate-300",
   phone: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300",
-  abandoned: "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400",
+  abandoned: "bg-secondary text-muted-foreground dark:bg-slate-800 dark:text-slate-400",
   system: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300",
   other: "bg-red-50 text-red-700 dark:bg-red-900/20 dark:text-red-300",
 };
@@ -164,12 +164,12 @@ function StatusBadge({ status }: { status: string }) {
     success: { label: "Success", className: "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300" },
     failed: { label: "Failed", className: "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300" },
     pending: { label: "Pending", className: "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/30 dark:text-yellow-300" },
-    awaiting_payment: { label: "Awaiting", className: "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300" },
-    expired: { label: "Expired", className: "bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-400" },
+    awaiting_payment: { label: "Awaiting", className: "bg-primary/10 text-primary dark:bg-blue-900/30 dark:text-blue-300" },
+    expired: { label: "Expired", className: "bg-secondary text-muted-foreground dark:bg-gray-800 dark:text-gray-400" },
     retry_available: { label: "Retry", className: "bg-orange-100 text-orange-700 dark:bg-orange-900/30 dark:text-orange-300" },
     refunded: { label: "Refunded", className: "bg-purple-100 text-purple-700 dark:bg-purple-900/30 dark:text-purple-300" },
   };
-  const s = map[status] ?? { label: status, className: "bg-gray-100 text-gray-600" };
+  const s = map[status] ?? { label: status, className: "bg-secondary text-muted-foreground" };
   return <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-medium ${s.className}`}>{s.label}</span>;
 }
 
@@ -178,8 +178,8 @@ function StatusBadge({ status }: { status: string }) {
 function MethodBadge({ method }: { method: string }) {
   const colors: Record<string, string> = {
     mpesa: "text-green-600 bg-green-50 dark:bg-green-900/20",
-    paypal: "text-blue-600 bg-blue-50 dark:bg-blue-900/20",
-    card: "text-gray-600 bg-gray-50 dark:bg-gray-800",
+    paypal: "text-primary bg-primary/5 dark:bg-blue-900/20",
+    card: "text-muted-foreground bg-muted/50 dark:bg-gray-800",
   };
   return (
     <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-semibold ${colors[method] ?? colors.card}`}>
@@ -326,7 +326,7 @@ export default function AdminAnalytics() {
               className={`inline-flex items-center gap-1.5 text-xs px-2 py-1 rounded-full font-medium ${
                 wsConnected
                   ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300"
-                  : "bg-gray-100 text-gray-500 dark:bg-gray-800"
+                  : "bg-secondary text-muted-foreground dark:bg-gray-800"
               }`}
               data-testid="badge-ws-status"
             >

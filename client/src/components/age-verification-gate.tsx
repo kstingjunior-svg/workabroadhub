@@ -79,8 +79,8 @@ export function AgeVerificationGate({ children }: AgeVerificationGateProps) {
       <Card className="max-w-md w-full">
         <CardContent className="p-8 space-y-6">
           <div className="text-center space-y-3">
-            <div className="h-16 w-16 rounded-full bg-blue-100 dark:bg-blue-900/30 flex items-center justify-center mx-auto">
-              <Shield className="h-8 w-8 text-blue-600 dark:text-blue-400" />
+            <div className="h-16 w-16 rounded-full bg-primary/10 dark:bg-blue-900/30 flex items-center justify-center mx-auto">
+              <Shield className="h-8 w-8 text-primary dark:text-blue-400" />
             </div>
             <h2 className="text-xl font-bold" data-testid="text-age-verification-title">Age Verification Required</h2>
             <p className="text-muted-foreground text-sm leading-relaxed">

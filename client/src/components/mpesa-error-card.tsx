@@ -84,7 +84,7 @@ export function MpesaErrorCard({ error, onRetry, onFixPhone }: Props) {
         </div>
 
         {/* Next-step line — what to actually do */}
-        <div className="text-xs text-foreground/90 bg-white dark:bg-black/30 border border-rose-200 dark:border-rose-800 rounded p-2.5 leading-relaxed">
+        <div className="text-xs text-foreground/90 bg-card dark:bg-black/30 border border-rose-200 dark:border-rose-800 rounded p-2.5 leading-relaxed">
           <strong className="text-rose-700 dark:text-rose-300">What to do: </strong>
           {nextStep}
         </div>

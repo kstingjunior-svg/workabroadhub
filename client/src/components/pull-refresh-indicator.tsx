@@ -27,7 +27,7 @@ export function PullRefreshIndicator({
     >
       <div 
         className={cn(
-          "w-10 h-10 rounded-full bg-white shadow-lg flex items-center justify-center transition-all duration-300",
+          "w-10 h-10 rounded-full bg-card shadow-lg flex items-center justify-center transition-all duration-300",
           isRefreshing && "animate-spin"
         )}
         style={{
@@ -35,7 +35,7 @@ export function PullRefreshIndicator({
         }}
       >
         <RefreshCw className={cn(
-          "h-5 w-5 text-blue-500",
+          "h-5 w-5 text-primary",
           pullProgress >= 1 && "text-green-500"
         )} />
       </div>

@@ -772,7 +772,7 @@ const COUNTRIES: Record<string, CountryData> = {
 };
 
 const conversionServices = [
-  { icon: FileText, title: "CV Rewrite for This Country", href: "/services", badge: "Career Service", badgeColor: "bg-blue-100 text-blue-700" },
+  { icon: FileText, title: "CV Rewrite for This Country", href: "/services", badge: "Career Service", badgeColor: "bg-primary/10 text-primary" },
   { icon: Users, title: "1-on-1 WhatsApp Consultation", href: "/services", badge: "Consultation", badgeColor: "bg-teal-100 text-teal-700" },
   { icon: Sparkles, title: "Pro Plan — All Tools", href: "/pricing", badge: "KES 4,500", badgeColor: "bg-purple-100 text-purple-700" },
 ];
@@ -787,10 +787,10 @@ export default function VisaCountryPage() {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center gap-4 p-8 text-center">
 <Globe className="h-12 w-12 text-gray-400" />
-        <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Country Not Found</h1>
-        <p className="text-gray-500">We don't have a visa guide for that country yet.</p>
+        <h1 className="text-2xl font-bold text-foreground dark:text-white">Country Not Found</h1>
+        <p className="text-muted-foreground">We don't have a visa guide for that country yet.</p>
         <Link href="/visa-guides">
-          <Button className="bg-blue-600 text-white hover:bg-blue-700">
+          <Button className="bg-primary text-white hover:bg-primary/90">
             Browse All Educational Guides <ArrowRight className="ml-2 h-4 w-4" />
           </Button>
         </Link>
@@ -811,7 +811,7 @@ export default function VisaCountryPage() {
       <meta property="og:type" content="article" />
       <meta name="robots" content="index, follow" />
 
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      <div className="min-h-screen bg-muted/50 dark:bg-gray-950">
 
         {/* ── Hero ─────────────────────────────────────────────── */}
         <div className={`bg-gradient-to-br ${country.gradient} text-white`}>
@@ -835,7 +835,7 @@ export default function VisaCountryPage() {
               </Badge>
             </div>
 
-            <div className="mb-4 rounded-xl border border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/30 px-4 py-3 text-sm text-blue-900 dark:text-blue-100">
+            <div className="mb-4 rounded-xl border border-primary/20 dark:border-blue-800 bg-primary/5 dark:bg-blue-950/30 px-4 py-3 text-sm text-primary dark:text-slate-200">
               <strong>Educational Guide:</strong> This guide is for educational purposes only. Visa requirements may change. Always confirm the latest requirements with the relevant embassy or immigration authority.
             </div>
                         <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-3">
@@ -872,12 +872,12 @@ export default function VisaCountryPage() {
 
           {/* ── Visa Types Overview ───────────────────────────── */}
           <section aria-labelledby="overview-heading">
-            <h2 id="overview-heading" className="text-2xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-              <Globe className="h-6 w-6 text-blue-600" />
+            <h2 id="overview-heading" className="text-2xl font-bold text-foreground dark:text-white mb-4 flex items-center gap-2">
+              <Globe className="h-6 w-6 text-primary" />
               Overview — {country.name} Work Visa Options
             </h2>
             <Card className="mb-6">
-              <CardContent className="p-6 text-gray-700 dark:text-gray-300 leading-relaxed text-sm">
+              <CardContent className="p-6 text-foreground/80 dark:text-gray-300 leading-relaxed text-sm">
                 {country.overview}
               </CardContent>
             </Card>
@@ -886,8 +886,8 @@ export default function VisaCountryPage() {
               {country.visaTypes.map((vt) => (
                 <Card key={vt.name} className="border-l-4 border-l-blue-500">
                   <CardContent className="p-4">
-                    <h3 className="font-semibold text-gray-900 dark:text-white text-sm mb-1">{vt.name}</h3>
-                    <p className="text-gray-500 dark:text-gray-400 text-xs leading-relaxed">{vt.description}</p>
+                    <h3 className="font-semibold text-foreground dark:text-white text-sm mb-1">{vt.name}</h3>
+                    <p className="text-muted-foreground dark:text-gray-400 text-xs leading-relaxed">{vt.description}</p>
                   </CardContent>
                 </Card>
               ))}
@@ -896,7 +896,7 @@ export default function VisaCountryPage() {
 
           {/* ── Requirements ─────────────────────────────────── */}
           <section aria-labelledby="requirements-heading">
-            <h2 id="requirements-heading" className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+            <h2 id="requirements-heading" className="text-2xl font-bold text-foreground dark:text-white mb-6 flex items-center gap-2">
               <CheckCircle2 className="h-6 w-6 text-green-600" />
               Eligibility Requirements
             </h2>
@@ -904,8 +904,8 @@ export default function VisaCountryPage() {
               {country.requirements.map((req) => (
                 <Card key={req.title} className="border-l-4 border-l-green-500">
                   <CardContent className="p-5">
-                    <h3 className="font-semibold text-gray-900 dark:text-white mb-1 text-sm">{req.title}</h3>
-                    <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">{req.detail}</p>
+                    <h3 className="font-semibold text-foreground dark:text-white mb-1 text-sm">{req.title}</h3>
+                    <p className="text-muted-foreground dark:text-gray-400 text-sm leading-relaxed">{req.detail}</p>
                   </CardContent>
                 </Card>
               ))}
@@ -914,8 +914,8 @@ export default function VisaCountryPage() {
 
           {/* ── Application Steps ────────────────────────────── */}
           <section aria-labelledby="steps-heading">
-            <h2 id="steps-heading" className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
-              <FileText className="h-6 w-6 text-blue-600" />
+            <h2 id="steps-heading" className="text-2xl font-bold text-foreground dark:text-white mb-6 flex items-center gap-2">
+              <FileText className="h-6 w-6 text-primary" />
               Application Steps
             </h2>
             <div className="space-y-4">
@@ -923,12 +923,12 @@ export default function VisaCountryPage() {
                 <Card key={s.step}>
                   <CardContent className="p-5">
                     <div className="flex items-start gap-4">
-                      <div className="flex-shrink-0 w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold text-lg">
+                      <div className="flex-shrink-0 w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center font-bold text-lg">
                         {s.step}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h3 className="font-semibold text-gray-900 dark:text-white mb-1">{s.title}</h3>
-                        <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed mb-3">{s.description}</p>
+                        <h3 className="font-semibold text-foreground dark:text-white mb-1">{s.title}</h3>
+                        <p className="text-muted-foreground dark:text-gray-400 text-sm leading-relaxed mb-3">{s.description}</p>
                         {s.tip && (
                           <div className="flex items-start gap-2 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 rounded-lg p-3">
                             <AlertTriangle className="h-4 w-4 text-amber-600 flex-shrink-0 mt-0.5" />
@@ -949,13 +949,13 @@ export default function VisaCountryPage() {
               <Card>
                 <CardHeader className="pb-2">
                   <CardTitle className="text-base flex items-center gap-2">
-                    <Clock className="h-5 w-5 text-blue-600" />
+                    <Clock className="h-5 w-5 text-primary" />
                     Processing Time
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <p className="font-semibold text-gray-900 dark:text-white mb-1">{country.processingTime}</p>
-                  <p className="text-sm text-gray-500">{country.processingNote}</p>
+                  <p className="font-semibold text-foreground dark:text-white mb-1">{country.processingTime}</p>
+                  <p className="text-sm text-muted-foreground">{country.processingNote}</p>
                 </CardContent>
               </Card>
 
@@ -970,8 +970,8 @@ export default function VisaCountryPage() {
                   <div className="space-y-2">
                     {country.costs.map((c) => (
                       <div key={c.item} className="flex items-start justify-between gap-2 text-sm">
-                        <span className="text-gray-600 dark:text-gray-400 flex-1 min-w-0">{c.item}</span>
-                        <span className="font-semibold text-gray-900 dark:text-white whitespace-nowrap">{c.amount}</span>
+                        <span className="text-muted-foreground dark:text-gray-400 flex-1 min-w-0">{c.item}</span>
+                        <span className="font-semibold text-foreground dark:text-white whitespace-nowrap">{c.amount}</span>
                       </div>
                     ))}
                   </div>
@@ -983,7 +983,7 @@ export default function VisaCountryPage() {
 
           {/* ── Official Links ────────────────────────────────── */}
           <section aria-labelledby="official-links-heading">
-            <h2 id="official-links-heading" className="text-2xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+            <h2 id="official-links-heading" className="text-2xl font-bold text-foreground dark:text-white mb-4 flex items-center gap-2">
               <Landmark className="h-6 w-6 text-teal-600" />
               Government Portal Links
             </h2>
@@ -994,12 +994,12 @@ export default function VisaCountryPage() {
                   href={link.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex items-center justify-between p-4 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl hover:border-blue-300 hover:shadow-sm transition-all group"
+                  className="flex items-center justify-between p-4 bg-card dark:bg-gray-900 border border-border dark:border-gray-800 rounded-xl hover:border-primary/40 hover:shadow-sm transition-all group"
                   data-testid={`link-official-${link.label.toLowerCase().replace(/\s+/g, "-").slice(0, 30)}`}
                 >
                   <div>
-                    <p className="font-medium text-blue-600 group-hover:text-blue-700 text-sm">{link.label}</p>
-                    <p className="text-xs text-gray-500 mt-0.5">{link.note}</p>
+                    <p className="font-medium text-primary group-hover:text-blue-700 text-sm">{link.label}</p>
+                    <p className="text-xs text-muted-foreground mt-0.5">{link.note}</p>
                   </div>
                   <ExternalLink className="h-4 w-4 text-gray-400 group-hover:text-blue-500 flex-shrink-0 transition-colors" />
                 </a>
@@ -1009,7 +1009,7 @@ export default function VisaCountryPage() {
 
           {/* ── FAQ ──────────────────────────────────────────── */}
           <section aria-labelledby="faq-heading">
-            <h2 id="faq-heading" className="text-2xl font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+            <h2 id="faq-heading" className="text-2xl font-bold text-foreground dark:text-white mb-4 flex items-center gap-2">
               <BookOpen className="h-6 w-6 text-teal-600" />
               Frequently Asked Questions
             </h2>
@@ -1018,10 +1018,10 @@ export default function VisaCountryPage() {
                 <Accordion type="single" collapsible>
                   {country.faqs.map((faq, i) => (
                     <AccordionItem key={i} value={`faq-${i}`}>
-                      <AccordionTrigger className="px-6 text-left font-medium text-gray-900 dark:text-white hover:no-underline text-sm">
+                      <AccordionTrigger className="px-6 text-left font-medium text-foreground dark:text-white hover:no-underline text-sm">
                         {faq.q}
                       </AccordionTrigger>
-                      <AccordionContent className="px-6 pb-4 text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+                      <AccordionContent className="px-6 pb-4 text-muted-foreground dark:text-gray-400 text-sm leading-relaxed">
                         {faq.a}
                       </AccordionContent>
                     </AccordionItem>
@@ -1033,16 +1033,16 @@ export default function VisaCountryPage() {
 
           {/* ── Conversion: Need Help? ───────────────────────── */}
           <section>
-            <div className="bg-gradient-to-r from-blue-600 to-teal-600 rounded-2xl p-8 text-white mb-6">
+            <div className="bg-[hsl(var(--navy))] rounded-2xl p-8 text-white mb-6">
               <Badge className="bg-white/20 text-white border-white/30 mb-4">Need Help Applying?</Badge>
               <h2 className="text-xl font-bold mb-2">Let Our Experts Help You Land in {country.name}</h2>
-              <p className="text-blue-100 text-sm mb-5 max-w-md">
+              <p className="text-slate-200 text-sm mb-5 max-w-md">
                 Our consultants have helped thousands of Kenyan professionals navigate the visa process.
                 From CV optimisation to interview coaching — we've got you covered.
               </p>
               <div className="flex flex-wrap gap-3">
                 <Link href="/services">
-                  <Button className="bg-white text-blue-700 hover:bg-blue-50 font-bold" data-testid="button-country-services">
+                  <Button className="bg-card text-primary hover:bg-blue-50 font-bold" data-testid="button-country-services">
                     Browse Services <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </Link>
@@ -1058,18 +1058,18 @@ export default function VisaCountryPage() {
               {conversionServices.map((svc) => (
                 <Link key={svc.title} href={svc.href}>
                   <Card
-                    className="cursor-pointer hover:shadow-md hover:border-blue-300 transition-all h-full"
+                    className="cursor-pointer hover:shadow-md hover:border-primary/40 transition-all h-full"
                     data-testid={`card-service-${svc.title.toLowerCase().replace(/\s+/g, "-")}`}
                   >
                     <CardContent className="p-5 flex flex-col h-full">
                       <div className="flex items-start justify-between mb-3">
-                        <div className="bg-blue-100 dark:bg-blue-900/30 p-2 rounded-lg">
-                          <svc.icon className="h-5 w-5 text-blue-600" />
+                        <div className="bg-primary/10 dark:bg-blue-900/30 p-2 rounded-lg">
+                          <svc.icon className="h-5 w-5 text-primary" />
                         </div>
                         <Badge className={`text-xs ${svc.badgeColor}`}>{svc.badge}</Badge>
                       </div>
-                      <h3 className="font-semibold text-gray-900 dark:text-white mb-1 text-sm">{svc.title}</h3>
-                      <div className="flex items-center gap-1 mt-auto pt-3 text-blue-600 text-sm font-medium">
+                      <h3 className="font-semibold text-foreground dark:text-white mb-1 text-sm">{svc.title}</h3>
+                      <div className="flex items-center gap-1 mt-auto pt-3 text-primary text-sm font-medium">
                         Get started <ArrowRight className="h-4 w-4" />
                       </div>
                     </CardContent>
@@ -1080,9 +1080,9 @@ export default function VisaCountryPage() {
 
             {!user && (
               <div className="mt-6 text-center">
-                <p className="text-gray-500 text-sm mb-3">Create a free account to access all career tools</p>
+                <p className="text-muted-foreground text-sm mb-3">Create a free account to access all career tools</p>
                 <Link href="/">
-                  <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8" data-testid="button-signup-visa-country">
+                  <Button className="bg-primary hover:bg-primary/90 text-white px-8" data-testid="button-signup-visa-country">
                     Get Started Free <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </Link>
@@ -1092,7 +1092,7 @@ export default function VisaCountryPage() {
 
           {/* ── Other Country Guides ──────────────────────────── */}
           <section>
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Other Country Guides</h2>
+            <h2 className="text-xl font-bold text-foreground dark:text-white mb-4">Other Country Guides</h2>
             <div className="flex flex-wrap gap-2">
               {Object.values(COUNTRIES)
                 .filter((c) => c.slug !== country.slug)
@@ -1117,8 +1117,8 @@ export default function VisaCountryPage() {
           </section>
 
           {/* ── Legal Disclaimer ──────────────────────────────── */}
-          <section className="bg-gray-100 dark:bg-gray-900 rounded-xl p-5 text-sm text-gray-500 dark:text-gray-400">
-            <p className="font-semibold text-gray-700 dark:text-gray-300 mb-2 flex items-center gap-2">
+          <section className="bg-secondary dark:bg-gray-900 rounded-xl p-5 text-sm text-muted-foreground dark:text-gray-400">
+            <p className="font-semibold text-foreground/80 dark:text-gray-300 mb-2 flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-amber-500" />
               Important Disclaimer
             </p>

@@ -155,7 +155,7 @@ function planBadge(plan: string | null | undefined) {
     </Badge>
   );
   if (p === "basic") return (
-    <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400 border-blue-200 dark:border-blue-700 gap-1 text-xs">
+    <Badge className="bg-primary/10 text-primary dark:bg-blue-900/30 dark:text-blue-400 border-primary/20 dark:border-blue-700 gap-1 text-xs">
       <Zap className="h-3 w-3" /> Basic
     </Badge>
   );
@@ -716,12 +716,12 @@ export default function UsersPage() {
           </Card>
 
           {/* KES 1,000 / Monthly */}
-          <Card className="border-blue-200 dark:border-blue-800 hover:shadow-sm transition-shadow">
+          <Card className="border-primary/20 dark:border-blue-800 hover:shadow-sm transition-shadow">
             <CardContent className="p-4">
-              <p className="text-2xl font-bold text-blue-700 dark:text-blue-400 tabular-nums" data-testid="count-monthly">
+              <p className="text-2xl font-bold text-primary dark:text-blue-400 tabular-nums" data-testid="count-monthly">
                 {counts.monthly.toLocaleString()}
               </p>
-              <p className="text-xs text-blue-700 dark:text-blue-300 mt-0.5 flex items-center gap-1">
+              <p className="text-xs text-primary dark:text-blue-300 mt-0.5 flex items-center gap-1">
                 <Zap className="h-3 w-3" />
                 <span className="font-semibold">KES 1,000 · 30 days</span>
               </p>
@@ -1120,7 +1120,7 @@ export default function UsersPage() {
                         onClick={() => createAndGrantMutation.mutate()}
                         disabled={createAndGrantMutation.isPending}
                         data-testid="button-create-and-grant"
-                        className="bg-orange-600 hover:bg-orange-700 text-white text-xs h-8"
+                        className="bg-primary hover:bg-primary/90 text-white text-xs h-8"
                         size="sm"
                       >
                         {createAndGrantMutation.isPending
@@ -1177,7 +1177,7 @@ export default function UsersPage() {
                   <Button variant="outline" size="sm" onClick={() => refetchStuck()} disabled={stuckFetching} data-testid="button-refresh-stuck" className="border-orange-300 text-orange-700 hover:bg-orange-100 dark:border-orange-700 dark:text-orange-300 h-7 text-xs gap-1">
                     <RefreshCw className={`h-3 w-3 ${stuckFetching ? "animate-spin" : ""}`} />Refresh
                   </Button>
-                  <Button size="sm" onClick={() => activateAllMutation.mutate()} disabled={activateAllMutation.isPending || !stuckPayments?.length} data-testid="button-activate-all-stuck" className="bg-orange-600 hover:bg-orange-700 text-white h-7 text-xs gap-1">
+                  <Button size="sm" onClick={() => activateAllMutation.mutate()} disabled={activateAllMutation.isPending || !stuckPayments?.length} data-testid="button-activate-all-stuck" className="bg-primary hover:bg-primary/90 text-white h-7 text-xs gap-1">
                     {activateAllMutation.isPending ? <><Loader2 className="h-3 w-3 animate-spin" />Activating…</> : <><Crown className="h-3 w-3" />Activate All</>}
                   </Button>
                 </div>
@@ -1561,7 +1561,7 @@ export default function UsersPage() {
                               <span className="font-semibold text-sm">KES {(p.amount ?? 0).toLocaleString()}</span>
                               <Badge variant="outline" className="text-[10px] px-1.5 py-0 h-4 capitalize">{p.method || "—"}</Badge>
                               {p.planId && (
-                                <Badge className={`text-[10px] px-1.5 py-0 h-4 capitalize ${p.planId === "pro" ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400" : "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-400"}`}>
+                                <Badge className={`text-[10px] px-1.5 py-0 h-4 capitalize ${p.planId === "pro" ? "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-400" : "bg-primary/10 text-primary dark:bg-blue-900/30 dark:text-blue-400"}`}>
                                   {p.planId}
                                 </Badge>
                               )}

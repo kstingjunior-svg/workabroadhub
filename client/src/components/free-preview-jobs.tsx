@@ -47,14 +47,14 @@ export function FreePreviewJobs() {
   return (
     <div className="space-y-4">
       <div className="flex items-center gap-3 mb-1">
-        <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center shadow-lg">
+        <div className="w-10 h-10 rounded-xl bg-primary flex items-center justify-center shadow-lg">
           <Eye className="h-5 w-5 text-white" />
         </div>
         <div>
-          <h3 className="text-lg font-bold text-gray-900 dark:text-white" data-testid="text-free-preview-title">
+          <h3 className="text-lg font-bold text-foreground dark:text-white" data-testid="text-free-preview-title">
             Free Preview
           </h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400">Sample verified job listings</p>
+          <p className="text-xs text-muted-foreground dark:text-gray-400">Sample verified job listings</p>
         </div>
       </div>
 
@@ -108,15 +108,15 @@ export function FreePreviewJobs() {
         ))}
       </div>
 
-      <Card className="border-2 border-dashed border-blue-300 dark:border-blue-700 bg-blue-50/50 dark:bg-blue-950/20" data-testid="card-preview-banner">
+      <Card className="border-2 border-dashed border-primary/20 dark:border-blue-700 bg-blue-50/50 dark:bg-blue-950/20" data-testid="card-preview-banner">
         <CardContent className="p-4 text-center space-y-3">
           <div className="flex items-center justify-center gap-2">
-            <Shield className="h-5 w-5 text-blue-600 dark:text-blue-400" />
-            <p className="text-sm font-semibold text-blue-800 dark:text-blue-200">
+            <Shield className="h-5 w-5 text-primary dark:text-blue-400" />
+            <p className="text-sm font-semibold text-primary dark:text-slate-300">
               Preview Only
             </p>
           </div>
-          <p className="text-xs text-blue-700 dark:text-blue-300 leading-relaxed max-w-sm mx-auto">
+          <p className="text-xs text-primary dark:text-blue-300 leading-relaxed max-w-sm mx-auto">
             Unlock full verified resources, employer contacts, application links, agency verification tools, and CV assistance with Premium Access.
           </p>
           <Link href="/payment">

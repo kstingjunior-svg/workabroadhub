@@ -150,7 +150,7 @@ export function SuccessStoriesSection() {
                       <TrendingUp className="h-3 w-3 mr-1" />
                       {story.salaryIncrease}
                     </Badge>
-                    <Badge variant="secondary" className="bg-blue-100 text-blue-700 dark:bg-blue-900/50 dark:text-blue-300">
+                    <Badge variant="secondary" className="bg-primary/10 text-primary dark:bg-blue-900/50 dark:text-blue-300">
                       <Clock className="h-3 w-3 mr-1" />
                       {story.timeToJob}
                     </Badge>

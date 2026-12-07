@@ -151,13 +151,13 @@ function CountryCard({
     <div
       onClick={() => navigate(`/country/${cfg.slug}`)}
       data-testid={`country-card-${cfg.slug}-${name.toLowerCase().replace(/\s+/g, '-')}`}
-      className="relative bg-white dark:bg-gray-800 rounded-2xl p-6 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)] group"
-      style={{ border: isBestMatch ? "2px solid #4A7C59" : "1px solid #E2DDD5" }}
+      className="relative bg-card dark:bg-gray-800 rounded-2xl p-6 cursor-pointer transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(0,0,0,0.06)] group"
+      style={{ border: isBestMatch ? "2px solid hsl(var(--primary))" : "1px solid hsl(var(--border))" }}
     >
       {isBestMatch && cfg.featuredBadge && (
         <span
           className="absolute -top-2.5 right-4 text-white text-[10px] font-semibold px-3 py-0.5 rounded-full leading-none uppercase tracking-wide"
-          style={{ background: "#4A7C59" }}
+          style={{ background: "hsl(var(--primary))" }}
         >
           {cfg.featuredBadge}
         </span>
@@ -165,32 +165,32 @@ function CountryCard({
 
       <div className="flex items-center gap-3 mb-2">
         <span className="text-[1.8rem] leading-none">{cfg.flag}</span>
-        <span className="text-xl font-semibold text-[#1A2530] dark:text-white font-serif">{name}</span>
+        <span className="text-xl font-semibold text-[hsl(var(--foreground))] dark:text-white font-serif">{name}</span>
       </div>
 
-      <p className="text-sm text-[#5A6A7A] dark:text-gray-400 mb-3">{cfg.desc}</p>
+      <p className="text-sm text-[hsl(var(--muted-foreground))] dark:text-gray-400 mb-3">{cfg.desc}</p>
 
       <div className="flex flex-wrap gap-1.5 mb-4">
         {cfg.tags.map(t => (
           <span
             key={t}
-            className="text-[11px] font-medium px-2 py-0.5 rounded text-[#3A4A5A] dark:text-gray-300"
-            style={{ background: "#EDE9E2" }}
+            className="text-[11px] font-medium px-2 py-0.5 rounded text-[hsl(var(--foreground)/0.86)] dark:text-gray-300"
+            style={{ background: "hsl(var(--secondary))" }}
           >
             {t}
           </span>
         ))}
       </div>
 
-      <p className="text-sm font-medium text-[#4A7C59] dark:text-emerald-400 mb-3">
+      <p className="text-sm font-medium text-[hsl(var(--primary))] dark:text-emerald-400 mb-3">
         {jobCount > 0
           ? `✨ ${jobCount} job${jobCount === 1 ? "" : "s"} match your profile`
           : "✨ Opportunities available"}
       </p>
 
       <span
-        className="text-sm font-semibold text-[#1A2530] dark:text-gray-300 border-b-2 pb-0.5 inline-block group-hover:opacity-70 transition-opacity"
-        style={{ borderColor: "#8B7A66" }}
+        className="text-sm font-semibold text-[hsl(var(--foreground))] dark:text-gray-300 border-b-2 pb-0.5 inline-block group-hover:opacity-70 transition-opacity"
+        style={{ borderColor: "hsl(var(--primary))" }}
       >
         View {name} opportunities →
       </span>
@@ -200,7 +200,7 @@ function CountryCard({
 
 function CountryCardSkeleton() {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-2xl p-6 border border-[#E2DDD5]">
+    <div className="bg-card dark:bg-gray-800 rounded-2xl p-6 border border-[hsl(var(--border))]">
       <div className="flex items-center gap-3 mb-2">
         <Skeleton className="h-8 w-8 rounded-full" />
         <Skeleton className="h-6 w-28" />
@@ -243,14 +243,14 @@ function PortalModal({
             <span className="text-2xl">{cfg?.flag ?? "🌍"}</span>
             <span>{country} — Verified Job Portals</span>
           </DialogTitle>
-          <p className="text-sm text-[#5A6A7A] dark:text-gray-400 mt-1">
+          <p className="text-sm text-[hsl(var(--muted-foreground))] dark:text-gray-400 mt-1">
             {cfg?.desc ?? "Official, hand-verified portals with real overseas jobs."}
           </p>
         </DialogHeader>
 
         {sponsoredPortals.length > 0 && (
           <div className="mt-4">
-            <h3 className="text-xs font-semibold uppercase tracking-widest text-[#4A7C59] mb-3 flex items-center gap-1.5">
+            <h3 className="text-xs font-semibold uppercase tracking-widest text-[hsl(var(--primary))] mb-3 flex items-center gap-1.5">
               <Shield size={13} /> Visa Sponsorship Available
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -262,16 +262,16 @@ function PortalModal({
                   rel="noopener noreferrer"
                   data-testid={`portal-link-${portal.id}`}
                   onClick={() => trackEvent("view_job", { category: portal.category ?? undefined, country: portal.country ?? undefined })}
-                  className="group flex flex-col p-3.5 rounded-xl border border-[#E2DDD5] dark:border-gray-700 bg-[#F9F8F6] dark:bg-gray-800 hover:border-[#4A7C59] hover:bg-[#F0FBF4] dark:hover:border-[#4A7C59] dark:hover:bg-gray-700 transition-all"
+                  className="group flex flex-col p-3.5 rounded-xl border border-[hsl(var(--border))] dark:border-gray-700 bg-[hsl(var(--secondary))] dark:bg-gray-800 hover:border-[hsl(var(--primary))] hover:bg-[#F0FBF4] dark:hover:border-[hsl(var(--primary))] dark:hover:bg-gray-700 transition-all"
                 >
                   <div className="flex items-start justify-between gap-2 mb-1">
-                    <span className="font-semibold text-[#1A2530] dark:text-white text-sm group-hover:text-[#4A7C59] transition-colors">
+                    <span className="font-semibold text-[hsl(var(--foreground))] dark:text-white text-sm group-hover:text-[hsl(var(--primary))] transition-colors">
                       {portal.name}
                     </span>
-                    <ExternalLink size={13} className="shrink-0 text-[#7A8A9A] group-hover:text-[#4A7C59] mt-0.5 transition-colors" />
+                    <ExternalLink size={13} className="shrink-0 text-[hsl(var(--muted-foreground))] group-hover:text-[hsl(var(--primary))] mt-0.5 transition-colors" />
                   </div>
-                  <span className="text-xs text-[#5A6A7A] dark:text-gray-400 leading-relaxed">{portal.description}</span>
-                  <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-[#4A7C59] bg-[#E8F5E9] px-2 py-0.5 rounded-full w-fit">
+                  <span className="text-xs text-[hsl(var(--muted-foreground))] dark:text-gray-400 leading-relaxed">{portal.description}</span>
+                  <span className="mt-2 inline-flex items-center gap-1 text-[10px] font-semibold text-[hsl(var(--primary))] bg-[#E8F5E9] px-2 py-0.5 rounded-full w-fit">
                     ✅ Visa Sponsorship
                   </span>
                 </a>
@@ -282,7 +282,7 @@ function PortalModal({
 
         {otherPortals.length > 0 && (
           <div className="mt-5">
-            <h3 className="text-xs font-semibold uppercase tracking-widest text-[#7A8A9A] mb-3">
+            <h3 className="text-xs font-semibold uppercase tracking-widest text-[hsl(var(--muted-foreground))] mb-3">
               All Other Portals
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -294,15 +294,15 @@ function PortalModal({
                   rel="noopener noreferrer"
                   data-testid={`portal-link-${portal.id}`}
                   onClick={() => trackEvent("view_job", { category: portal.category ?? undefined, country: portal.country ?? undefined })}
-                  className="group flex flex-col p-3.5 rounded-xl border border-[#E2DDD5] dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-[#8B7A66] hover:shadow-sm transition-all"
+                  className="group flex flex-col p-3.5 rounded-xl border border-[hsl(var(--border))] dark:border-gray-700 bg-card dark:bg-gray-800 hover:border-[hsl(var(--primary))] hover:shadow-sm transition-all"
                 >
                   <div className="flex items-start justify-between gap-2 mb-1">
-                    <span className="font-semibold text-[#1A2530] dark:text-white text-sm">
+                    <span className="font-semibold text-[hsl(var(--foreground))] dark:text-white text-sm">
                       {portal.name}
                     </span>
-                    <ExternalLink size={13} className="shrink-0 text-[#7A8A9A] mt-0.5" />
+                    <ExternalLink size={13} className="shrink-0 text-[hsl(var(--muted-foreground))] mt-0.5" />
                   </div>
-                  <span className="text-xs text-[#5A6A7A] dark:text-gray-400 leading-relaxed">{portal.description}</span>
+                  <span className="text-xs text-[hsl(var(--muted-foreground))] dark:text-gray-400 leading-relaxed">{portal.description}</span>
                 </a>
               ))}
             </div>
@@ -310,8 +310,8 @@ function PortalModal({
         )}
 
         <div className="mt-5 bg-[#FFF9E6] dark:bg-yellow-900/20 border border-[#F0D060]/30 rounded-xl px-4 py-3">
-          <p className="text-xs text-[#5A6A7A] dark:text-gray-400">
-            ⚠️ <strong className="text-[#1A2530] dark:text-white">Stay safe:</strong>{" "}
+          <p className="text-xs text-[hsl(var(--muted-foreground))] dark:text-gray-400">
+            ⚠️ <strong className="text-[hsl(var(--foreground))] dark:text-white">Stay safe:</strong>{" "}
             Always apply directly on the employer's official website. Never pay a recruitment fee.
             These are official job portals, not recruitment agencies.
           </p>
@@ -340,24 +340,24 @@ function CountryPortalCard({
   return (
     <>
       <div
-        className="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-[#E2DDD5] dark:border-gray-700 hover:border-[#8B7A66] dark:hover:border-gray-500 transition-all group"
+        className="bg-card dark:bg-gray-800 rounded-2xl p-5 border border-[hsl(var(--border))] dark:border-gray-700 hover:border-[hsl(var(--primary))] dark:hover:border-gray-500 transition-all group"
         data-testid={`portal-country-card-${country.toLowerCase().replace(/\s+/g, '-')}`}
       >
         {/* Header */}
         <div className="flex items-center gap-3 mb-2">
           <span className="text-3xl leading-none">{cfg.flag}</span>
           <div>
-            <h3 className="text-base font-semibold text-[#1A2530] dark:text-white font-serif">{country}</h3>
-            <p className="text-xs text-[#7A8A9A] dark:text-gray-500">
+            <h3 className="text-base font-semibold text-[hsl(var(--foreground))] dark:text-white font-serif">{country}</h3>
+            <p className="text-xs text-[hsl(var(--muted-foreground))] dark:text-gray-500">
               {portals.length} verified portal{portals.length !== 1 ? "s" : ""}
               {sponsorCount > 0 && (
-                <span className="ml-2 text-[#4A7C59] font-medium">· {sponsorCount} sponsor visa</span>
+                <span className="ml-2 text-[hsl(var(--primary))] font-medium">· {sponsorCount} sponsor visa</span>
               )}
             </p>
           </div>
         </div>
 
-        <p className="text-xs text-[#5A6A7A] dark:text-gray-400 mb-4 leading-relaxed">{cfg.desc}</p>
+        <p className="text-xs text-[hsl(var(--muted-foreground))] dark:text-gray-400 mb-4 leading-relaxed">{cfg.desc}</p>
 
         {/* Portal preview list */}
         <ul className="space-y-2 mb-4">
@@ -371,13 +371,13 @@ function CountryPortalCard({
                 data-testid={`portal-preview-link-${portal.id}`}
                 className="flex-1 flex items-center justify-between gap-1 group/link"
               >
-                <span className="text-sm font-medium text-[#1A2530] dark:text-white group-hover/link:text-[#8B7A66] transition-colors line-clamp-1">
+                <span className="text-sm font-medium text-[hsl(var(--foreground))] dark:text-white group-hover/link:text-[hsl(var(--primary))] transition-colors line-clamp-1">
                   {portal.name}
                 </span>
-                <ExternalLink size={11} className="shrink-0 text-[#B8C5D0]" />
+                <ExternalLink size={11} className="shrink-0 text-[hsl(var(--border))]" />
               </a>
               {portal.sponsorshipAvailable && (
-                <span className="shrink-0 text-[9px] font-semibold text-[#4A7C59] bg-[#E8F5E9] px-1.5 py-0.5 rounded-full">
+                <span className="shrink-0 text-[9px] font-semibold text-[hsl(var(--primary))] bg-[#E8F5E9] px-1.5 py-0.5 rounded-full">
                   ✅ Visa
                 </span>
               )}
@@ -389,7 +389,7 @@ function CountryPortalCard({
         <button
           onClick={() => setOpen(true)}
           data-testid={`button-explore-${country.toLowerCase().replace(/\s+/g, '-')}`}
-          className="inline-flex items-center gap-1 text-sm font-semibold text-[#1A2530] dark:text-white border-b-2 border-[#8B7A66] pb-px hover:opacity-70 transition-opacity"
+          className="inline-flex items-center gap-1 text-sm font-semibold text-[hsl(var(--foreground))] dark:text-white border-b-2 border-[hsl(var(--primary))] pb-px hover:opacity-70 transition-opacity"
         >
           Explore {cfg.exploreName} opportunities
           <ChevronDown size={13} className="rotate-[-90deg]" />
@@ -409,7 +409,7 @@ function CountryPortalCard({
 
 function CountryPortalCardSkeleton() {
   return (
-    <div className="bg-white dark:bg-gray-800 rounded-2xl p-5 border border-[#E2DDD5]">
+    <div className="bg-card dark:bg-gray-800 rounded-2xl p-5 border border-[hsl(var(--border))]">
       <div className="flex items-center gap-3 mb-3">
         <Skeleton className="h-9 w-9 rounded-full" />
         <div className="flex-1">
@@ -451,15 +451,15 @@ function VerifiedPortalsSection() {
       {/* Section header */}
       <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 mb-5">
         <div>
-          <h2 className="text-[1.6rem] font-serif font-medium text-[#1A2530] dark:text-white mb-1">
+          <h2 className="text-[1.6rem] font-serif font-medium text-[hsl(var(--foreground))] dark:text-white mb-1">
             🛡️ Verified Job Portals by Country
           </h2>
-          <p className="text-sm text-[#5A6A7A] dark:text-gray-400">
+          <p className="text-sm text-[hsl(var(--muted-foreground))] dark:text-gray-400">
             Every portal is hand-verified, scam-free, and leads to real overseas jobs.
           </p>
         </div>
         <span
-          className="shrink-0 text-xs font-semibold px-3 py-1 rounded-full text-[#4A7C59]"
+          className="shrink-0 text-xs font-semibold px-3 py-1 rounded-full text-[hsl(var(--primary))]"
           style={{ background: "#E8F5E9" }}
         >
           {TOTAL_PORTALS}+ portals · 9 countries
@@ -482,12 +482,12 @@ function VerifiedPortalsSection() {
 
       {/* Safety disclaimer */}
       <div
-        className="mt-6 flex flex-col sm:flex-row items-start sm:items-center gap-3 bg-white dark:bg-gray-800 rounded-xl px-5 py-4"
-        style={{ border: "1px solid #E2DDD5" }}
+        className="mt-6 flex flex-col sm:flex-row items-start sm:items-center gap-3 bg-card dark:bg-gray-800 rounded-xl px-5 py-4"
+        style={{ border: "1px solid hsl(var(--border))" }}
       >
-        <Shield size={18} className="shrink-0 text-[#4A7C59]" />
-        <p className="text-sm text-[#5A6A7A] dark:text-gray-400">
-          <strong className="text-[#1A2530] dark:text-white">All portals are independently verified.</strong>
+        <Shield size={18} className="shrink-0 text-[hsl(var(--primary))]" />
+        <p className="text-sm text-[hsl(var(--muted-foreground))] dark:text-gray-400">
+          <strong className="text-[hsl(var(--foreground))] dark:text-white">All portals are independently verified.</strong>
           {" "}We check recruitment agency licences, scam databases, and user reports before listing any portal.
           Apply directly on employer websites — never pay a recruitment fee.
         </p>
@@ -536,24 +536,24 @@ export default function GlobalOpportunitiesPage() {
         {/* ── Section header ── */}
         <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-5">
           <div>
-            <h1 className="text-[2.2rem] font-serif font-medium text-[#1A2530] dark:text-white mb-1">
+            <h1 className="text-[2.2rem] font-serif font-medium text-[hsl(var(--foreground))] dark:text-white mb-1">
               🌍 Where do you want to work?
             </h1>
-            <p className="text-[#5A6A7A] dark:text-gray-400 text-sm">
+            <p className="text-[hsl(var(--muted-foreground))] dark:text-gray-400 text-sm">
               Ranked by live job count — updated daily
             </p>
           </div>
 
           <div
-            className="flex shrink-0 gap-1 bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-full p-1"
+            className="flex shrink-0 gap-1 bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-full p-1"
           >
             <button
               onClick={() => setView("compact")}
               data-testid="toggle-top-matches"
               className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
                 view === "compact"
-                  ? "bg-[#1A2530] text-white dark:bg-white dark:text-[#1A2530]"
-                  : "text-[#5A6A7A] dark:text-gray-400 hover:text-[#1A2530] dark:hover:text-white"
+                  ? "bg-[hsl(var(--navy))] text-white dark:bg-white dark:text-[hsl(var(--foreground))]"
+                  : "text-[hsl(var(--muted-foreground))] dark:text-gray-400 hover:text-[hsl(var(--foreground))] dark:hover:text-white"
               }`}
             >
               Top Matches
@@ -563,8 +563,8 @@ export default function GlobalOpportunitiesPage() {
               data-testid="toggle-all-countries"
               className={`px-4 py-1.5 rounded-full text-sm font-medium transition-all ${
                 view === "expanded"
-                  ? "bg-[#1A2530] text-white dark:bg-white dark:text-[#1A2530]"
-                  : "text-[#5A6A7A] dark:text-gray-400 hover:text-[#1A2530] dark:hover:text-white"
+                  ? "bg-[hsl(var(--navy))] text-white dark:bg-white dark:text-[hsl(var(--foreground))]"
+                  : "text-[hsl(var(--muted-foreground))] dark:text-gray-400 hover:text-[hsl(var(--foreground))] dark:hover:text-white"
               }`}
             >
               All {totalCountries} Countries
@@ -574,20 +574,20 @@ export default function GlobalOpportunitiesPage() {
 
         {/* ── Stats summary bar ── */}
         <div
-          className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-xl px-5 py-3 mb-6"
+          className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-xl px-5 py-3 mb-6"
         >
-          <p className="text-sm text-[#5A6A7A] dark:text-gray-400">
-            <strong className="text-[#1A2530] dark:text-white text-base">{totalCountries} countries</strong>
+          <p className="text-sm text-[hsl(var(--muted-foreground))] dark:text-gray-400">
+            <strong className="text-[hsl(var(--foreground))] dark:text-white text-base">{totalCountries} countries</strong>
             {" · "}
-            <strong className="text-[#1A2530] dark:text-white text-base">
+            <strong className="text-[hsl(var(--foreground))] dark:text-white text-base">
               {isLoading ? "..." : totalJobs || "40+"} jobs
             </strong>
             {" "}available now
             {" · "}
-            <strong className="text-[#1A2530] dark:text-white text-base">{TOTAL_PORTALS}+</strong>
+            <strong className="text-[hsl(var(--foreground))] dark:text-white text-base">{TOTAL_PORTALS}+</strong>
             {" "}verified portals
           </p>
-          <p className="text-xs text-[#7A8A9A] dark:text-gray-500 shrink-0">📅 Updated: Today, {updatedAt}</p>
+          <p className="text-xs text-[hsl(var(--muted-foreground))] dark:text-gray-500 shrink-0">📅 Updated: Today, {updatedAt}</p>
         </div>
 
         {/* ── Countries grid ── */}
@@ -611,7 +611,7 @@ export default function GlobalOpportunitiesPage() {
               <button
                 onClick={() => setView("expanded")}
                 data-testid="button-show-all"
-                className="inline-flex items-center gap-2 border border-[#D1CEC8] dark:border-gray-600 text-[#1A2530] dark:text-white px-7 py-2.5 rounded-full text-sm font-medium hover:border-[#1A2530] dark:hover:border-white hover:bg-white dark:hover:bg-gray-800 transition-all"
+                className="inline-flex items-center gap-2 border border-[hsl(var(--border))] dark:border-gray-600 text-[hsl(var(--foreground))] dark:text-white px-7 py-2.5 rounded-full text-sm font-medium hover:border-[hsl(var(--foreground))] dark:hover:border-white hover:bg-white dark:hover:bg-gray-800 transition-all"
               >
                 View all {totalCountries} countries →
               </button>
@@ -619,7 +619,7 @@ export default function GlobalOpportunitiesPage() {
               <button
                 onClick={() => setView("compact")}
                 data-testid="button-show-fewer"
-                className="inline-flex items-center gap-2 border border-[#D1CEC8] dark:border-gray-600 text-[#5A6A7A] dark:text-gray-400 px-7 py-2.5 rounded-full text-sm font-medium hover:border-[#1A2530] dark:hover:border-white hover:bg-white dark:hover:bg-gray-800 transition-all"
+                className="inline-flex items-center gap-2 border border-[hsl(var(--border))] dark:border-gray-600 text-[hsl(var(--muted-foreground))] dark:text-gray-400 px-7 py-2.5 rounded-full text-sm font-medium hover:border-[hsl(var(--foreground))] dark:hover:border-white hover:bg-white dark:hover:bg-gray-800 transition-all"
               >
                 ↑ Show top matches only
               </button>
@@ -629,7 +629,7 @@ export default function GlobalOpportunitiesPage() {
 
         {/* ── Tools Section ── */}
         <div className="mb-12" data-testid="section-tools">
-          <h2 className="text-2xl font-serif font-medium text-[#1A2530] dark:text-white mb-6">
+          <h2 className="text-2xl font-serif font-medium text-[hsl(var(--foreground))] dark:text-white mb-6">
             🛠️ Tools to Accelerate Your Search
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
@@ -646,7 +646,7 @@ export default function GlobalOpportunitiesPage() {
               },
               {
                 badge: "NEW",
-                badgeColor: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-400",
+                badgeColor: "bg-primary/10 text-primary dark:bg-blue-900/40 dark:text-blue-400",
                 icon: "🎓",
                 title: "Study Abroad",
                 desc: "Scholarships, student visas & university guides.",
@@ -669,17 +669,17 @@ export default function GlobalOpportunitiesPage() {
                 key={tool.testId}
                 href={tool.link}
                 data-testid={tool.testId}
-                className="group relative flex flex-col bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-2xl p-5 hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)] transition-all duration-200"
+                className="group relative flex flex-col bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-5 hover:-translate-y-0.5 hover:shadow-[0_4px_12px_rgba(0,0,0,0.08)] transition-all duration-200"
               >
                 <span className={`self-start text-[10px] font-semibold px-2.5 py-0.5 rounded-full mb-3 uppercase tracking-wide ${tool.badgeColor}`}>
                   {tool.badge}
                 </span>
                 <span className="text-2xl mb-2">{tool.icon}</span>
-                <h3 className="text-base font-semibold text-[#1A2530] dark:text-white mb-1.5">{tool.title}</h3>
-                <p className="text-sm text-[#5A6A7A] dark:text-gray-400 flex-1 mb-4">{tool.desc}</p>
+                <h3 className="text-base font-semibold text-[hsl(var(--foreground))] dark:text-white mb-1.5">{tool.title}</h3>
+                <p className="text-sm text-[hsl(var(--muted-foreground))] dark:text-gray-400 flex-1 mb-4">{tool.desc}</p>
                 <span
-                  className="text-sm font-semibold text-[#1A2530] dark:text-gray-300 border-b-2 pb-0.5 inline-block w-fit group-hover:opacity-70 transition-opacity"
-                  style={{ borderColor: "#8B7A66" }}
+                  className="text-sm font-semibold text-[hsl(var(--foreground))] dark:text-gray-300 border-b-2 pb-0.5 inline-block w-fit group-hover:opacity-70 transition-opacity"
+                  style={{ borderColor: "hsl(var(--primary))" }}
                 >
                   {tool.linkLabel}
                 </span>
@@ -694,14 +694,14 @@ export default function GlobalOpportunitiesPage() {
         {/* ── CTA section ── */}
         <div
           className="rounded-3xl px-8 py-10 flex flex-col md:flex-row items-center justify-between gap-8 mb-8"
-          style={{ background: "linear-gradient(135deg, #1A2530 0%, #2A3A4A 100%)" }}
+          style={{ background: "linear-gradient(135deg, hsl(var(--navy)) 0%, hsl(var(--navy)) 100%)" }}
           data-testid="section-cta"
         >
           <div className="text-white flex-1">
             <h2 className="text-3xl font-serif font-medium text-white mb-3">
               Access All Verified Job Portals
             </h2>
-            <p className="text-[#B8C5D0] text-base max-w-lg">
+            <p className="text-[hsl(var(--border))] text-base max-w-lg">
               One subscription — WhatsApp guidance + full resource access for all {totalCountries} countries. 365 days.
             </p>
             <div className="flex flex-wrap gap-6 mt-4">
@@ -711,7 +711,7 @@ export default function GlobalOpportunitiesPage() {
                 { icon: "📄", label: "CV Templates" },
                 { icon: "🔄", label: "360 Day Access" },
               ].map(f => (
-                <div key={f.label} className="flex items-center gap-2 text-[#B8C5D0] text-sm">
+                <div key={f.label} className="flex items-center gap-2 text-[hsl(var(--border))] text-sm">
                   <span>{f.icon}</span> {f.label}
                 </div>
               ))}
@@ -723,7 +723,7 @@ export default function GlobalOpportunitiesPage() {
               <button
                 onClick={() => navigate("/dashboard")}
                 className="text-white font-semibold text-lg px-9 py-4 rounded-xl transition-colors"
-                style={{ background: "#4A7C59" }}
+                style={{ background: "hsl(var(--primary))" }}
                 data-testid="button-cta-dashboard"
               >
                 Go to Dashboard →
@@ -732,7 +732,7 @@ export default function GlobalOpportunitiesPage() {
               <button
                 onClick={() => navigate("/pricing")}
                 className="text-white font-semibold text-lg px-9 py-4 rounded-xl transition-colors hover:opacity-90"
-                style={{ background: "#4A7C59" }}
+                style={{ background: "hsl(var(--primary))" }}
                 data-testid="button-cta-upgrade"
               >
                 Get Started
@@ -746,17 +746,17 @@ export default function GlobalOpportunitiesPage() {
 
         {/* ── Trust footer ── */}
         <div
-          className="text-center px-6 py-6 bg-white dark:bg-gray-800 rounded-2xl"
-          style={{ border: "1px solid #E2DDD5" }}
+          className="text-center px-6 py-6 bg-card dark:bg-gray-800 rounded-2xl"
+          style={{ border: "1px solid hsl(var(--border))" }}
           data-testid="section-trust-footer"
         >
-          <p className="text-sm text-[#5A6A7A] dark:text-gray-400">
-            <strong className="text-[#1A2530] dark:text-white">🔒 All job portals are verified by our team.</strong>{" "}
+          <p className="text-sm text-[hsl(var(--muted-foreground))] dark:text-gray-400">
+            <strong className="text-[hsl(var(--foreground))] dark:text-white">🔒 All job portals are verified by our team.</strong>{" "}
             We check recruitment agency licences, scam databases, and user reports before listing any portal.
           </p>
-          <p className="text-sm text-[#5A6A7A] dark:text-gray-400 mt-3">
+          <p className="text-sm text-[hsl(var(--muted-foreground))] dark:text-gray-400 mt-3">
             WorkAbroad Hub is a career consultation service. We do not charge recruitment fees or guarantee employment.{" "}
-            <Link href="/legal-disclaimer" className="text-[#1A2530] dark:text-gray-300 underline font-medium">
+            <Link href="/legal-disclaimer" className="text-[hsl(var(--foreground))] dark:text-gray-300 underline font-medium">
               Learn more →
             </Link>
           </p>

@@ -134,12 +134,12 @@ export default function VisaGuidesPage() {
       <meta property="og:type" content="website" />
       <meta name="robots" content="index, follow" />
 
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      <div className="min-h-screen bg-muted/50 dark:bg-gray-950">
 
         {/* ── Hero ─────────────────────────────────────────────── */}
-        <div className="bg-gradient-to-br from-blue-700 via-blue-600 to-teal-600 text-white">
+        <div className="bg-[hsl(var(--navy))] text-white">
           <div className="max-w-5xl mx-auto px-4 py-14 md:py-20">
-            <nav className="flex items-center gap-2 text-blue-200 text-sm mb-6" aria-label="Breadcrumb">
+            <nav className="flex items-center gap-2 text-slate-300 text-sm mb-6" aria-label="Breadcrumb">
               <Link href="/">
                 <span className="hover:text-white transition-colors cursor-pointer">Home</span>
               </Link>
@@ -159,7 +159,7 @@ export default function VisaGuidesPage() {
             <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-4">
               Visa & Immigration Guides
             </h1>
-            <p className="text-blue-100 text-lg md:text-xl max-w-2xl leading-relaxed mb-8">
+            <p className="text-slate-200 text-lg md:text-xl max-w-2xl leading-relaxed mb-8">
               Step-by-step guides for the most popular work visa and immigration destinations.
               Eligibility, application steps, costs, and official government links — all in one place.
             </p>
@@ -172,7 +172,7 @@ export default function VisaGuidesPage() {
                 { icon: DollarSign, label: "Entry Cost Guide", value: "Included" },
                 { icon: Shield, label: "Official Links", value: "Verified" },
               ].map((s) => (
-                <div key={s.label} className="flex items-center gap-2 text-blue-100">
+                <div key={s.label} className="flex items-center gap-2 text-slate-200">
                   <s.icon className="h-4 w-4 text-blue-300" />
                   <span className="text-sm">{s.label}: <strong className="text-white">{s.value}</strong></span>
                 </div>
@@ -195,16 +195,16 @@ export default function VisaGuidesPage() {
         <div className="max-w-5xl mx-auto px-4 py-12 space-y-14">
 
         {/* 2026-07: Play Store compliance — visa info is educational, not authoritative. */}
-        <div className="mb-4 rounded-xl border border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/30 px-4 py-3 text-sm text-blue-900 dark:text-blue-100">
+        <div className="mb-4 rounded-xl border border-primary/20 dark:border-blue-800 bg-primary/5 dark:bg-blue-950/30 px-4 py-3 text-sm text-primary dark:text-slate-200">
           <strong>Educational Guide:</strong> This guide is for educational purposes only. Visa requirements may change. Always confirm the latest requirements with the relevant embassy or immigration authority.
         </div>
 
           {/* ── Country Cards ─────────────────────────────────── */}
           <section aria-labelledby="countries-heading">
-            <h2 id="countries-heading" className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+            <h2 id="countries-heading" className="text-2xl font-bold text-foreground dark:text-white mb-2">
               Choose Your Destination
             </h2>
-            <p className="text-gray-500 dark:text-gray-400 mb-8">
+            <p className="text-muted-foreground dark:text-gray-400 mb-8">
               Select a country to see the full visa guide including requirements, steps, costs and official links.
             </p>
 
@@ -225,35 +225,35 @@ export default function VisaGuidesPage() {
                         </span>
                       </div>
 
-                      <h3 className="font-bold text-gray-900 dark:text-white text-lg mb-0.5">{c.name}</h3>
-                      <p className="text-xs text-blue-600 font-medium mb-2">{c.visaType}</p>
-                      <p className="text-sm text-gray-500 dark:text-gray-400 mb-4 flex-1">{c.tagline}</p>
+                      <h3 className="font-bold text-foreground dark:text-white text-lg mb-0.5">{c.name}</h3>
+                      <p className="text-xs text-primary font-medium mb-2">{c.visaType}</p>
+                      <p className="text-sm text-muted-foreground dark:text-gray-400 mb-4 flex-1">{c.tagline}</p>
 
                       <div className="grid grid-cols-2 gap-2 mb-4 text-xs">
-                        <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-2">
+                        <div className="bg-muted/50 dark:bg-gray-900 rounded-lg p-2">
                           <div className="text-gray-400 mb-0.5 flex items-center gap-1">
                             <Clock className="h-3 w-3" /> Processing
                           </div>
-                          <div className="font-semibold text-gray-700 dark:text-gray-300">{c.processing}</div>
+                          <div className="font-semibold text-foreground/80 dark:text-gray-300">{c.processing}</div>
                         </div>
-                        <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-2">
+                        <div className="bg-muted/50 dark:bg-gray-900 rounded-lg p-2">
                           <div className="text-gray-400 mb-0.5 flex items-center gap-1">
                             <DollarSign className="h-3 w-3" /> From
                           </div>
-                          <div className="font-semibold text-gray-700 dark:text-gray-300">{c.minCost}</div>
+                          <div className="font-semibold text-foreground/80 dark:text-gray-300">{c.minCost}</div>
                         </div>
                       </div>
 
                       <ul className="space-y-1 mb-4">
                         {c.highlights.map((h) => (
-                          <li key={h} className="flex items-start gap-1.5 text-xs text-gray-600 dark:text-gray-400">
-                            <Star className="h-3 w-3 text-blue-500 flex-shrink-0 mt-0.5" />
+                          <li key={h} className="flex items-start gap-1.5 text-xs text-muted-foreground dark:text-gray-400">
+                            <Star className="h-3 w-3 text-primary flex-shrink-0 mt-0.5" />
                             {h}
                           </li>
                         ))}
                       </ul>
 
-                      <div className="flex items-center gap-1 text-blue-600 text-sm font-semibold mt-auto">
+                      <div className="flex items-center gap-1 text-primary text-sm font-semibold mt-auto">
                         Read Full Guide <ArrowRight className="h-4 w-4" />
                       </div>
                     </CardContent>
@@ -265,19 +265,19 @@ export default function VisaGuidesPage() {
 
           {/* ── Conversion: Need Help? ─────────────────────────── */}
           <section aria-labelledby="help-heading">
-            <div className="bg-gradient-to-r from-blue-600 to-teal-600 rounded-2xl p-8 text-white mb-8">
+            <div className="bg-[hsl(var(--navy))] rounded-2xl p-8 text-white mb-8">
               <div className="max-w-xl">
                 <Badge className="bg-white/20 text-white border-white/30 mb-4">Need Help Applying?</Badge>
                 <h2 id="help-heading" className="text-2xl font-bold mb-3">
                   Let Our Experts Guide You
                 </h2>
-                <p className="text-blue-100 mb-6">
+                <p className="text-slate-200 mb-6">
                   Reading the guide is step one. Our consultants have helped thousands of Kenyan professionals
                   successfully navigate work visa applications. Don't go it alone.
                 </p>
                 <div className="flex flex-wrap gap-3">
                   <Link href="/services">
-                    <Button className="bg-white text-blue-700 hover:bg-blue-50 font-bold" data-testid="button-visa-guides-services">
+                    <Button className="bg-card text-primary hover:bg-blue-50 font-bold" data-testid="button-visa-guides-services">
                       Explore Services <ArrowRight className="ml-2 h-4 w-4" />
                     </Button>
                   </Link>
@@ -294,19 +294,19 @@ export default function VisaGuidesPage() {
               {conversionCards.map((card) => (
                 <Link key={card.title} href={card.href}>
                   <Card
-                    className="cursor-pointer hover:shadow-md hover:border-blue-300 transition-all h-full"
+                    className="cursor-pointer hover:shadow-md hover:border-primary/40 transition-all h-full"
                     data-testid={`card-cta-${card.title.toLowerCase().replace(/\s+/g, "-")}`}
                   >
                     <CardContent className="p-5 flex flex-col h-full">
                       <div className="flex items-start justify-between mb-3">
-                        <div className="bg-blue-100 dark:bg-blue-900/30 p-2 rounded-lg">
-                          <card.icon className="h-5 w-5 text-blue-600" />
+                        <div className="bg-primary/10 dark:bg-blue-900/30 p-2 rounded-lg">
+                          <card.icon className="h-5 w-5 text-primary" />
                         </div>
-                        <Badge className="bg-blue-100 text-blue-700 text-xs">{card.badge}</Badge>
+                        <Badge className="bg-primary/10 text-primary text-xs">{card.badge}</Badge>
                       </div>
-                      <h3 className="font-semibold text-gray-900 dark:text-white mb-1">{card.title}</h3>
-                      <p className="text-gray-500 text-sm flex-1">{card.description}</p>
-                      <div className="flex items-center gap-1 mt-3 text-blue-600 text-sm font-medium">
+                      <h3 className="font-semibold text-foreground dark:text-white mb-1">{card.title}</h3>
+                      <p className="text-muted-foreground text-sm flex-1">{card.description}</p>
+                      <div className="flex items-center gap-1 mt-3 text-primary text-sm font-medium">
                         Get started <ArrowRight className="h-4 w-4" />
                       </div>
                     </CardContent>
@@ -317,9 +317,9 @@ export default function VisaGuidesPage() {
 
             {!user && (
               <div className="mt-8 text-center">
-                <p className="text-gray-500 mb-3">Create a free account to access all career tools</p>
+                <p className="text-muted-foreground mb-3">Create a free account to access all career tools</p>
                 <Link href="/">
-                  <Button className="bg-blue-600 hover:bg-blue-700 text-white px-8" data-testid="button-signup-visa-guides">
+                  <Button className="bg-primary hover:bg-primary/90 text-white px-8" data-testid="button-signup-visa-guides">
                     Get Started Free <ArrowRight className="ml-2 h-4 w-4" />
                   </Button>
                 </Link>
@@ -329,7 +329,7 @@ export default function VisaGuidesPage() {
 
           {/* ── Related Guides ────────────────────────────────── */}
           <section>
-            <h2 className="text-xl font-bold text-gray-900 dark:text-white mb-4">Related Guides</h2>
+            <h2 className="text-xl font-bold text-foreground dark:text-white mb-4">Related Guides</h2>
             <div className="grid gap-3 sm:grid-cols-2">
               {[
                 { href: "/green-card", label: "🇺🇸 USA Green Card (DV Lottery) Guide", sub: "55,000 permanent residency visas yearly" },
@@ -339,12 +339,12 @@ export default function VisaGuidesPage() {
               ].map((link) => (
                 <Link key={link.href} href={link.href}>
                   <div
-                    className="flex items-center justify-between p-4 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-xl hover:border-blue-300 hover:shadow-sm transition-all cursor-pointer"
+                    className="flex items-center justify-between p-4 bg-card dark:bg-gray-900 border border-border dark:border-gray-800 rounded-xl hover:border-primary/40 hover:shadow-sm transition-all cursor-pointer"
                     data-testid={`link-related-${link.href.replace(/\//g, "-")}`}
                   >
                     <div>
-                      <p className="font-medium text-gray-900 dark:text-white text-sm">{link.label}</p>
-                      <p className="text-xs text-gray-500 mt-0.5">{link.sub}</p>
+                      <p className="font-medium text-foreground dark:text-white text-sm">{link.label}</p>
+                      <p className="text-xs text-muted-foreground mt-0.5">{link.sub}</p>
                     </div>
                     <ArrowRight className="h-4 w-4 text-gray-400 flex-shrink-0" />
                   </div>
@@ -354,8 +354,8 @@ export default function VisaGuidesPage() {
           </section>
 
           {/* ── Legal Disclaimer ──────────────────────────────── */}
-          <section className="bg-gray-100 dark:bg-gray-900 rounded-xl p-5 text-sm text-gray-500 dark:text-gray-400">
-            <p className="font-semibold text-gray-700 dark:text-gray-300 mb-2">Important Disclaimer</p>
+          <section className="bg-secondary dark:bg-gray-900 rounded-xl p-5 text-sm text-muted-foreground dark:text-gray-400">
+            <p className="font-semibold text-foreground/80 dark:text-gray-300 mb-2">Important Disclaimer</p>
             <p>
               WorkAbroad Hub is not affiliated with any embassy, consulate, or government immigration authority.
               The information on this page is for general guidance only and may not reflect the most recent policy changes.

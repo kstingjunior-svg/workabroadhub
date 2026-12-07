@@ -141,7 +141,7 @@ export default function AccountPaymentStatus() {
   const verdictIcon =
     data.verdict.startsWith("active:")          ? <CheckCircle2 className="h-8 w-8 text-emerald-600" /> :
     data.verdict === "paid_but_free"            ? <AlertTriangle className="h-8 w-8 text-amber-600" /> :
-    data.verdict === "payment_pending"          ? <Clock className="h-8 w-8 text-blue-600" /> :
+    data.verdict === "payment_pending"          ? <Clock className="h-8 w-8 text-primary" /> :
     data.verdict === "recent_failure"           ? <XCircle className="h-8 w-8 text-rose-600" /> :
                                                   <Receipt className="h-8 w-8 text-muted-foreground" />;
   const verdictTitle =
@@ -239,7 +239,7 @@ export default function AccountPaymentStatus() {
                       variant="outline"
                       className={
                         (p.status === "success" || p.status === "completed") ? "border-emerald-300 text-emerald-700 bg-emerald-50" :
-                        (p.status === "pending" || p.status === "awaiting_payment") ? "border-blue-300 text-blue-700 bg-blue-50" :
+                        (p.status === "pending" || p.status === "awaiting_payment") ? "border-primary/20 text-primary bg-primary/5" :
                         p.status === "failed" ? "border-rose-300 text-rose-700 bg-rose-50" :
                         "border-muted-foreground/30 text-muted-foreground"
                       }

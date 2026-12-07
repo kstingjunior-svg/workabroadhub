@@ -162,7 +162,7 @@ export default function MyOrders() {
                         </p>
                       )}
                       {(order.status === "processing" || order.status === "paid") && (
-                        <div className="flex items-center gap-2 text-sm text-blue-600 dark:text-blue-400">
+                        <div className="flex items-center gap-2 text-sm text-primary dark:text-blue-400">
                           <Clock className="h-4 w-4" />
                           <span>⚡ Instant AI Delivery — ready within 3 minutes of payment confirmation</span>
                         </div>

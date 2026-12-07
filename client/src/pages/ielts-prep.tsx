@@ -210,7 +210,7 @@ export default function IeltsPrepHub() {
           <Link href="/ielts-prep/writing">
             <Card className="cursor-pointer hover:shadow-md transition-all h-full">
               <CardContent className="p-5">
-                <span className="inline-flex items-center justify-center h-10 w-10 rounded-xl bg-blue-100 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 mb-3">
+                <span className="inline-flex items-center justify-center h-10 w-10 rounded-xl bg-primary/10 dark:bg-blue-900/40 text-primary dark:text-blue-300 mb-3">
                   <PenLine className="h-5 w-5" />
                 </span>
                 <h3 className="font-semibold text-base">Writing Feedback</h3>

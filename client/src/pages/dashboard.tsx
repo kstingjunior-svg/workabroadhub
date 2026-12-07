@@ -116,7 +116,7 @@ function getDisplayName(user: { firstName?: string | null; email?: string | null
 const STATUS_CONFIG: Record<string, { label: string; color: string; icon: React.ReactNode }> = {
   pending:         { label: "Pending",          color: "bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300", icon: <Clock className="h-3.5 w-3.5" /> },
   pending_payment: { label: "Awaiting Payment", color: "bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-300", icon: <Clock className="h-3.5 w-3.5" /> },
-  paid:            { label: "Paid",             color: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300",         icon: <CheckCircle className="h-3.5 w-3.5" /> },
+  paid:            { label: "Paid",             color: "bg-primary/10 text-primary dark:bg-blue-900/40 dark:text-blue-300",         icon: <CheckCircle className="h-3.5 w-3.5" /> },
   processing:      { label: "Processing",       color: "bg-purple-100 text-purple-800 dark:bg-purple-900/40 dark:text-purple-300",  icon: <Sparkles className="h-3.5 w-3.5" /> },
   in_review:       { label: "In Review",        color: "bg-indigo-100 text-indigo-800 dark:bg-indigo-900/40 dark:text-indigo-300",  icon: <Search className="h-3.5 w-3.5" /> },
   delivered:       { label: "Delivered",        color: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300",      icon: <CheckCircle className="h-3.5 w-3.5" /> },
@@ -130,18 +130,18 @@ function QuickAction({ icon, label, desc, href, color, badge, onClick, locked }:
   onClick?: () => void; locked?: boolean;
 }) {
   const inner = (
-    <div className={`bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer h-full ${locked ? "opacity-70" : ""}`} data-testid={`action-${label.toLowerCase().replace(/\s+/g, '-')}`}>
+    <div className={`bg-card dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-border/60 dark:border-gray-700 hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer h-full ${locked ? "opacity-70" : ""}`} data-testid={`action-${label.toLowerCase().replace(/\s+/g, '-')}`}>
       <div className="flex items-start gap-3">
         <div className={`w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 ${color} ${locked ? "grayscale" : ""}`}>
           {icon}
         </div>
         <div className="flex-1 min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className="font-semibold text-gray-900 dark:text-white text-sm">{label}</span>
+            <span className="font-semibold text-foreground dark:text-white text-sm">{label}</span>
             {badge && <span className="px-1.5 py-0.5 bg-yellow-100 text-yellow-800 dark:bg-yellow-900/40 dark:text-yellow-300 text-[10px] font-bold rounded-full">{badge}</span>}
             {locked && <span className="px-1.5 py-0.5 bg-amber-100 text-amber-700 dark:bg-amber-900/40 dark:text-amber-300 text-[10px] font-bold rounded-full flex items-center gap-0.5"><Lock className="h-2.5 w-2.5" /> PRO</span>}
           </div>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 leading-snug">{desc}</p>
+          <p className="text-xs text-muted-foreground dark:text-gray-400 mt-0.5 leading-snug">{desc}</p>
         </div>
         {locked ? <Lock className="h-4 w-4 text-amber-500 flex-shrink-0 self-center" /> : <ChevronRight className="h-4 w-4 text-gray-400 flex-shrink-0 self-center" />}
       </div>
@@ -165,13 +165,13 @@ function ActionTile({ icon, label, href, color, badge, locked, onClick }: {
 }) {
   const inner = (
     <div
-      className={`flex flex-col items-center gap-1.5 py-3 px-1 rounded-2xl bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 shadow-sm hover:shadow-md hover:scale-[1.04] active:scale-[0.96] transition-all duration-200 cursor-pointer relative ${locked ? "opacity-75" : ""}`}
+      className={`flex flex-col items-center gap-1.5 py-3 px-1 rounded-2xl bg-card dark:bg-gray-800 border border-border/60 dark:border-gray-700 shadow-sm hover:shadow-md hover:scale-[1.04] active:scale-[0.96] transition-all duration-200 cursor-pointer relative ${locked ? "opacity-75" : ""}`}
       data-testid={`tile-${label.toLowerCase().replace(/\s+/g, '-')}`}
     >
       <div className={`w-11 h-11 rounded-xl flex items-center justify-center ${color} ${locked ? "grayscale" : ""}`}>
         {icon}
       </div>
-      <span className="text-[11px] font-semibold text-gray-800 dark:text-gray-200 text-center leading-tight px-0.5">{label}</span>
+      <span className="text-[11px] font-semibold text-foreground dark:text-gray-200 text-center leading-tight px-0.5">{label}</span>
       {badge && (
         <span className="absolute top-1.5 right-1.5 text-[8px] font-bold bg-yellow-400 text-yellow-900 px-1 py-0.5 rounded-full leading-none">{badge}</span>
       )}
@@ -200,7 +200,7 @@ function QuickActionCard({ emoji, title, description, badgeText, badgeColor, hre
 }) {
   const inner = (
     <div
-      className={`relative bg-white dark:bg-gray-800 border border-[#EAE5DE] dark:border-gray-700 rounded-xl p-4 text-left hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer ${locked ? "opacity-80" : ""}`}
+      className={`relative bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-xl p-4 text-left hover:shadow-md hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 cursor-pointer ${locked ? "opacity-80" : ""}`}
       data-testid={`qcard-${title.toLowerCase().replace(/\s+/g, '-')}`}
     >
       {locked && (
@@ -209,8 +209,8 @@ function QuickActionCard({ emoji, title, description, badgeText, badgeColor, hre
         </span>
       )}
       <div className="text-[1.75rem] leading-none mb-2">{emoji}</div>
-      <h4 className="text-sm font-semibold text-gray-900 dark:text-white mb-0.5 leading-snug">{title}</h4>
-      <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-relaxed mb-2">{description}</p>
+      <h4 className="text-sm font-semibold text-foreground dark:text-white mb-0.5 leading-snug">{title}</h4>
+      <p className="text-[11px] text-muted-foreground dark:text-gray-400 leading-relaxed mb-2">{description}</p>
       <span
         className={`inline-block text-[10px] font-semibold px-2 py-0.5 rounded-full text-white leading-tight ${badgeColor}`}
         style={{ letterSpacing: "0.01em" }}
@@ -231,9 +231,9 @@ function QuickActionCard({ emoji, title, description, badgeText, badgeColor, hre
 
 /* ── Credits Widget ── */
 const CREDIT_CONFIG: Record<CreditType, { label: string; icon: string; color: string }> = {
-  job_applications:       { label: "Job Applications", icon: "📨", color: "#4A7C59" },
-  cv_services:            { label: "CV Services",       icon: "📄", color: "#1A2530" },
-  university_applications:{ label: "University Appl.",  icon: "🎓", color: "#5A6A7A" },
+  job_applications:       { label: "Job Applications", icon: "📨", color: "hsl(var(--primary))" },
+  cv_services:            { label: "CV Services",       icon: "📄", color: "hsl(var(--foreground))" },
+  university_applications:{ label: "University Appl.",  icon: "🎓", color: "hsl(var(--muted-foreground))" },
   employer_verification:  { label: "Employer Verify",   icon: "🛡️", color: "#E6A700" },
 };
 
@@ -246,11 +246,11 @@ function CreditsWidget({ userId }: { userId: string | number | undefined }) {
 
   return (
     <div
-      className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-2xl p-5"
+      className="bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-5"
       data-testid="section-credits"
     >
       <div className="flex items-center justify-between mb-4">
-        <h4 className="text-base font-semibold text-gray-900 dark:text-white">🎫 Your Credits</h4>
+        <h4 className="text-base font-semibold text-foreground dark:text-white">🎫 Your Credits</h4>
         <Link href="/my-account">
           <span className="text-xs text-primary font-semibold cursor-pointer hover:underline">
             View My Account →
@@ -260,26 +260,26 @@ function CreditsWidget({ userId }: { userId: string | number | undefined }) {
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {creditEntries.map(([type, credit]) => {
-          const cfg = CREDIT_CONFIG[type] || { label: type, icon: "🔑", color: "#4A7C59" };
+          const cfg = CREDIT_CONFIG[type] || { label: type, icon: "🔑", color: "hsl(var(--primary))" };
           const pct = credit.total > 0 ? Math.round((credit.used / credit.total) * 100) : 0;
           const expired = credit.expiryDate && credit.expiryDate < Date.now();
 
           return (
             <div
               key={type}
-              className="bg-[#F9F8F6] dark:bg-gray-700/50 rounded-xl p-4 border border-[#EAE5DE] dark:border-gray-600"
+              className="bg-[hsl(var(--secondary))] dark:bg-gray-700/50 rounded-xl p-4 border border-[hsl(var(--border))] dark:border-gray-600"
               data-testid={`card-credit-${type}`}
             >
               <div className="flex items-start justify-between mb-2">
                 <div className="flex items-center gap-2">
                   <span className="text-xl">{cfg.icon}</span>
                   <div>
-                    <p className="text-xs font-semibold text-gray-700 dark:text-gray-300">{cfg.label}</p>
+                    <p className="text-xs font-semibold text-foreground/80 dark:text-gray-300">{cfg.label}</p>
                     {credit.packName && (
-                      <p className="text-[10px] text-gray-500 dark:text-gray-400">{credit.packName}</p>
+                      <p className="text-[10px] text-muted-foreground dark:text-gray-400">{credit.packName}</p>
                     )}
                     {credit.serviceType && (
-                      <p className="text-[10px] text-gray-500 dark:text-gray-400">{credit.serviceType}</p>
+                      <p className="text-[10px] text-muted-foreground dark:text-gray-400">{credit.serviceType}</p>
                     )}
                   </div>
                 </div>
@@ -292,7 +292,7 @@ function CreditsWidget({ userId }: { userId: string | number | undefined }) {
               </div>
 
               {/* Progress bar */}
-              <div className="w-full h-1.5 bg-gray-200 dark:bg-gray-600 rounded-full overflow-hidden mb-1.5">
+              <div className="w-full h-1.5 bg-muted dark:bg-gray-600 rounded-full overflow-hidden mb-1.5">
                 <div
                   className="h-1.5 rounded-full transition-all duration-500"
                   style={{ width: `${pct}%`, background: expired ? "#9A9A9A" : cfg.color }}
@@ -318,20 +318,20 @@ function CreditsWidget({ userId }: { userId: string | number | undefined }) {
 
       {/* Recent applications from Firebase */}
       {apps.length > 0 && (
-        <div className="mt-4 pt-4 border-t border-[#EAE5DE] dark:border-gray-700">
-          <p className="text-xs font-semibold text-gray-600 dark:text-gray-400 mb-3">📋 Recent Submissions</p>
+        <div className="mt-4 pt-4 border-t border-[hsl(var(--border))] dark:border-gray-700">
+          <p className="text-xs font-semibold text-muted-foreground dark:text-gray-400 mb-3">📋 Recent Submissions</p>
           <div className="space-y-2">
             {apps.slice(0, 3).map((app) => (
               <div key={app.id} className="flex items-center justify-between gap-3">
                 <div className="flex-1 min-w-0">
-                  <p className="text-xs font-medium text-gray-900 dark:text-white truncate">{app.jobTitle}</p>
-                  <p className="text-[10px] text-gray-500 dark:text-gray-400 truncate">{app.employer} · {app.country}</p>
+                  <p className="text-xs font-medium text-foreground dark:text-white truncate">{app.jobTitle}</p>
+                  <p className="text-[10px] text-muted-foreground dark:text-gray-400 truncate">{app.employer} · {app.country}</p>
                 </div>
                 <span className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
-                  app.status === "submitted" ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-300" :
+                  app.status === "submitted" ? "bg-primary/10 text-primary dark:bg-blue-900/30 dark:text-blue-300" :
                   app.status === "accepted" ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-300" :
                   app.status === "rejected" ? "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-300" :
-                  "bg-gray-100 text-gray-600 dark:bg-gray-700 dark:text-gray-300"
+                  "bg-secondary text-muted-foreground dark:bg-gray-700 dark:text-gray-300"
                 }`}>
                   {app.status}
                 </span>
@@ -367,7 +367,7 @@ function RealTimeStatsBar() {
 
   return (
     <div
-      className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3"
+      className="bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-xl px-4 py-3 flex flex-wrap items-center justify-between gap-3"
       data-testid="section-realtime-stats"
     >
       {/* Left: LIVE badge + online count */}
@@ -381,33 +381,33 @@ function RealTimeStatsBar() {
         </div>
         <div className="flex items-baseline gap-1.5">
           <span
-            className="text-2xl font-bold text-gray-900 dark:text-white"
+            className="text-2xl font-bold text-foreground dark:text-white"
             data-testid="text-online-count"
           >
             {onlineCount}
           </span>
-          <span className="text-sm text-gray-500 dark:text-gray-400">
+          <span className="text-sm text-muted-foreground dark:text-gray-400">
             {onlineCount === 1 ? "person" : "people"} browsing now
           </span>
         </div>
       </div>
 
       {/* Centre: latest signup feed */}
-      <div className="bg-[#F9F8F6] dark:bg-gray-700/50 px-4 py-1.5 rounded-full text-sm flex items-center gap-2 flex-1 min-w-0 max-w-xs">
-        <span className="text-[#4A7C59] dark:text-green-400 shrink-0">🆕</span>
-        <span className="truncate text-gray-700 dark:text-gray-200 text-xs" data-testid="text-signup-feed">
+      <div className="bg-[hsl(var(--secondary))] dark:bg-gray-700/50 px-4 py-1.5 rounded-full text-sm flex items-center gap-2 flex-1 min-w-0 max-w-xs">
+        <span className="text-[hsl(var(--primary))] dark:text-green-400 shrink-0">🆕</span>
+        <span className="truncate text-foreground/80 dark:text-gray-200 text-xs" data-testid="text-signup-feed">
           {feed}
         </span>
       </div>
 
       {/* Right: total members — from DB, same as landing page */}
-      <div className="flex items-center gap-1.5 text-sm text-gray-500 dark:text-gray-400 shrink-0">
+      <div className="flex items-center gap-1.5 text-sm text-muted-foreground dark:text-gray-400 shrink-0">
         <Users className="h-4 w-4" />
         <span>
           {totalMembers > 0 ? (
             <>
               Total members:{" "}
-              <strong className="text-gray-900 dark:text-white" data-testid="text-total-members">
+              <strong className="text-foreground dark:text-white" data-testid="text-total-members">
                 {totalMembers.toLocaleString()}
               </strong>
             </>
@@ -432,10 +432,10 @@ function ActiveVisitorsMini() {
 
   return (
     <div
-      className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-xl px-4 py-3 flex items-center gap-4 flex-wrap"
+      className="bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-xl px-4 py-3 flex items-center gap-4 flex-wrap"
       data-testid="section-active-visitors"
     >
-      <div className="flex items-center gap-1.5 text-sm font-medium text-gray-600 dark:text-gray-300">
+      <div className="flex items-center gap-1.5 text-sm font-medium text-muted-foreground dark:text-gray-300">
         <span>👤</span>
         <span>People here now:</span>
       </div>
@@ -445,7 +445,7 @@ function ActiveVisitorsMini() {
           <div
             key={v.id}
             title={v.firstName || "Member"}
-            className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-[#1A2530] border-2 border-white dark:border-gray-800"
+            className="w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold text-[hsl(var(--foreground))] border-2 border-white dark:border-gray-800"
             style={{
               background: "#D8CFC0",
               marginLeft: i === 0 ? 0 : -8,
@@ -457,7 +457,7 @@ function ActiveVisitorsMini() {
           </div>
         ))}
         {extra > 0 && (
-          <span className="ml-2 text-xs text-gray-500 dark:text-gray-400">+{extra} more</span>
+          <span className="ml-2 text-xs text-muted-foreground dark:text-gray-400">+{extra} more</span>
         )}
       </div>
 
@@ -476,11 +476,11 @@ function RecentSignupsPanel() {
 
   return (
     <div
-      className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-2xl p-5"
+      className="bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-5"
       data-testid="section-recent-signups"
     >
-      <div className="flex items-center justify-between mb-4 pb-3 border-b border-[#EAE5DE] dark:border-gray-700">
-        <h4 className="text-base font-semibold text-gray-900 dark:text-white">
+      <div className="flex items-center justify-between mb-4 pb-3 border-b border-[hsl(var(--border))] dark:border-gray-700">
+        <h4 className="text-base font-semibold text-foreground dark:text-white">
           📋 Recently Joined
         </h4>
         <span className="text-xs text-gray-400 dark:text-gray-500">Real members · Updated live</span>
@@ -495,16 +495,16 @@ function RecentSignupsPanel() {
           return (
             <li key={s.id} className="flex items-center gap-3">
               <div
-                className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold text-[#1A2530] shrink-0"
-                style={{ background: "#EDE9E2" }}
+                className="w-9 h-9 rounded-full flex items-center justify-center text-xs font-bold text-[hsl(var(--foreground))] shrink-0"
+                style={{ background: "hsl(var(--secondary))" }}
               >
                 {initial}
               </div>
               <div className="flex-1 min-w-0">
-                <p className="text-sm font-semibold text-gray-900 dark:text-white leading-none mb-0.5">
+                <p className="text-sm font-semibold text-foreground dark:text-white leading-none mb-0.5">
                   {s.firstName || "Member"}
                 </p>
-                <p className="text-xs text-gray-500 dark:text-gray-400 truncate">
+                <p className="text-xs text-muted-foreground dark:text-gray-400 truncate">
                   from {s.location || "Kenya"}{s.destination ? ` → ${s.destination}` : ""}
                 </p>
               </div>
@@ -531,12 +531,12 @@ function SupportTeamSection({ isPro, onUpgrade }: { isPro: boolean; onUpgrade: (
   const waBase = import.meta.env.VITE_SUPPORT_WHATSAPP || "254111467601";
   return (
     <div
-      className="rounded-2xl border border-[#E2DDD5] dark:border-gray-700 bg-white dark:bg-gray-800 p-5"
+      className="rounded-2xl border border-[hsl(var(--border))] dark:border-gray-700 bg-card dark:bg-gray-800 p-5"
       data-testid="section-support-team"
     >
       {/* Header */}
       <div className="flex items-center justify-between mb-5">
-        <h4 className="text-base font-semibold text-gray-900 dark:text-gray-100">
+        <h4 className="text-base font-semibold text-foreground dark:text-gray-100">
           👋 Talk to WorkAbroad Hub support
         </h4>
         {isPro && (
@@ -544,7 +544,7 @@ function SupportTeamSection({ isPro, onUpgrade }: { isPro: boolean; onUpgrade: (
             href={`https://wa.me/${waBase}?text=${encodeURIComponent("Hi, I need career guidance.")}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-xs text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200 transition-colors"
+            className="text-xs text-muted-foreground dark:text-gray-400 hover:text-foreground dark:hover:text-gray-200 transition-colors"
           >
             Message all →
           </a>
@@ -557,15 +557,15 @@ function SupportTeamSection({ isPro, onUpgrade }: { isPro: boolean; onUpgrade: (
           <div key={a.initials} className="flex items-start gap-3">
             {/* Avatar */}
             <div
-              className="w-14 h-14 rounded-full flex items-center justify-center text-base font-bold text-[#1A2530] shrink-0"
+              className="w-14 h-14 rounded-full flex items-center justify-center text-base font-bold text-[hsl(var(--foreground))] shrink-0"
               style={{ background: "#D8CFC0" }}
             >
               {a.initials}
             </div>
             {/* Info */}
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-semibold text-gray-900 dark:text-gray-100 leading-snug">{a.name}</p>
-              <p className="text-[11px] text-gray-500 dark:text-gray-400 mb-1">{a.role}</p>
+              <p className="text-sm font-semibold text-foreground dark:text-gray-100 leading-snug">{a.name}</p>
+              <p className="text-[11px] text-muted-foreground dark:text-gray-400 mb-1">{a.role}</p>
               {isPro ? (
                 <a
                   href={`https://wa.me/${waBase}?text=${encodeURIComponent(a.waQuery)}`}
@@ -591,8 +591,8 @@ function SupportTeamSection({ isPro, onUpgrade }: { isPro: boolean; onUpgrade: (
       </div>
 
       {/* Note */}
-      <p className="mt-5 text-xs text-gray-500 dark:text-gray-400 bg-[#F9F8F6] dark:bg-gray-700/50 rounded-lg px-3 py-2.5 leading-relaxed">
-        💬 <strong className="text-gray-700 dark:text-gray-300">Real people, on WhatsApp</strong> · we reply during working hours.
+      <p className="mt-5 text-xs text-muted-foreground dark:text-gray-400 bg-[hsl(var(--secondary))] dark:bg-gray-700/50 rounded-lg px-3 py-2.5 leading-relaxed">
+        💬 <strong className="text-foreground/80 dark:text-gray-300">Real people, on WhatsApp</strong> · we reply during working hours.
       </p>
     </div>
   );
@@ -602,7 +602,7 @@ function SupportTeamSection({ isPro, onUpgrade }: { isPro: boolean; onUpgrade: (
 const BOTTOM_SERVICES = [
   {
     badge: "3 FREE / DAY",
-    badgeColor: "bg-[#4A7C59] text-white",
+    badgeColor: "bg-[hsl(var(--primary))] text-white",
     icon: "🤖",
     title: "AI Visa Assistant",
     desc: "Ask any visa or immigration question — get instant AI-powered answers.",
@@ -612,7 +612,7 @@ const BOTTOM_SERVICES = [
   },
   {
     badge: "NEW",
-    badgeColor: "bg-amber-400 text-[#1A2530]",
+    badgeColor: "bg-amber-400 text-[hsl(var(--foreground))]",
     icon: "🎓",
     title: "Study Abroad",
     desc: "Scholarships, student visas & university guides for 6 countries.",
@@ -622,7 +622,7 @@ const BOTTOM_SERVICES = [
   },
   {
     badge: "5 COUNTRIES",
-    badgeColor: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300",
+    badgeColor: "bg-primary/10 text-primary dark:bg-blue-900/40 dark:text-blue-300",
     icon: "📋",
     title: "Visa & Immigration Guides",
     desc: "Step-by-step guides for Canada, UK, USA, Germany & UAE — costs, steps & official links.",
@@ -637,11 +637,11 @@ function BottomServicesGrid() {
     <div data-testid="section-bottom-services">
       {/* Section header */}
       <div className="flex items-baseline justify-between mb-4">
-        <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+        <h2 className="text-lg font-semibold text-foreground dark:text-white">
           ⚡ Tools to Accelerate Your Search
         </h2>
         <Link href="/services">
-          <span className="text-xs font-semibold text-[#1A2530] dark:text-gray-200 border-b-2 border-[#8B7A66] pb-0.5 hover:opacity-80 transition-opacity cursor-pointer">
+          <span className="text-xs font-semibold text-[hsl(var(--foreground))] dark:text-gray-200 border-b-2 border-[hsl(var(--primary))] pb-0.5 hover:opacity-80 transition-opacity cursor-pointer">
             Browse all services →
           </span>
         </Link>
@@ -650,20 +650,20 @@ function BottomServicesGrid() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
         {BOTTOM_SERVICES.map((s) => (
           <Link key={s.title} href={s.href}>
-            <div className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-2xl p-5 hover:border-[#8B7A66] hover:shadow-md transition-all duration-200 cursor-pointer h-full flex gap-4 items-start">
+            <div className="bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl p-5 hover:border-[hsl(var(--primary))] hover:shadow-md transition-all duration-200 cursor-pointer h-full flex gap-4 items-start">
               <div className="text-2xl flex-shrink-0 mt-0.5">{s.icon}</div>
               <div className="flex-1 min-w-0">
                 <span className={`inline-block text-[10px] font-bold px-2.5 py-0.5 rounded-full mb-2 tracking-wide ${s.badgeColor}`}>
                   {s.badge}
                 </span>
-                <h4 className="text-sm font-bold text-gray-900 dark:text-white mb-1 leading-snug">
+                <h4 className="text-sm font-bold text-foreground dark:text-white mb-1 leading-snug">
                   {s.title}
                 </h4>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mb-2.5 leading-relaxed">{s.desc}</p>
+                <p className="text-xs text-muted-foreground dark:text-gray-400 mb-2.5 leading-relaxed">{s.desc}</p>
                 <div className="flex flex-wrap gap-x-3 gap-y-1 text-[11px] text-gray-400 dark:text-gray-500 mb-2.5">
                   {s.meta.map((m) => <span key={m}>{m}</span>)}
                 </div>
-                <span className="text-xs font-semibold text-[#1A2530] dark:text-gray-200">{s.cta}</span>
+                <span className="text-xs font-semibold text-[hsl(var(--foreground))] dark:text-gray-200">{s.cta}</span>
               </div>
             </div>
           </Link>
@@ -686,9 +686,9 @@ function QuickAccessRow() {
     <div className="grid grid-cols-2 sm:grid-cols-4 gap-3" data-testid="section-quick-access">
       {QUICK_ACCESS.map((item) => (
         <Link key={item.title} href={item.href}>
-          <div className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-xl p-4 text-center hover:border-[#8B7A66] hover:shadow-sm transition-all duration-200 cursor-pointer">
+          <div className="bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-xl p-4 text-center hover:border-[hsl(var(--primary))] hover:shadow-sm transition-all duration-200 cursor-pointer">
             <div className="text-2xl mb-2">{item.icon}</div>
-            <h5 className="text-sm font-semibold text-gray-900 dark:text-white mb-1 leading-snug">{item.title}</h5>
+            <h5 className="text-sm font-semibold text-foreground dark:text-white mb-1 leading-snug">{item.title}</h5>
             <p className="text-[11px] text-gray-400 dark:text-gray-500">{item.desc}</p>
           </div>
         </Link>
@@ -712,12 +712,12 @@ function ReferralBannerSection({ refCode }: { refCode?: string }) {
   return (
     <div
       className="rounded-2xl p-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-5"
-      style={{ background: "linear-gradient(135deg, #1A2530 0%, #2A3A4A 100%)" }}
+      style={{ background: "linear-gradient(135deg, hsl(var(--navy)) 0%, hsl(var(--navy)) 100%)" }}
       data-testid="section-referral-banner"
     >
       <div className="text-white">
         <h3 className="text-xl font-semibold mb-1">🎁 Invite friends. Earn KES 450.</h3>
-        <p className="text-sm" style={{ color: "#B8C5D0" }}>
+        <p className="text-sm" style={{ color: "hsl(var(--border))" }}>
           Share your referral code. When they sign up, you get KES 450 via M-Pesa.
         </p>
       </div>
@@ -727,20 +727,20 @@ function ReferralBannerSection({ refCode }: { refCode?: string }) {
           className="rounded-xl px-5 py-3 text-center"
           style={{ background: "rgba(255,255,255,0.1)", border: "1px dashed rgba(255,255,255,0.3)" }}
         >
-          <div className="text-[10px] uppercase tracking-widest mb-1" style={{ color: "#B8C5D0" }}>Your referral code</div>
+          <div className="text-[10px] uppercase tracking-widest mb-1" style={{ color: "hsl(var(--border))" }}>Your referral code</div>
           <code className="text-white text-xl font-bold tracking-widest">{code}</code>
         </div>
 
         <div className="flex flex-col gap-2">
           <button
             onClick={copyCode}
-            className="bg-[#4A7C59] hover:bg-[#3A6A4A] text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors"
+            className="bg-[hsl(var(--primary))] hover:bg-[#3A6A4A] text-white text-sm font-semibold px-5 py-2.5 rounded-lg transition-colors"
             data-testid="button-copy-referral-code"
           >
             {copied ? "✅ Copied!" : "📋 Copy Code"}
           </button>
           <Link href="/referrals">
-            <span className="text-[11px] text-center block" style={{ color: "#B8C5D0" }}>
+            <span className="text-[11px] text-center block" style={{ color: "hsl(var(--border))" }}>
               View earnings →
             </span>
           </Link>
@@ -763,14 +763,14 @@ function TrustBanner() {
 
   return (
     <div
-      className="bg-white dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-700 rounded-2xl px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 flex-wrap"
+      className="bg-card dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-700 rounded-2xl px-5 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 flex-wrap"
       data-testid="section-trust-banner"
     >
       <div>
-        <h3 className="font-semibold text-gray-900 dark:text-white text-base mb-0.5">
+        <h3 className="font-semibold text-foreground dark:text-white text-base mb-0.5">
           🛡️ Licensed Recruitment Agencies
         </h3>
-        <p className="text-xs text-gray-500 dark:text-gray-400">
+        <p className="text-xs text-muted-foreground dark:text-gray-400">
           Search recruitment agencies listed in Kenya's public licence register.
         </p>
       </div>
@@ -782,14 +782,14 @@ function TrustBanner() {
           { n: total != null ? total.toLocaleString() : "—",   label: "Total Tracked" },
         ].map(({ n, label }) => (
           <div key={label} className="text-center">
-            <div className="text-xl font-bold text-gray-900 dark:text-white">{n}</div>
+            <div className="text-xl font-bold text-foreground dark:text-white">{n}</div>
             <div className="text-[10px] text-gray-400 dark:text-gray-500 uppercase tracking-wide">{label}</div>
           </div>
         ))}
       </div>
 
       <Link href="/nea-agencies">
-        <span className="bg-[#1A2530] dark:bg-gray-700 text-white text-sm font-medium px-4 py-2 rounded-lg hover:opacity-90 transition-opacity cursor-pointer">
+        <span className="bg-[hsl(var(--navy))] dark:bg-gray-700 text-white text-sm font-medium px-4 py-2 rounded-lg hover:opacity-90 transition-opacity cursor-pointer">
           Check Agency Licence →
         </span>
       </Link>
@@ -850,15 +850,15 @@ function AiMatchBox() {
 
   return (
     <div
-      className="rounded-2xl border border-[#E2DDD5] dark:border-gray-700 bg-white dark:bg-gray-900 p-5 shadow-sm"
+      className="rounded-2xl border border-[hsl(var(--border))] dark:border-gray-700 bg-card dark:bg-gray-900 p-5 shadow-sm"
       data-testid="section-ai-match-box"
     >
       {/* Badge row */}
       <div className="flex items-center gap-2 mb-4">
-        <span className="bg-[#1A2530] dark:bg-gray-100 text-white dark:text-gray-900 text-[10px] font-bold px-2.5 py-0.5 rounded-full tracking-widest uppercase">
+        <span className="bg-[hsl(var(--navy))] dark:bg-gray-100 text-white dark:text-gray-900 text-[10px] font-bold px-2.5 py-0.5 rounded-full tracking-widest uppercase">
           AI-Powered
         </span>
-        <span className="text-gray-500 dark:text-gray-400 text-xs">⚡ Instant matching from 1,200+ live jobs</span>
+        <span className="text-muted-foreground dark:text-gray-400 text-xs">⚡ Instant matching from 1,200+ live jobs</span>
       </div>
 
       {/* Two-column inner layout */}
@@ -866,16 +866,16 @@ function AiMatchBox() {
 
         {/* ── LEFT: input area ── */}
         <div>
-          <h3 className="text-base font-bold text-gray-900 dark:text-white mb-1 leading-snug">
+          <h3 className="text-base font-bold text-foreground dark:text-white mb-1 leading-snug">
             Find jobs that actually fit you
           </h3>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mb-4 leading-relaxed">
+          <p className="text-xs text-muted-foreground dark:text-gray-400 mb-4 leading-relaxed">
             Tell us your profession and we'll show you the overseas jobs where you're most likely to succeed.
           </p>
 
           {/* Input wrapper */}
-          <div className="bg-[#F9F8F6] dark:bg-gray-800 border border-[#E2DDD5] dark:border-gray-600 rounded-xl p-3 mb-3">
-            <label className="text-xs font-semibold text-gray-800 dark:text-gray-200 block mb-2">
+          <div className="bg-[hsl(var(--secondary))] dark:bg-gray-800 border border-[hsl(var(--border))] dark:border-gray-600 rounded-xl p-3 mb-3">
+            <label className="text-xs font-semibold text-foreground dark:text-gray-200 block mb-2">
               📋 What do you do?
             </label>
             <input
@@ -885,12 +885,12 @@ function AiMatchBox() {
               onChange={(e) => setProfession(e.target.value)}
               onKeyDown={(e) => e.key === "Enter" && handleFind()}
               placeholder="e.g., Registered Nurse, Site Engineer, Accountant…"
-              className="w-full px-3 py-2.5 text-sm rounded-lg border border-[#D1CEC8] dark:border-gray-600 bg-white dark:bg-gray-900 text-gray-900 dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[#1A2530]/20 dark:focus:ring-gray-100/20 transition"
+              className="w-full px-3 py-2.5 text-sm rounded-lg border border-[hsl(var(--border))] dark:border-gray-600 bg-card dark:bg-gray-900 text-foreground dark:text-gray-100 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-[hsl(var(--foreground))]/20 dark:focus:ring-gray-100/20 transition"
               data-testid="input-profession"
             />
             <div className="flex items-center justify-between mt-2 flex-wrap gap-1">
               <Link href="/services">
-                <span className="text-[11px] text-gray-700 dark:text-gray-300 underline underline-offset-2 cursor-pointer font-medium">
+                <span className="text-[11px] text-foreground/80 dark:text-gray-300 underline underline-offset-2 cursor-pointer font-medium">
                   📎 Or upload your CV for better matches
                 </span>
               </Link>
@@ -900,7 +900,7 @@ function AiMatchBox() {
 
           <button
             onClick={handleFind}
-            className="w-full bg-[#1A2530] dark:bg-gray-100 text-white dark:text-gray-900 text-sm font-semibold py-3 rounded-lg hover:bg-[#2A3A4A] dark:hover:bg-white active:scale-[0.98] transition-all duration-150"
+            className="w-full bg-[hsl(var(--navy))] dark:bg-gray-100 text-white dark:text-gray-900 text-sm font-semibold py-3 rounded-lg hover:bg-[hsl(var(--navy))] dark:hover:bg-white active:scale-[0.98] transition-all duration-150"
             data-testid="button-find-matching-jobs"
           >
             Find Matching Jobs →
@@ -911,18 +911,18 @@ function AiMatchBox() {
         </div>
 
         {/* ── RIGHT: preview panel ── */}
-        <div className="bg-[#F9F8F6] dark:bg-gray-800 rounded-xl p-4">
-          <p className="text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-3">
+        <div className="bg-[hsl(var(--secondary))] dark:bg-gray-800 rounded-xl p-4">
+          <p className="text-[11px] font-semibold text-muted-foreground dark:text-gray-400 mb-3">
             📊 Jobs that typically match your profile
           </p>
           {previewMatches ? (
             <div className="flex flex-col gap-2">
               {previewMatches.map((m) => (
-                <div key={m.title} className="bg-white dark:bg-gray-700 rounded-lg p-2.5 border border-[#EAE5DE] dark:border-gray-600">
-                  <p className="text-xs font-semibold text-gray-900 dark:text-white mb-1 leading-snug">{m.title}</p>
+                <div key={m.title} className="bg-card dark:bg-gray-700 rounded-lg p-2.5 border border-[hsl(var(--border))] dark:border-gray-600">
+                  <p className="text-xs font-semibold text-foreground dark:text-white mb-1 leading-snug">{m.title}</p>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-gray-500 dark:text-gray-400">{m.flag} {m.location}</span>
-                    <span className="text-[11px] font-bold text-[#4A7C59]">{m.score}% match</span>
+                    <span className="text-[11px] text-muted-foreground dark:text-gray-400">{m.flag} {m.location}</span>
+                    <span className="text-[11px] font-bold text-[hsl(var(--primary))]">{m.score}% match</span>
                   </div>
                 </div>
               ))}
@@ -931,9 +931,9 @@ function AiMatchBox() {
             <>
               {/* Skeleton placeholders */}
               {[1, 2, 3].map((i) => (
-                <div key={i} className="bg-white dark:bg-gray-700 rounded-lg p-2.5 border border-[#EAE5DE] dark:border-gray-600 mb-2">
-                  <div className="h-3 bg-gray-200 dark:bg-gray-600 rounded w-3/4 mb-2 animate-pulse" />
-                  <div className="h-2.5 bg-gray-100 dark:bg-gray-500 rounded w-1/2 animate-pulse" />
+                <div key={i} className="bg-card dark:bg-gray-700 rounded-lg p-2.5 border border-[hsl(var(--border))] dark:border-gray-600 mb-2">
+                  <div className="h-3 bg-muted dark:bg-gray-600 rounded w-3/4 mb-2 animate-pulse" />
+                  <div className="h-2.5 bg-secondary dark:bg-gray-500 rounded w-1/2 animate-pulse" />
                 </div>
               ))}
               <p className="text-[10px] text-gray-400 dark:text-gray-500 text-center mt-2">
@@ -1001,14 +1001,14 @@ function CareerReadinessCard({ isPaid, totalOrders }: { isPaid: boolean; totalOr
 function ActiveOrderMiniCard({ order }: { order: ServiceOrder | undefined }) {
   if (!order) {
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 h-full flex flex-col items-center justify-center text-center" data-testid="card-active-order-empty">
-        <div className="w-10 h-10 rounded-xl bg-gray-100 dark:bg-gray-700 flex items-center justify-center mb-2">
+      <div className="bg-card dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-border/60 dark:border-gray-700 h-full flex flex-col items-center justify-center text-center" data-testid="card-active-order-empty">
+        <div className="w-10 h-10 rounded-xl bg-secondary dark:bg-gray-700 flex items-center justify-center mb-2">
           <ClipboardList className="h-5 w-5 text-gray-400" />
         </div>
-        <p className="text-xs font-semibold text-gray-500 dark:text-gray-400">Active Order</p>
+        <p className="text-xs font-semibold text-muted-foreground dark:text-gray-400">Active Order</p>
         <p className="text-[11px] text-gray-400 dark:text-gray-500 mt-1 leading-tight">No active orders yet</p>
         <Link href="/services">
-          <button className="mt-3 text-[11px] text-blue-600 dark:text-blue-400 font-semibold flex items-center gap-0.5 hover:underline">
+          <button className="mt-3 text-[11px] text-primary dark:text-blue-400 font-semibold flex items-center gap-0.5 hover:underline">
             Browse services <ArrowRight className="h-3 w-3" />
           </button>
         </Link>
@@ -1024,12 +1024,12 @@ function ActiveOrderMiniCard({ order }: { order: ServiceOrder | undefined }) {
           className="h-full flex flex-col items-start justify-center gap-2 rounded-2xl p-4 shadow-sm cursor-pointer hover:shadow-md transition-all duration-200"
           data-testid="card-active-order"
         >
-          <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide">Active Order</p>
+          <p className="text-xs font-semibold text-muted-foreground dark:text-gray-400 uppercase tracking-wide">Active Order</p>
           <div className="flex items-center gap-2 px-3 py-2 rounded-full bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800/50 w-full">
             <span className="text-base shrink-0" role="img" aria-label="clipboard">📋</span>
-            <span className="text-[12px] leading-snug text-gray-700 dark:text-gray-300 min-w-0">
+            <span className="text-[12px] leading-snug text-foreground/80 dark:text-gray-300 min-w-0">
               <span className="font-medium">{order.serviceName}</span> ready —{" "}
-              <span className="font-semibold text-gray-900 dark:text-white whitespace-nowrap">
+              <span className="font-semibold text-foreground dark:text-white whitespace-nowrap">
                 Complete payment →
               </span>
             </span>
@@ -1045,14 +1045,14 @@ function ActiveOrderMiniCard({ order }: { order: ServiceOrder | undefined }) {
 
   return (
     <Link href={`/order/${order.id}`}>
-      <div className="bg-white dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-gray-100 dark:border-gray-700 h-full flex flex-col cursor-pointer hover:shadow-md transition-all duration-200" data-testid="card-active-order">
-        <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">Active Order</p>
+      <div className="bg-card dark:bg-gray-800 rounded-2xl p-4 shadow-sm border border-border/60 dark:border-gray-700 h-full flex flex-col cursor-pointer hover:shadow-md transition-all duration-200" data-testid="card-active-order">
+        <p className="text-xs font-semibold text-muted-foreground dark:text-gray-400 uppercase tracking-wide mb-2">Active Order</p>
 
         <div className="flex items-start gap-2 mb-2 flex-1">
-          <div className="w-7 h-7 rounded-lg bg-blue-100 dark:bg-blue-900/40 flex items-center justify-center flex-shrink-0 mt-0.5">
-            <FileText className="h-3.5 w-3.5 text-blue-600 dark:text-blue-400" />
+          <div className="w-7 h-7 rounded-lg bg-primary/10 dark:bg-blue-900/40 flex items-center justify-center flex-shrink-0 mt-0.5">
+            <FileText className="h-3.5 w-3.5 text-primary dark:text-blue-400" />
           </div>
-          <p className="font-semibold text-gray-900 dark:text-white text-xs leading-snug line-clamp-2">{order.serviceName}</p>
+          <p className="font-semibold text-foreground dark:text-white text-xs leading-snug line-clamp-2">{order.serviceName}</p>
         </div>
 
         <span className={`self-start flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-medium mb-3 ${cfg.color}`}>
@@ -1061,13 +1061,13 @@ function ActiveOrderMiniCard({ order }: { order: ServiceOrder | undefined }) {
         </span>
 
         <div className="mt-auto">
-          <div className="h-1.5 bg-gray-100 dark:bg-gray-700 rounded-full overflow-hidden mb-1.5">
+          <div className="h-1.5 bg-secondary dark:bg-gray-700 rounded-full overflow-hidden mb-1.5">
             <div
-              className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 rounded-full transition-all duration-500"
+              className="h-full bg-primary rounded-full transition-all duration-500"
               style={{ width: `${progressPct}%` }}
             />
           </div>
-          <span className="text-[10px] text-blue-600 dark:text-blue-400 font-semibold flex items-center gap-0.5">
+          <span className="text-[10px] text-primary dark:text-blue-400 font-semibold flex items-center gap-0.5">
             View details <ArrowRight className="h-2.5 w-2.5" />
           </span>
         </div>
@@ -1231,8 +1231,8 @@ export default function Dashboard() {
 
   if (subLoading) {
     return (
-      <section className="min-h-screen bg-gray-50 dark:bg-gray-950" role="status" aria-busy="true" aria-label="Loading dashboard">
-        <div className="bg-gradient-to-r from-blue-900 to-indigo-900 px-5 py-4">
+      <section className="min-h-screen bg-muted/50 dark:bg-gray-950" role="status" aria-busy="true" aria-label="Loading dashboard">
+        <div className="bg-[hsl(var(--navy))] px-5 py-4">
           <Skeleton className="h-6 w-40 bg-blue-800/60" />
           <Skeleton className="h-4 w-32 mt-2 bg-blue-800/60" />
         </div>
@@ -1248,16 +1248,16 @@ export default function Dashboard() {
   }
 
   return (
-    <section className="min-h-screen bg-gray-50 dark:bg-gray-950" aria-labelledby="dashboard-heading">
+    <section className="min-h-screen bg-background" aria-labelledby="dashboard-heading">
 
       {/* ── TOP BAR ────────────────────────────────────────────────────── */}
-      <header className="bg-gradient-to-r from-blue-900 to-indigo-900 text-white px-5 py-4 sticky top-0 z-30 shadow-lg" role="banner">
+      <header className="bg-[hsl(var(--navy))] text-white px-4 sm:px-6 py-3.5 sticky top-0 z-30 shadow-[0_8px_24px_-12px_rgba(11,27,51,0.5)] border-b border-white/5" role="banner">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-3">
             <img src="/logo.png" alt="" className="h-10 w-10 rounded-xl object-cover shadow-md" aria-hidden="true" />
             <div>
               <h1 id="dashboard-heading" className="text-lg font-bold leading-tight">WorkAbroad Hub</h1>
-              <p className="text-xs text-blue-200 flex items-center gap-1.5">
+              <p className="text-xs text-white/70 flex items-center gap-1.5">
                 <span className={`h-1.5 w-1.5 rounded-full ${isPaid ? "bg-green-400" : "bg-yellow-400"}`} />
                 {isPaid ? "Account Active" : "Free Account"}
               </p>
@@ -1386,7 +1386,7 @@ export default function Dashboard() {
             My Overview page (button on the right). Keeps the dashboard
             focused on jobs and destinations. */}
         <div
-          className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-gradient-to-r from-blue-600/90 to-indigo-700/90 dark:from-blue-700 dark:to-indigo-800 shadow-sm"
+          className="flex items-center justify-between gap-3 px-4 py-2.5 rounded-xl bg-[hsl(var(--navy))] shadow-sm"
           data-testid="card-hero-welcome-thin"
         >
           <div className="flex items-center gap-2 min-w-0 flex-1">
@@ -1399,7 +1399,7 @@ export default function Dashboard() {
                 {currentPlanId === "pro" ? "Pro" : "Basic"}
               </span>
             ) : (
-              <span className="inline-flex items-center bg-white/15 text-blue-100 text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap">
+              <span className="inline-flex items-center bg-white/15 text-slate-200 text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap">
                 Free
               </span>
             )}
@@ -1436,7 +1436,7 @@ export default function Dashboard() {
         <div className="grid sm:grid-cols-2 gap-3" data-testid="section-primary-widgets">
           <Link
             href="/visa-guides"
-            className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-500 p-5 shadow-xl hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
+            className="group relative overflow-hidden rounded-3xl bg-primary p-5 shadow-xl hover:shadow-2xl hover:scale-[1.02] active:scale-[0.98] transition-all duration-200"
             data-testid="widget-visa-application"
           >
             {/* Decorative orbs */}
@@ -1485,7 +1485,7 @@ export default function Dashboard() {
                   <span title="UAE">🇦🇪</span>
                   <span title="Europe">🇪🇺</span>
                 </div>
-                <span className="inline-flex items-center gap-1.5 bg-white text-blue-700 text-sm font-bold px-3 py-1.5 rounded-xl group-hover:bg-blue-50 transition-colors">
+                <span className="inline-flex items-center gap-1.5 bg-card text-primary text-sm font-bold px-3 py-1.5 rounded-xl group-hover:bg-blue-50 transition-colors">
                   Start <ArrowRight className="h-4 w-4" />
                 </span>
               </div>
@@ -1543,7 +1543,7 @@ export default function Dashboard() {
                   <CheckCircle className="h-3.5 w-3.5" />
                   Skip the broker fees
                 </span>
-                <span className="inline-flex items-center gap-1.5 bg-white text-red-700 text-sm font-bold px-3 py-1.5 rounded-xl group-hover:bg-red-50 transition-colors">
+                <span className="inline-flex items-center gap-1.5 bg-card text-red-700 text-sm font-bold px-3 py-1.5 rounded-xl group-hover:bg-red-50 transition-colors">
                   Start <ArrowRight className="h-4 w-4" />
                 </span>
               </div>
@@ -1587,7 +1587,7 @@ export default function Dashboard() {
                   <CheckCircle className="h-3.5 w-3.5" />
                   Kenyans selected every year
                 </span>
-                <span className="inline-flex items-center gap-1.5 bg-white text-emerald-700 text-sm font-bold px-3 py-1.5 rounded-xl group-hover:bg-emerald-50 transition-colors">
+                <span className="inline-flex items-center gap-1.5 bg-card text-emerald-700 text-sm font-bold px-3 py-1.5 rounded-xl group-hover:bg-emerald-50 transition-colors">
                   Open <ArrowRight className="h-4 w-4" />
                 </span>
               </div>
@@ -1637,7 +1637,7 @@ export default function Dashboard() {
               <span className="text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2 py-1 rounded-full">
                 KES 1,050 gov
               </span>
-              <span className="inline-flex items-center gap-1.5 bg-white text-slate-800 text-sm font-bold px-3 py-1.5 rounded-xl group-hover:bg-slate-100 transition-colors whitespace-nowrap">
+              <span className="inline-flex items-center gap-1.5 bg-card text-foreground text-sm font-bold px-3 py-1.5 rounded-xl group-hover:bg-slate-100 transition-colors whitespace-nowrap">
                 Start <ArrowRight className="h-4 w-4" />
               </span>
             </div>
@@ -1685,7 +1685,7 @@ export default function Dashboard() {
               <span className="text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2 py-1 rounded-full">
                 Online only
               </span>
-              <span className="inline-flex items-center gap-1.5 bg-white text-emerald-700 text-sm font-bold px-3 py-1.5 rounded-xl group-hover:bg-emerald-50 transition-colors whitespace-nowrap">
+              <span className="inline-flex items-center gap-1.5 bg-card text-emerald-700 text-sm font-bold px-3 py-1.5 rounded-xl group-hover:bg-emerald-50 transition-colors whitespace-nowrap">
                 Start <ArrowRight className="h-4 w-4" />
               </span>
             </div>
@@ -1734,7 +1734,7 @@ export default function Dashboard() {
               <span className="text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2 py-1 rounded-full">
                 KES 1,000 gov
               </span>
-              <span className="inline-flex items-center gap-1.5 bg-white text-amber-800 text-sm font-bold px-3 py-1.5 rounded-xl group-hover:bg-amber-50 transition-colors whitespace-nowrap">
+              <span className="inline-flex items-center gap-1.5 bg-card text-amber-800 text-sm font-bold px-3 py-1.5 rounded-xl group-hover:bg-amber-50 transition-colors whitespace-nowrap">
                 Start <ArrowRight className="h-4 w-4" />
               </span>
             </div>
@@ -1781,7 +1781,7 @@ export default function Dashboard() {
               <span className="text-[11px] font-bold uppercase tracking-wider bg-white/15 px-2 py-1 rounded-full">
                 KES 50 – 1,500 gov
               </span>
-              <span className="inline-flex items-center gap-1.5 bg-white text-emerald-800 text-sm font-bold px-3 py-1.5 rounded-xl group-hover:bg-emerald-50 transition-colors whitespace-nowrap">
+              <span className="inline-flex items-center gap-1.5 bg-card text-emerald-800 text-sm font-bold px-3 py-1.5 rounded-xl group-hover:bg-emerald-50 transition-colors whitespace-nowrap">
                 Start <ArrowRight className="h-4 w-4" />
               </span>
             </div>
@@ -1794,7 +1794,7 @@ export default function Dashboard() {
             Reading is free; posting is Pro or referrer-quota. */}
         <Link
           href="/community"
-          className="group relative overflow-hidden rounded-3xl bg-gradient-to-br from-indigo-700 via-violet-700 to-purple-700 p-4 shadow-xl hover:shadow-2xl hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 block"
+          className="group relative overflow-hidden rounded-3xl bg-[hsl(var(--navy))] p-4 shadow-xl hover:shadow-2xl hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 block"
           data-testid="widget-community"
         >
           <div className="absolute -top-10 -right-10 w-32 h-32 rounded-full bg-white/10 blur-2xl pointer-events-none" />
@@ -1827,7 +1827,7 @@ export default function Dashboard() {
               </div>
             </div>
             <div className="shrink-0">
-              <span className="inline-flex items-center gap-1 bg-white text-indigo-700 text-xs font-bold px-3 py-1.5 rounded-xl group-hover:bg-indigo-50 transition-colors whitespace-nowrap">
+              <span className="inline-flex items-center gap-1 bg-card text-indigo-700 text-xs font-bold px-3 py-1.5 rounded-xl group-hover:bg-indigo-50 transition-colors whitespace-nowrap">
                 Join <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </div>
@@ -1873,7 +1873,7 @@ export default function Dashboard() {
               </div>
             </div>
             <div className="shrink-0">
-              <span className="inline-flex items-center gap-1 bg-white text-fuchsia-700 text-xs font-bold px-3 py-1.5 rounded-xl group-hover:bg-fuchsia-50 transition-colors whitespace-nowrap">
+              <span className="inline-flex items-center gap-1 bg-card text-fuchsia-700 text-xs font-bold px-3 py-1.5 rounded-xl group-hover:bg-fuchsia-50 transition-colors whitespace-nowrap">
                 Share <ArrowRight className="h-3.5 w-3.5" />
               </span>
             </div>
@@ -1931,7 +1931,7 @@ export default function Dashboard() {
                 <span title="UAE">🇦🇪</span>
                 <span title="Germany">🇩🇪</span>
               </div>
-              <span className="inline-flex items-center gap-1.5 bg-white text-violet-700 text-sm font-bold px-3 py-1.5 rounded-xl group-hover:bg-violet-50 transition-colors whitespace-nowrap">
+              <span className="inline-flex items-center gap-1.5 bg-card text-violet-700 text-sm font-bold px-3 py-1.5 rounded-xl group-hover:bg-violet-50 transition-colors whitespace-nowrap">
                 Start <ArrowRight className="h-4 w-4" />
               </span>
             </div>
@@ -1996,13 +1996,13 @@ export default function Dashboard() {
         {paymentHistory && paymentHistory.length > 0 && (
           <div data-testid="section-payment-history">
             <div className="flex items-center justify-between mb-3">
-              <h3 className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide flex items-center gap-1.5">
+              <h3 className="text-xs font-semibold text-muted-foreground dark:text-gray-400 uppercase tracking-wide flex items-center gap-1.5">
                 <Receipt className="h-3.5 w-3.5" />
                 Payment History
               </h3>
               <span className="text-[10px] text-muted-foreground">{paymentHistory.length} record{paymentHistory.length !== 1 ? "s" : ""}</span>
             </div>
-            <div className="rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden bg-white dark:bg-gray-900 shadow-sm divide-y divide-gray-100 dark:divide-gray-800">
+            <div className="rounded-2xl border border-border dark:border-gray-700 overflow-hidden bg-card dark:bg-gray-900 shadow-sm divide-y divide-border dark:divide-gray-800">
               {paymentHistory.slice(0, 3).map((p) => {
                 const isOk = p.status === "completed" || p.status === "success";
                 const isFail = p.status === "failed";
@@ -2021,7 +2021,7 @@ export default function Dashboard() {
 
                     {/* Label + receipt */}
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-gray-800 dark:text-gray-200 truncate">
+                      <p className="text-sm font-medium text-foreground dark:text-gray-200 truncate">
                         {p.planId ? `${p.planId.charAt(0).toUpperCase() + p.planId.slice(1)} Plan` :
                          p.serviceId ? "Service Payment" : "Payment"}
                       </p>
@@ -2037,7 +2037,7 @@ export default function Dashboard() {
 
                     {/* Amount + status badge */}
                     <div className="text-right shrink-0">
-                      <p className="text-sm font-bold text-gray-800 dark:text-gray-200">
+                      <p className="text-sm font-bold text-foreground dark:text-gray-200">
                         KES {p.amount.toLocaleString()}
                       </p>
                       <Badge variant="outline" className={`text-[10px] px-1.5 py-0 h-4 mt-0.5 ${
@@ -2077,7 +2077,7 @@ export default function Dashboard() {
                 <p className="font-bold text-white text-sm leading-tight">Get advisor guidance for these opportunities</p>
                 <p className="text-white/80 text-xs mt-0.5">Yearly KES 4,500 · Full access for 365 days</p>
               </div>
-              <div className="flex-shrink-0 bg-white text-orange-600 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">Upgrade ✨</div>
+              <div className="flex-shrink-0 bg-card text-orange-600 text-xs font-bold px-3 py-1.5 rounded-full shadow-sm">Upgrade ✨</div>
             </div>
           </div>
         )}
@@ -2101,7 +2101,7 @@ export default function Dashboard() {
         {/* LOCKED JOBS PREVIEW — free users only */}
         {!isPaid && (
           <div>
-            <h3 className="text-sm font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
+            <h3 className="text-sm font-semibold text-muted-foreground dark:text-gray-400 uppercase tracking-wide mb-2">
               Exclusive Verified Jobs
             </h3>
             <LockedContentPreview
@@ -2158,7 +2158,7 @@ export default function Dashboard() {
 
         {/* STUDY ABROAD */}
         <Link href="/student-visas">
-          <div className="bg-gradient-to-br from-cyan-600 to-blue-700 rounded-2xl p-5 shadow-lg cursor-pointer hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] transition-all duration-200" data-testid="card-study-abroad">
+          <div className="bg-[hsl(var(--navy))] rounded-2xl p-5 shadow-lg cursor-pointer hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] transition-all duration-200" data-testid="card-study-abroad">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center flex-shrink-0">
                 <GraduationCap className="h-6 w-6 text-white" />
@@ -2219,7 +2219,7 @@ export default function Dashboard() {
 
         {/* GREEN CARD GUIDE */}
         <Link href="/green-card">
-          <div className="bg-gradient-to-br from-indigo-600 to-blue-700 rounded-2xl p-5 shadow-lg cursor-pointer hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] transition-all duration-200" data-testid="card-green-card-guide">
+          <div className="bg-primary rounded-2xl p-5 shadow-lg cursor-pointer hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] transition-all duration-200" data-testid="card-green-card-guide">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center flex-shrink-0">
                 <span className="text-2xl" aria-hidden="true">🇺🇸</span>
@@ -2269,7 +2269,7 @@ export default function Dashboard() {
             <p className="text-purple-200 text-sm mb-4">Expert-crafted CVs, interview prep, and full application management.</p>
             <div className="grid grid-cols-2 gap-2">
               <Link href="/services" className="block">
-                <Button className="w-full bg-white text-purple-700 hover:bg-purple-50 font-semibold text-sm h-9" data-testid="button-view-services">
+                <Button className="w-full bg-card text-purple-700 hover:bg-purple-50 font-semibold text-sm h-9" data-testid="button-view-services">
                   <FileText className="h-3.5 w-3.5 mr-1.5" />
                   CV Services
                 </Button>
@@ -2288,9 +2288,9 @@ export default function Dashboard() {
         <div className="bg-gradient-to-br from-emerald-50 to-teal-50 dark:from-emerald-950/30 dark:to-teal-950/30 rounded-2xl p-5 shadow-sm border border-emerald-200/60 dark:border-emerald-800/40">
           <div className="flex items-center gap-2 mb-1">
             <Trophy className="h-4 w-4 text-emerald-600 dark:text-emerald-400" />
-            <h3 className="font-semibold text-gray-900 dark:text-white text-sm">Report Your Placement</h3>
+            <h3 className="font-semibold text-foreground dark:text-white text-sm">Report Your Placement</h3>
           </div>
-          <p className="text-xs text-gray-500 dark:text-gray-400 mb-3 leading-relaxed">
+          <p className="text-xs text-muted-foreground dark:text-gray-400 mb-3 leading-relaxed">
             Got a job abroad? Share it — verified stories are displayed on our landing page to inspire others.
           </p>
           {placementSubmitted ? (
@@ -2306,7 +2306,7 @@ export default function Dashboard() {
                 value={placementJobTitle}
                 onChange={e => setPlacementJobTitle(e.target.value)}
                 maxLength={80}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-emerald-200 dark:border-emerald-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-emerald-200 dark:border-emerald-700 bg-card dark:bg-gray-800 text-foreground dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-400"
                 data-testid="input-placement-job-title"
               />
               <input
@@ -2315,7 +2315,7 @@ export default function Dashboard() {
                 value={placementDestination}
                 onChange={e => setPlacementDestination(e.target.value)}
                 maxLength={80}
-                className="w-full px-3 py-2 text-sm rounded-lg border border-emerald-200 dark:border-emerald-700 bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-400"
+                className="w-full px-3 py-2 text-sm rounded-lg border border-emerald-200 dark:border-emerald-700 bg-card dark:bg-gray-800 text-foreground dark:text-gray-100 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-emerald-400"
                 data-testid="input-placement-destination"
               />
               <Button
@@ -2341,10 +2341,10 @@ export default function Dashboard() {
         <TrustBanner />
 
         {/* GUIDANCE TIPS */}
-        <div className="bg-white dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-gray-100 dark:border-gray-700">
+        <div className="bg-card dark:bg-gray-800 rounded-2xl p-5 shadow-sm border border-border/60 dark:border-gray-700">
           <div className="flex items-center gap-2 mb-3">
-            <BookOpen className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-            <h3 className="font-semibold text-gray-900 dark:text-white">Guidance &amp; Safety Tips</h3>
+            <BookOpen className="h-4 w-4 text-primary dark:text-blue-400" />
+            <h3 className="font-semibold text-foreground dark:text-white">Guidance &amp; Safety Tips</h3>
           </div>
           <ul className="space-y-2.5">
             {[
@@ -2353,7 +2353,7 @@ export default function Dashboard() {
               "CV & interview preparation essentials",
               "Visa application process overview",
             ].map(tip => (
-              <li key={tip} className="flex items-start gap-2.5 text-sm text-gray-600 dark:text-gray-300">
+              <li key={tip} className="flex items-start gap-2.5 text-sm text-muted-foreground dark:text-gray-300">
                 <CheckCircle className="h-4 w-4 text-green-500 flex-shrink-0 mt-0.5" />
                 {tip}
               </li>

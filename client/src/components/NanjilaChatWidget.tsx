@@ -125,7 +125,7 @@ function MessageBubble({
         <div
           className={`px-3 py-2.5 rounded-2xl text-sm leading-relaxed ${
             isNanjila
-              ? "bg-white text-gray-800 rounded-tl-sm shadow-sm border border-gray-100"
+              ? "bg-card text-foreground rounded-tl-sm shadow-sm border border-border/60"
               : "text-white rounded-tr-sm"
           }`}
           style={!isNanjila ? { background: "linear-gradient(135deg, #0d9488 0%, #14b8a6 100%)" } : {}}
@@ -163,10 +163,10 @@ function MessageBubble({
                   className="rounded-xl px-3 py-2 text-xs border"
                   style={{ background: cardBg, borderColor: cardBorder }}
                 >
-                  <div className="font-semibold text-gray-800">{j.title}</div>
-                  <div className="text-gray-500">{j.company} · {j.country}</div>
+                  <div className="font-semibold text-foreground">{j.title}</div>
+                  <div className="text-muted-foreground">{j.company} · {j.country}</div>
                   <div className="flex items-center gap-1 mt-1">
-                    <div className="h-1.5 rounded-full flex-1 bg-gray-200 overflow-hidden">
+                    <div className="h-1.5 rounded-full flex-1 bg-muted overflow-hidden">
               <AiDisclaimer variant="inline" className="mb-3 px-2" />
                       <div
                         className="h-full rounded-full"
@@ -212,7 +212,7 @@ function TypingIndicator() {
         alt="Nanjila"
         className="w-7 h-7 rounded-full object-cover flex-shrink-0 mt-auto"
       />
-      <div className="bg-white border border-gray-100 shadow-sm rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-1">
+      <div className="bg-card border border-border/60 shadow-sm rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-1">
         {[0, 1, 2].map((i) => (
           <div
             key={i}
@@ -952,7 +952,7 @@ export default function NanjilaChatWidget() {
             style={{
               background: isSpeaking
                 ? "linear-gradient(135deg, #0d3d2e 0%, #134e38 100%)"
-                : "linear-gradient(135deg, #1A2530 0%, #2A3A4A 100%)",
+                : "linear-gradient(135deg, hsl(var(--navy)) 0%, hsl(var(--navy)) 100%)",
               transition: "background 0.6s ease",
             }}
           >
@@ -972,7 +972,7 @@ export default function NanjilaChatWidget() {
                 className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2"
                 style={{
                   background: isSpeaking ? "#4ade80" : "#4CAF50",
-                  borderColor: isSpeaking ? "#0d3d2e" : "#1A2530",
+                  borderColor: isSpeaking ? "#0d3d2e" : "hsl(var(--foreground))",
                   transition: "background 0.4s ease",
                 }}
               />
@@ -1033,7 +1033,7 @@ export default function NanjilaChatWidget() {
                   alt="Nanjila"
                   className="w-7 h-7 rounded-full object-cover flex-shrink-0 mt-auto"
                 />
-                <div className="bg-white border border-gray-100 shadow-sm rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-2">
+                <div className="bg-card border border-border/60 shadow-sm rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-2">
                   <div className="flex items-end gap-0.5">
                     {[0, 1, 2, 3, 4].map((i) => (
                       <div
@@ -1091,7 +1091,7 @@ export default function NanjilaChatWidget() {
                   <button
                     key={key}
                     onClick={() => sendIntro(key, label)}
-                    className="text-xs px-3 py-1.5 rounded-full border border-teal-200 bg-white text-teal-700 hover:bg-teal-50"
+                    className="text-xs px-3 py-1.5 rounded-full border border-teal-200 bg-card text-teal-700 hover:bg-teal-50"
                     data-testid={`nanjila-intro-${key}`}
                   >
                     {label}
@@ -1155,7 +1155,7 @@ export default function NanjilaChatWidget() {
               )}
               <button
                 onClick={(e) => { e.stopPropagation(); endConversation(); }}
-                className="text-xs font-semibold px-3 py-1.5 rounded-full bg-white border border-teal-300 text-teal-800 hover:bg-teal-100"
+                className="text-xs font-semibold px-3 py-1.5 rounded-full bg-card border border-teal-300 text-teal-800 hover:bg-teal-100"
                 data-testid="nanjila-convo-end"
               >
                 End
@@ -1202,7 +1202,7 @@ export default function NanjilaChatWidget() {
           )}
 
           {/* ── Input area ───────────────────────────────────────────────────── */}
-          <div className="flex-shrink-0 border-t border-gray-200 bg-white px-3 py-2">
+          <div className="flex-shrink-0 border-t border-border bg-card px-3 py-2">
             <div className="flex items-end gap-2">
               <button
                 onClick={() => fileInputRef.current?.click()}
@@ -1231,7 +1231,7 @@ export default function NanjilaChatWidget() {
                 placeholder={greetingLoading ? "Nanjila is saying hello…" : "Ask me anything… or upload your CV 📎"}
                 rows={1}
                 disabled={loading || greetingLoading}
-                className="flex-1 resize-none bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-teal-400 focus:border-teal-400 max-h-24 overflow-y-auto"
+                className="flex-1 resize-none bg-muted/50 border border-border rounded-xl px-3 py-2 text-sm text-foreground placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-teal-400 focus:border-teal-400 max-h-24 overflow-y-auto"
                 style={{ lineHeight: "1.4" }}
                 data-testid="nanjila-message-input"
               />
@@ -1263,7 +1263,7 @@ export default function NanjilaChatWidget() {
                   className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all mb-0.5 disabled:opacity-40 ${
                     listening
                       ? "bg-red-500 text-white animate-pulse"
-                      : "bg-gray-100 text-gray-600 hover:bg-gray-200"
+                      : "bg-secondary text-muted-foreground hover:bg-accent"
                   }`}
                   title={listening ? "Tap to stop — then review & tap send" : "Tap to speak — mic stays on until you tap again"}
                   aria-label={listening ? "Stop recording" : "Start voice input"}
@@ -1331,7 +1331,7 @@ export default function NanjilaChatWidget() {
           className={`absolute inset-0 rounded-full overflow-hidden border-none outline-none cursor-pointer ${bouncing ? "nanjila-bounce" : "nanjila-fab"}`}
           style={{
             background: open
-              ? "linear-gradient(135deg, #1A2530 0%, #2A3A4A 100%)"
+              ? "linear-gradient(135deg, hsl(var(--navy)) 0%, hsl(var(--navy)) 100%)"
               : "linear-gradient(145deg, #128C7E 0%, #25D366 100%)",
             boxShadow: isSpeaking
               ? "0 8px 28px rgba(74,222,128,0.6)"

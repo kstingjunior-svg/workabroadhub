@@ -68,9 +68,9 @@ function StatCard({
         <Icon className="h-6 w-6 text-white" />
       </div>
       <div className="space-y-0.5">
-        <p className="text-3xl sm:text-4xl font-bold tracking-tight text-slate-900 dark:text-white tabular-nums">
+        <p className="text-3xl sm:text-4xl font-bold tracking-tight text-foreground dark:text-white tabular-nums">
           {display === null ? (
-            <span className="inline-block w-16 h-9 bg-slate-200 dark:bg-slate-700 rounded-lg animate-pulse" />
+            <span className="inline-block w-16 h-9 bg-muted dark:bg-slate-700 rounded-lg animate-pulse" />
           ) : display === "—" ? (
             <span className="text-2xl text-slate-400">—</span>
           ) : (
@@ -80,7 +80,7 @@ function StatCard({
             </>
           )}
         </p>
-        <p className="font-semibold text-sm text-slate-800 dark:text-slate-100">{label}</p>
+        <p className="font-semibold text-sm text-foreground dark:text-slate-100">{label}</p>
         <p className="text-xs text-muted-foreground max-w-[110px] mx-auto leading-snug">{sublabel}</p>
       </div>
     </div>
@@ -162,7 +162,7 @@ export function PlatformStatsSection({ stats }: { stats?: Stats }) {
     <section
       ref={sectionRef}
       aria-label="Platform statistics"
-      className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 bg-white dark:bg-slate-950 border-y border-slate-100 dark:border-slate-800"
+      className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 bg-card dark:bg-slate-950 border-y border-border/60 dark:border-slate-800"
     >
       <div className="max-w-6xl mx-auto">
         {/* Header */}
@@ -170,7 +170,7 @@ export function PlatformStatsSection({ stats }: { stats?: Stats }) {
           <p className="text-xs font-semibold uppercase tracking-widest text-teal-600 dark:text-teal-400">
             Live Platform Data
           </p>
-          <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+          <h2 className="text-2xl sm:text-3xl font-bold text-foreground dark:text-white">
             Trusted by thousands of Kenyan job seekers
           </h2>
           <p className="text-sm text-muted-foreground max-w-md mx-auto">
@@ -179,7 +179,7 @@ export function PlatformStatsSection({ stats }: { stats?: Stats }) {
         </div>
 
         {/* Stats grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-x divide-y sm:divide-y-0 divide-slate-100 dark:divide-slate-800 border border-slate-100 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 divide-x divide-y sm:divide-y-0 divide-border dark:divide-slate-800 border border-border/60 dark:border-slate-800 rounded-2xl overflow-hidden shadow-sm">
           {/* 2026-11 AUTHENTIC DATA POLICY: exact live counts (no "+"), and a metric with no
               data or a zero is omitted rather than shown as a placeholder. */}
           {metrics.filter((m) => typeof m.target === "number" && m.target > 0).map((m) => (

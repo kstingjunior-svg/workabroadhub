@@ -363,19 +363,19 @@ export default function VisitVisasPage() {
   return (
     <div className="min-h-screen bg-background">
       {/* ── Hero ────────────────────────────────────────────────────────── */}
-      <section className="relative overflow-hidden bg-gradient-to-br from-blue-600 via-indigo-600 to-purple-700 text-white">
+      <section className="relative overflow-hidden bg-primary text-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
           <div className="flex items-center gap-2 mb-4">
             <Link href="/">
-              <span className="text-blue-100/80 hover:text-white text-sm cursor-pointer">Home</span>
+              <span className="text-slate-200/80 hover:text-white text-sm cursor-pointer">Home</span>
             </Link>
-            <span className="text-blue-100/50">/</span>
+            <span className="text-slate-200/50">/</span>
             <span className="text-sm">Visit Visas</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight mb-4">
             Apply for your visit visa here
           </h1>
-          <p className="text-blue-100/90 max-w-3xl text-base sm:text-lg leading-relaxed">
+          <p className="text-slate-200/90 max-w-3xl text-base sm:text-lg leading-relaxed">
             One-click apply for a visit visa to any of the {COUNTRIES.length} countries
             we cover. Every "Apply Now" button below goes <b>directly</b> to the
             official government portal or the authorised Nairobi application
@@ -487,7 +487,7 @@ export default function VisitVisasPage() {
                       <Button
                         size="sm"
                         variant="outline"
-                        className="w-full border-blue-600 text-blue-700 hover:bg-blue-50 dark:hover:bg-blue-950 gap-1.5 whitespace-nowrap"
+                        className="w-full border-primary text-primary hover:bg-blue-50 dark:hover:bg-blue-950 gap-1.5 whitespace-nowrap"
                         onClick={(e) => e.stopPropagation()}
                         data-testid={`kit-order-${c.slug}`}
                       >
@@ -530,11 +530,11 @@ export default function VisitVisasPage() {
                   </div>
 
                   {/* Where to apply from Kenya */}
-                  <div className="p-4 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-blue-900 dark:text-blue-100 mb-1">
+                  <div className="p-4 rounded-lg bg-primary/5 dark:bg-blue-950/40 border border-primary/20 dark:border-blue-900">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-primary dark:text-slate-200 mb-1">
                       <MapPin className="h-4 w-4" /> Where to apply from Nairobi
                     </div>
-                    <p className="text-sm text-blue-900/90 dark:text-blue-100/90 leading-relaxed">
+                    <p className="text-sm text-blue-900/90 dark:text-slate-200/90 leading-relaxed">
                       {c.applyFrom}
                     </p>
                   </div>
@@ -600,7 +600,7 @@ export default function VisitVisasPage() {
           <h2 className="text-2xl sm:text-3xl font-bold">
             Planning to WORK abroad, not just visit?
           </h2>
-          <p className="text-blue-100/80 max-w-2xl mx-auto">
+          <p className="text-slate-200/80 max-w-2xl mx-auto">
             Visit visas are for tourism and short trips. If you're looking for
             long-term overseas employment, our career-consultation service
             covers verified job portals, visa-sponsoring employers, CV
@@ -608,7 +608,7 @@ export default function VisitVisasPage() {
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
             <Link href="/services">
-              <Button size="lg" className="bg-white text-blue-950 hover:bg-blue-50 gap-2">
+              <Button size="lg" className="bg-card text-blue-950 hover:bg-blue-50 gap-2">
                 Explore career services <ArrowRight className="h-4 w-4" />
               </Button>
             </Link>
@@ -631,7 +631,7 @@ export default function VisitVisasPage() {
           Hub is not a visa agent — we do not collect passports, we do not
           submit applications on your behalf, and we never charge for visa
           information. If any link on this page is out of date, please email{" "}
-          <a href="mailto:support@workabroadhub.tech" className="text-blue-600 hover:underline">
+          <a href="mailto:support@workabroadhub.tech" className="text-primary hover:underline">
             support@workabroadhub.tech
           </a>{" "}
           and we'll fix it within 24 hours.

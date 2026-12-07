@@ -322,9 +322,9 @@ export default function ATSCVChecker() {
       />
 
       {/* Header */}
-      <div className="bg-gradient-to-r from-blue-600 to-blue-500 px-4 pt-10 pb-6 text-white">
+      <div className="bg-primary px-4 pt-10 pb-6 text-white">
         <Link href="/tools">
-          <button className="flex items-center gap-1 text-blue-100 text-sm mb-4 hover:text-white" data-testid="link-back-tools">
+          <button className="flex items-center gap-1 text-slate-200 text-sm mb-4 hover:text-white" data-testid="link-back-tools">
             <ArrowLeft className="h-4 w-4" /> Tools
           </button>
         </Link>
@@ -334,7 +334,7 @@ export default function ATSCVChecker() {
           </div>
           <div>
             <h1 className="text-xl font-bold" data-testid="text-page-title">CV Health Check</h1>
-            <p className="text-blue-100 text-xs">Is your CV getting ignored? Let's find out.</p>
+            <p className="text-slate-200 text-xs">Is your CV getting ignored? Let's find out.</p>
           </div>
           <Badge className="ml-auto bg-white/20 text-white border-white/30 text-xs">
             <Sparkles className="h-3 w-3 mr-1" /> Free
@@ -345,15 +345,15 @@ export default function ATSCVChecker() {
       <div className="max-w-xl mx-auto px-4 mt-4 space-y-4">
         <AiDisclaimer className="mb-4" />
         {/* Intro / Guide */}
-        <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-xl p-4 space-y-2">
-          <p className="text-sm font-semibold text-blue-900 dark:text-blue-200">Why ATS matters for overseas job applications</p>
-          <p className="text-xs text-blue-800 dark:text-blue-300 leading-relaxed">
+        <div className="bg-primary/5 dark:bg-blue-900/20 border border-primary/20 dark:border-blue-700 rounded-xl p-4 space-y-2">
+          <p className="text-sm font-semibold text-primary dark:text-slate-300">Why ATS matters for overseas job applications</p>
+          <p className="text-xs text-primary dark:text-blue-300 leading-relaxed">
             99% of large employers in the UK, Canada, UAE, and Australia use Applicant Tracking Systems (ATS) to automatically filter CVs. If your CV uses tables, text boxes, graphics, or missing section headers, ATS software cannot read it — and you are rejected before any human sees your application.
           </p>
-          <ul className="text-xs text-blue-800 dark:text-blue-300 space-y-1 list-none">
-            <li className="flex items-start gap-1.5"><CheckCircle className="h-3.5 w-3.5 text-blue-500 shrink-0 mt-0.5" /> Upload your CV (PDF or Word)</li>
-            <li className="flex items-start gap-1.5"><CheckCircle className="h-3.5 w-3.5 text-blue-500 shrink-0 mt-0.5" /> Get an ATS score from 0–100 with AI analysis</li>
-            <li className="flex items-start gap-1.5"><CheckCircle className="h-3.5 w-3.5 text-blue-500 shrink-0 mt-0.5" /> See missing keywords, formatting issues, and suggestions</li>
+          <ul className="text-xs text-primary dark:text-blue-300 space-y-1 list-none">
+            <li className="flex items-start gap-1.5"><CheckCircle className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" /> Upload your CV (PDF or Word)</li>
+            <li className="flex items-start gap-1.5"><CheckCircle className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" /> Get an ATS score from 0–100 with AI analysis</li>
+            <li className="flex items-start gap-1.5"><CheckCircle className="h-3.5 w-3.5 text-primary shrink-0 mt-0.5" /> See missing keywords, formatting issues, and suggestions</li>
           </ul>
         </div>
       </div>
@@ -368,8 +368,8 @@ export default function ATSCVChecker() {
             <div
               className={`border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-colors ${
                 dragOver
-                  ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20"
-                  : "border-muted hover:border-blue-400 hover:bg-muted/30"
+                  ? "border-primary bg-primary/5 dark:bg-blue-900/20"
+                  : "border-muted hover:border-primary/40 hover:bg-muted/30"
               }`}
               onDragOver={(e) => { e.preventDefault(); setDragOver(true); }}
               onDragLeave={() => setDragOver(false)}
@@ -380,7 +380,7 @@ export default function ATSCVChecker() {
               <Upload className="h-8 w-8 mx-auto mb-2 text-muted-foreground" />
               {file ? (
                 <div>
-                  <p className="text-sm font-medium text-blue-600">{file.name}</p>
+                  <p className="text-sm font-medium text-primary">{file.name}</p>
                   <p className="text-xs text-muted-foreground">{(file.size / 1024).toFixed(0)} KB</p>
                 </div>
               ) : (
@@ -412,10 +412,10 @@ export default function ATSCVChecker() {
                 data-testid="button-toggle-advanced"
               >
                 <span className="flex items-center gap-2">
-                  <Sparkles className="h-4 w-4 text-blue-600" />
+                  <Sparkles className="h-4 w-4 text-primary" />
                   Advanced (optional)
                   {(jobDescription.trim().length >= 40 || targetCountry) && (
-                    <Badge variant="outline" className="border-blue-300 text-blue-700 bg-blue-50 text-[10px] ml-1">
+                    <Badge variant="outline" className="border-primary/20 text-primary bg-primary/5 text-[10px] ml-1">
                       {[jobDescription.trim().length >= 40 && "JD", targetCountry].filter(Boolean).join(" + ")}
                     </Badge>
                   )}
@@ -433,7 +433,7 @@ export default function ATSCVChecker() {
                       id="ats-target-country"
                       value={targetCountry}
                       onChange={(e) => setTargetCountry(e.target.value)}
-                      className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      className="w-full h-9 rounded-md border border-input bg-background px-3 text-sm focus:outline-none focus:ring-2 focus:ring-ring"
                       data-testid="select-target-country"
                     >
                       <option value="">— No specific country —</option>
@@ -465,7 +465,7 @@ export default function ATSCVChecker() {
                       onChange={(e) => setJobDescription(e.target.value.slice(0, 8000))}
                       rows={5}
                       placeholder="Paste the full job description here (title, requirements, responsibilities). Leave blank for a general CV scan."
-                      className="w-full rounded-md border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 min-h-[100px]"
+                      className="w-full rounded-md border border-input bg-background p-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring min-h-[100px]"
                       data-testid="textarea-job-description"
                     />
                     <p className="text-[10px] text-muted-foreground">
@@ -548,7 +548,7 @@ export default function ATSCVChecker() {
             {reportId && !result.locked && <ReportShareBar toolName="ats" reportId={reportId} />}
 
             {result.locked && !user ? (
-              <Card className="border-blue-200 bg-blue-50 dark:bg-blue-900/10 dark:border-blue-800">
+              <Card className="border-primary/20 bg-primary/5 dark:bg-blue-900/10 dark:border-blue-800">
                 <CardContent className="p-5 text-center space-y-2">
                   <h3 className="text-sm font-semibold">Want the detailed report too?</h3>
                   <p className="text-xs text-muted-foreground">Sign in free to see your strengths and the full breakdown — no charge.</p>
@@ -611,13 +611,13 @@ export default function ATSCVChecker() {
                     {result.suggestions && result.suggestions.length > 0 && (
                       <Card>
                         <CardHeader className="pb-2">
-                          <CardTitle className="text-sm flex items-center gap-2"><Star className="h-4 w-4 text-blue-500" /> Suggestions</CardTitle>
+                          <CardTitle className="text-sm flex items-center gap-2"><Star className="h-4 w-4 text-primary" /> Suggestions</CardTitle>
                         </CardHeader>
                         <CardContent>
                           <ul className="space-y-2">
                             {result.suggestions.map((s, i) => (
                               <li key={i} className="flex items-start gap-2 text-sm" data-testid={`suggestion-${i}`}>
-                                <span className="h-5 w-5 rounded-full bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xs font-bold shrink-0">{i + 1}</span>
+                                <span className="h-5 w-5 rounded-full bg-primary/10 dark:bg-blue-900/30 text-primary dark:text-blue-400 flex items-center justify-center text-xs font-bold shrink-0">{i + 1}</span>
                                 <span>{s}</span>
                               </li>
                             ))}
@@ -637,7 +637,7 @@ export default function ATSCVChecker() {
       {/* FAQ Section */}
       <div className="max-w-xl mx-auto px-4 mt-6 space-y-3" data-testid="faq-section-ats">
         <div className="flex items-center gap-2 mb-1">
-          <HelpCircle className="h-4 w-4 text-blue-500" />
+          <HelpCircle className="h-4 w-4 text-primary" />
           <p className="text-sm font-semibold">Frequently Asked Questions</p>
         </div>
         {ATS_FAQS.map((faq, i) => (
@@ -655,15 +655,15 @@ export default function ATSCVChecker() {
       <div className="max-w-xl mx-auto px-4 mt-6 pb-4">
         <p className="text-xs text-muted-foreground font-semibold mb-2">Related tools & services</p>
         <div className="flex flex-wrap gap-2">
-          <Link href="/tools/cv-templates"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2">Free CV Templates</span></Link>
+          <Link href="/tools/cv-templates"><span className="text-xs text-primary dark:text-blue-400 underline underline-offset-2">Free CV Templates</span></Link>
           <span className="text-xs text-muted-foreground">·</span>
-          <Link href="/dashboard#job-destinations"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2">Verified Job Portals</span></Link>
+          <Link href="/dashboard#job-destinations"><span className="text-xs text-primary dark:text-blue-400 underline underline-offset-2">Verified Job Portals</span></Link>
           <span className="text-xs text-muted-foreground">·</span>
-          <Link href="/tools/job-scam-checker"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2">Job Scam Checker</span></Link>
+          <Link href="/tools/job-scam-checker"><span className="text-xs text-primary dark:text-blue-400 underline underline-offset-2">Job Scam Checker</span></Link>
           <span className="text-xs text-muted-foreground">·</span>
-          <Link href="/services"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2">CV Writing Service</span></Link>
+          <Link href="/services"><span className="text-xs text-primary dark:text-blue-400 underline underline-offset-2">CV Writing Service</span></Link>
           <span className="text-xs text-muted-foreground">·</span>
-          <Link href="/login?next=/tools/ats-cv-checker"><span className="text-xs text-blue-600 dark:text-blue-400 underline underline-offset-2">Create Free Account</span></Link>
+          <Link href="/login?next=/tools/ats-cv-checker"><span className="text-xs text-primary dark:text-blue-400 underline underline-offset-2">Create Free Account</span></Link>
         </div>
       </div>
 

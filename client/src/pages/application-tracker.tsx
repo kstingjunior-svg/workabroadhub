@@ -444,7 +444,7 @@ export default function ApplicationTracker() {
           <Card>
             <CardContent className="pt-6">
               <div className="text-center">
-                <p className="text-3xl font-bold text-blue-500">{stats?.applied || 0}</p>
+                <p className="text-3xl font-bold text-primary">{stats?.applied || 0}</p>
                 <p className="text-sm text-muted-foreground">Applied</p>
               </div>
             </CardContent>
@@ -551,7 +551,7 @@ export default function ApplicationTracker() {
                               const now = new Date();
                               const daysLeft = Math.ceil((dl.getTime() - now.getTime()) / 86400000);
                               if (daysLeft < 0) return (
-                                <Badge className="text-xs gap-1 bg-gray-100 text-gray-500 border border-gray-200">
+                                <Badge className="text-xs gap-1 bg-secondary text-muted-foreground border border-border">
                                   <AlarmClock className="h-3 w-3" /> Deadline passed
                                 </Badge>
                               );
@@ -561,7 +561,7 @@ export default function ApplicationTracker() {
                                 ? "bg-orange-100 text-orange-700 border-orange-200"
                                 : daysLeft <= 7
                                 ? "bg-amber-100 text-amber-700 border-amber-200"
-                                : "bg-blue-50 text-blue-700 border-blue-200";
+                                : "bg-primary/5 text-primary border-primary/20";
                               return (
                                 <Badge className={`text-xs gap-1 border ${color}`} data-testid={`badge-deadline-${app.id}`}>
                                   <AlarmClock className="h-3 w-3" />

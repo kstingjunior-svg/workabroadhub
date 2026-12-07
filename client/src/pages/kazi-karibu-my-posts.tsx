@@ -39,14 +39,14 @@ const STATE_LABEL: Record<string, string> = {
 };
 
 const STATE_COLOR: Record<string, string> = {
-  draft:               "bg-slate-100 text-slate-700 border-slate-300",
+  draft:               "bg-secondary text-foreground/80 border-border",
   awaiting_payment:    "bg-amber-100 text-amber-800 border-amber-300",
-  pending_moderation:  "bg-blue-100 text-blue-800 border-blue-300",
+  pending_moderation:  "bg-primary/10 text-primary border-primary/20",
   live:                "bg-emerald-100 text-emerald-800 border-emerald-300",
   held:                "bg-amber-100 text-amber-800 border-amber-300",
   rejected:            "bg-rose-100 text-rose-800 border-rose-300",
-  expired:             "bg-slate-100 text-slate-500 border-slate-300",
-  removed:             "bg-slate-100 text-slate-500 border-slate-300",
+  expired:             "bg-secondary text-muted-foreground border-border",
+  removed:             "bg-secondary text-muted-foreground border-border",
 };
 
 const STATE_ICON: Record<string, any> = {
@@ -120,7 +120,7 @@ export default function KaziKaribuMyPosts() {
 
   if (!user) {
     return (
-      <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex items-center justify-center p-4">
+      <div className="min-h-screen bg-muted/50 dark:bg-slate-950 flex items-center justify-center p-4">
         <Card className="max-w-md">
           <CardContent className="p-6 text-center">
             <h2 className="text-xl font-bold mb-2">Sign in to view your posts</h2>
@@ -134,13 +134,13 @@ export default function KaziKaribuMyPosts() {
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-screen bg-muted/50 dark:bg-slate-950">
       <div className="max-w-4xl mx-auto px-4 py-6">
         <Link href="/kazi-karibu"><Button variant="ghost" size="sm" className="mb-4"><ArrowLeft className="h-4 w-4 mr-1" /> Back to Kazi Karibu</Button></Link>
         <div className="flex items-center justify-between mb-4 flex-wrap gap-3">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">My posts</h1>
-            <p className="text-sm text-slate-500 mt-1">{posts.length} post{posts.length === 1 ? "" : "s"}</p>
+            <h1 className="text-2xl font-bold text-foreground dark:text-white">My posts</h1>
+            <p className="text-sm text-muted-foreground mt-1">{posts.length} post{posts.length === 1 ? "" : "s"}</p>
           </div>
           <Link href="/kazi-karibu/post">
             <Button className="bg-emerald-600 hover:bg-emerald-700 text-white">Post another job</Button>
@@ -153,7 +153,7 @@ export default function KaziKaribuMyPosts() {
           <Card>
             <CardContent className="p-10 text-center">
               <Briefcase className="h-10 w-10 text-slate-400 mx-auto mb-3" />
-              <p className="text-slate-600 dark:text-slate-300 mb-4">You haven't posted any jobs yet.</p>
+              <p className="text-muted-foreground dark:text-slate-300 mb-4">You haven't posted any jobs yet.</p>
               <Link href="/kazi-karibu/post">
                 <Button className="bg-emerald-600 hover:bg-emerald-700 text-white">Post your first job (free)</Button>
               </Link>
@@ -173,14 +173,14 @@ export default function KaziKaribuMyPosts() {
                           <Badge variant="outline" className="text-xs">
                             {KAZI_KARIBU_CATEGORIES.find(c => c.id === p.category)?.label ?? p.category}
                           </Badge>
-                          <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full border ${STATE_COLOR[p.moderation_state] ?? "bg-slate-100"}`}>
+                          <span className={`inline-flex items-center gap-1 text-xs font-medium px-2 py-0.5 rounded-full border ${STATE_COLOR[p.moderation_state] ?? "bg-secondary"}`}>
                             <Icon className={`h-3 w-3 ${p.moderation_state === "pending_moderation" ? "animate-spin" : ""}`} />
                             {STATE_LABEL[p.moderation_state] ?? p.moderation_state}
                           </span>
                           {p.is_boosted && (<Badge className="bg-amber-100 text-amber-800 border-amber-300 text-[10px]">Boosted</Badge>)}
                         </div>
-                        <div className="font-semibold text-slate-900 dark:text-white mb-1 line-clamp-1">{p.title}</div>
-                        <div className="text-xs text-slate-500">
+                        <div className="font-semibold text-foreground dark:text-white mb-1 line-clamp-1">{p.title}</div>
+                        <div className="text-xs text-muted-foreground">
                           {p.sub_county ? `${p.sub_county}, ${p.county}` : p.county}
                           {p.published_at && ` · published ${new Date(p.published_at).toLocaleDateString()}`}
                           {p.expires_at && isLive && ` · expires ${new Date(p.expires_at).toLocaleDateString()}`}

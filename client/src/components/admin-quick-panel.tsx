@@ -95,7 +95,7 @@ export function AdminQuickPanel() {
         bottom: 20,
         right: 20,
         background: "#fff",
-        border: "2px solid #1A2530",
+        border: "2px solid hsl(var(--foreground))",
         padding: "20px 24px",
         zIndex: 9999,
         minWidth: 320,
@@ -106,12 +106,12 @@ export function AdminQuickPanel() {
       data-testid="admin-quick-panel"
     >
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
-        <h4 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "#1A2530" }}>
+        <h4 style={{ margin: 0, fontSize: 15, fontWeight: 700, color: "hsl(var(--foreground))" }}>
           🔧 Admin Panel — Firebase
         </h4>
         <button
           onClick={() => setOpen(false)}
-          style={{ background: "none", border: "none", cursor: "pointer", fontSize: 18, color: "#5C6A7A", lineHeight: 1 }}
+          style={{ background: "none", border: "none", cursor: "pointer", fontSize: 18, color: "hsl(var(--muted-foreground))", lineHeight: 1 }}
           data-testid="admin-panel-close"
         >
           ×
@@ -119,26 +119,26 @@ export function AdminQuickPanel() {
       </div>
 
       {stats ? (
-        <div style={{ fontSize: 13, lineHeight: "2", color: "#2A3A4A" }}>
+        <div style={{ fontSize: 13, lineHeight: "2", color: "hsl(var(--foreground))" }}>
           <div>👥 <strong>Active Visitors:</strong> {liveVisitors ?? stats.activeVisitors}</div>
           <div>📝 <strong>Total Signups:</strong> {stats.totalSignups}</div>
           <div>🕐 <strong>Last Updated:</strong> {stats.lastUpdated}</div>
           <div>
             🔗 <strong>Database:</strong>{" "}
             {stats.connected
-              ? <span style={{ color: "#4A6A5E" }}>Connected ✅</span>
+              ? <span style={{ color: "hsl(var(--primary))" }}>Connected ✅</span>
               : <span style={{ color: "#c0392b" }}>Disconnected ❌</span>}
           </div>
         </div>
       ) : (
-        <div style={{ fontSize: 13, color: "#7A8A9A", marginBottom: 8 }}>Loading Firebase data…</div>
+        <div style={{ fontSize: 13, color: "hsl(var(--muted-foreground))", marginBottom: 8 }}>Loading Firebase data…</div>
       )}
 
       <div style={{ display: "flex", gap: 8, marginTop: 16 }}>
         <button
           onClick={exportCSV}
           style={{
-            background: "#1A2530",
+            background: "hsl(var(--navy))",
             color: "#fff",
             border: "none",
             padding: "7px 14px",
@@ -154,11 +154,11 @@ export function AdminQuickPanel() {
           onClick={() => setOpen(false)}
           style={{
             background: "none",
-            border: "1px solid #E2DDD5",
+            border: "1px solid hsl(var(--border))",
             padding: "7px 14px",
             cursor: "pointer",
             fontSize: 12,
-            color: "#5C6A7A",
+            color: "hsl(var(--muted-foreground))",
           }}
         >
           Close

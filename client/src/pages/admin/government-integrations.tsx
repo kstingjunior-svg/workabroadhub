@@ -196,7 +196,7 @@ function syncStatusBadge(status: string) {
       return <Badge className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200" data-testid={`sync-status-${status}`}><XCircle className="w-3 h-3 mr-1" />Failed</Badge>;
     case "pending":
     case "in_progress":
-      return <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200" data-testid={`sync-status-${status}`}><Clock className="w-3 h-3 mr-1" />Pending</Badge>;
+      return <Badge className="bg-primary/10 text-primary dark:bg-blue-900 dark:text-slate-300" data-testid={`sync-status-${status}`}><Clock className="w-3 h-3 mr-1" />Pending</Badge>;
     default:
       return <Badge variant="outline" data-testid={`sync-status-${status}`}>{status}</Badge>;
   }
@@ -548,7 +548,7 @@ function SyncLogsTab() {
           <Card>
             <CardContent className="pt-4 pb-3">
               <div className="flex items-center gap-2">
-                <Activity className="w-5 h-5 text-blue-500" />
+                <Activity className="w-5 h-5 text-primary" />
                 <div>
                   <p className="text-2xl font-bold" data-testid="stat-total-syncs">{stats.total || 0}</p>
                   <p className="text-xs text-muted-foreground">Total Syncs</p>
@@ -986,7 +986,7 @@ function AdaptersTab() {
 function overrideStatusBadge(status: string) {
   switch (status) {
     case "submitted":
-      return <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200" data-testid={`override-status-${status}`}><Clock className="w-3 h-3 mr-1" />Submitted</Badge>;
+      return <Badge className="bg-primary/10 text-primary dark:bg-blue-900 dark:text-slate-300" data-testid={`override-status-${status}`}><Clock className="w-3 h-3 mr-1" />Submitted</Badge>;
     case "in_review":
       return <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200" data-testid={`override-status-${status}`}><Eye className="w-3 h-3 mr-1" />In Review</Badge>;
     case "approved":
@@ -1138,7 +1138,7 @@ function ManualOverridesTab() {
 
       {stats && (
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4" data-testid="override-stats-grid">
-          <Card><CardContent className="p-4 text-center"><p className="text-2xl font-bold text-blue-600" data-testid="stat-submitted">{stats.submitted}</p><p className="text-sm text-muted-foreground">Submitted</p></CardContent></Card>
+          <Card><CardContent className="p-4 text-center"><p className="text-2xl font-bold text-primary" data-testid="stat-submitted">{stats.submitted}</p><p className="text-sm text-muted-foreground">Submitted</p></CardContent></Card>
           <Card><CardContent className="p-4 text-center"><p className="text-2xl font-bold text-yellow-600" data-testid="stat-in-review">{stats.inReview}</p><p className="text-sm text-muted-foreground">In Review</p></CardContent></Card>
           <Card><CardContent className="p-4 text-center"><p className="text-2xl font-bold text-green-600" data-testid="stat-approved">{stats.approved}</p><p className="text-sm text-muted-foreground">Approved</p></CardContent></Card>
           <Card><CardContent className="p-4 text-center"><p className="text-2xl font-bold text-orange-600" data-testid="stat-pending-sync">{stats.pendingSync}</p><p className="text-sm text-muted-foreground">Pending Sync</p></CardContent></Card>
@@ -1487,7 +1487,7 @@ function ComplianceLogsTab() {
           <Card>
             <CardContent className="pt-4 pb-3">
               <div className="flex items-center gap-2">
-                <Shield className="w-5 h-5 text-blue-500" />
+                <Shield className="w-5 h-5 text-primary" />
                 <div>
                   <p className="text-2xl font-bold" data-testid="stat-compliance-total">{stats.total || 0}</p>
                   <p className="text-xs text-muted-foreground">Total Logs</p>
@@ -1707,7 +1707,7 @@ function DowntimeAnalyticsTab() {
       case "fallback_activated":
         return <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200" data-testid={`event-type-${eventType}`}><AlertTriangle className="w-3 h-3 mr-1" />Fallback Activated</Badge>;
       case "fallback_deactivated":
-        return <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900 dark:text-blue-200" data-testid={`event-type-${eventType}`}><CheckCircle2 className="w-3 h-3 mr-1" />Fallback Deactivated</Badge>;
+        return <Badge className="bg-primary/10 text-primary dark:bg-blue-900 dark:text-slate-300" data-testid={`event-type-${eventType}`}><CheckCircle2 className="w-3 h-3 mr-1" />Fallback Deactivated</Badge>;
       default:
         return <Badge variant="outline" data-testid={`event-type-${eventType}`}>{eventType}</Badge>;
     }
@@ -1724,7 +1724,7 @@ function DowntimeAnalyticsTab() {
           <Card>
             <CardContent className="pt-4 pb-3">
               <div className="flex items-center gap-2">
-                <BarChart3 className="w-5 h-5 text-blue-500" />
+                <BarChart3 className="w-5 h-5 text-primary" />
                 <div>
                   <p className="text-2xl font-bold" data-testid="stat-total-events">{analytics.totalEvents || 0}</p>
                   <p className="text-xs text-muted-foreground">Total Events</p>
@@ -1768,7 +1768,7 @@ function DowntimeAnalyticsTab() {
           <Card>
             <CardContent className="pt-4 pb-3">
               <div className="flex items-center gap-2">
-                <Clock className="w-5 h-5 text-blue-500" />
+                <Clock className="w-5 h-5 text-primary" />
                 <div>
                   <p className="text-2xl font-bold" data-testid="stat-pending-sync">{analytics.pendingSyncCount || 0}</p>
                   <p className="text-xs text-muted-foreground">Pending Sync</p>

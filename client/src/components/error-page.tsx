@@ -234,7 +234,7 @@ export default function ErrorPage({
     <div
       className="min-h-screen flex items-center justify-center px-4 py-8 sm:px-8 sm:py-12"
       style={{
-        background: "linear-gradient(135deg, #F4F2EE 0%, #FFFFFF 100%)",
+        background: "linear-gradient(135deg, hsl(var(--background)) 0%, #FFFFFF 100%)",
         fontFamily: "var(--font-sans)",
         color: "#1E2A36",
       }}
@@ -244,7 +244,7 @@ export default function ErrorPage({
         className="w-full max-w-[600px] mx-auto text-center rounded-[28px] sm:rounded-[32px] p-5 sm:p-10"
         style={{
           background: "#FFFFFF",
-          border: "1px solid #E2DDD5",
+          border: "1px solid hsl(var(--border))",
           boxShadow: "0 20px 40px -10px rgba(0,0,0,0.05)",
         }}
       >
@@ -264,7 +264,7 @@ export default function ErrorPage({
           style={{
             fontFamily: "var(--font-serif)",
             fontWeight: 500,
-            color: "#1A2530",
+            color: "hsl(var(--foreground))",
           }}
           data-testid="error-heading"
         >
@@ -274,7 +274,7 @@ export default function ErrorPage({
         {/* Message */}
         <p
           className="mb-6 sm:mb-8 text-[0.95rem] sm:text-[1.1rem] leading-relaxed break-words"
-          style={{ color: "#5A6A7A" }}
+          style={{ color: "hsl(var(--muted-foreground))" }}
           data-testid="error-message"
         >
           {config.message}
@@ -308,9 +308,9 @@ export default function ErrorPage({
             onClick={resolvedType === "general" ? handleHardReload : handleRetryClick}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full font-medium text-[0.95rem] px-6 py-3 cursor-pointer transition-all text-center break-words"
             style={{
-              background: (config.autoRetry || resolvedType === "general") ? "#1A2530" : "transparent",
-              color: (config.autoRetry || resolvedType === "general") ? "white" : "#3A4A5A",
-              border: (config.autoRetry || resolvedType === "general") ? "none" : "1.5px solid #D1CEC8",
+              background: (config.autoRetry || resolvedType === "general") ? "hsl(var(--foreground))" : "transparent",
+              color: (config.autoRetry || resolvedType === "general") ? "white" : "hsl(var(--foreground)/0.86)",
+              border: (config.autoRetry || resolvedType === "general") ? "none" : "1.5px solid hsl(var(--border))",
             }}
             data-testid="button-go-back"
           >
@@ -327,9 +327,9 @@ export default function ErrorPage({
             onClick={() => navigate("/")}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full font-medium text-[0.95rem] px-6 py-3 cursor-pointer transition-all text-center break-words"
             style={{
-              background: config.autoRetry ? "transparent" : "#1A2530",
-              color: config.autoRetry ? "#3A4A5A" : "white",
-              border: config.autoRetry ? "1.5px solid #D1CEC8" : "none",
+              background: config.autoRetry ? "transparent" : "hsl(var(--navy))",
+              color: config.autoRetry ? "hsl(var(--foreground)/0.86)" : "white",
+              border: config.autoRetry ? "1.5px solid hsl(var(--border))" : "none",
             }}
             data-testid="button-go-home"
           >
@@ -341,8 +341,8 @@ export default function ErrorPage({
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full font-medium text-[0.95rem] px-6 py-3 cursor-pointer transition-all text-center break-words"
             style={{
               background: "transparent",
-              color: "#3A4A5A",
-              border: "1.5px solid #D1CEC8",
+              color: "hsl(var(--foreground)/0.86)",
+              border: "1.5px solid hsl(var(--border))",
             }}
             data-testid="button-contact-support"
           >
@@ -354,8 +354,8 @@ export default function ErrorPage({
         <div
           className="pt-5 sm:pt-6 text-[0.85rem] sm:text-[0.9rem]"
           style={{
-            borderTop: "1px solid #E2DDD5",
-            color: "#7A8A9A",
+            borderTop: "1px solid hsl(var(--border))",
+            color: "hsl(var(--muted-foreground))",
           }}
           data-testid="error-support-info"
         >
@@ -367,7 +367,7 @@ export default function ErrorPage({
               target="_blank"
               rel="noopener noreferrer"
               className="underline font-medium"
-              style={{ color: "#1A2530" }}
+              style={{ color: "hsl(var(--foreground))" }}
               data-testid="link-whatsapp-support"
             >
               💬 WhatsApp Support
@@ -376,7 +376,7 @@ export default function ErrorPage({
             <a
               href={`mailto:${SUPPORT_EMAIL}`}
               className="underline font-medium break-all"
-              style={{ color: "#1A2530" }}
+              style={{ color: "hsl(var(--foreground))" }}
               data-testid="link-email-support"
             >
               ✉️ {SUPPORT_EMAIL}
@@ -387,8 +387,8 @@ export default function ErrorPage({
           <div
             className="font-mono rounded-lg px-3 py-1 text-xs inline-block mt-4 max-w-full overflow-x-auto whitespace-nowrap"
             style={{
-              background: "#F4F2EE",
-              color: "#5A6A7A",
+              background: "hsl(var(--background))",
+              color: "hsl(var(--muted-foreground))",
             }}
             data-testid="error-reference"
           >
@@ -401,7 +401,7 @@ export default function ErrorPage({
           <div
             className="text-left rounded-xl p-4 font-mono text-xs mt-6 overflow-x-auto max-w-full"
             style={{
-              background: "#1A2530",
+              background: "hsl(var(--navy))",
               color: "#A0B0C0",
             }}
             data-testid="error-debug-panel"

@@ -53,7 +53,7 @@ const STATUS_STYLES: Record<string, string> = {
   ok:      "bg-green-100 text-green-800 border-green-200",
   partial: "bg-amber-100 text-amber-800 border-amber-200",
   error:   "bg-red-100 text-red-800 border-red-200",
-  running: "bg-blue-100 text-blue-800 border-blue-200",
+  running: "bg-primary/10 text-primary border-primary/20",
 };
 
 export default function AdminNEASyncPage() {
@@ -182,7 +182,7 @@ export default function AdminNEASyncPage() {
                 {last.status !== "error" ? (
                   <div className="text-sm">
                     <span className="text-green-700 font-semibold">+{last.new_agencies ?? 0} new</span> ·{" "}
-                    <span className="text-blue-700 font-semibold">~{last.updated_agencies ?? 0} updated</span> ·{" "}
+                    <span className="text-primary font-semibold">~{last.updated_agencies ?? 0} updated</span> ·{" "}
                     <span className="text-amber-700 font-semibold">⏰{last.expired_agencies ?? 0} expired</span> ·{" "}
                     <span className="text-red-700 font-semibold">×{last.revoked_agencies ?? 0} revoked</span>
                     <div className="text-xs text-muted-foreground mt-1">
@@ -313,7 +313,7 @@ export default function AdminNEASyncPage() {
                         </td>
                         <td className="p-2 text-right text-xs tabular-nums">{r.fetched_rows ?? "—"}</td>
                         <td className="p-2 text-right text-xs tabular-nums text-green-700">{r.new_agencies ?? 0}</td>
-                        <td className="p-2 text-right text-xs tabular-nums text-blue-700">{r.updated_agencies ?? 0}</td>
+                        <td className="p-2 text-right text-xs tabular-nums text-primary">{r.updated_agencies ?? 0}</td>
                         <td className="p-2 text-right text-xs tabular-nums text-amber-700">{r.expired_agencies ?? 0}</td>
                         <td className="p-2 text-right text-xs tabular-nums text-red-700">{r.revoked_agencies ?? 0}</td>
                         <td className="p-2 text-right text-xs tabular-nums font-semibold">{r.active_after ?? "—"}</td>

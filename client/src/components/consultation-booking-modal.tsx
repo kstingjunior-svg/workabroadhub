@@ -114,8 +114,8 @@ export default function ConsultationBookingModal({ open, onOpenChange }: Props) 
             <div className="h-16 w-16 rounded-full bg-green-100 flex items-center justify-center">
               <CheckCircle className="h-9 w-9 text-green-600" />
             </div>
-            <h3 className="text-lg font-semibold text-slate-800">Booking Received!</h3>
-            <p className="text-slate-600 text-sm max-w-xs">
+            <h3 className="text-lg font-semibold text-foreground">Booking Received!</h3>
+            <p className="text-muted-foreground text-sm max-w-xs">
               We've sent a WhatsApp message to confirm your request. Our team will confirm your slot within 24 hours.
             </p>
             <Button onClick={handleClose} className="mt-2 bg-teal-600 hover:bg-teal-700">
@@ -239,7 +239,7 @@ export default function ConsultationBookingModal({ open, onOpenChange }: Props) 
                 </Button>
               </div>
 
-              <p className="text-xs text-slate-500 text-center">
+              <p className="text-xs text-muted-foreground text-center">
                 You'll receive a WhatsApp confirmation within 24 hours. Consultations are conducted via WhatsApp.
               </p>
             </form>

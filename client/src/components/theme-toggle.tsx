@@ -96,7 +96,7 @@ export function ThemeToggle() {
         "relative w-14 h-8 rounded-full p-1 transition-all duration-500",
         theme === "light"
           ? "bg-gradient-to-r from-blue-400 to-cyan-300"
-          : "bg-gradient-to-r from-indigo-800 to-purple-900"
+          : "bg-[hsl(var(--navy))]"
       )}
       aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
       data-testid="button-theme-toggle"
@@ -106,7 +106,7 @@ export function ThemeToggle() {
           "absolute top-1 w-6 h-6 rounded-full shadow-md flex items-center justify-center transition-all duration-500",
           theme === "light"
             ? "left-1 bg-yellow-300"
-            : "left-7 bg-slate-200",
+            : "left-7 bg-muted",
           isAnimating && "scale-90"
         )}
       >
@@ -119,9 +119,9 @@ export function ThemeToggle() {
 
       {theme === "dark" && (
         <>
-          <span className="absolute top-1.5 left-2 w-1 h-1 bg-white rounded-full opacity-60" />
-          <span className="absolute top-3 left-4 w-0.5 h-0.5 bg-white rounded-full opacity-40" />
-          <span className="absolute bottom-2 left-3 w-0.5 h-0.5 bg-white rounded-full opacity-50" />
+          <span className="absolute top-1.5 left-2 w-1 h-1 bg-card rounded-full opacity-60" />
+          <span className="absolute top-3 left-4 w-0.5 h-0.5 bg-card rounded-full opacity-40" />
+          <span className="absolute bottom-2 left-3 w-0.5 h-0.5 bg-card rounded-full opacity-50" />
         </>
       )}
     </button>

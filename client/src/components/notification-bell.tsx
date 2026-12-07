@@ -33,7 +33,7 @@ function relativeTime(dateStr: string | Date | null | undefined): string {
 function TypeIcon({ type }: { type: string }) {
   switch (type) {
     case "order_update":
-      return <Package className="h-4 w-4 text-blue-500 shrink-0" />;
+      return <Package className="h-4 w-4 text-primary shrink-0" />;
     case "success":
       return <CheckCircle className="h-4 w-4 text-green-500 shrink-0" />;
     case "warning":
@@ -189,7 +189,7 @@ export function NotificationBell() {
                     {!n.isRead && (
                       <span className="inline-flex items-center mt-1">
                         <span className="h-1.5 w-1.5 rounded-full bg-blue-500 mr-1" />
-                        <span className="text-[10px] text-blue-600 dark:text-blue-400 font-medium">New</span>
+                        <span className="text-[10px] text-primary dark:text-blue-400 font-medium">New</span>
                       </span>
                     )}
                   </div>

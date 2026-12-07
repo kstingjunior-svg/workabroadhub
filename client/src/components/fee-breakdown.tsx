@@ -15,8 +15,8 @@ const FEE_SERVICES = [
     description: "Curated overseas job portals (UK, Canada, the Gulf & more)",
     value: 1000,
     color: "bg-blue-500",
-    lightBg: "bg-blue-50 dark:bg-blue-950/30",
-    textColor: "text-blue-700 dark:text-blue-400",
+    lightBg: "bg-primary/5 dark:bg-blue-950/30",
+    textColor: "text-primary dark:text-blue-400",
   },
   {
     name: "Agency Licence Checker",

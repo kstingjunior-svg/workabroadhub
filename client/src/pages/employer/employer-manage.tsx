@@ -56,7 +56,7 @@ interface Job {
 type JobFilter = "all" | "open" | "draft" | "paused" | "expired" | "closed";
 const JOB_STATUS_META: Record<string, { label: string; cls: string }> = {
   open:    { label: "Published", cls: "border-emerald-300 text-emerald-700 bg-emerald-50" },
-  draft:   { label: "Draft",     cls: "border-slate-300 text-slate-700 bg-slate-50" },
+  draft:   { label: "Draft",     cls: "border-border text-foreground/80 bg-muted/50" },
   paused:  { label: "Paused",    cls: "border-amber-300 text-amber-800 bg-amber-50" },
   expired: { label: "Expired",   cls: "border-orange-300 text-orange-800 bg-orange-50" },
   closed:  { label: "Closed",    cls: "border-rose-300 text-rose-700 bg-rose-50" },
@@ -73,7 +73,7 @@ interface Application {
 type Tab = "jobs" | "applications" | "profile";
 
 const STATUS_META: Record<string, { label: string; icon: any; cls: string }> = {
-  submitted:    { label: "Submitted",    icon: Clock,        cls: "border-blue-300 text-blue-700 bg-blue-50" },
+  submitted:    { label: "Submitted",    icon: Clock,        cls: "border-primary/20 text-primary bg-primary/5" },
   under_review: { label: "Under review", icon: Eye,          cls: "border-indigo-300 text-indigo-700 bg-indigo-50" },
   shortlisted:  { label: "Shortlisted",  icon: CheckCircle2, cls: "border-emerald-300 text-emerald-700 bg-emerald-50" },
   interview:    { label: "Interview",    icon: MessageCircle, cls: "border-violet-300 text-violet-700 bg-violet-50" },

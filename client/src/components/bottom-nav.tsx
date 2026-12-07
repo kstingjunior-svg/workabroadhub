@@ -15,7 +15,7 @@ export function BottomNav() {
 
   return (
     <nav 
-      className="fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-gray-900/95 backdrop-blur-lg border-t border-gray-200 dark:border-gray-800 safe-area-bottom md:hidden" 
+      className="fixed bottom-0 left-0 right-0 z-40 bg-card/95 backdrop-blur-lg border-t shadow-[0_-4px_16px_-8px_rgba(11,27,51,0.12)] safe-area-bottom md:hidden" 
       style={{ zIndex: "var(--z-bottom-nav)" }}
       data-testid="bottom-nav"
       role="navigation"
@@ -28,38 +28,29 @@ export function BottomNav() {
           const Icon = item.icon;
 
           return (
-            <Link key={item.href} href={item.href} className="flex-1 min-w-0">
-              <button
-                className={cn(
-                  "flex flex-col items-center justify-center w-full max-w-16 mx-auto h-14 rounded-xl transition-all duration-300 touch-target-min",
-                  isActive 
-                    ? "text-blue-600 dark:text-blue-400" 
-                    : "text-gray-500 dark:text-gray-400 active:scale-95"
-                )}
-                data-testid={`nav-${item.label.toLowerCase()}`}
-                role="menuitem"
-                aria-current={isActive ? "page" : undefined}
-                aria-label={`Navigate to ${item.label}`}
-              >
-                <div className={cn(
-                  "relative p-2 rounded-xl transition-all duration-300",
-                  isActive && "bg-blue-100 dark:bg-blue-900/50"
-                )}>
-                  <Icon className={cn(
-                    "h-5 w-5 transition-transform duration-300",
-                    isActive && "scale-110"
-                  )} aria-hidden="true" />
-                  {isActive && (
-                    <span className="absolute -bottom-1 left-1/2 -translate-x-1/2 w-1 h-1 bg-blue-600 dark:bg-blue-400 rounded-full" aria-hidden="true" />
-                  )}
-                </div>
-                <span className={cn(
-                  "text-[10px] font-medium mt-0.5 transition-all duration-300",
-                  isActive ? "text-blue-600 dark:text-blue-400" : "text-gray-500 dark:text-gray-400"
-                )}>
-                  {item.label}
-                </span>
-              </button>
+            // 2026-12 redesign: one interactive element per item (was a
+            // <button> nested in a link), brand emerald active state.
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "flex-1 min-w-0 flex flex-col items-center justify-center h-14 rounded-xl transition-colors touch-target-min focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring",
+                isActive ? "text-primary" : "text-muted-foreground active:scale-95"
+              )}
+              data-testid={`nav-${item.label.toLowerCase()}`}
+              role="menuitem"
+              aria-current={isActive ? "page" : undefined}
+              aria-label={`Navigate to ${item.label}`}
+            >
+              <span className={cn(
+                "relative px-3.5 py-1.5 rounded-full transition-colors",
+                isActive && "bg-primary/10"
+              )}>
+                <Icon className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <span className={cn("text-[11px] mt-0.5", isActive ? "font-bold" : "font-medium")}>
+                {item.label}
+              </span>
             </Link>
           );
         })}

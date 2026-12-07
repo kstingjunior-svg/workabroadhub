@@ -82,7 +82,7 @@ export function LocalJobContactButtons({ jobId, canCall, canWhatsApp, size = "md
         )}
       </div>
       {showDetails && shown && (
-        <div className="text-sm text-slate-600 dark:text-slate-300">
+        <div className="text-sm text-muted-foreground dark:text-slate-300">
           {shown.contactPerson && <div>Contact: <b>{shown.contactPerson}</b></div>}
           {shown.phone && <div>Phone: <a className="underline" href={shown.telUrl ?? "#"}>{shown.phone}</a></div>}
           {shown.whatsapp && shown.whatsapp !== shown.phone && <div>WhatsApp: {shown.whatsapp}</div>}

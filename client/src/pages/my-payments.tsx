@@ -213,7 +213,7 @@ export default function MyPayments() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+    <div className="min-h-screen bg-muted/50 dark:bg-gray-950">
       <div className="container mx-auto p-4 md:p-6 max-w-4xl">
 
         <Link href="/dashboard">
@@ -233,7 +233,7 @@ export default function MyPayments() {
                 className={`flex items-center gap-1 text-[10px] font-medium px-1.5 py-0.5 rounded-full ${
                   realtimeConnected
                     ? "bg-green-100 text-green-700 dark:bg-green-900/30 dark:text-green-400"
-                    : "bg-gray-100 text-gray-500 dark:bg-gray-800 dark:text-gray-400"
+                    : "bg-secondary text-muted-foreground dark:bg-gray-800 dark:text-gray-400"
                 }`}
                 data-testid="status-realtime"
                 title={realtimeConnected ? "Live updates active" : "Connecting to live updates…"}
@@ -333,7 +333,7 @@ export default function MyPayments() {
                     return (
                       <div
                         key={p.id}
-                        className="rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4"
+                        className="rounded-xl border border-border dark:border-gray-700 bg-card dark:bg-gray-900 p-4"
                         data-testid={`card-payment-${p.id}`}
                       >
                         <div className="flex items-start justify-between gap-2">

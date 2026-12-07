@@ -38,8 +38,8 @@ function safeRedirect(raw: string | null): string {
 }
 
 const inputCls =
-  "block w-full h-12 rounded-xl border border-gray-300 dark:border-gray-700 bg-white dark:bg-gray-950 px-4 " +
-  "text-base text-gray-900 dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary";
+  "block w-full h-12 rounded-xl border border-border dark:border-gray-700 bg-card dark:bg-gray-950 px-4 " +
+  "text-base text-foreground dark:text-white placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary";
 
 export default function SignupPage() {
   const { user, isLoading } = useAuth() as any;
@@ -177,7 +177,7 @@ export default function SignupPage() {
 
   return (
     <div
-      className="min-h-[100dvh] bg-gray-50 dark:bg-gray-950 flex flex-col"
+      className="min-h-[100dvh] bg-muted/50 dark:bg-gray-950 flex flex-col"
       style={{ paddingTop: "env(safe-area-inset-top)", paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <SeoHead
@@ -187,24 +187,24 @@ export default function SignupPage() {
         canonical="https://workabroadhub.tech/signup"
       />
       <header className="px-4 pt-4 flex items-center justify-between max-w-md w-full mx-auto">
-        <Link href="/" className="flex items-center gap-2 text-gray-900 dark:text-white" data-testid="link-home">
+        <Link href="/" className="flex items-center gap-2 text-foreground dark:text-white" data-testid="link-home">
           <img src="/logo.png" alt="" className="h-8 w-8 rounded" />
           <span className="font-bold">WorkAbroad Hub</span>
         </Link>
       </header>
 
       <main className="flex-1 w-full max-w-md mx-auto px-4 py-6 sm:py-10">
-        <div className="rounded-2xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 shadow-sm p-5 sm:p-7">
+        <div className="rounded-2xl bg-card dark:bg-gray-900 border border-border dark:border-gray-800 shadow-sm p-5 sm:p-7">
           {step === "details" ? (
             <form onSubmit={start} noValidate className="space-y-5" data-testid="form-signup">
               <div className="text-center space-y-2">
                 <span className="inline-block rounded-full bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-200 px-3 py-1 text-xs font-bold tracking-wide">FREE REGISTRATION</span>
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Start your journey abroad</h1>
-                <p className="text-sm text-gray-600 dark:text-gray-400">Create your free WorkAbroad Hub account and explore verified overseas career opportunities.</p>
+                <h1 className="text-2xl font-bold text-foreground dark:text-white">Start your journey abroad</h1>
+                <p className="text-sm text-muted-foreground dark:text-gray-400">Create your free WorkAbroad Hub account and explore verified overseas career opportunities.</p>
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="signup-name" className="block text-sm font-medium text-gray-800 dark:text-gray-200">Full name</label>
+                <label htmlFor="signup-name" className="block text-sm font-medium text-foreground dark:text-gray-200">Full name</label>
                 <div className="relative">
                 <input id="signup-name" className={`${inputCls} pr-10 ${nameCheck.status === "error" ? "border-red-400 focus:ring-red-400" : nameCheck.status === "ok" ? "border-green-500" : ""}`} value={fullName} onChange={(e) => setFullName(e.target.value)}
                   placeholder="Enter your full name" autoComplete="name" autoCapitalize="words" enterKeyHint="next" maxLength={100}
@@ -220,7 +220,7 @@ export default function SignupPage() {
               </div>
 
               <div className="space-y-1.5">
-                <label htmlFor="signup-email" className="block text-sm font-medium text-gray-800 dark:text-gray-200">Email address</label>
+                <label htmlFor="signup-email" className="block text-sm font-medium text-foreground dark:text-gray-200">Email address</label>
                 <input id="signup-email" type="email" inputMode="email" className={inputCls} value={email} onChange={(e) => setEmail(e.target.value)}
                   placeholder="Enter your email address" autoComplete="email" autoCapitalize="none" autoCorrect="off" spellCheck={false}
                   enterKeyHint="go" maxLength={254} aria-invalid={err?.field === "email"} data-testid="input-email" />
@@ -246,7 +246,7 @@ export default function SignupPage() {
                 </button>
               ) : (
                 <div className="space-y-1.5">
-                  <label htmlFor="signup-ref" className="block text-sm font-medium text-gray-800 dark:text-gray-200">Referral code <span className="text-gray-500 font-normal">(optional)</span></label>
+                  <label htmlFor="signup-ref" className="block text-sm font-medium text-foreground dark:text-gray-200">Referral code <span className="text-muted-foreground font-normal">(optional)</span></label>
                   <input id="signup-ref" className={inputCls} value={referral} onChange={(e) => setReferral(e.target.value.toUpperCase())}
                     placeholder="e.g. WAH-1234" autoCapitalize="characters" autoCorrect="off" maxLength={32} data-testid="input-referral" />
                 </div>
@@ -255,8 +255,8 @@ export default function SignupPage() {
               <div className="flex gap-3 rounded-xl bg-green-50 dark:bg-green-950/30 p-3">
                 <ShieldCheck className="h-5 w-5 text-green-700 flex-shrink-0 mt-0.5" />
                 <div className="text-sm">
-                  <p className="font-semibold text-gray-900 dark:text-white">Your account is protected</p>
-                  <p className="text-gray-600 dark:text-gray-400">We'll send a secure 6-digit code to your email. No password required.</p>
+                  <p className="font-semibold text-foreground dark:text-white">Your account is protected</p>
+                  <p className="text-muted-foreground dark:text-gray-400">We'll send a secure 6-digit code to your email. No password required.</p>
                 </div>
               </div>
 
@@ -266,11 +266,11 @@ export default function SignupPage() {
                 {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : "Continue"}
               </Button>
 
-              <p className="text-center text-sm text-gray-600 dark:text-gray-400">
+              <p className="text-center text-sm text-muted-foreground dark:text-gray-400">
                 Already have an account?{" "}
-                <Link href={`/login${redirectTo !== "/dashboard" ? `?redirect=${encodeURIComponent(redirectTo)}` : ""}`} className="font-semibold text-gray-900 dark:text-white underline" data-testid="link-signin">Sign in</Link>
+                <Link href={`/login${redirectTo !== "/dashboard" ? `?redirect=${encodeURIComponent(redirectTo)}` : ""}`} className="font-semibold text-foreground dark:text-white underline" data-testid="link-signin">Sign in</Link>
               </p>
-              <p className="text-center text-xs text-gray-500">
+              <p className="text-center text-xs text-muted-foreground">
                 By continuing you agree to our <Link href="/terms-of-service" className="underline">Terms and Conditions</Link> and <Link href="/privacy-policy" className="underline">Privacy Policy</Link>.
               </p>
             </form>
@@ -278,10 +278,10 @@ export default function SignupPage() {
             <div className="space-y-5 text-center" data-testid="step-code">
               <MailCheck className="h-10 w-10 text-green-700 mx-auto" />
               <div className="space-y-1.5">
-                <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Check your email</h1>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
+                <h1 className="text-2xl font-bold text-foreground dark:text-white">Check your email</h1>
+                <p className="text-sm text-muted-foreground dark:text-gray-400">
                   {sentTo?.existing ? "You already have an account with this email. " : ""}
-                  We sent a 6-digit code to <span className="font-semibold text-gray-900 dark:text-white break-all">{sentTo?.masked}</span>.
+                  We sent a 6-digit code to <span className="font-semibold text-foreground dark:text-white break-all">{sentTo?.masked}</span>.
                   {sentTo?.hint ? <> Look for the code ending in <b>{sentTo.hint}</b>.</> : null}
                 </p>
               </div>
@@ -296,18 +296,18 @@ export default function SignupPage() {
                 {busy ? <Loader2 className="h-5 w-5 animate-spin" /> : sentTo?.existing ? "Sign in" : "Verify email"}
               </Button>
 
-              <p className="text-sm text-gray-600 dark:text-gray-400">
+              <p className="text-sm text-muted-foreground dark:text-gray-400">
                 Didn't receive your code?{" "}
                 {cooldown > 0 ? (
-                  <span className="text-gray-500 tabular-nums">Resend in {cooldown}s</span>
+                  <span className="text-muted-foreground tabular-nums">Resend in {cooldown}s</span>
                 ) : (
                   <button type="button" onClick={resend} disabled={busy} className="font-semibold text-primary underline" data-testid="button-resend">Resend code</button>
                 )}
               </p>
-              <p className="text-xs text-gray-500">The code works for 10 minutes. Check your Spam or Promotions folder too.</p>
+              <p className="text-xs text-muted-foreground">The code works for 10 minutes. Check your Spam or Promotions folder too.</p>
 
               <button type="button" onClick={() => { setStep("details"); setErr(null); setCode(""); }}
-                className="inline-flex items-center gap-1 text-sm text-gray-700 dark:text-gray-300 underline" data-testid="button-change-email">
+                className="inline-flex items-center gap-1 text-sm text-foreground/80 dark:text-gray-300 underline" data-testid="button-change-email">
                 <ArrowLeft className="h-4 w-4" /> Use a different email
               </button>
             </div>

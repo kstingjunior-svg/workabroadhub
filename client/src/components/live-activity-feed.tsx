@@ -32,7 +32,7 @@ interface LiveActivityResponse {
 }
 
 const KIND_META: Record<LiveActivityItem["kind"], { icon: any; tone: string; href: string; cta: string }> = {
-  visa:    { icon: Globe2,        tone: "text-blue-600 bg-blue-50 dark:bg-blue-950/40 dark:text-blue-300",       href: "/tools/visa-check",          cta: "Screen a visa" },
+  visa:    { icon: Globe2,        tone: "text-primary bg-primary/5 dark:bg-blue-950/40 dark:text-blue-300",       href: "/tools/visa-check",          cta: "Screen a visa" },
   offer:   { icon: FileText,      tone: "text-emerald-600 bg-emerald-50 dark:bg-emerald-950/40 dark:text-emerald-300", href: "/tools/offer-check",   cta: "Screen an offer letter" },
   scam:    { icon: ShieldAlert,   tone: "text-purple-600 bg-purple-50 dark:bg-purple-950/40 dark:text-purple-300", href: "/tools/job-scam-checker",  cta: "Check a job ad" },
   ielts:   { icon: GraduationCap, tone: "text-indigo-600 bg-indigo-50 dark:bg-indigo-950/40 dark:text-indigo-300", href: "/tools/ielts-verify",     cta: "Check an IELTS result" },
@@ -98,8 +98,22 @@ export function LiveActivityFeed({ className, inline = false }: { className?: st
 
   useEffect(() => {
     if (!items.length) return;
-    const t = setTimeout(() => setStarted(true), SHOW_DELAY_MS);
-    return () => clearTimeout(t);
+    // 2026-12 redesign: the floating toast must not cover the homepage hero
+    // CTAs — on a page with the hero it starts only once the visitor has
+    // scrolled past it. Inline mode and other pages are unchanged.
+    // Staging review fix: this toast can mount BEFORE the lazy homepage has
+    // rendered its hero, so decide by URL and measure the hero at scroll time.
+    const onHome = !inline && typeof window !== "undefined" && window.location.pathname === "/";
+    let t: ReturnType<typeof setTimeout> | null = null;
+    const arm = () => { if (!t) t = setTimeout(() => setStarted(true), SHOW_DELAY_MS); };
+    if (!onHome) { arm(); return () => { if (t) clearTimeout(t); }; }
+    const onScroll = () => {
+      const heroEl = document.querySelector('[data-testid="home-hero"]') as HTMLElement | null;
+      const limit = (heroEl?.offsetHeight ?? window.innerHeight) * 0.8;
+      if (window.scrollY > limit) { arm(); window.removeEventListener("scroll", onScroll); }
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { window.removeEventListener("scroll", onScroll); if (t) clearTimeout(t); };
   }, [items.length > 0]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Newest first, then round and round.
@@ -131,7 +145,7 @@ export function LiveActivityFeed({ className, inline = false }: { className?: st
     <a href={meta.href}
       className={cn(
         "fixed bottom-24 left-4 z-[var(--z-modal)] max-w-[calc(100vw-2rem)] sm:max-w-sm",
-        "flex items-center gap-3 px-3.5 py-3 rounded-2xl border bg-background shadow-lg text-xs",
+        "flex items-center gap-3 px-3.5 py-3 rounded-2xl border bg-card/95 backdrop-blur shadow-xl text-xs",
         "transition-all duration-500 ease-out",
         visible ? "opacity-100 translate-x-0" : "opacity-0 -translate-x-8 pointer-events-none",
         className,

@@ -81,9 +81,9 @@ function getPlanMeta(planId: PlanId) {
       return {
         label: "Pro",
         badge: null,
-        icon: <Star className="h-5 w-5 text-blue-500" aria-hidden="true" />,
-        badgeClass: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 border-blue-200 dark:border-blue-700",
-        cardClass: "border-blue-200 dark:border-blue-800 bg-blue-50/30 dark:bg-blue-900/10",
+        icon: <Star className="h-5 w-5 text-primary" aria-hidden="true" />,
+        badgeClass: "bg-primary/10 text-primary dark:bg-blue-900/30 dark:text-blue-300 border-primary/20 dark:border-blue-700",
+        cardClass: "border-primary/20 dark:border-blue-800 bg-blue-50/30 dark:bg-blue-900/10",
         description: "Full access to all premium features",
         features: ["ATS CV Checker", "Verified Job Access", "Country Guides", "Application Tracker"],
       };
@@ -92,8 +92,8 @@ function getPlanMeta(planId: PlanId) {
         label: "Free",
         badge: null,
         icon: <Zap className="h-5 w-5 text-gray-400" aria-hidden="true" />,
-        badgeClass: "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300",
-        cardClass: "border-gray-200 dark:border-gray-700",
+        badgeClass: "bg-secondary text-foreground/80 dark:bg-gray-800 dark:text-gray-300",
+        cardClass: "border-border dark:border-gray-700",
         description: "Explore the platform at no cost",
         features: ["Limited ATS Check", "Visa Info", "Country Guides"],
       };

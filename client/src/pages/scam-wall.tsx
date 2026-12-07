@@ -276,7 +276,7 @@ function ScamCard({ report, isVisible, likedIds, onLike, onComment, onShare, onR
               </button>
               <div className="absolute top-4 right-16 z-20 flex gap-1">
                 {images.map((_, i) => (
-                  <span key={i} className={`w-1.5 h-1.5 rounded-full ${i === imgIdx ? "bg-white" : "bg-white/40"}`} />
+                  <span key={i} className={`w-1.5 h-1.5 rounded-full ${i === imgIdx ? "bg-card" : "bg-white/40"}`} />
                 ))}
               </div>
             </>

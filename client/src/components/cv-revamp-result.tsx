@@ -62,22 +62,22 @@ export function CvRevampResult({
     <div className="text-left max-w-3xl mx-auto px-1 sm:px-0" data-testid="cv-revamp-result">
       {/* Header */}
       <div className="text-center">
-        <h3 className="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white flex items-center justify-center gap-2">
+        <h3 className="text-2xl sm:text-3xl font-extrabold text-foreground dark:text-white flex items-center justify-center gap-2">
           <Sparkles className="h-6 w-6 text-emerald-600" />
           {improved ? <>Your CV has been <span className="text-emerald-600 dark:text-emerald-400">revamped</span></> : <>Your CV is ready</>}
         </h3>
-        <p className="mt-1 text-sm sm:text-base text-slate-500 dark:text-slate-400">
+        <p className="mt-1 text-sm sm:text-base text-muted-foreground dark:text-slate-400">
           {improved ? "Stronger impact. Clearer value. Better results." : "Polished wording and layout — your original was already strong."}
         </p>
         <div className="mx-auto mt-3 h-1 w-14 rounded bg-emerald-500" />
       </div>
 
       {/* Scores */}
-      <div className="mt-6 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 sm:p-7 shadow-sm">
+      <div className="mt-6 rounded-2xl border border-border dark:border-slate-700 bg-card dark:bg-slate-900 p-5 sm:p-7 shadow-sm">
         <div className="flex flex-col sm:flex-row items-center justify-between gap-3 sm:gap-6">
           <div className="text-center flex-1">
-            <p className="text-xs font-bold tracking-[0.2em] text-slate-500">ORIGINAL</p>
-            <p className="text-6xl sm:text-7xl font-extrabold text-slate-600 dark:text-slate-300 tabular-nums leading-none mt-1" data-testid="text-score-before">{Math.min(100, ats.before)}%</p>
+            <p className="text-xs font-bold tracking-[0.2em] text-muted-foreground">ORIGINAL</p>
+            <p className="text-6xl sm:text-7xl font-extrabold text-muted-foreground dark:text-slate-300 tabular-nums leading-none mt-1" data-testid="text-score-before">{Math.min(100, ats.before)}%</p>
           </div>
           <div className="text-emerald-500" aria-hidden>
             <ArrowDown className="h-10 w-10 sm:hidden" />
@@ -91,23 +91,23 @@ export function CvRevampResult({
                 <TrendingUp className="h-5 w-5 text-emerald-600" />
                 <div className="text-left">
                   <p className="font-extrabold text-emerald-700 dark:text-emerald-300 leading-tight">+{ats.lift} point{ats.lift === 1 ? "" : "s"}</p>
-                  <p className="text-[11px] text-slate-600 dark:text-slate-400">Overall improvement</p>
+                  <p className="text-[11px] text-muted-foreground dark:text-slate-400">Overall improvement</p>
                 </div>
               </div>
             ) : (
-              <p className="mt-3 text-xs text-slate-500 max-w-[220px] mx-auto">Your original already scored highly, so there was little room to gain.</p>
+              <p className="mt-3 text-xs text-muted-foreground max-w-[220px] mx-auto">Your original already scored highly, so there was little room to gain.</p>
             )}
           </div>
         </div>
-        <p className="mt-4 text-center text-[11px] text-slate-500 dark:text-slate-400">
+        <p className="mt-4 text-center text-[11px] text-muted-foreground dark:text-slate-400">
           Both scores measured by the same ATS checker as our free tool — the file you download is the exact version scored.
         </p>
       </div>
 
       {/* Improvements */}
       {ats.improvements.length > 0 && (
-        <div className="mt-4 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-5 shadow-sm">
-          <p className="flex items-center gap-2 font-bold text-slate-900 dark:text-white"><ShieldCheck className="h-5 w-5 text-emerald-600" /> Key improvements</p>
+        <div className="mt-4 rounded-2xl border border-border dark:border-slate-700 bg-card dark:bg-slate-900 p-5 shadow-sm">
+          <p className="flex items-center gap-2 font-bold text-foreground dark:text-white"><ShieldCheck className="h-5 w-5 text-emerald-600" /> Key improvements</p>
           <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {ats.improvements.map((imp) => {
               const Icon = ICONS[imp.key] ?? CheckCircle2;
@@ -115,8 +115,8 @@ export function CvRevampResult({
                 <div key={imp.key} className="flex gap-3">
                   <span className="h-11 w-11 rounded-full bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 flex items-center justify-center shrink-0"><Icon className="h-5 w-5" /></span>
                   <div className="min-w-0">
-                    <p className="font-semibold text-sm text-slate-900 dark:text-white">{imp.title}</p>
-                    <p className="text-xs text-slate-600 dark:text-slate-400 leading-snug break-words">{imp.detail}</p>
+                    <p className="font-semibold text-sm text-foreground dark:text-white">{imp.title}</p>
+                    <p className="text-xs text-muted-foreground dark:text-slate-400 leading-snug break-words">{imp.detail}</p>
                   </div>
                 </div>
               );
@@ -136,7 +136,7 @@ export function CvRevampResult({
           {busy === "pdf" ? <Loader2 className="h-5 w-5 animate-spin" /> : <Download className="h-5 w-5" />} Download as PDF
         </button>
         <button type="button" disabled={recheck.loading} onClick={runRecheck}
-          className="inline-flex items-center justify-center gap-2 min-h-[52px] rounded-xl border-2 border-slate-300 dark:border-slate-600 hover:border-emerald-500 text-slate-800 dark:text-slate-100 font-semibold" data-testid="button-recheck-cv">
+          className="inline-flex items-center justify-center gap-2 min-h-[52px] rounded-xl border-2 border-border dark:border-slate-600 hover:border-emerald-500 text-foreground dark:text-slate-100 font-semibold" data-testid="button-recheck-cv">
           {recheck.loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <RefreshCw className="h-5 w-5" />} Check this CV again
         </button>
       </div>
@@ -154,7 +154,7 @@ export function CvRevampResult({
         </div>
       )}
 
-      <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-slate-500 dark:text-slate-400"><Lock className="h-3.5 w-3.5 text-emerald-600" /> Your data is secure and handled with confidentiality.</p>
+      <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-muted-foreground dark:text-slate-400"><Lock className="h-3.5 w-3.5 text-emerald-600" /> Your data is secure and handled with confidentiality.</p>
     </div>
   );
 }

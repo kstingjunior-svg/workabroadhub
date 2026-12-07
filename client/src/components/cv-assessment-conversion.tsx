@@ -145,8 +145,8 @@ export function CvAssessmentConversion({ result, cvRef }: { result: CvAssessment
       </div>
 
       {/* 2 — Benefits (mandatory, Part 3) */}
-      <div ref={benefitsRef} className="rounded-2xl border border-emerald-200 dark:border-emerald-900 bg-white dark:bg-slate-900 p-5 sm:p-6" data-testid="cv-benefits">
-        <p className="text-center text-sm sm:text-base font-extrabold tracking-wide text-slate-900 dark:text-white">WHAT HAPPENS WHEN YOU REVAMP YOUR CV?</p>
+      <div ref={benefitsRef} className="rounded-2xl border border-emerald-200 dark:border-emerald-900 bg-card dark:bg-slate-900 p-5 sm:p-6" data-testid="cv-benefits">
+        <p className="text-center text-sm sm:text-base font-extrabold tracking-wide text-foreground dark:text-white">WHAT HAPPENS WHEN YOU REVAMP YOUR CV?</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-3">
           {REVAMP_BENEFITS.map((b, i) => {
             const Icon = BENEFIT_ICONS[b.key];
@@ -154,8 +154,8 @@ export function CvAssessmentConversion({ result, cvRef }: { result: CvAssessment
               <div key={b.key} className="flex sm:flex-col gap-3 sm:gap-2 sm:text-center rounded-xl bg-emerald-50/70 dark:bg-emerald-950/30 p-3">
                 <span className="h-10 w-10 shrink-0 sm:mx-auto rounded-full bg-emerald-600 text-white flex items-center justify-center"><Icon className="h-5 w-5" /></span>
                 <div>
-                  <p className="text-sm font-bold text-slate-900 dark:text-white">{i + 1}. {b.title}</p>
-                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5 leading-relaxed">{b.body}</p>
+                  <p className="text-sm font-bold text-foreground dark:text-white">{i + 1}. {b.title}</p>
+                  <p className="text-xs text-muted-foreground dark:text-slate-300 mt-0.5 leading-relaxed">{b.body}</p>
                 </div>
               </div>
             );
@@ -206,7 +206,7 @@ function ReminderOptIn({ cvRef }: { cvRef: string }) {
   }
   if (!open) {
     return (
-      <button type="button" onClick={() => setOpen(true)} className="w-full text-sm text-slate-600 dark:text-slate-300 hover:text-slate-900 inline-flex items-center justify-center gap-1.5 py-2" data-testid="button-remind-me">
+      <button type="button" onClick={() => setOpen(true)} className="w-full text-sm text-muted-foreground dark:text-slate-300 hover:text-foreground inline-flex items-center justify-center gap-1.5 py-2" data-testid="button-remind-me">
         <BellRing className="h-4 w-4" /> Not ready yet? Remind me later
       </button>
     );
@@ -218,7 +218,7 @@ function ReminderOptIn({ cvRef }: { cvRef: string }) {
     setMsg({ ok: !!r?.ok, text: r?.message || (r?.ok ? "Done." : "Something went wrong — please try again.") });
   }
   return (
-    <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3" data-testid="reminder-form">
+    <div className="rounded-xl border border-border dark:border-slate-700 p-4 space-y-3" data-testid="reminder-form">
       <p className="text-sm font-semibold">We'll remind you up to 3 times (now, tomorrow, in 3 days) — then stop.</p>
       <div className="grid gap-2 sm:grid-cols-2">
         <label className="text-xs space-y-1"><span className="flex items-center gap-1"><Mail className="h-3.5 w-3.5" /> Email</span>
@@ -226,7 +226,7 @@ function ReminderOptIn({ cvRef }: { cvRef: string }) {
         <label className="text-xs space-y-1"><span className="flex items-center gap-1"><FileText className="h-3.5 w-3.5" /> WhatsApp (optional)</span>
           <input type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="07XX XXX XXX" className="w-full rounded-md border border-input bg-background px-3 py-2 text-sm" data-testid="input-reminder-phone" /></label>
       </div>
-      <label className="flex items-start gap-2 text-xs text-slate-600 dark:text-slate-300">
+      <label className="flex items-start gap-2 text-xs text-muted-foreground dark:text-slate-300">
         <input type="checkbox" checked={consent} onChange={(e) => setConsent(e.target.checked)} className="mt-0.5" data-testid="checkbox-reminder-consent" />
         <span>Yes, send me reminders about my CV check. I can stop them any time with one tap.</span>
       </label>
@@ -249,8 +249,8 @@ export function CoverLetterCrossSell({ orderId, downloadToken }: { orderId: stri
   return (
     <div className="mt-4 rounded-2xl border-2 border-emerald-500/70 bg-gradient-to-br from-emerald-50 to-white dark:from-emerald-950/40 dark:to-slate-900 p-5 text-left" data-testid="cover-letter-cross-sell">
       <p className="text-[11px] font-bold tracking-wide text-emerald-700 dark:text-emerald-300">COMPLETE YOUR JOB APPLICATION PACKAGE</p>
-      <p className="mt-1 text-lg font-extrabold text-slate-900 dark:text-white">Add a professional cover letter — KES 300</p>
-      <p className="mt-1 text-sm text-slate-600 dark:text-slate-300">We'll fill it in from your revamped CV. Just add the job you're applying for.</p>
+      <p className="mt-1 text-lg font-extrabold text-foreground dark:text-white">Add a professional cover letter — KES 300</p>
+      <p className="mt-1 text-sm text-muted-foreground dark:text-slate-300">We'll fill it in from your revamped CV. Just add the job you're applying for.</p>
       <button type="button"
         onClick={() => {
           try { if (downloadToken) sessionStorage.setItem(`wah_cl_prefill:${orderId}`, downloadToken); } catch { /* ignore */ }

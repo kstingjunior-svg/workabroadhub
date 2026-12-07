@@ -88,7 +88,7 @@ export default function CertificateVerifyPage() {
 
   if (!certificateId) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen flex items-center justify-center bg-muted/50 dark:bg-slate-950">
         <Card className="max-w-md">
           <CardContent className="p-8 text-center">
             <ShieldAlert className="w-16 h-16 mx-auto mb-4 text-muted-foreground" />
@@ -105,7 +105,7 @@ export default function CertificateVerifyPage() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen flex items-center justify-center bg-muted/50 dark:bg-slate-950">
         <div className="space-y-4 w-full max-w-lg px-4">
           <Skeleton className="h-40 w-full" />
           <Skeleton className="h-60 w-full" />
@@ -119,7 +119,7 @@ export default function CertificateVerifyPage() {
   // written this way lets TS narrow `data` as defined for the rest of the render.)
   if (isError || !data) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50 dark:bg-slate-950">
+      <div className="min-h-screen flex items-center justify-center bg-muted/50 dark:bg-slate-950">
         <Card className="max-w-md">
           <CardContent className="p-8 text-center">
             <XCircle className="w-16 h-16 mx-auto mb-4 text-red-500" />

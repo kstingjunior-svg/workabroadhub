@@ -62,8 +62,8 @@ export function UrgencyBanner({ className }: UrgencyBannerProps) {
       ? {
           icon: Shield,
           text: `🛡️ ${stats.expiredAgencies.toLocaleString()} agencies with expired licences in our database — verify before paying`,
-          color: "text-blue-600 dark:text-blue-400",
-          bg: "bg-blue-50 dark:bg-blue-950/30 border-blue-200 dark:border-blue-800",
+          color: "text-primary dark:text-blue-400",
+          bg: "bg-primary/5 dark:bg-blue-950/30 border-primary/20 dark:border-blue-800",
         }
       : null,
     stats.recentUpgradesThisWeek > 0

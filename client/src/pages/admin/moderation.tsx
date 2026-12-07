@@ -56,7 +56,7 @@ function timeAgo(ts: number): string {
 }
 
 const TYPE_META: Record<ContentType, { label: string; icon: typeof MessageSquare; color: string }> = {
-  testimonial:       { label: "Testimonial",   icon: MessageSquare, color: "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300" },
+  testimonial:       { label: "Testimonial",   icon: MessageSquare, color: "bg-primary/10 text-primary dark:bg-blue-900/40 dark:text-blue-300" },
   agency_review:     { label: "Agency Review", icon: Building2,     color: "bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300" },
   portal_submission: { label: "Job Portal",    icon: Globe,         color: "bg-cyan-100 text-cyan-700 dark:bg-cyan-900/40 dark:text-cyan-300" },
 };
@@ -403,7 +403,7 @@ function LegacyMigrationPanel({ adminId }: { adminId: string }) {
         </div>
 
         {result && (
-          <div className="rounded-lg border border-amber-200 dark:border-amber-700 bg-white dark:bg-background p-3 space-y-1.5 text-xs">
+          <div className="rounded-lg border border-amber-200 dark:border-amber-700 bg-card dark:bg-background p-3 space-y-1.5 text-xs">
             <div className="flex items-center gap-2 text-green-700 dark:text-green-400">
               <CheckCheck className="h-3.5 w-3.5" />
               <span><strong>{result.migrated}</strong> testimonial{result.migrated !== 1 ? "s" : ""} imported into the moderation queue</span>

@@ -83,7 +83,7 @@ interface AuditEntry {
 const STATUS_TABS: { key: ModerationStatus; label: string; icon: any; color: string }[] = [
   { key: "pending",     label: "Pending review", icon: Clock,       color: "text-yellow-600" },
   { key: "approved",    label: "Approved",       icon: CheckCircle, color: "text-green-600"  },
-  { key: "rejected",    label: "Rejected",       icon: XCircle,     color: "text-gray-500"   },
+  { key: "rejected",    label: "Rejected",       icon: XCircle,     color: "text-muted-foreground"   },
   { key: "blacklisted", label: "Blacklisted",    icon: Ban,         color: "text-red-600"    },
 ];
 
@@ -186,16 +186,16 @@ export default function AdminScamReportsPage() {
           <div>
             <div className="flex items-center gap-2 mb-1">
               <Link href="/admin">
-                <a className="text-sm text-gray-500 hover:text-gray-700 dark:text-gray-400 flex items-center gap-1">
+                <a className="text-sm text-muted-foreground hover:text-foreground dark:text-gray-400 flex items-center gap-1">
                   <ArrowLeft className="h-3.5 w-3.5" /> Back to admin
                 </a>
               </Link>
             </div>
-            <h1 className="text-2xl font-bold text-gray-900 dark:text-white flex items-center gap-2">
+            <h1 className="text-2xl font-bold text-foreground dark:text-white flex items-center gap-2">
               <ShieldAlert className="h-6 w-6 text-red-600" />
               Fraud Intelligence — Moderation Queue
             </h1>
-            <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+            <p className="text-sm text-muted-foreground dark:text-gray-400 mt-1">
               Nothing is published until you approve it here. Every action is written to an immutable audit log.
             </p>
           </div>
@@ -224,7 +224,7 @@ export default function AdminScamReportsPage() {
                 className={`flex items-center gap-2 px-3 py-2 rounded-md text-sm font-semibold transition ${
                   active
                     ? "bg-teal-600 text-white"
-                    : "bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700"
+                    : "bg-secondary dark:bg-gray-800 text-foreground/80 dark:text-gray-300 hover:bg-accent dark:hover:bg-gray-700"
                 }`}
                 data-testid={`tab-status-${tab.key}`}
               >
@@ -250,8 +250,8 @@ export default function AdminScamReportsPage() {
           <Card className="border-dashed">
             <CardContent className="pt-10 pb-10 text-center">
               <CheckCircle className="h-10 w-10 text-green-500 mx-auto mb-3" />
-              <p className="text-lg font-semibold text-gray-900 dark:text-white">Queue is clear</p>
-              <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+              <p className="text-lg font-semibold text-foreground dark:text-white">Queue is clear</p>
+              <p className="text-sm text-muted-foreground dark:text-gray-400 mt-1">
                 No {statusFilter} reports right now.
               </p>
             </CardContent>
@@ -267,7 +267,7 @@ export default function AdminScamReportsPage() {
                   <div className="flex items-start justify-between gap-4 flex-wrap">
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-2 flex-wrap mb-1">
-                        <h3 className="font-bold text-gray-900 dark:text-white text-base">
+                        <h3 className="font-bold text-foreground dark:text-white text-base">
                           {r.agency_name}
                         </h3>
                         <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${RISK_BADGE[r.risk_band]}`}>
@@ -281,7 +281,7 @@ export default function AdminScamReportsPage() {
                           </Link>
                         )}
                       </div>
-                      <p className="text-xs text-gray-500 dark:text-gray-400 mb-2 flex items-center gap-3 flex-wrap">
+                      <p className="text-xs text-muted-foreground dark:text-gray-400 mb-2 flex items-center gap-3 flex-wrap">
                         <span className="flex items-center gap-1"><Calendar className="h-3 w-3" />
                           {new Date(r.created_at).toLocaleString("en-KE", { dateStyle: "medium", timeStyle: "short" })}
                         </span>
@@ -293,10 +293,10 @@ export default function AdminScamReportsPage() {
                           </span>
                         )}
                       </p>
-                      <p className="text-sm text-gray-700 dark:text-gray-300 line-clamp-2">
+                      <p className="text-sm text-foreground/80 dark:text-gray-300 line-clamp-2">
                         {r.description}
                       </p>
-                      <div className="flex items-center gap-3 mt-2 text-xs text-gray-500 dark:text-gray-400">
+                      <div className="flex items-center gap-3 mt-2 text-xs text-muted-foreground dark:text-gray-400">
                         <span className="flex items-center gap-1"><Paperclip className="h-3 w-3" /> {r.evidence_count} evidence file{r.evidence_count === 1 ? "" : "s"}</span>
                         <span className="flex items-center gap-1"><Users className="h-3 w-3" /> {r.contact_count} identifier{r.contact_count === 1 ? "" : "s"}</span>
                       </div>
@@ -317,7 +317,7 @@ export default function AdminScamReportsPage() {
         )}
 
         {/* Legal footer */}
-        <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-4 italic">
+        <p className="text-[11px] text-muted-foreground dark:text-gray-400 mt-4 italic">
           Reports are community-submitted allegations. Approval publishes them as such — publication does not constitute a court finding. Preserve original evidence before any moderation action.
         </p>
       </div>
@@ -350,15 +350,15 @@ export default function AdminScamReportsPage() {
 
                 {/* Reporter email — internal only */}
                 {selectedReport.reporter_email && (
-                  <div className="text-xs text-gray-500 dark:text-gray-400 border-t border-gray-200 dark:border-gray-800 pt-2">
+                  <div className="text-xs text-muted-foreground dark:text-gray-400 border-t border-border dark:border-gray-800 pt-2">
                     Reporter contact (internal only): <span className="font-mono">{selectedReport.reporter_email}</span>
                   </div>
                 )}
 
                 {/* Full description */}
                 <div>
-                  <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase mb-1">What the reporter described</p>
-                  <div className="text-sm text-gray-800 dark:text-gray-200 bg-gray-50 dark:bg-gray-900 p-3 rounded whitespace-pre-wrap max-h-52 overflow-y-auto">
+                  <p className="text-xs font-semibold text-muted-foreground dark:text-gray-400 uppercase mb-1">What the reporter described</p>
+                  <div className="text-sm text-foreground dark:text-gray-200 bg-muted/50 dark:bg-gray-900 p-3 rounded whitespace-pre-wrap max-h-52 overflow-y-auto">
                     {selectedReport.description}
                   </div>
                 </div>
@@ -375,16 +375,16 @@ export default function AdminScamReportsPage() {
                   </button>
                   {showAudit && (
                     <div className="mt-2 space-y-1 max-h-48 overflow-y-auto text-xs">
-                      {!auditData && <p className="text-gray-500">Loading trail…</p>}
+                      {!auditData && <p className="text-muted-foreground">Loading trail…</p>}
                       {auditData?.entries?.length === 0 && (
-                        <p className="text-gray-500 italic">No prior actions.</p>
+                        <p className="text-muted-foreground italic">No prior actions.</p>
                       )}
                       {auditData?.entries?.map((e) => (
                         <div key={e.id} className="border-l-2 border-teal-500 pl-2 py-1">
-                          <p className="font-semibold text-gray-800 dark:text-gray-200">
-                            {e.action} · <span className="text-gray-500 font-normal">{new Date(e.created_at).toLocaleString()}</span>
+                          <p className="font-semibold text-foreground dark:text-gray-200">
+                            {e.action} · <span className="text-muted-foreground font-normal">{new Date(e.created_at).toLocaleString()}</span>
                           </p>
-                          {e.reason && <p className="text-gray-600 dark:text-gray-400 italic">"{e.reason}"</p>}
+                          {e.reason && <p className="text-muted-foreground dark:text-gray-400 italic">"{e.reason}"</p>}
                         </div>
                       ))}
                     </div>
@@ -394,7 +394,7 @@ export default function AdminScamReportsPage() {
                 {/* Reason input */}
                 {selectedReport.status === "pending" && (
                   <div>
-                    <label className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase mb-1 block">
+                    <label className="text-xs font-semibold text-muted-foreground dark:text-gray-400 uppercase mb-1 block">
                       Moderator note {pendingAction === "reject" || pendingAction === "blacklist" ? "(required)" : "(optional)"}
                     </label>
                     <Textarea
@@ -418,7 +418,7 @@ export default function AdminScamReportsPage() {
                       size="sm"
                       onClick={() => { setPendingAction("reject"); setTimeout(confirmModeration, 0); }}
                       disabled={moderateMutation.isPending}
-                      className="text-gray-600"
+                      className="text-muted-foreground"
                       data-testid="button-reject"
                     >
                       <XCircle className="h-4 w-4 mr-1.5" /> Reject
@@ -463,8 +463,8 @@ export default function AdminScamReportsPage() {
 function MetaCell({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div>
-      <p className="text-[10px] font-semibold text-gray-500 dark:text-gray-400 uppercase">{label}</p>
-      <p className="text-sm text-gray-800 dark:text-gray-200">{value ?? <span className="text-gray-400 italic">—</span>}</p>
+      <p className="text-[10px] font-semibold text-muted-foreground dark:text-gray-400 uppercase">{label}</p>
+      <p className="text-sm text-foreground dark:text-gray-200">{value ?? <span className="text-gray-400 italic">—</span>}</p>
     </div>
   );
 }

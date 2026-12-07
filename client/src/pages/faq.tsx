@@ -157,7 +157,7 @@ export default function FAQPage() {
   const activeGroup = categories.find(c => c.id === activeCategory);
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-card">
       {/* Hero */}
       <section className="bg-gradient-to-br from-slate-900 via-blue-950 to-teal-900 text-white py-16 px-4">
         <div className="max-w-3xl mx-auto text-center">
@@ -184,7 +184,7 @@ export default function FAQPage() {
           {/* Search Results */}
           {searchResults !== null ? (
             <div>
-              <p className="text-sm text-slate-500 mb-6">{searchResults.length} result(s) for "{search}"</p>
+              <p className="text-sm text-muted-foreground mb-6">{searchResults.length} result(s) for "{search}"</p>
               {searchResults.length === 0 ? (
                 <div className="text-center py-12 text-slate-400">
                   <Search className="h-8 w-8 mx-auto mb-3 opacity-30" />
@@ -193,11 +193,11 @@ export default function FAQPage() {
               ) : (
                 <Accordion type="single" collapsible className="space-y-3">
                   {searchResults.map((f, i) => (
-                    <AccordionItem key={i} value={`search-${i}`} className="border border-slate-200 rounded-lg px-4">
-                      <AccordionTrigger className="text-left text-sm font-semibold py-4 text-slate-900" data-testid={`faq-search-item-${i}`}>
+                    <AccordionItem key={i} value={`search-${i}`} className="border border-border rounded-lg px-4">
+                      <AccordionTrigger className="text-left text-sm font-semibold py-4 text-foreground" data-testid={`faq-search-item-${i}`}>
                         {f.q}
                       </AccordionTrigger>
-                      <AccordionContent className="text-sm text-slate-700 pb-4 leading-relaxed">{f.a}</AccordionContent>
+                      <AccordionContent className="text-sm text-foreground/80 pb-4 leading-relaxed">{f.a}</AccordionContent>
                     </AccordionItem>
                   ))}
                 </Accordion>
@@ -215,7 +215,7 @@ export default function FAQPage() {
                       className={`flex items-center gap-2 px-3 py-2 rounded-lg text-sm font-medium text-left whitespace-nowrap transition-all flex-shrink-0 ${
                         activeCategory === c.id
                           ? "bg-teal-50 text-teal-700 border border-teal-200"
-                          : "text-slate-600 hover:bg-slate-50"
+                          : "text-muted-foreground hover:bg-accent"
                       }`}
                       data-testid={`faq-category-${c.id}`}
                     >
@@ -230,7 +230,7 @@ export default function FAQPage() {
               <div className="flex-1">
                 {activeGroup && (
                   <>
-                    <h2 className="text-lg font-bold text-slate-800 mb-5 flex items-center gap-2">
+                    <h2 className="text-lg font-bold text-foreground mb-5 flex items-center gap-2">
                       <activeGroup.icon className="h-5 w-5 text-teal-600" />
                       {activeGroup.label}
                     </h2>
@@ -239,15 +239,15 @@ export default function FAQPage() {
                         <AccordionItem
                           key={i}
                           value={`faq-${i}`}
-                          className="border border-slate-200 rounded-lg px-4 hover:border-teal-200 transition-colors"
+                          className="border border-border rounded-lg px-4 hover:border-teal-200 transition-colors"
                         >
                           <AccordionTrigger
-                            className="text-left text-sm font-semibold py-4 hover:no-underline text-slate-900"
+                            className="text-left text-sm font-semibold py-4 hover:no-underline text-foreground"
                             data-testid={`faq-item-${activeCategory}-${i}`}
                           >
                             {f.q}
                           </AccordionTrigger>
-                          <AccordionContent className="text-sm text-slate-700 pb-4 leading-relaxed">
+                          <AccordionContent className="text-sm text-foreground/80 pb-4 leading-relaxed">
                             {f.a}
                           </AccordionContent>
                         </AccordionItem>
@@ -265,8 +265,8 @@ export default function FAQPage() {
       <section className="py-14 px-4 bg-teal-50 border-t border-teal-100">
         <div className="max-w-xl mx-auto text-center">
           <MessageSquare className="h-9 w-9 text-teal-500 mx-auto mb-3" />
-          <h2 className="text-xl font-bold text-slate-800 mb-2">Still have a question?</h2>
-          <p className="text-sm text-slate-600 mb-6">
+          <h2 className="text-xl font-bold text-foreground mb-2">Still have a question?</h2>
+          <p className="text-sm text-muted-foreground mb-6">
             Our team answers every message personally. WhatsApp is the fastest — we typically respond within 24 hours.
           </p>
           <div className="flex flex-wrap justify-center gap-3">
@@ -275,11 +275,11 @@ export default function FAQPage() {
                 <MessageSquare className="h-4 w-4 mr-2" /> WhatsApp Us
               </Button>
             </a>
-            <Button variant="outline" onClick={() => setBookingOpen(true)} className="bg-white border-slate-300 text-slate-700 hover:bg-slate-100 hover:text-slate-900" data-testid="button-faq-book">
+            <Button variant="outline" onClick={() => setBookingOpen(true)} className="bg-card border-border text-foreground/80 hover:bg-accent hover:text-foreground" data-testid="button-faq-book">
               Book a Consultation
             </Button>
             <Link href="/contact">
-              <Button variant="ghost" className="text-slate-700 hover:bg-slate-100 hover:text-slate-900" data-testid="link-faq-contact">All Contact Options</Button>
+              <Button variant="ghost" className="text-foreground/80 hover:bg-accent hover:text-foreground" data-testid="link-faq-contact">All Contact Options</Button>
             </Link>
           </div>
         </div>

@@ -151,8 +151,8 @@ export default function VisaCheckPage() {
             <ShieldCheck className="h-3.5 w-3.5" />
             VERIFYX · VISA &amp; WORK-PERMIT CHECK
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Check a visa or work permit</h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400 max-w-lg mx-auto leading-relaxed">
+          <h1 className="text-3xl font-bold text-foreground dark:text-white">Check a visa or work permit</h1>
+          <p className="text-sm text-muted-foreground dark:text-gray-400 max-w-lg mx-auto leading-relaxed">
             We read the document, run checks we can prove (dates, machine-readable zone, official registers where available), show the evidence for every finding, and tell you exactly where to confirm it with the issuing authority.
           </p>
           <p className="text-xs font-semibold text-teal-700 dark:text-teal-300">
@@ -185,24 +185,24 @@ export default function VisaCheckPage() {
                     <Camera className="h-8 w-8 text-teal-600 dark:text-teal-400" />
                   </div>
                   <div className="text-center">
-                    <p className="font-semibold text-gray-900 dark:text-white">Upload the visa or permit</p>
-                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">Photo (JPG/PNG/WEBP) or the file itself (PDF or Word) · up to 10 MB</p>
+                    <p className="font-semibold text-foreground dark:text-white">Upload the visa or permit</p>
+                    <p className="text-xs text-muted-foreground dark:text-gray-400 mt-1">Photo (JPG/PNG/WEBP) or the file itself (PDF or Word) · up to 10 MB</p>
                   </div>
                 </button>
               ) : (
                 <div className="space-y-3">
                   {preview ? (
-                    <div className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800 max-h-80">
+                    <div className="rounded-lg overflow-hidden border border-border dark:border-gray-800 max-h-80">
                       <img src={preview} alt="Document preview" className="w-full h-auto object-contain max-h-80" />
                     </div>
                   ) : (
-                    <div className="rounded-lg border border-gray-200 dark:border-gray-800 p-4 flex items-center gap-3 bg-gray-50 dark:bg-gray-900/50" data-testid="visa-doc-card">
+                    <div className="rounded-lg border border-border dark:border-gray-800 p-4 flex items-center gap-3 bg-muted/50 dark:bg-gray-900/50" data-testid="visa-doc-card">
                       <div className="h-12 w-12 rounded-md bg-teal-100 dark:bg-teal-950/40 flex items-center justify-center flex-shrink-0">
                         <span className="text-xs font-bold text-teal-700 dark:text-teal-300">{/\.pdf$/i.test(file.name) ? "PDF" : "DOC"}</span>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="font-semibold text-gray-900 dark:text-white truncate text-sm">{file.name}</p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{(file.size / 1024).toFixed(0)} KB · ready</p>
+                        <p className="font-semibold text-foreground dark:text-white truncate text-sm">{file.name}</p>
+                        <p className="text-xs text-muted-foreground dark:text-gray-400 mt-0.5">{(file.size / 1024).toFixed(0)} KB · ready</p>
                       </div>
                     </div>
                   )}
@@ -221,7 +221,7 @@ export default function VisaCheckPage() {
                 </div>
               )}
 
-              <div className="text-[11px] text-gray-500 dark:text-gray-400 flex items-start gap-1.5 leading-relaxed pt-2 border-t border-gray-100 dark:border-gray-800">
+              <div className="text-[11px] text-muted-foreground dark:text-gray-400 flex items-start gap-1.5 leading-relaxed pt-2 border-t border-border/60 dark:border-gray-800">
                 <Info className="h-3 w-3 flex-shrink-0 mt-0.5" />
                 <span>We do not have access to government immigration databases and cannot confirm a document is authentic. We show what can be checked, with evidence, and where to confirm the rest officially.</span>
               </div>

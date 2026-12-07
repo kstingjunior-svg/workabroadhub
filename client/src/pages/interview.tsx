@@ -275,7 +275,7 @@ export default function InterviewPage() {
               </div>
 
               <Button
-                className="w-full bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-700 hover:to-indigo-700 text-white"
+                className="w-full bg-primary hover:bg-primary/90 text-white"
                 onClick={startInterview}
                 disabled={loading || !country || !role.trim()}
                 data-testid="button-start-interview"
@@ -336,7 +336,7 @@ export default function InterviewPage() {
         {/* Progress bar */}
         <div className="h-2 bg-muted rounded-full overflow-hidden">
           <div
-            className="h-full bg-gradient-to-r from-blue-500 to-indigo-500 transition-all"
+            className="h-full bg-primary transition-all"
             style={{ width: `${(answeredCount / totalQuestions) * 100}%` }}
           />
         </div>
@@ -478,7 +478,7 @@ function PastTurn({ index, turn }: { index: number; turn: QATurn }) {
           <div className="text-xs text-muted-foreground line-clamp-1">{turn.a}</div>
         </div>
         {s && (
-          <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 text-[10px] shrink-0">
+          <Badge className="bg-primary/10 text-primary dark:bg-blue-900/30 dark:text-blue-300 text-[10px] shrink-0">
             {Math.round((s.relevance + s.structure + s.specificity + s.confidence) * 2.5)}/100
           </Badge>
         )}

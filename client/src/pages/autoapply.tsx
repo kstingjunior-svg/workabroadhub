@@ -232,11 +232,11 @@ export default function AutoApplyPage() {
                   </Badge>
                 )}
               </h1>
-              <p className="text-blue-100/90 mt-1 text-sm">
+              <p className="text-slate-200/90 mt-1 text-sm">
                 Hunting {agent.target_roles.length} role{agent.target_roles.length !== 1 ? "s" : ""} across {agent.target_countries.length} {agent.target_countries.length === 1 ? "country" : "countries"}
                 {agent.last_scan_at ? ` · Last scan ${timeAgo(agent.last_scan_at)}` : " · No scans yet"}
                 {plan && (
-                  <span className="text-blue-200/70"> · {plan.maxMatchesPerDay} matches/day cap</span>
+                  <span className="text-slate-300/70"> · {plan.maxMatchesPerDay} matches/day cap</span>
                 )}
               </p>
             </div>
@@ -250,7 +250,7 @@ export default function AutoApplyPage() {
                 {agent.is_active ? <><Pause className="h-4 w-4" /> Pause</> : <><Play className="h-4 w-4" /> Resume</>}
               </Button>
               <Button
-                className="bg-white text-blue-950 hover:bg-blue-50 gap-2"
+                className="bg-card text-blue-950 hover:bg-blue-50 gap-2"
                 onClick={() => scanNow.mutate()}
                 disabled={scanNow.isPending}
               >
@@ -276,14 +276,14 @@ export default function AutoApplyPage() {
              1. Never-scanned  → warm-up notice with Scan-now CTA
              2. Scanned-but-no-matches → likely Adzuna key or filter issue */}
       {agent.last_scan_at === null && (
-        <section className="bg-blue-50 dark:bg-blue-950/30 border-b border-blue-200 dark:border-blue-900">
+        <section className="bg-primary/5 dark:bg-blue-950/30 border-b border-primary/20 dark:border-blue-900">
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-start gap-3">
-            <Loader2 className="h-5 w-5 text-blue-600 animate-spin flex-shrink-0 mt-0.5" />
+            <Loader2 className="h-5 w-5 text-primary animate-spin flex-shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="text-sm font-medium text-blue-900 dark:text-blue-100">
+              <p className="text-sm font-medium text-primary dark:text-slate-200">
                 Your agent is warming up — first scan runs in ~5 minutes.
               </p>
-              <p className="text-xs text-blue-800/80 dark:text-blue-200/80 mt-1">
+              <p className="text-xs text-blue-800/80 dark:text-slate-300/80 mt-1">
                 Don't want to wait? Click <b>Scan now</b> above to start immediately. Matches will appear here as they're found.
               </p>
             </div>
@@ -331,10 +331,10 @@ export default function AutoApplyPage() {
             <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row gap-3 sm:items-center">
               <div className="text-3xl">🎁</div>
               <div className="flex-1 min-w-0">
-                <div className="font-bold text-slate-900 dark:text-white">
+                <div className="font-bold text-foreground dark:text-white">
                   Free Pro trial active — {trialDaysLeft} day{trialDaysLeft === 1 ? "" : "s"} left
                 </div>
-                <p className="text-sm text-slate-700 dark:text-slate-300 mt-1">
+                <p className="text-sm text-foreground/80 dark:text-slate-300 mt-1">
                   You&apos;re enjoying all Pro features: {plan.maxMatchesPerDay} matches/day, AI cover letters, and morning digest email.
                   {trialDaysLeft <= 2 && (
                     <b className="text-purple-700 dark:text-purple-300"> Upgrade now to keep everything after the trial ends.</b>
@@ -384,18 +384,18 @@ export default function AutoApplyPage() {
                 <div className="text-4xl sm:text-5xl">⚡</div>
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center gap-2 flex-wrap mb-1">
-                    <h3 className="font-bold text-lg text-slate-900 dark:text-white">
+                    <h3 className="font-bold text-lg text-foreground dark:text-white">
                       Upgrade to Pro
                     </h3>
                     <span className="text-xs font-semibold text-orange-700 dark:text-orange-300 bg-orange-100 dark:bg-orange-900/40 px-2 py-0.5 rounded-full uppercase tracking-wide">
                       From KES {offers.pro.monthlyPriceKes.toLocaleString()}/mo
                     </span>
                   </div>
-                  <p className="text-sm text-slate-700 dark:text-slate-300 leading-snug">
+                  <p className="text-sm text-foreground/80 dark:text-slate-300 leading-snug">
                     You&apos;re on the Free plan — {plan?.maxMatchesPerDay} matches per week, no AI cover letters.
                     Pro unlocks <b>{offers.pro.maxMatchesPerDay} matches/day</b>, <b>{offers.pro.maxCoverLettersPerDay} AI-drafted cover letters daily</b>, and the <b>morning digest email</b>.
                   </p>
-                  <ul className="mt-2 text-xs text-slate-600 dark:text-slate-400 space-y-0.5">
+                  <ul className="mt-2 text-xs text-muted-foreground dark:text-slate-400 space-y-0.5">
                     <li>✓ 10× more matches surfaced every day (not per week)</li>
                     <li>✓ Tailored AI cover letter drafted for every top match</li>
                     <li>✓ Morning email digest at 6am — never miss a fresh posting</li>
@@ -407,9 +407,9 @@ export default function AutoApplyPage() {
               {/* Two pricing options: monthly + annual (annual saves ~17%) */}
               <div className="mt-4 grid sm:grid-cols-2 gap-3">
                 <a href={offers.pro.upgradeUrl} className="block">
-                  <div className="border rounded-lg p-4 hover:border-orange-400 bg-white dark:bg-slate-900 transition-all">
-                    <div className="text-xs font-semibold text-slate-500 dark:text-slate-400 uppercase mb-1">Monthly</div>
-                    <div className="text-2xl font-bold text-slate-900 dark:text-white">
+                  <div className="border rounded-lg p-4 hover:border-orange-400 bg-card dark:bg-slate-900 transition-all">
+                    <div className="text-xs font-semibold text-muted-foreground dark:text-slate-400 uppercase mb-1">Monthly</div>
+                    <div className="text-2xl font-bold text-foreground dark:text-white">
                       KES {offers.pro.monthlyPriceKes.toLocaleString()}
                       <span className="text-sm text-muted-foreground font-normal">/mo</span>
                     </div>
@@ -424,7 +424,7 @@ export default function AutoApplyPage() {
                       Save {Math.round((offers.pro.annualSavings / (offers.pro.monthlyPriceKes * 12)) * 100)}%
                     </div>
                     <div className="text-xs font-semibold text-orange-700 dark:text-orange-300 uppercase mb-1">Annual (best value)</div>
-                    <div className="text-2xl font-bold text-slate-900 dark:text-white">
+                    <div className="text-2xl font-bold text-foreground dark:text-white">
                       KES {offers.pro.annualPriceKes.toLocaleString()}
                       <span className="text-sm text-muted-foreground font-normal">/year</span>
                     </div>
@@ -477,7 +477,7 @@ export default function AutoApplyPage() {
             href="https://www.adzuna.com/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-blue-600 hover:underline font-medium"
+            className="text-primary hover:underline font-medium"
           >
             Adzuna
           </a>
@@ -508,7 +508,7 @@ function MatchCard({ match, onStatus, isPro, upgradeUrl, proPrice }: MatchCardPr
   };
 
   const scoreBadge = match.match_score >= 80 ? "bg-green-100 text-green-800 border-green-200" :
-                     match.match_score >= 60 ? "bg-blue-100 text-blue-800 border-blue-200" :
+                     match.match_score >= 60 ? "bg-primary/10 text-primary border-primary/20" :
                      "bg-amber-100 text-amber-800 border-amber-200";
 
   return (
@@ -537,7 +537,7 @@ function MatchCard({ match, onStatus, isPro, upgradeUrl, proPrice }: MatchCardPr
         {match.match_reasons && match.match_reasons.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-3">
             {match.match_reasons.map((r, i) => (
-              <span key={i} className="text-xs px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">
+              <span key={i} className="text-xs px-2 py-0.5 rounded-full bg-secondary dark:bg-slate-800 text-foreground/80 dark:text-slate-300">
                 ✓ {r}
               </span>
             ))}
@@ -558,7 +558,7 @@ function MatchCard({ match, onStatus, isPro, upgradeUrl, proPrice }: MatchCardPr
                 <Copy className="h-3 w-3" /> Copy
               </Button>
             </div>
-            <div className="text-sm whitespace-pre-wrap text-slate-700 dark:text-slate-200 max-h-64 overflow-y-auto">
+            <div className="text-sm whitespace-pre-wrap text-foreground/80 dark:text-slate-200 max-h-64 overflow-y-auto">
               {match.cover_letter}
             </div>
           </div>
@@ -571,10 +571,10 @@ function MatchCard({ match, onStatus, isPro, upgradeUrl, proPrice }: MatchCardPr
         {expanded && !match.cover_letter && !isPro && (
           <div className="border-2 border-dashed border-amber-400 rounded-lg p-4 mb-3 bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-950/30 dark:to-orange-950/30 text-center space-y-2">
             <div className="text-2xl">🔒</div>
-            <div className="text-sm font-semibold text-slate-900 dark:text-white">
+            <div className="text-sm font-semibold text-foreground dark:text-white">
               AI cover letter — Pro feature
             </div>
-            <p className="text-xs text-slate-600 dark:text-slate-400 max-w-md mx-auto">
+            <p className="text-xs text-muted-foreground dark:text-slate-400 max-w-md mx-auto">
               Pro drafts a tailored 220-word cover letter for every match, written in the exact
               tone recruiters in this country expect. Copy, paste, done — no writing from scratch.
             </p>
@@ -611,7 +611,7 @@ function MatchCard({ match, onStatus, isPro, upgradeUrl, proPrice }: MatchCardPr
         </div>
 
         {/* Per-card attribution — Adzuna ToS §5. Keep tiny + visible. */}
-        <div className="mt-3 pt-2 border-t border-slate-100 dark:border-slate-800 text-[10px] text-muted-foreground/70 flex items-center gap-1">
+        <div className="mt-3 pt-2 border-t border-border/60 dark:border-slate-800 text-[10px] text-muted-foreground/70 flex items-center gap-1">
           {match.source === "adzuna" && (
             <>
               Job data via{" "}
@@ -642,7 +642,7 @@ function StatTile({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="rounded-lg bg-white/10 border border-white/20 p-3">
       <div className="text-2xl font-bold">{value}</div>
-      <div className="text-xs text-blue-100/70">{label}</div>
+      <div className="text-xs text-slate-200/70">{label}</div>
     </div>
   );
 }
@@ -757,7 +757,7 @@ function OnboardingForm({ onCreated }: { onCreated: () => void }) {
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
           <div className="text-5xl mb-3">🤖</div>
           <h1 className="text-3xl sm:text-4xl font-bold mb-3">Set up your AutoApply Agent</h1>
-          <p className="text-blue-100/90 max-w-xl mx-auto">
+          <p className="text-slate-200/90 max-w-xl mx-auto">
             Every night your agent scans real overseas job boards, ranks them against your CV, and
             drafts cover letters for the top matches. Wake up to a curated inbox — ready to apply
             with one click.
@@ -779,7 +779,7 @@ function OnboardingForm({ onCreated }: { onCreated: () => void }) {
                   onClick={() => setCountries((cs) => cs.includes(c.code) ? cs.filter((x) => x !== c.code) : [...cs, c.code].slice(0, 5))}
                   className={`px-3 py-1.5 rounded-full border text-sm transition ${
                     countries.includes(c.code)
-                      ? "bg-blue-600 text-white border-blue-600"
+                      ? "bg-primary text-white border-primary"
                       : "bg-background hover:bg-muted border-input"
                   }`}
                   data-testid={`country-${c.code}`}

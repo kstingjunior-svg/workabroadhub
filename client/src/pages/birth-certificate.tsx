@@ -190,7 +190,7 @@ function BirthCertificatePaywall() {
 
         <Link
           href="/pricing"
-          className="inline-flex items-center gap-2 bg-white text-emerald-700 font-bold px-5 py-3 rounded-2xl hover:bg-emerald-50 transition-colors shadow-lg"
+          className="inline-flex items-center gap-2 bg-card text-emerald-700 font-bold px-5 py-3 rounded-2xl hover:bg-emerald-50 transition-colors shadow-lg"
           data-testid="bc-paywall-upgrade"
         >
           <Crown className="h-5 w-5" />
@@ -206,7 +206,7 @@ function BirthCertificatePaywall() {
       </div>
 
       <div className="mt-6 text-center">
-        <Link href="/dashboard" className="text-sm text-gray-500 hover:text-gray-700 underline underline-offset-2">
+        <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground underline underline-offset-2">
           Back to dashboard
         </Link>
       </div>
@@ -314,24 +314,24 @@ export default function BirthCertificate() {
                   "rounded-2xl px-4 py-3 text-left transition-all border-2 " +
                   (active
                     ? "border-emerald-600 bg-emerald-50 dark:bg-emerald-950/30 shadow-md"
-                    : "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 hover:border-emerald-300")
+                    : "border-border dark:border-gray-700 bg-card dark:bg-gray-900 hover:border-emerald-300")
                 }
                 data-testid={`bc-flow-${tab.id}`}
               >
                 <div className="flex items-center gap-2 mb-1">
-                  <Icon className={"h-4 w-4 " + (active ? "text-emerald-700" : "text-gray-500")} />
+                  <Icon className={"h-4 w-4 " + (active ? "text-emerald-700" : "text-muted-foreground")} />
                   <span className={"font-bold text-sm " + (active ? "text-emerald-900 dark:text-emerald-100" : "")}>
                     {tab.short}
                   </span>
                 </div>
-                <div className="text-[11px] text-gray-600 dark:text-gray-400 leading-snug">
+                <div className="text-[11px] text-muted-foreground dark:text-gray-400 leading-snug">
                   {tab.label}
                 </div>
               </button>
             );
           })}
         </div>
-        <p className="mt-3 text-sm text-gray-600 dark:text-gray-300 leading-snug">
+        <p className="mt-3 text-sm text-muted-foreground dark:text-gray-300 leading-snug">
           {FLOW_BLURB[activeFlow]}
         </p>
       </section>
@@ -343,7 +343,7 @@ export default function BirthCertificate() {
             <FileText className="h-5 w-5 text-emerald-600" />
             Gather these documents first
           </h2>
-          <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
+          <p className="text-sm text-muted-foreground dark:text-gray-300 mb-3">
             Have scans ready (JPG or PDF, &lt; 1 MB each) before you start —
             eCitizen times out after 20 minutes.
           </p>
@@ -368,11 +368,11 @@ export default function BirthCertificate() {
           {CIVIL_REG_FEES.map((f, i) => (
             <div
               key={i}
-              className="flex items-center justify-between gap-3 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 px-4 py-3"
+              className="flex items-center justify-between gap-3 rounded-xl bg-card dark:bg-gray-900 border border-border dark:border-gray-700 px-4 py-3"
             >
               <div className="min-w-0">
                 <div className="font-semibold text-sm">{f.label}</div>
-                <div className="text-xs text-gray-500 dark:text-gray-400 leading-snug">{f.note}</div>
+                <div className="text-xs text-muted-foreground dark:text-gray-400 leading-snug">{f.note}</div>
               </div>
               <div className="shrink-0 font-bold text-amber-700 dark:text-amber-300 whitespace-nowrap text-sm">
                 {f.price}
@@ -380,7 +380,7 @@ export default function BirthCertificate() {
             </div>
           ))}
         </div>
-        <p className="mt-3 text-[11px] text-gray-500 dark:text-gray-400 leading-snug">
+        <p className="mt-3 text-[11px] text-muted-foreground dark:text-gray-400 leading-snug">
           Pay only on eCitizen or at the official registry cashier. Anyone
           outside those channels promising a "fast-track" certificate is a
           fraudster — report them at <Link href="/scam-checker" className="underline">/scam-checker</Link>.
@@ -398,7 +398,7 @@ export default function BirthCertificate() {
           {steps.map((step) => (
             <li
               key={step.n}
-              className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4 shadow-sm"
+              className="rounded-2xl border border-border dark:border-gray-700 bg-card dark:bg-gray-900 p-4 shadow-sm"
               data-testid={`bc-step-${activeFlow}-${step.n}`}
             >
               <div className="flex items-start gap-3">
@@ -407,7 +407,7 @@ export default function BirthCertificate() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <h3 className="font-bold text-base mb-1 leading-tight">{step.title}</h3>
-                  <p className="text-sm text-gray-700 dark:text-gray-300 leading-snug">
+                  <p className="text-sm text-foreground/80 dark:text-gray-300 leading-snug">
                     {step.body}
                   </p>
                   {step.cta?.href && (
@@ -474,7 +474,7 @@ export default function BirthCertificate() {
             href={CIVIL_REG_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 bg-white text-emerald-700 font-bold px-5 py-3 rounded-2xl hover:bg-emerald-50 transition-colors shadow-md"
+            className="inline-flex items-center justify-center gap-2 bg-card text-emerald-700 font-bold px-5 py-3 rounded-2xl hover:bg-emerald-50 transition-colors shadow-md"
             data-testid="bc-start-crs"
           >
             Open Civil Registration <ExternalLink className="h-4 w-4" />

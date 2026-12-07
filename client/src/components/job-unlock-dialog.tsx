@@ -216,7 +216,7 @@ export function JobUnlockModal({ open, payUrl, job, onClose }: { open: boolean; 
             <ShieldCheck className="h-4 w-4 text-emerald-400 shrink-0 mt-0.5" />
             <span>{COPY.footer}</span>
           </div>
-          <button type="button" onClick={onClose} className="block mx-auto text-xs text-slate-500 hover:text-slate-300 underline underline-offset-2">
+          <button type="button" onClick={onClose} className="block mx-auto text-xs text-muted-foreground hover:text-slate-300 underline underline-offset-2">
             Maybe later — keep browsing
           </button>
         </div>

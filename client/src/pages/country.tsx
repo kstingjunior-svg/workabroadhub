@@ -652,7 +652,7 @@ export default function Country() {
               </Link>
               <div className="flex items-center gap-3">
                 <span className="text-3xl">{countryInfo?.flagEmoji}</span>
-                <span className="font-semibold text-lg">{countryInfo?.name || "Country"} Dashboard</span>
+                <h1 className="font-bold text-lg tracking-tight">{countryInfo?.name || "Country"} Dashboard</h1>
               </div>
             </div>
             <Link href="/">

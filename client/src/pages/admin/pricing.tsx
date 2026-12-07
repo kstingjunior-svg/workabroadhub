@@ -288,7 +288,7 @@ export default function AdminPricing() {
                             className={`relative inline-flex h-6 w-11 rounded-full transition-colors focus:outline-none ${flashState.enabled ? "bg-red-500" : "bg-muted"}`}
                             aria-label={flashState.enabled ? "Disable flash sale" : "Enable flash sale"}
                           >
-                            <span className={`inline-block h-5 w-5 transform rounded-full bg-white shadow transition-transform mt-0.5 ${flashState.enabled ? "translate-x-5.5" : "translate-x-0.5"}`} />
+                            <span className={`inline-block h-5 w-5 transform rounded-full bg-card shadow transition-transform mt-0.5 ${flashState.enabled ? "translate-x-5.5" : "translate-x-0.5"}`} />
                           </button>
                         </div>
 
@@ -348,7 +348,7 @@ export default function AdminPricing() {
                             </div>
 
                             {/* Preview */}
-                            <div className="rounded bg-white dark:bg-background border px-3 py-2 text-xs space-y-0.5">
+                            <div className="rounded bg-card dark:bg-background border px-3 py-2 text-xs space-y-0.5">
                               <div className="flex items-center justify-between">
                                 <span className="text-muted-foreground">Original</span>
                                 <span className="line-through text-muted-foreground">KES {currentPrice.toLocaleString()}</span>

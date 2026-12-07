@@ -151,7 +151,7 @@ function GoodConductPaywall() {
 
         <Link
           href="/pricing"
-          className="inline-flex items-center gap-2 bg-white text-slate-800 font-bold px-5 py-3 rounded-2xl hover:bg-slate-100 transition-colors shadow-lg"
+          className="inline-flex items-center gap-2 bg-card text-foreground font-bold px-5 py-3 rounded-2xl hover:bg-accent transition-colors shadow-lg"
           data-testid="good-conduct-paywall-upgrade"
         >
           <Crown className="h-5 w-5" />
@@ -166,7 +166,7 @@ function GoodConductPaywall() {
       </div>
 
       <div className="mt-6 text-center">
-        <Link href="/dashboard" className="text-sm text-gray-500 hover:text-gray-700 underline underline-offset-2">
+        <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground underline underline-offset-2">
           ← Back to dashboard
         </Link>
       </div>
@@ -241,19 +241,19 @@ export default function GoodConduct() {
       </div>
 
       {/* Required documents */}
-      <section className="mb-6 rounded-2xl border border-slate-200 bg-slate-50/60 dark:bg-slate-900/40 dark:border-slate-700 p-5">
+      <section className="mb-6 rounded-2xl border border-border bg-slate-50/60 dark:bg-slate-900/40 dark:border-slate-700 p-5">
         <h2 className="font-bold text-lg mb-3 flex items-center gap-2">
-          <FileText className="h-5 w-5 text-slate-700 dark:text-slate-300" />
+          <FileText className="h-5 w-5 text-foreground/80 dark:text-slate-300" />
           What to bring to the DCI office
         </h2>
-        <p className="text-sm text-gray-600 dark:text-gray-300 mb-3">
+        <p className="text-sm text-muted-foreground dark:text-gray-300 mb-3">
           DCI offices don't print or photocopy on the spot — come with
           everything already printed.
         </p>
         <ul className="space-y-2 text-sm">
           {REQUIRED_DOCUMENTS.map((doc, i) => (
             <li key={i} className="flex items-start gap-2">
-              <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-slate-700 dark:text-slate-300" />
+              <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-foreground/80 dark:text-slate-300" />
               <span>{doc}</span>
             </li>
           ))}
@@ -261,15 +261,15 @@ export default function GoodConduct() {
       </section>
 
       {/* Where is it accepted */}
-      <section className="mb-6 rounded-2xl border border-blue-200 dark:border-blue-900/40 bg-blue-50/60 dark:bg-blue-950/20 p-5">
+      <section className="mb-6 rounded-2xl border border-primary/20 dark:border-blue-900/40 bg-blue-50/60 dark:bg-blue-950/20 p-5">
         <h2 className="font-bold text-lg mb-3 flex items-center gap-2">
-          <ShieldCheck className="h-5 w-5 text-blue-600" />
+          <ShieldCheck className="h-5 w-5 text-primary" />
           When you'll need it
         </h2>
         <ul className="space-y-2 text-sm">
           {ACCEPTED_USES.map((u, i) => (
             <li key={i} className="flex items-start gap-2">
-              <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-blue-600" />
+              <CheckCircle2 className="h-4 w-4 mt-0.5 shrink-0 text-primary" />
               <span>{u}</span>
             </li>
           ))}
@@ -283,29 +283,29 @@ export default function GoodConduct() {
           What it actually costs
         </h2>
         <div className="space-y-2">
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 px-4 py-3">
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-card dark:bg-gray-900 border border-border dark:border-gray-700 px-4 py-3">
             <div>
               <div className="font-semibold text-sm">eCitizen government fee</div>
-              <div className="text-xs text-gray-500 dark:text-gray-400">Paid online by M-Pesa</div>
+              <div className="text-xs text-muted-foreground dark:text-gray-400">Paid online by M-Pesa</div>
             </div>
             <div className="font-bold text-amber-700 dark:text-amber-300 whitespace-nowrap text-sm">KES 1,050</div>
           </div>
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 px-4 py-3">
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-card dark:bg-gray-900 border border-border dark:border-gray-700 px-4 py-3">
             <div>
               <div className="font-semibold text-sm">Fingerprint slip (at DCI office)</div>
-              <div className="text-xs text-gray-500 dark:text-gray-400">Cash, payable on arrival</div>
+              <div className="text-xs text-muted-foreground dark:text-gray-400">Cash, payable on arrival</div>
             </div>
             <div className="font-bold text-amber-700 dark:text-amber-300 whitespace-nowrap text-sm">~KES 100–200</div>
           </div>
-          <div className="flex items-center justify-between gap-3 rounded-xl bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 px-4 py-3">
+          <div className="flex items-center justify-between gap-3 rounded-xl bg-card dark:bg-gray-900 border border-border dark:border-gray-700 px-4 py-3">
             <div>
               <div className="font-semibold text-sm">Optional Posta delivery</div>
-              <div className="text-xs text-gray-500 dark:text-gray-400">If you can't collect in person</div>
+              <div className="text-xs text-muted-foreground dark:text-gray-400">If you can't collect in person</div>
             </div>
             <div className="font-bold text-amber-700 dark:text-amber-300 whitespace-nowrap text-sm">~KES 200–300</div>
           </div>
         </div>
-        <p className="mt-3 text-[11px] text-gray-500 dark:text-gray-400 leading-snug">
+        <p className="mt-3 text-[11px] text-muted-foreground dark:text-gray-400 leading-snug">
           Don't pay anyone offering to "speed up" your certificate — that is
           fraud. The DCI processes applications in order received.
         </p>
@@ -318,7 +318,7 @@ export default function GoodConduct() {
           {STEPS.map((step) => (
             <li
               key={step.n}
-              className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4 shadow-sm"
+              className="rounded-2xl border border-border dark:border-gray-700 bg-card dark:bg-gray-900 p-4 shadow-sm"
               data-testid={`good-conduct-step-${step.n}`}
             >
               <div className="flex items-start gap-3">
@@ -327,7 +327,7 @@ export default function GoodConduct() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <h3 className="font-bold text-base mb-1 leading-tight">{step.title}</h3>
-                  <p className="text-sm text-gray-700 dark:text-gray-300 leading-snug">
+                  <p className="text-sm text-foreground/80 dark:text-gray-300 leading-snug">
                     {step.body}
                   </p>
                   {step.cta?.href && (
@@ -335,7 +335,7 @@ export default function GoodConduct() {
                       href={step.cta.href}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 text-blue-700 dark:text-blue-300 text-sm font-semibold mt-2 underline underline-offset-2"
+                      className="inline-flex items-center gap-1 text-primary dark:text-blue-300 text-sm font-semibold mt-2 underline underline-offset-2"
                     >
                       {step.cta.label} <ExternalLink className="h-3.5 w-3.5" />
                     </a>
@@ -394,7 +394,7 @@ export default function GoodConduct() {
           href={DCI_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 bg-white text-slate-800 font-bold px-6 py-3 rounded-2xl hover:bg-slate-100 transition-colors shadow-md"
+          className="inline-flex items-center gap-2 bg-card text-foreground font-bold px-6 py-3 rounded-2xl hover:bg-accent transition-colors shadow-md"
           data-testid="good-conduct-start-ecitizen"
         >
           Start on eCitizen <ExternalLink className="h-4 w-4" />

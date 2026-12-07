@@ -49,9 +49,9 @@ export default function BlogPost() {
   return (
     <div className="min-h-screen bg-background">
       {/* Breadcrumb + hero */}
-      <section className="bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-600 text-white">
+      <section className="bg-primary text-white">
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-10 sm:py-14">
-          <div className="flex items-center gap-2 text-sm mb-3 text-blue-100/80">
+          <div className="flex items-center gap-2 text-sm mb-3 text-slate-200/80">
             <Link href="/"><span className="hover:text-white cursor-pointer flex items-center gap-1"><Home className="h-3.5 w-3.5" /> Home</span></Link>
             <span>/</span>
             <Link href="/blog"><span className="hover:text-white cursor-pointer">Blog</span></Link>
@@ -64,7 +64,7 @@ export default function BlogPost() {
           <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight mb-4 leading-tight">
             {post.title}
           </h1>
-          <div className="flex items-center gap-4 text-sm text-blue-100/80 flex-wrap">
+          <div className="flex items-center gap-4 text-sm text-slate-200/80 flex-wrap">
             <span className="flex items-center gap-1"><User className="h-3.5 w-3.5" /> {post.author}</span>
             <span className="flex items-center gap-1"><Calendar className="h-3.5 w-3.5" /> {new Date(post.publishedAt).toLocaleDateString("en-KE", { month: "long", day: "numeric", year: "numeric" })}</span>
             <span className="flex items-center gap-1"><Clock className="h-3.5 w-3.5" /> {post.readMinutes} min read</span>
@@ -81,7 +81,7 @@ export default function BlogPost() {
         {/* Author card */}
         <Card className="mt-10 bg-muted/30">
           <CardContent className="p-5 flex items-start gap-4">
-            <div className="h-12 w-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-lg shrink-0">
+            <div className="h-12 w-12 rounded-full bg-primary flex items-center justify-center text-white font-bold text-lg shrink-0">
               AM
             </div>
             <div className="flex-1 min-w-0">
@@ -122,12 +122,12 @@ export default function BlogPost() {
       <section className="bg-slate-900 text-white py-12 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto text-center space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold">Found this useful?</h2>
-          <p className="text-blue-100/80 text-sm">
+          <p className="text-slate-200/80 text-sm">
             Start with a free ATS CV Check, or explore our verified overseas job portals.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
             <Link href="/tools/ats-cv-checker">
-              <Button size="lg" className="bg-white text-blue-950 hover:bg-blue-50">Free ATS CV Check</Button>
+              <Button size="lg" className="bg-card text-blue-950 hover:bg-blue-50">Free ATS CV Check</Button>
             </Link>
             <Link href="/services">
               <Button size="lg" variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10">

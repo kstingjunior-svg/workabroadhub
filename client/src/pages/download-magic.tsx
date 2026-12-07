@@ -186,7 +186,7 @@ export default function DownloadMagic() {
                     type="button"
                     disabled={downloadBusy !== null}
                     onClick={() => handleDownload("docx")}
-                    className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-70 disabled:cursor-wait text-white font-semibold text-sm"
+                    className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-primary hover:bg-primary/90 disabled:opacity-70 disabled:cursor-wait text-white font-semibold text-sm"
                     data-testid="button-download-docx"
                   >
                     {downloadBusy === "docx" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}

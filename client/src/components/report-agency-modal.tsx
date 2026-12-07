@@ -59,7 +59,7 @@ export function ReportAgencyModal({ open, onClose, licenseNumber, agencyName }: 
         {submitted ? (
           <div className="py-6 text-center space-y-3">
             <CheckCircle className="h-12 w-12 text-emerald-500 mx-auto" />
-            <p className="font-semibold text-gray-800 dark:text-gray-100">Report Received</p>
+            <p className="font-semibold text-foreground dark:text-gray-100">Report Received</p>
             <p className="text-sm text-muted-foreground">
               We've logged your report against <strong>{agencyName}</strong>. Our compliance team
               will review it within 24–48 hours.
@@ -81,7 +81,7 @@ export function ReportAgencyModal({ open, onClose, licenseNumber, agencyName }: 
               </div>
 
               <div>
-                <p className="text-sm font-medium text-gray-700 dark:text-gray-200 mb-2.5">
+                <p className="text-sm font-medium text-foreground/80 dark:text-gray-200 mb-2.5">
                   Select the reason for your report:
                 </p>
                 <div className="space-y-2">
@@ -92,7 +92,7 @@ export function ReportAgencyModal({ open, onClose, licenseNumber, agencyName }: 
                       className={`w-full text-left px-3 py-2.5 rounded-lg border text-sm transition-colors ${
                         selectedReason === reason
                           ? "border-red-400 bg-red-50 dark:bg-red-950/30 text-red-700 dark:text-red-300 font-medium"
-                          : "border-gray-200 dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 text-gray-700 dark:text-gray-300"
+                          : "border-border dark:border-gray-700 hover:border-gray-300 dark:hover:border-gray-600 text-foreground/80 dark:text-gray-300"
                       }`}
                       data-testid={`reason-option-${reason.replace(/\s+/g, "-").toLowerCase()}`}
                     >

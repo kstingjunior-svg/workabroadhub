@@ -56,26 +56,26 @@ export default function SchoolsHireTeachers() {
   ];
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-background pb-16">
+    <div className="min-h-screen bg-muted/50 dark:bg-background pb-16">
       {/* Hero */}
-      <section className="bg-white dark:bg-slate-900 border-b">
+      <section className="bg-card dark:bg-slate-900 border-b">
         <div className="max-w-5xl mx-auto px-4 py-10 sm:py-14 grid md:grid-cols-2 gap-8 items-center">
           <div>
             <p className="text-[11px] font-semibold tracking-[0.14em] text-emerald-700">WORKABROAD HUB · SCHOOL RECRUITMENT</p>
             <h1 className="mt-2 text-3xl sm:text-4xl font-bold tracking-tight text-blue-950 dark:text-white">Hire teachers and school staff across Kenya</h1>
-            <p className="mt-3 text-base sm:text-lg text-slate-600 dark:text-slate-300">
+            <p className="mt-3 text-base sm:text-lg text-muted-foreground dark:text-slate-300">
               Publish your vacancies free and reach more than 14,000 registered job-seekers — teachers,
               administrators, support staff and education professionals.
             </p>
             <div className="mt-6 flex flex-col sm:flex-row gap-3">
-              <Link href={registerHref} className="inline-flex items-center justify-center gap-1.5 h-12 px-6 rounded-full bg-blue-700 hover:bg-blue-800 text-white font-semibold shadow-sm" data-testid="btn-register-school">
+              <Link href={registerHref} className="inline-flex items-center justify-center gap-1.5 h-12 px-6 rounded-full bg-primary hover:bg-primary/90 text-white font-semibold shadow-sm" data-testid="btn-register-school">
                 Register Your School <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link href={postHref} className="inline-flex items-center justify-center h-12 px-6 rounded-full border border-blue-700 text-blue-800 dark:text-blue-200 font-semibold hover:bg-blue-50 dark:hover:bg-blue-950/40" data-testid="btn-post-vacancy">
+              <Link href={postHref} className="inline-flex items-center justify-center h-12 px-6 rounded-full border border-blue-700 text-primary dark:text-slate-300 font-semibold hover:bg-blue-50 dark:hover:bg-blue-950/40" data-testid="btn-post-vacancy">
                 Post a Vacancy
               </Link>
             </div>
-            <p className="mt-3 text-xs text-slate-500">Free for schools · No contract · You stay in control of every vacancy</p>
+            <p className="mt-3 text-xs text-muted-foreground">Free for schools · No contract · You stay in control of every vacancy</p>
           </div>
           <SchoolIllustration className="w-full h-auto max-w-md mx-auto" />
         </div>
@@ -105,7 +105,7 @@ export default function SchoolsHireTeachers() {
             <ol className="grid sm:grid-cols-2 gap-4">
               {steps.map((s, i) => (
                 <li key={s.title} className="flex gap-3">
-                  <div className="h-9 w-9 shrink-0 rounded-full bg-blue-50 text-blue-800 flex items-center justify-center font-semibold">{i + 1}</div>
+                  <div className="h-9 w-9 shrink-0 rounded-full bg-primary/5 text-primary flex items-center justify-center font-semibold">{i + 1}</div>
                   <div>
                     <p className="font-medium flex items-center gap-1.5"><s.icon className="h-4 w-4 text-emerald-600" aria-hidden="true" />{s.title}</p>
                     <p className="text-sm text-muted-foreground">{s.text}</p>
@@ -131,7 +131,7 @@ export default function SchoolsHireTeachers() {
           ) : (
             <div className="grid sm:grid-cols-2 gap-3">
               {recent.map((j) => (
-                <Link key={j.id} href={`/kenya-careers/job/${j.id}`} className="block rounded-2xl border bg-white dark:bg-slate-900 p-4 hover:border-emerald-400 transition-colors">
+                <Link key={j.id} href={`/kenya-careers/job/${j.id}`} className="block rounded-2xl border bg-card dark:bg-slate-900 p-4 hover:border-emerald-400 transition-colors">
                   <p className="font-semibold text-sm">{j.title}</p>
                   <p className="text-xs text-muted-foreground mt-0.5">
                     {j.company.name}{j.company.verified ? " · ✓ Verified school" : ""}

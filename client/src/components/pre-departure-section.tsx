@@ -23,7 +23,7 @@ import {
 import { getPreDepartureSteps, type PreDepartureStep } from "@shared/pre-departure-steps";
 
 const CATEGORY_META: Record<PreDepartureStep["category"], { icon: any; label: string; color: string }> = {
-  documents: { icon: FileText, label: "Documents", color: "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300" },
+  documents: { icon: FileText, label: "Documents", color: "bg-primary/10 text-primary dark:bg-blue-900/30 dark:text-blue-300" },
   money:     { icon: Wallet,   label: "Money",     color: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/30 dark:text-emerald-300" },
   logistics: { icon: Plane,    label: "Logistics", color: "bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300" },
   family:    { icon: Users,    label: "Family",    color: "bg-rose-100 text-rose-800 dark:bg-rose-900/30 dark:text-rose-300" },
@@ -57,7 +57,7 @@ function urgencyColor(days: number | null): string {
   if (days < 0) return "text-cyan-700 dark:text-cyan-300";
   if (days <= 3) return "text-rose-700 dark:text-rose-300";
   if (days <= 14) return "text-amber-700 dark:text-amber-300";
-  return "text-blue-700 dark:text-blue-300";
+  return "text-primary dark:text-blue-300";
 }
 
 export function PreDepartureSection({

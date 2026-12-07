@@ -136,9 +136,9 @@ export function JobsMap({ points, user, radiusKm, height = 460 }: {
   }, [ready, points, user?.lat, user?.lng, radiusKm, G]);
 
   return (
-    <div className="relative rounded-2xl overflow-hidden border border-slate-200 dark:border-slate-800" style={{ height }}>
+    <div className="relative rounded-2xl overflow-hidden border border-border dark:border-slate-800" style={{ height }}>
       <div ref={el} className="absolute inset-0" data-testid="jobs-map" />
-      {!ready && !err && <div className="absolute inset-0 flex items-center justify-center bg-slate-100 dark:bg-slate-900"><Loader2 className="h-6 w-6 animate-spin" /></div>}
+      {!ready && !err && <div className="absolute inset-0 flex items-center justify-center bg-secondary dark:bg-slate-900"><Loader2 className="h-6 w-6 animate-spin" /></div>}
       {err && <div className="absolute inset-0 flex items-center justify-center text-sm text-rose-600 p-4 text-center">Map couldn't load ({err}). The list view still works.</div>}
     </div>
   );
@@ -196,9 +196,9 @@ export function PinPickerMap({ value, onMove, radiusKm, height = 300 }: {
   }, [ready, value?.lat, value?.lng, radiusKm, G]);
 
   return (
-    <div className="relative rounded-xl overflow-hidden border border-slate-300 dark:border-slate-700" style={{ height }}>
+    <div className="relative rounded-xl overflow-hidden border border-border dark:border-slate-700" style={{ height }}>
       <div ref={el} className="absolute inset-0" data-testid="pin-picker-map" />
-      {!ready && <div className="absolute inset-0 flex items-center justify-center bg-slate-100"><Loader2 className="h-5 w-5 animate-spin" /></div>}
+      {!ready && <div className="absolute inset-0 flex items-center justify-center bg-secondary"><Loader2 className="h-5 w-5 animate-spin" /></div>}
     </div>
   );
 }

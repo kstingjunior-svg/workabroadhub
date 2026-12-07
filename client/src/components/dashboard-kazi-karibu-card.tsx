@@ -74,7 +74,7 @@ export function DashboardKaziKaribuCard() {
                   <Sparkles className="h-3 w-3" />
                   AI-moderated
                 </span>
-                <span className="flex items-center gap-1 text-slate-600 dark:text-slate-300">
+                <span className="flex items-center gap-1 text-muted-foreground dark:text-slate-300">
                   <MapPin className="h-3 w-3" />
                   Local to you
                 </span>

@@ -221,13 +221,13 @@ function severityBadge(s: string): string {
     Critical:            "border-rose-300 text-rose-700 bg-rose-50 dark:bg-rose-950/30",
     High:                "border-orange-300 text-orange-700 bg-orange-50 dark:bg-orange-950/30",
     Medium:              "border-amber-300 text-amber-700 bg-amber-50 dark:bg-amber-950/30",
-    Low:                 "border-slate-300 text-slate-700 bg-slate-50 dark:bg-slate-950/30",
+    Low:                 "border-border text-foreground/80 bg-muted/50 dark:bg-slate-950/30",
     Exceptional:         "border-emerald-400 text-emerald-800 bg-emerald-50 dark:bg-emerald-950/30",
     Strong:              "border-emerald-300 text-emerald-700 bg-emerald-50 dark:bg-emerald-950/30",
     Developing:          "border-amber-300 text-amber-700 bg-amber-50 dark:bg-amber-950/30",
     "Needs Improvement": "border-rose-300 text-rose-700 bg-rose-50 dark:bg-rose-950/30",
   };
-  return map[s] ?? "border-slate-300 text-slate-700 bg-slate-50";
+  return map[s] ?? "border-border text-foreground/80 bg-muted/50";
 }
 
 function SubScoreRow({ label, sub }: { label: string; sub: SubScore }) {
@@ -260,10 +260,10 @@ export function ATSFullReport({ report }: { report: ATSFullReportData | null | u
     <div className="space-y-4" data-testid="ats-full-report">
       {/* Headline — Executive Summary + Employability score */}
       {(report.executiveSummary || report.employability) && (
-        <Card className="border-2 border-blue-200 bg-gradient-to-br from-blue-50 to-white dark:from-blue-950/20 dark:to-transparent dark:border-blue-800">
+        <Card className="border-2 border-primary/20 bg-gradient-to-br from-blue-50 to-white dark:from-blue-950/20 dark:to-transparent dark:border-blue-800">
           <CardHeader className="pb-3">
             <CardTitle className="flex items-center gap-2 text-base">
-              <Sparkles className="h-5 w-5 text-blue-600" />
+              <Sparkles className="h-5 w-5 text-primary" />
               Executive Summary
             </CardTitle>
           </CardHeader>
@@ -272,7 +272,7 @@ export function ATSFullReport({ report }: { report: ATSFullReportData | null | u
               <p className="text-sm leading-relaxed">{report.executiveSummary}</p>
             )}
             {report.employability && (
-              <div className="pt-3 border-t border-blue-100 dark:border-blue-900/50">
+              <div className="pt-3 border-t border-primary/20 dark:border-blue-900/50">
                 <div className="flex items-center justify-between mb-3">
                   <span className="text-sm font-semibold">Overall Employability</span>
                   <span className={`text-3xl font-black ${scoreColor(report.employability.overall)}`}>
@@ -295,7 +295,7 @@ export function ATSFullReport({ report }: { report: ATSFullReportData | null | u
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-sm flex items-center gap-2">
-            <BarChart3 className="h-4 w-4 text-blue-600" />
+            <BarChart3 className="h-4 w-4 text-primary" />
             Full Report — 14 detailed sections
           </CardTitle>
         </CardHeader>
@@ -307,7 +307,7 @@ export function ATSFullReport({ report }: { report: ATSFullReportData | null | u
               <AccordionItem value="ats">
                 <AccordionTrigger className="text-sm hover:no-underline">
                   <span className="flex items-center gap-2">
-                    <Target className="h-4 w-4 text-blue-600" />
+                    <Target className="h-4 w-4 text-primary" />
                     ATS Compatibility &mdash; {report.atsCompatibility.overall}/100
                   </span>
                 </AccordionTrigger>
@@ -520,7 +520,7 @@ export function ATSFullReport({ report }: { report: ATSFullReportData | null | u
               <AccordionItem value="keywords">
                 <AccordionTrigger className="text-sm hover:no-underline">
                   <span className="flex items-center gap-2">
-                    <Search className="h-4 w-4 text-blue-600" />
+                    <Search className="h-4 w-4 text-primary" />
                     Keyword Intelligence
                   </span>
                 </AccordionTrigger>
@@ -547,10 +547,10 @@ export function ATSFullReport({ report }: { report: ATSFullReportData | null | u
                   )}
                   {report.keywordIntelligence.missing?.optional?.length > 0 && (
                     <div>
-                      <strong className="text-slate-700">Optional missing:</strong>
+                      <strong className="text-foreground/80">Optional missing:</strong>
                       <div className="flex flex-wrap gap-1.5 mt-1">
                         {report.keywordIntelligence.missing.optional.map((k, i) => (
-                          <Badge key={i} variant="outline" className="border-slate-300 text-slate-700 bg-slate-50">{k}</Badge>
+                          <Badge key={i} variant="outline" className="border-border text-foreground/80 bg-muted/50">{k}</Badge>
                         ))}
                       </div>
                     </div>
@@ -878,10 +878,10 @@ export function ATSFullReport({ report }: { report: ATSFullReportData | null | u
 
       {/* Final Verdict */}
       {report.verdict && (
-        <Card className="border-2 border-blue-300 bg-blue-50/50 dark:bg-blue-950/20 dark:border-blue-800">
+        <Card className="border-2 border-primary/20 bg-blue-50/50 dark:bg-blue-950/20 dark:border-blue-800">
           <CardHeader className="pb-2">
             <CardTitle className="text-sm flex items-center gap-2">
-              <Gavel className="h-4 w-4 text-blue-600" />
+              <Gavel className="h-4 w-4 text-primary" />
               Final Professional Verdict
             </CardTitle>
           </CardHeader>

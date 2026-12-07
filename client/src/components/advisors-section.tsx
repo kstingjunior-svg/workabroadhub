@@ -110,7 +110,7 @@ export function AdvisorsSection() {
                   <div>
                     <div className="flex items-center justify-center gap-1 mb-1">
                       <h3 className="font-bold text-lg">{advisor.name}</h3>
-                      <CheckCircle className="h-4 w-4 text-blue-500" />
+                      <CheckCircle className="h-4 w-4 text-primary" />
                     </div>
                     <p className="text-sm text-muted-foreground">{advisor.title}</p>
                   </div>

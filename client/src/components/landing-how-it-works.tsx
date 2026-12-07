@@ -36,7 +36,7 @@ const STEPS = [
     title: "Apply — without the middlemen",
     body: "Apply straight through the employer or a verified portal link. No 'facilitation fees.' No agency cut. No surprises.",
     accent: "from-blue-500 to-indigo-500",
-    chipColor: "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300",
+    chipColor: "bg-primary/10 text-primary dark:bg-blue-950/40 dark:text-blue-300",
   },
 ];
 
@@ -44,7 +44,7 @@ export function LandingHowItWorks() {
   return (
     <section
       id="how-it-works"
-      className="py-16 px-4 sm:px-6 lg:px-8 bg-white dark:bg-gray-950"
+      className="py-16 px-4 sm:px-6 lg:px-8 bg-card dark:bg-gray-950"
       aria-label="How WorkAbroad Hub works"
     >
       <div className="max-w-6xl mx-auto">
@@ -52,10 +52,10 @@ export function LandingHowItWorks() {
           <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-emerald-100 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 text-xs font-bold uppercase tracking-wide">
             We've been where you are
           </span>
-          <h2 className="text-3xl sm:text-4xl font-bold text-gray-900 dark:text-white mt-4 leading-tight">
+          <h2 className="text-3xl sm:text-4xl font-bold text-foreground dark:text-white mt-4 leading-tight">
             So you want to work abroad? Let's get you there.
           </h2>
-          <p className="text-base text-gray-600 dark:text-gray-400 mt-2 max-w-xl mx-auto">
+          <p className="text-base text-muted-foreground dark:text-gray-400 mt-2 max-w-xl mx-auto">
             We've broken it down so even your mum could follow it. No agent meetings. No mystery fees. Just the order we did it ourselves.
           </p>
         </div>
@@ -65,7 +65,7 @@ export function LandingHowItWorks() {
           {STEPS.map((s) => (
             <div
               key={s.n}
-              className="relative rounded-2xl bg-gradient-to-br from-slate-50 to-white dark:from-gray-900 dark:to-gray-950 border border-slate-200 dark:border-gray-800 p-6 shadow-sm hover:shadow-md transition-shadow"
+              className="relative rounded-2xl bg-gradient-to-br from-slate-50 to-white dark:from-gray-900 dark:to-gray-950 border border-border dark:border-gray-800 p-6 shadow-sm hover:shadow-md transition-shadow"
               data-testid={`hiw-step-${s.n}`}
             >
               {/* big number watermark */}
@@ -79,8 +79,8 @@ export function LandingHowItWorks() {
               <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-4 ${s.chipColor}`}>
                 <s.icon className="h-6 w-6" />
               </div>
-              <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-2">{s.title}</h3>
-              <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">{s.body}</p>
+              <h3 className="text-lg font-bold text-foreground dark:text-white mb-2">{s.title}</h3>
+              <p className="text-sm text-muted-foreground dark:text-gray-400 leading-relaxed">{s.body}</p>
             </div>
           ))}
         </div>
@@ -88,9 +88,9 @@ export function LandingHowItWorks() {
         {/* 2026-12-06: replaced "★★★★★ 147+ verified job seekers guided last month"
             — the records show ~70 paying customers in the last 30 days and the
             stars implied a rating we don't have. Plain, always-true promises instead. */}
-        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 text-sm text-gray-600 dark:text-gray-400 text-center" data-testid="how-it-works-promise">
+        <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 text-sm text-muted-foreground dark:text-gray-400 text-center" data-testid="how-it-works-promise">
           <span>
-            <strong className="text-gray-900 dark:text-white">Free to start</strong> · No recruitment fees · You apply directly to employers
+            <strong className="text-foreground dark:text-white">Free to start</strong> · No recruitment fees · You apply directly to employers
           </span>
         </div>
       </div>

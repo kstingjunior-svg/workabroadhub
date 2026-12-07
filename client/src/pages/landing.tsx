@@ -53,6 +53,10 @@ const SAMPLE_LICENCE = (() => {
 const NAV_LINK = "inline-flex items-center gap-1 h-11 px-2.5 xl:px-3 rounded-lg text-sm font-medium whitespace-nowrap text-foreground/80 hover:text-foreground hover:bg-accent/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const MOBILE_LINK = "flex items-center gap-2 min-h-[48px] px-3 rounded-lg text-[15px] font-medium text-foreground hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
+// 2026-12 redesign (Tony approved "tighten it"): duplicate / low-value homepage
+// sections are hidden, not deleted — flip to true to bring them all back.
+const SHOW_LEGACY_SECTIONS = false;
+
 export default function Landing() {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -219,7 +223,7 @@ export default function Landing() {
       gradient: "from-blue-500 to-indigo-600",
       bgGradient: "from-blue-50/80 to-indigo-50/80 dark:from-blue-950/40 dark:to-indigo-950/40",
       iconBg: "bg-gradient-to-br from-blue-100 to-indigo-100 dark:from-blue-900/60 dark:to-indigo-900/60",
-      iconColor: "text-blue-600 dark:text-blue-400",
+      iconColor: "text-primary dark:text-blue-400",
       stat: `${platform.countries} countries`
     },
     {
@@ -335,7 +339,7 @@ export default function Landing() {
               <a href="#how-it-works" className={NAV_LINK} data-testid="link-how-it-works-nav">How it works</a>
               <a href="#pricing" className={NAV_LINK} data-testid="link-pricing">Pricing</a>
               <Link href="/visa-guides" className={NAV_LINK} data-testid="link-visa-guides-nav">Guides</Link>
-              <Link href="/visa-assistant" className={`${NAV_LINK} text-blue-700 hover:text-blue-800 font-semibold`} data-testid="link-visa-assistant-nav">
+              <Link href="/visa-assistant" className={`${NAV_LINK} text-primary hover:text-primary/80 font-semibold`} data-testid="link-visa-assistant-nav">
                 <Sparkles className="h-4 w-4" aria-hidden="true" /> AI Assistant
               </Link>
               <DropdownMenu>
@@ -343,7 +347,7 @@ export default function Landing() {
                   More <ChevronDown className="h-4 w-4" aria-hidden="true" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="min-w-[12rem]">
-                  <DropdownMenuItem asChild><a href="#features" data-testid="link-features">Features</a></DropdownMenuItem>
+                  <DropdownMenuItem asChild><a href="#free-tools" data-testid="link-features">Features</a></DropdownMenuItem>
                   <DropdownMenuItem asChild><Link href="/faq" data-testid="link-faq">FAQ</Link></DropdownMenuItem>
                   <DropdownMenuItem asChild><Link href="/about" data-testid="link-about">About us</Link></DropdownMenuItem>
                   <DropdownMenuItem asChild><Link href="/contact" data-testid="link-contact-nav">Contact</Link></DropdownMenuItem>
@@ -400,7 +404,7 @@ export default function Landing() {
                   ["#countries", "Countries", "link-countries-mobile", false],
                   ["#how-it-works", "How it works", "link-how-it-works-nav-mobile", false],
                   ["#pricing", "Pricing", "link-pricing-mobile", false],
-                  ["#features", "Features", "link-features-mobile", false],
+                  ["#free-tools", "Features", "link-features-mobile", false],
                   ["/visa-guides", "Guides", "link-visa-guides-nav-mobile", true],
                   ["/visa-assistant", "AI Assistant", "link-visa-assistant-nav-mobile", true],
                   ["/green-card", "US Green Card guide", "link-green-card-nav-mobile", true],
@@ -411,7 +415,7 @@ export default function Landing() {
                   <li key={href}>
                     {isRoute ? (
                       <Link href={href} onClick={() => setMobileMenuOpen(false)} className={MOBILE_LINK} data-testid={testId}>
-                        {label === "AI Assistant" && <Sparkles className="h-4 w-4 text-blue-700" aria-hidden="true" />}
+                        {label === "AI Assistant" && <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />}
                         {label}
                       </Link>
                     ) : (
@@ -444,15 +448,15 @@ export default function Landing() {
         <section
           id="hero"
           aria-labelledby="hero-heading"
-          style={{ backgroundColor: '#F4F2EE' }}
+          style={{ backgroundColor: 'hsl(var(--background))' }}
           className="px-4 sm:px-6 lg:px-8 pt-8 pb-12 sm:pb-16"
         >
           <div className="max-w-6xl mx-auto">
 
             {/* Live feed bar — real data */}
             <div
-              className="bg-white px-3 sm:px-5 pt-3 pb-4 mb-6"
-              style={{ border: '1px solid #E2DDD5', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}
+              className="bg-card px-3 sm:px-5 pt-3 pb-4 mb-6"
+              style={{ border: '1px solid hsl(var(--border))', boxShadow: '0 2px 4px rgba(0,0,0,0.02)' }}
               data-testid="live-feed-bar"
             >
               {/* Stats rows — stack on mobile, inline on sm+ */}
@@ -468,7 +472,7 @@ export default function Landing() {
                 {(() => {
                   const latest = fbSignups[0] ?? (recentActivity?.[0] ? { type: recentActivity[0].type, location: recentActivity[0].location ?? 'Kenya' } : null);
                   return latest ? (
-                    <div className="px-2.5 py-1 text-xs w-full sm:w-auto" style={{ background: '#F9F8F6', color: '#2A3A4A' }}>
+                    <div className="px-2.5 py-1 text-xs w-full sm:w-auto" style={{ background: 'hsl(var(--secondary))', color: 'hsl(var(--navy))' }}>
                       {latest.type === 'signup'
                         ? <>Someone from <strong>{latest.location}</strong> just joined</>
                         : <>Someone from <strong>{latest.location}</strong> just upgraded to Pro</>}
@@ -497,11 +501,11 @@ export default function Landing() {
               // 2026-12-07 UI audit: minmax(0,…) stops the right column's
               // content forcing the page 40px wider than a 768px tablet, and the
               // two-column split now starts at lg (1024px) — tablets stack.
-              className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-0 bg-white"
-              style={{ border: '1px solid #E2DDD5' }}
+              className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-0 bg-card"
+              style={{ border: '1px solid hsl(var(--border))' }}
             >
               {/* LEFT: Human message */}
-              <div className="p-6 sm:p-9 border-b lg:border-b-0 lg:border-r" style={{ borderColor: '#E2DDD5' }}>
+              <div className="p-6 sm:p-9 border-b lg:border-b-0 lg:border-r" style={{ borderColor: 'hsl(var(--border))' }}>
                 <h1
                   id="hero-heading"
                   className="leading-tight mb-3"
@@ -509,7 +513,7 @@ export default function Landing() {
                     fontFamily: "var(--font-serif)",
                     fontWeight: 600,
                     fontSize: 'clamp(2rem, 4vw, 2.8rem)',
-                    color: '#1A2530',
+                    color: 'hsl(var(--foreground))',
                     letterSpacing: '-0.01em',
                   }}
                   data-testid="hero-heading"
@@ -517,7 +521,7 @@ export default function Landing() {
                   Your career abroad.<br />Guided by professionals.
                 </h1>
 
-                <p className="text-base mb-1" style={{ color: '#3A4A5A' }}>
+                <p className="text-base mb-1" style={{ color: 'hsl(var(--foreground)/0.86)' }}>
                   Curated portals. No recruitment fees. No fake promises.
                 </p>
 
@@ -525,13 +529,13 @@ export default function Landing() {
                 <div
                   className="my-6 p-5 text-sm leading-relaxed"
                   style={{
-                    background: '#EDE9E2',
-                    borderLeft: '6px solid #8B7A66',
-                    color: '#3A4A5A',
+                    background: 'hsl(var(--secondary))',
+                    borderLeft: '6px solid hsl(var(--primary))',
+                    color: 'hsl(var(--foreground)/0.86)',
                   }}
                   data-testid="disclaimer-box"
                 >
-                  <strong className="block mb-2 text-xs uppercase tracking-wider" style={{ color: '#1A2530' }}>
+                  <strong className="block mb-2 text-xs uppercase tracking-wider" style={{ color: 'hsl(var(--foreground))' }}>
                     Official Disclaimer — Please Read
                   </strong>
                   WorkAbroad Hub is NOT a recruitment agency. We do not charge for job placements, visas, or interviews. Your KES 4,500 consultation fee covers personalized guidance, access to our verified portal database, and recruitment agency licence checker. All job applications are made directly by you on official employer websites.
@@ -539,8 +543,8 @@ export default function Landing() {
 
                 {/* Consultation includes */}
                 <div>
-                  <p className="font-semibold text-sm mb-3" style={{ color: '#1A2530' }}>Consultation Includes:</p>
-                  <ul className="space-y-2 text-sm" style={{ color: '#3A4A5A' }}>
+                  <p className="font-semibold text-sm mb-3" style={{ color: 'hsl(var(--foreground))' }}>Consultation Includes:</p>
+                  <ul className="space-y-2 text-sm" style={{ color: 'hsl(var(--foreground)/0.86)' }}>
                     {[
                       '1-on-1 WhatsApp session with advisor',
                       `Access to ${platform.portalsLabel} job portals in ${platform.countries} countries`,
@@ -548,7 +552,7 @@ export default function Landing() {
                       'Country-specific CV templates',
                     ].map((item) => (
                       <li key={item} className="flex items-start gap-2">
-                        <CheckCircle className="h-4 w-4 flex-shrink-0 mt-0.5" style={{ color: '#4A6A5E' }} />
+                        <CheckCircle className="h-4 w-4 flex-shrink-0 mt-0.5" style={{ color: 'hsl(var(--primary))' }} />
                         {item}
                       </li>
                     ))}
@@ -571,7 +575,7 @@ export default function Landing() {
                     🛡️ Check an Agency Free
                   </a>
 
-                  <p className="text-xs leading-relaxed" style={{ color: '#5C6A7A' }}>
+                  <p className="text-xs leading-relaxed" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     No recruitment fees · Updated weekly · Kenya-focused guidance
                   </p>
                 </div>
@@ -581,20 +585,20 @@ export default function Landing() {
                   <button
                     onClick={openSignUp}
                     className="text-sm font-semibold underline underline-offset-2 hover:text-emerald-700 transition-colors"
-                    style={{ color: '#1A2530' }}
+                    style={{ color: 'hsl(var(--foreground))' }}
                     data-testid="button-hero-cta"
                   >
                     Create a free account →
                   </button>
                   <Link href="/agency-portal" className="text-sm underline underline-offset-2 hover:text-emerald-700 transition-colors"
-                    style={{ color: '#5C6A7A' }}
+                    style={{ color: 'hsl(var(--muted-foreground))' }}
                     data-testid="button-hero-agency-cta">
                     Are you a recruiter? List your agency →
                   </Link>
                   <a
                     href="#how-it-works"
                     className="text-sm underline underline-offset-2 hover:text-emerald-700 transition-colors"
-                    style={{ color: '#5C6A7A' }}
+                    style={{ color: 'hsl(var(--muted-foreground))' }}
                     data-testid="link-how-it-works"
                   >
                     See How It Works
@@ -610,15 +614,15 @@ export default function Landing() {
                   style={{
                     fontFamily: "var(--font-serif)",
                     fontWeight: 600,
-                    color: '#1A2530',
-                    borderBottom: '2px solid #D1CEC8',
+                    color: 'hsl(var(--foreground))',
+                    borderBottom: '2px solid hsl(var(--border))',
                     paddingBottom: '0.75rem',
                     marginBottom: '1.25rem',
                   }}
                 >
                   Agency Licence Checker
                 </h2>
-                <p className="text-sm mb-5" style={{ color: '#5C6A7A' }}>
+                <p className="text-sm mb-5" style={{ color: 'hsl(var(--muted-foreground))' }}>
                   Licensed recruitment agencies from Kenya's public licence register. Updated regularly.
                 </p>
 
@@ -651,7 +655,7 @@ export default function Landing() {
                   </svg>
                   Report a fake or fraudulent agency
                 </Link>
-                <p className="text-xs text-center text-gray-500 dark:text-gray-400 mt-2 leading-relaxed">
+                <p className="text-xs text-center text-muted-foreground dark:text-gray-400 mt-2 leading-relaxed">
                   Got scammed or nearly scammed? Your report protects other Kenyans. Anonymous option available.
                 </p>
               </div>
@@ -659,7 +663,7 @@ export default function Landing() {
 
             {/* 2026-12-07 UI audit: live statistics row — full width under the
                 hero panel (was squeezed inside the left column). */}
-            <div className="mt-6 bg-white p-5 sm:p-6" style={{ border: '1px solid #E2DDD5' }}>
+            <div className="mt-6 bg-card p-5 sm:p-6" style={{ border: '1px solid hsl(var(--border))' }}>
               <LandingTrustStrip />
             </div>
 
@@ -689,19 +693,19 @@ export default function Landing() {
 
               return (
                 <div
-                  className="mt-4 bg-white p-5"
-                  style={{ border: '1px solid #E2DDD5' }}
+                  className="mt-4 bg-card p-5"
+                  style={{ border: '1px solid hsl(var(--border))' }}
                   data-testid="recent-activity-panel"
                 >
-                  <div className="flex justify-between items-center pb-3 mb-4" style={{ borderBottom: '1px solid #E2DDD5' }}>
+                  <div className="flex justify-between items-center pb-3 mb-4" style={{ borderBottom: '1px solid hsl(var(--border))' }}>
                     <h3
                       className="text-base font-semibold"
-                      style={{ fontFamily: "var(--font-serif)", color: '#1A2530' }}
+                      style={{ fontFamily: "var(--font-serif)", color: 'hsl(var(--foreground))' }}
                     >
                       Recently Joined
                     </h3>
-                    <span className="flex items-center gap-1.5 text-xs" style={{ color: '#4A6A5E' }}>
-                      <span className="inline-block h-1.5 w-1.5 rounded-full animate-pulse" style={{ background: '#4A6A5E' }} />
+                    <span className="flex items-center gap-1.5 text-xs" style={{ color: 'hsl(var(--primary))' }}>
+                      <span className="inline-block h-1.5 w-1.5 rounded-full animate-pulse" style={{ background: 'hsl(var(--primary))' }} />
                       Live
                     </span>
                   </div>
@@ -710,19 +714,19 @@ export default function Landing() {
                       <div
                         key={ev.key}
                         className="flex items-center gap-2 px-3 py-2 text-xs"
-                        style={{ background: '#EDE9E2', color: '#2A3A4A' }}
+                        style={{ background: 'hsl(var(--secondary))', color: 'hsl(var(--navy))' }}
                         data-testid={`activity-chip-${ev.key}`}
                       >
-                        <span className="inline-block h-2 w-2 rounded-full flex-shrink-0" style={{ background: '#4A6A5E' }} />
+                        <span className="inline-block h-2 w-2 rounded-full flex-shrink-0" style={{ background: 'hsl(var(--primary))' }} />
                         <span>
                           {ev.type === 'signup' ? 'Joined' : 'Upgraded'} from{' '}
                           <strong>{ev.location}</strong>
                         </span>
-                        <span style={{ color: '#7A8A9A' }}>{ev.timeAgo}</span>
+                        <span style={{ color: 'hsl(var(--muted-foreground))' }}>{ev.timeAgo}</span>
                       </div>
                     ))}
                   </div>
-                  <p className="mt-3 text-xs" style={{ color: '#7A8A9A' }}>
+                  <p className="mt-3 text-xs" style={{ color: 'hsl(var(--muted-foreground))' }}>
                     ⚡ Real registrations updated live. No fake data.
                   </p>
                 </div>
@@ -741,38 +745,34 @@ export default function Landing() {
 
         {/* 2026-11 (Tony): AutoApply Agent promo removed from the homepage for now — no one has used it yet. The tool itself is still at /autoapply. */}
 
-        {/* ── FINAL CTA — closing argument before the trust footer (Phase 3) ─
-            Limited-slots urgency, dual payment buttons, social-proof line. */}
-        <LandingFinalCta onStartClick={openSignUp} />
 
-        {/* FOR LICENSED AGENCIES — 2026-11 light redesign (components/landing-agency-cta.tsx) */}
-        <LandingAgencyCta agencyTotal={agencyTotal} agencyValid={agencyValid} agencyExpired={agencyExpired} countries={platform.countries} />
 
         {/* ═══════════════════════════════════════════════════════════════ */}
+        {SHOW_LEGACY_SECTIONS && (<>
         {/* PLATFORM STATS SECTION                                         */}
         {/* ═══════════════════════════════════════════════════════════════ */}
         <PlatformStatsSection stats={publicStats} />
+        </>)}
 
-        {/* ── HOW IT WORKS — 3-step strip (Phase 3) ────────────────────────
-            Sits directly under the hero + stats so visitors see the simple
-            process before scrolling into Free Tools / Countries / Pricing.
-            Reinforces the verify-first framing established in the hero. */}
-        <LandingHowItWorks />
 
+        {SHOW_LEGACY_SECTIONS && (<>
         {/* ── "We've been where you are" trust block — sits between the
             process strip and the legal promise, so visitors see our story
             before any rules-and-disclaimers copy. */}
-        <section className="px-4 sm:px-6 lg:px-8 py-8 bg-white dark:bg-gray-950">
+        <section className="px-4 sm:px-6 lg:px-8 py-8 bg-card dark:bg-gray-950">
           <div className="max-w-2xl mx-auto">
             <WeveBeenWhereYouAre />
           </div>
         </section>
+        </>)}
 
+        {SHOW_LEGACY_SECTIONS && (<>
         {/* ── OUR PROMISE — friendly reframe of the legal disclaimer ─────
             Replaces the cold defensive 'WorkAbroad Hub is NOT a recruitment
             agency' alert with three soft promise cards that build trust
             instead of triggering doubt. */}
         <LandingOurPromise />
+        </>)}
 
 
         {/* Explore Countries Section - PREMIUM REDESIGN */}
@@ -790,7 +790,7 @@ export default function Landing() {
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
                 Explore Target Countries
               </h2>
-              <p className="text-base sm:text-lg text-blue-100/80 max-w-2xl mx-auto leading-relaxed">
+              <p className="text-base sm:text-lg text-slate-200/80 max-w-2xl mx-auto leading-relaxed">
                 Access verified job portals, visa guidance, and career resources for the world's top destinations.
               </p>
             </div>
@@ -814,7 +814,7 @@ export default function Landing() {
                       </div>
                       <div className="flex-1">
                         <h3 className="font-bold text-lg text-white">{country.name}</h3>
-                        <p className="text-sm text-blue-200/70">{country.tagline}</p>
+                        <p className="text-sm text-slate-300/70">{country.tagline}</p>
                       </div>
                     </div>
                     
@@ -844,20 +844,21 @@ export default function Landing() {
             <div className="mt-12 sm:mt-16 text-center space-y-4">
               <Button 
                 size="lg" 
-                className="text-base px-8 py-6 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 border-0 shadow-lg shadow-cyan-500/25 hover:shadow-xl transition-all duration-300" 
+                className="text-base px-8 py-6 rounded-xl bg-[hsl(var(--navy))] border-0 shadow-lg shadow-cyan-500/25 hover:shadow-xl transition-all duration-300" 
                 onClick={openSignUp}
                 data-testid="button-countries-cta"
               >
                 Access Verified Job Portals
                 <ExternalLink className="ml-2 h-5 w-5" />
               </Button>
-              <p className="text-sm text-blue-200/60">
+              <p className="text-sm text-slate-300/60">
                 Career consultation fee of <span className="font-semibold text-white">KES 4,500</span> includes WhatsApp guidance + ongoing resource access
               </p>
             </div>
           </div>
         </section>
 
+        {SHOW_LEGACY_SECTIONS && (<>
         {/* Licensed Recruitment Agencies Section */}
         <section className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
           {/* Background gradient */}
@@ -964,6 +965,7 @@ export default function Landing() {
             </div>
           </div>
         </section>
+        </>)}
 
 
         {/* Pricing Section */}
@@ -1023,6 +1025,7 @@ export default function Landing() {
         </section>
 
 
+        {SHOW_LEGACY_SECTIONS && (<>
         {/* Why Choose Us Section - PREMIUM REDESIGN */}
         <section id="features" className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
           {/* Soft gradient background - light blue to white */}
@@ -1032,8 +1035,8 @@ export default function Landing() {
             {/* Section Header */}
             <div className="text-center mb-12 sm:mb-20 space-y-4">
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-100/80 dark:bg-blue-900/40 rounded-full mx-auto border border-blue-200/50 dark:border-blue-800/50">
-                <Sparkles className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">Why Choose WorkAbroad Hub</span>
+                <Sparkles className="h-4 w-4 text-primary dark:text-blue-400" />
+                <span className="text-sm font-semibold text-primary dark:text-blue-300">Why Choose WorkAbroad Hub</span>
               </div>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
                 {t("landing.whyChooseUs")}
@@ -1082,7 +1085,7 @@ export default function Landing() {
             <div className="mt-12 sm:mt-16 text-center space-y-4">
               <Button
                 size="lg"
-                className="text-base px-8 py-6 h-auto whitespace-normal max-w-full rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-lg shadow-blue-500/25 hover:shadow-xl transition-all duration-300"
+                className="text-base px-8 py-6 h-auto whitespace-normal max-w-full rounded-xl bg-primary hover:bg-primary/90 shadow-lg shadow-blue-500/25 hover:shadow-xl transition-all duration-300"
                 onClick={openSignUp}
                 data-testid="button-features-cta"
               >
@@ -1093,8 +1096,10 @@ export default function Landing() {
             </div>
           </div>
         </section>
+        </>)}
 
 
+        {SHOW_LEGACY_SECTIONS && (<>
         {/* Trust Section */}
         <section className="py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-muted/30 to-background border-t">
           <div className="max-w-4xl mx-auto">
@@ -1113,6 +1118,7 @@ export default function Landing() {
             </div>
           </div>
         </section>
+        </>)}
 
         {/* Success Stories Section - Dynamic from Database */}
         <SuccessStoriesSection />
@@ -1134,14 +1140,14 @@ export default function Landing() {
                 {verifiedPlacements.map((p) => (
                   <div
                     key={p.id}
-                    className="inline-flex items-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 rounded-full border border-emerald-200 dark:border-emerald-700 shadow-sm text-sm"
+                    className="inline-flex items-center gap-2 px-4 py-2 bg-card dark:bg-gray-800 rounded-full border border-emerald-200 dark:border-emerald-700 shadow-sm text-sm"
                     data-testid={`placement-chip-${p.id}`}
                   >
-                    <span className="font-bold text-gray-800 dark:text-gray-100">{p.initials}</span>
+                    <span className="font-bold text-foreground dark:text-gray-100">{p.initials}</span>
                     <span className="text-gray-400">·</span>
-                    <span className="text-gray-500 dark:text-gray-400">{p.from}</span>
+                    <span className="text-muted-foreground dark:text-gray-400">{p.from}</span>
                     <span className="text-emerald-500">→</span>
-                    <span className="font-medium text-gray-700 dark:text-gray-200">{p.jobTitle}</span>
+                    <span className="font-medium text-foreground/80 dark:text-gray-200">{p.jobTitle}</span>
                     <span className="text-gray-400">·</span>
                     <span className="text-teal-600 dark:text-teal-400">{p.to}</span>
                     <CheckCircle className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0" />
@@ -1161,6 +1167,7 @@ export default function Landing() {
         {/* Meet Your Advisors Section */}
         <AdvisorsSection />
 
+        {SHOW_LEGACY_SECTIONS && (<>
         {/* How It Works Section - SEO Rich */}
         <section id="how-it-works" className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-b from-blue-50/30 via-background to-slate-50/30 dark:from-blue-950/10 dark:via-background dark:to-slate-950/10" />
@@ -1168,8 +1175,8 @@ export default function Landing() {
           <div className="relative max-w-7xl mx-auto">
             <div className="text-center mb-12 sm:mb-20 space-y-4">
               <div className="inline-flex items-center gap-2 px-4 py-2 bg-blue-100/80 dark:bg-blue-900/40 rounded-full mx-auto border border-blue-200/50 dark:border-blue-800/50">
-                <ClipboardList className="h-4 w-4 text-blue-600 dark:text-blue-400" />
-                <span className="text-sm font-semibold text-blue-700 dark:text-blue-300">Simple Process</span>
+                <ClipboardList className="h-4 w-4 text-primary dark:text-blue-400" />
+                <span className="text-sm font-semibold text-primary dark:text-blue-300">Simple Process</span>
               </div>
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight">
                 How to Start Working Abroad in 4 Steps
@@ -1229,7 +1236,7 @@ export default function Landing() {
             </div>
             
             <div className="mt-12 text-center">
-              <Button size="lg" className="text-base px-8 py-6 rounded-xl bg-gradient-to-r from-blue-600 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 shadow-lg" asChild data-testid="button-how-it-works-cta">
+              <Button size="lg" className="text-base px-8 py-6 rounded-xl bg-primary hover:bg-primary/90 shadow-lg" asChild data-testid="button-how-it-works-cta">
                 <Link href="/pricing">
                   Start Your Journey Today
                   <ArrowRight className="ml-2 h-5 w-5" />
@@ -1238,7 +1245,9 @@ export default function Landing() {
             </div>
           </div>
         </section>
+        </>)}
 
+        {SHOW_LEGACY_SECTIONS && (<>
         {/* Success Stats Section - SEO Rich */}
         <section className="py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900">
           <div className="max-w-7xl mx-auto">
@@ -1246,7 +1255,7 @@ export default function Landing() {
               <h2 className="text-2xl sm:text-3xl font-bold text-white">
                 Trusted by Job Seekers Across Kenya
               </h2>
-              <p className="text-blue-100/70 max-w-xl mx-auto">
+              <p className="text-slate-200/70 max-w-xl mx-auto">
                 Join thousands who have used WorkAbroad Hub to find verified overseas employment opportunities
               </p>
             </div>
@@ -1260,13 +1269,23 @@ export default function Landing() {
               ].map((stat, index) => (
                 <div key={index} className="text-center p-4 sm:p-6 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-sm min-w-0" data-testid={`stat-${stat.id}`}>
                   <div className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2 break-words">{stat.value}</div>
-                  <div className="text-sm font-medium text-blue-200">{stat.label}</div>
+                  <div className="text-sm font-medium text-slate-300">{stat.label}</div>
                   <div className="text-xs text-blue-300/60 mt-1">{stat.sublabel}</div>
                 </div>
               ))}
             </div>
           </div>
         </section>
+        </>)}
+
+        {/* ── HOW IT WORKS — 3-step strip (Phase 3) ────────────────────────
+            Sits directly under the hero + stats so visitors see the simple
+            process before scrolling into Free Tools / Countries / Pricing.
+            Reinforces the verify-first framing established in the hero. */}
+        <LandingHowItWorks />
+
+        {/* FOR LICENSED AGENCIES — 2026-11 light redesign (components/landing-agency-cta.tsx) */}
+        <LandingAgencyCta agencyTotal={agencyTotal} agencyValid={agencyValid} agencyExpired={agencyExpired} countries={platform.countries} />
 
         {/* FAQ Section - SEO Rich */}
         <section id="faq" className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
@@ -1359,6 +1378,10 @@ export default function Landing() {
             </Accordion>
           </div>
         </section>
+
+        {/* ── FINAL CTA — closing argument before the trust footer (Phase 3) ─
+            Limited-slots urgency, dual payment buttons, social-proof line. */}
+        <LandingFinalCta onStartClick={openSignUp} />
       </main>
 
       {/* Footer - SEO Enhanced */}
@@ -1431,7 +1454,7 @@ export default function Landing() {
                   </div>
                 </li>
                 <li className="flex items-start gap-3">
-                  <Mail className="h-4 w-4 text-blue-500 mt-0.5 flex-shrink-0" />
+                  <Mail className="h-4 w-4 text-primary mt-0.5 flex-shrink-0" />
                   <div className="min-w-0">
                     <div className="text-slate-400">Email</div>
                     <a href="mailto:support@workabroadhub.tech" className="text-white hover:text-blue-400 transition-colors break-all" data-testid="link-footer-email-address">support@workabroadhub.tech</a>
@@ -1466,14 +1489,14 @@ export default function Landing() {
               <p className="text-sm text-slate-300 font-medium">
                 Built in Nairobi, for Kenyans going global. 🇰🇪✈️
               </p>
-              <p className="text-xs text-slate-500 mt-1">
+              <p className="text-xs text-muted-foreground mt-1">
                 © {new Date().getFullYear()} WorkAbroad Hub · Every shilling tracked, every fee verified.
               </p>
             </div>
             
             {/* Trust & Legal Note */}
             <div className="mt-4 text-center">
-              <p className="text-xs text-slate-500" data-testid="text-footer-operator">
+              <p className="text-xs text-muted-foreground" data-testid="text-footer-operator">
                 WorkAbroad Hub is operated by <span className="text-slate-400 font-medium">Exovia Connect</span> — a registered business in Kenya.
               </p>
             </div>
@@ -1504,7 +1527,7 @@ export default function Landing() {
             </div>
             {/* Legal Disclaimer */}
             <div className="mt-4 p-4 bg-slate-800/50 rounded-xl">
-              <p className="text-xs text-slate-500 text-center leading-relaxed">
+              <p className="text-xs text-muted-foreground text-center leading-relaxed">
                 <strong className="text-slate-400">Disclaimer:</strong> WorkAbroad Hub is a career consultation service. We are not a recruitment agency, do not sell jobs or guarantee employment, and do not process visas. All job applications are made independently by users on third-party platforms. The KES 4,500 fee covers career consultation and access to curated resources.
               </p>
             </div>

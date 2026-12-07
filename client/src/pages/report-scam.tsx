@@ -246,8 +246,8 @@ export default function ReportScamPage() {
               <div className="mx-auto h-14 w-14 rounded-full bg-emerald-500 flex items-center justify-center">
                 <Check className="h-7 w-7 text-white" />
               </div>
-              <h1 className="text-xl font-bold text-gray-900 dark:text-white">Report submitted — thank you.</h1>
-              <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed max-w-md mx-auto">{result.headline}</p>
+              <h1 className="text-xl font-bold text-foreground dark:text-white">Report submitted — thank you.</h1>
+              <p className="text-sm text-foreground/80 dark:text-gray-300 leading-relaxed max-w-md mx-auto">{result.headline}</p>
               {result.clusters.length > 0 && (
                 <div className="bg-amber-100 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 rounded-md p-3 text-left mt-4">
                   <p className="text-xs font-bold text-amber-900 dark:text-amber-200 mb-2 flex items-center gap-1">
@@ -268,7 +268,7 @@ export default function ReportScamPage() {
             <Button variant="outline" onClick={() => navigate(`/agencies-reported/${result.agencySlug}`)}>View agency profile</Button>
             <Button onClick={() => navigate("/agencies")}>Browse all reports</Button>
           </div>
-          <p className="text-[11px] text-center text-gray-500 dark:text-gray-400 leading-relaxed">{result.disclaimer}</p>
+          <p className="text-[11px] text-center text-muted-foreground dark:text-gray-400 leading-relaxed">{result.disclaimer}</p>
         </div>
       </div>
     );
@@ -281,8 +281,8 @@ export default function ReportScamPage() {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-red-100 dark:bg-red-950/40 text-red-700 dark:text-red-300 text-xs font-semibold">
             <Flag className="h-3.5 w-3.5" /> REPORT RECRUITMENT FRAUD
           </div>
-          <h1 className="text-2xl font-bold text-gray-900 dark:text-white">Help us protect the next job seeker</h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400 max-w-lg mx-auto leading-relaxed">
+          <h1 className="text-2xl font-bold text-foreground dark:text-white">Help us protect the next job seeker</h1>
+          <p className="text-sm text-muted-foreground dark:text-gray-400 max-w-lg mx-auto leading-relaxed">
             Your report is reviewed by our team and — if approved — published on a warning page other Kenyans see before they send money.
           </p>
         </div>
@@ -309,7 +309,7 @@ export default function ReportScamPage() {
             {step === 5 && <StepYou form={form} update={update} />}
             {step === 6 && <StepReview form={form} update={update} filesCount={files.length + uploadedFileNames.length} />}
 
-            <div className="flex justify-between pt-4 border-t border-gray-200 dark:border-gray-800">
+            <div className="flex justify-between pt-4 border-t border-border dark:border-gray-800">
               <Button
                 variant="outline"
                 onClick={() => setStep((s) => Math.max(1, s - 1))}
@@ -336,9 +336,9 @@ export default function ReportScamPage() {
           </CardContent>
         </Card>
 
-        <div className="bg-gray-100 dark:bg-gray-900 rounded-md p-3 flex items-start gap-2">
-          <Info className="h-3.5 w-3.5 text-gray-500 dark:text-gray-400 flex-shrink-0 mt-0.5" />
-          <p className="text-[11px] text-gray-600 dark:text-gray-400 leading-relaxed">
+        <div className="bg-secondary dark:bg-gray-900 rounded-md p-3 flex items-start gap-2">
+          <Info className="h-3.5 w-3.5 text-muted-foreground dark:text-gray-400 flex-shrink-0 mt-0.5" />
+          <p className="text-[11px] text-muted-foreground dark:text-gray-400 leading-relaxed">
             Your report is saved as a draft in this browser as you type — you can safely close this tab and come back. Reports go through moderation before publication. For urgent cases, also report to Kenya DCI at reportscam@dci.go.ke.
           </p>
         </div>
@@ -360,7 +360,7 @@ function StepIndicator({ current }: { current: number }) {
               <div className={`h-8 w-8 rounded-full flex items-center justify-center ${done ? "bg-emerald-500" : active ? "bg-teal-500" : "bg-gray-300 dark:bg-gray-700"}`}>
                 {done ? <Check className="h-4 w-4 text-white" /> : <Icon className="h-4 w-4 text-white" />}
               </div>
-              <span className="text-[10px] font-semibold text-gray-700 dark:text-gray-300 uppercase tracking-wider">{s.label}</span>
+              <span className="text-[10px] font-semibold text-foreground/80 dark:text-gray-300 uppercase tracking-wider">{s.label}</span>
             </div>
             {idx < STEPS.length - 1 && (
               <div className={`w-6 h-0.5 mx-1 sm:mx-2 ${done ? "bg-emerald-500" : "bg-gray-300 dark:bg-gray-700"}`} />
@@ -376,8 +376,8 @@ function StepWho({ form, update }: { form: FormData; update: <K extends keyof Fo
   return (
     <div className="space-y-3">
       <div>
-        <h2 className="font-bold text-lg text-gray-900 dark:text-white">Who is being reported?</h2>
-        <p className="text-xs text-gray-600 dark:text-gray-400">Fill every field you know — leave blank if unsure.</p>
+        <h2 className="font-bold text-lg text-foreground dark:text-white">Who is being reported?</h2>
+        <p className="text-xs text-muted-foreground dark:text-gray-400">Fill every field you know — leave blank if unsure.</p>
       </div>
       <Field label="Agency or recruiter name *" value={form.agencyName} onChange={(v) => update("agencyName", v)} placeholder="e.g. Kingsway Recruitment Ltd" testId="input-agency-name" />
       <div className="grid grid-cols-2 gap-3">
@@ -388,9 +388,9 @@ function StepWho({ form, update }: { form: FormData; update: <K extends keyof Fo
       <Field label="Job promised" value={form.jobApplied} onChange={(v) => update("jobApplied", v)} placeholder="e.g. Care worker, Truck driver" testId="input-job-applied" />
       <Field label="Recruitment licence number (if provided)" value={form.recruitmentLicence} onChange={(v) => update("recruitmentLicence", v)} placeholder="NEA/PLR-XXXXX" testId="input-licence" />
       <Field label="Employer name (if different from agency)" value={form.employerName} onChange={(v) => update("employerName", v)} placeholder="e.g. Alfardan Group" testId="input-employer-name" />
-      <div className="pt-3 border-t border-gray-200 dark:border-gray-800">
-        <p className="text-xs font-bold text-gray-700 dark:text-gray-300 uppercase tracking-wider mb-2">Contact fingerprints</p>
-        <p className="text-[11px] text-gray-600 dark:text-gray-400 mb-3">Most valuable field — helps us catch repeat scammers across many reports.</p>
+      <div className="pt-3 border-t border-border dark:border-gray-800">
+        <p className="text-xs font-bold text-foreground/80 dark:text-gray-300 uppercase tracking-wider mb-2">Contact fingerprints</p>
+        <p className="text-[11px] text-muted-foreground dark:text-gray-400 mb-3">Most valuable field — helps us catch repeat scammers across many reports.</p>
         <Field label="WhatsApp number" value={form.whatsappNumber} onChange={(v) => update("whatsappNumber", v)} placeholder="+254 7XX XXX XXX" testId="input-whatsapp" />
         <Field label="Other phone numbers" value={form.phoneNumbers} onChange={(v) => update("phoneNumbers", v)} placeholder="Comma-separated" testId="input-phones" />
         <Field label="Email addresses" value={form.emailAddresses} onChange={(v) => update("emailAddresses", v)} placeholder="Comma-separated" testId="input-emails" />
@@ -411,8 +411,8 @@ function StepMoney({ form, update }: { form: FormData; update: <K extends keyof 
   return (
     <div className="space-y-3">
       <div>
-        <h2 className="font-bold text-lg text-gray-900 dark:text-white">Did money change hands?</h2>
-        <p className="text-xs text-gray-600 dark:text-gray-400">Skip fields that don't apply. Even "they demanded money but I didn't pay" is worth reporting.</p>
+        <h2 className="font-bold text-lg text-foreground dark:text-white">Did money change hands?</h2>
+        <p className="text-xs text-muted-foreground dark:text-gray-400">Skip fields that don't apply. Even "they demanded money but I didn't pay" is worth reporting.</p>
       </div>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Amount lost" value={form.amountLost} onChange={(v) => update("amountLost", v)} type="number" placeholder="0" testId="input-amount" />
@@ -464,8 +464,8 @@ function StepStory({ form, update }: { form: FormData; update: <K extends keyof 
   return (
     <div className="space-y-3">
       <div>
-        <h2 className="font-bold text-lg text-gray-900 dark:text-white">What happened?</h2>
-        <p className="text-xs text-gray-600 dark:text-gray-400">Specifics help other Kenyans avoid the same trap.</p>
+        <h2 className="font-bold text-lg text-foreground dark:text-white">What happened?</h2>
+        <p className="text-xs text-muted-foreground dark:text-gray-400">Specifics help other Kenyans avoid the same trap.</p>
       </div>
       <Textarea
         value={form.description}
@@ -493,8 +493,8 @@ function StepEvidence({
   return (
     <div className="space-y-3">
       <div>
-        <h2 className="font-bold text-lg text-gray-900 dark:text-white">Evidence (optional but powerful)</h2>
-        <p className="text-xs text-gray-600 dark:text-gray-400">WhatsApp screenshots, receipts, offer letters, M-Pesa messages. Up to 50 files · 8 MB each · JPG/PNG/PDF/DOC/DOCX.</p>
+        <h2 className="font-bold text-lg text-foreground dark:text-white">Evidence (optional but powerful)</h2>
+        <p className="text-xs text-muted-foreground dark:text-gray-400">WhatsApp screenshots, receipts, offer letters, M-Pesa messages. Up to 50 files · 8 MB each · JPG/PNG/PDF/DOC/DOCX.</p>
       </div>
       <input
         ref={inputRef}
@@ -512,8 +512,8 @@ function StepEvidence({
         onClick={onPick}
       >
         <Upload className="h-8 w-8 text-teal-500 mx-auto mb-1" />
-        <p className="text-sm text-gray-900 dark:text-white font-medium">Tap to attach — or drag files here</p>
-        <p className="text-[11px] text-gray-500 dark:text-gray-400">On mobile, tapping opens the camera + gallery.</p>
+        <p className="text-sm text-foreground dark:text-white font-medium">Tap to attach — or drag files here</p>
+        <p className="text-[11px] text-muted-foreground dark:text-gray-400">On mobile, tapping opens the camera + gallery.</p>
       </div>
       {uploadedFileNames.length > 0 && (
         <div className="bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-200 dark:border-emerald-900 rounded-md p-3">
@@ -525,12 +525,12 @@ function StepEvidence({
       )}
       {files.length > 0 && (
         <>
-          <p className="text-xs text-gray-700 dark:text-gray-300 font-semibold">Ready to upload ({files.length}):</p>
+          <p className="text-xs text-foreground/80 dark:text-gray-300 font-semibold">Ready to upload ({files.length}):</p>
           <div className="space-y-1 max-h-40 overflow-y-auto pr-1">
             {files.map((f, i) => (
-              <div key={i} className="flex items-center justify-between bg-gray-50 dark:bg-gray-900 rounded-md px-2 py-1 text-xs">
+              <div key={i} className="flex items-center justify-between bg-muted/50 dark:bg-gray-900 rounded-md px-2 py-1 text-xs">
                 <span className="truncate flex-1">{f.name}</span>
-                <span className="text-gray-500 dark:text-gray-400 flex-shrink-0 ml-2">{Math.round(f.size / 1024)} KB</span>
+                <span className="text-muted-foreground dark:text-gray-400 flex-shrink-0 ml-2">{Math.round(f.size / 1024)} KB</span>
                 <button
                   onClick={(e) => { e.stopPropagation(); setFiles((prev) => prev.filter((_, idx) => idx !== i)); }}
                   className="ml-2 text-red-500 hover:text-red-700"
@@ -560,8 +560,8 @@ function StepYou({ form, update }: { form: FormData; update: <K extends keyof Fo
   return (
     <div className="space-y-3">
       <div>
-        <h2 className="font-bold text-lg text-gray-900 dark:text-white">About you (optional)</h2>
-        <p className="text-xs text-gray-600 dark:text-gray-400">Anonymous is fine. Giving your email lets us notify you when the report is published or if we need more info.</p>
+        <h2 className="font-bold text-lg text-foreground dark:text-white">About you (optional)</h2>
+        <p className="text-xs text-muted-foreground dark:text-gray-400">Anonymous is fine. Giving your email lets us notify you when the report is published or if we need more info.</p>
       </div>
       <label className="flex items-start gap-2 cursor-pointer">
         <input
@@ -572,8 +572,8 @@ function StepYou({ form, update }: { form: FormData; update: <K extends keyof Fo
           data-testid="checkbox-anonymous"
         />
         <div>
-          <p className="text-sm font-semibold text-gray-900 dark:text-white">Submit anonymously</p>
-          <p className="text-[11px] text-gray-500 dark:text-gray-400">No contact info from you.</p>
+          <p className="text-sm font-semibold text-foreground dark:text-white">Submit anonymously</p>
+          <p className="text-[11px] text-muted-foreground dark:text-gray-400">No contact info from you.</p>
         </div>
       </label>
       {!form.isAnonymous && (
@@ -605,14 +605,14 @@ function StepReview({
   return (
     <div className="space-y-3">
       <div>
-        <h2 className="font-bold text-lg text-gray-900 dark:text-white">Review + submit</h2>
-        <p className="text-xs text-gray-600 dark:text-gray-400">Check everything looks right. Go back to any step to edit.</p>
+        <h2 className="font-bold text-lg text-foreground dark:text-white">Review + submit</h2>
+        <p className="text-xs text-muted-foreground dark:text-gray-400">Check everything looks right. Go back to any step to edit.</p>
       </div>
-      <div className="bg-gray-50 dark:bg-gray-900 rounded-lg p-3 space-y-1.5">
+      <div className="bg-muted/50 dark:bg-gray-900 rounded-lg p-3 space-y-1.5">
         {populated.map(([label, value]) => (
           <div key={label} className="grid grid-cols-3 gap-2 text-sm">
-            <span className="text-gray-500 dark:text-gray-400 font-semibold col-span-1">{label}</span>
-            <span className="text-gray-900 dark:text-white col-span-2 break-words">{value}</span>
+            <span className="text-muted-foreground dark:text-gray-400 font-semibold col-span-1">{label}</span>
+            <span className="text-foreground dark:text-white col-span-2 break-words">{value}</span>
           </div>
         ))}
       </div>

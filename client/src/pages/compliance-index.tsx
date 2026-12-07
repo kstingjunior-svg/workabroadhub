@@ -96,7 +96,7 @@ function badgeLabel(badge: string) {
 
 function scoreColor(score: number): string {
   if (score >= 80) return "text-green-600";
-  if (score >= 60) return "text-blue-600";
+  if (score >= 60) return "text-primary";
   if (score >= 40) return "text-yellow-600";
   return "text-red-600";
 }
@@ -192,7 +192,7 @@ export default function ComplianceIndexPage() {
             </Card>
             <Card>
               <CardContent className="p-3 text-center">
-                <p className="text-2xl font-bold text-blue-600" data-testid="stat-avg">{stats.avgScore}</p>
+                <p className="text-2xl font-bold text-primary" data-testid="stat-avg">{stats.avgScore}</p>
                 <p className="text-xs text-muted-foreground">Avg Score</p>
               </CardContent>
             </Card>
@@ -421,7 +421,7 @@ export default function ComplianceIndexPage() {
                         <span>{factor.label} <span className="text-xs text-muted-foreground">({factor.weight}%)</span></span>
                         <span className={scoreColor(factor.score)}>{factor.score}/100</span>
                       </div>
-                      <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                      <div className="w-full bg-muted dark:bg-gray-700 rounded-full h-2">
                         <div
                           className={`h-2 rounded-full ${scoreProgressColor(factor.score)}`}
                           style={{ width: `${factor.score}%` }}

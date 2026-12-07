@@ -297,7 +297,7 @@ export default function Community() {
   return (
     <div className="min-h-screen flex flex-col bg-background">
       {/* Sticky header */}
-      <header className="sticky top-0 z-20 bg-gradient-to-r from-indigo-700 to-violet-700 text-white px-3 py-3 shadow-md">
+      <header className="sticky top-0 z-20 bg-[hsl(var(--navy))] text-white px-3 py-3 shadow-md">
         <div className="max-w-5xl mx-auto flex items-center gap-3">
           <Link href="/">
             <Button variant="ghost" size="icon" className="text-white hover:bg-white/15" data-testid="button-back">
@@ -318,12 +318,12 @@ export default function Community() {
 
         {/* Room sidebar */}
         <aside className="sm:w-56 shrink-0">
-          <div className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 overflow-hidden">
-            <div className="px-3 py-2 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-800/60 flex items-center gap-2">
-              <Globe className="h-3.5 w-3.5 text-gray-500" />
-              <h2 className="text-xs font-bold uppercase tracking-wider text-gray-600 dark:text-gray-400">Rooms</h2>
+          <div className="rounded-2xl border border-border dark:border-gray-700 bg-card dark:bg-gray-900 overflow-hidden">
+            <div className="px-3 py-2 border-b border-border dark:border-gray-700 bg-muted/50 dark:bg-gray-800/60 flex items-center gap-2">
+              <Globe className="h-3.5 w-3.5 text-muted-foreground" />
+              <h2 className="text-xs font-bold uppercase tracking-wider text-muted-foreground dark:text-gray-400">Rooms</h2>
             </div>
-            <div className="divide-y divide-gray-100 dark:divide-gray-800">
+            <div className="divide-y divide-border dark:divide-gray-800">
               {rooms.map((r) => {
                 const isActive = r.slug === activeSlug;
                 return (
@@ -333,7 +333,7 @@ export default function Community() {
                     className={`w-full text-left px-3 py-2.5 flex items-center gap-2.5 transition-colors ${
                       isActive
                         ? "bg-indigo-50 dark:bg-indigo-950/40 border-l-4 border-indigo-600"
-                        : "hover:bg-gray-50 dark:hover:bg-gray-800/40 border-l-4 border-transparent"
+                        : "hover:bg-accent dark:hover:bg-gray-800/40 border-l-4 border-transparent"
                     }`}
                     data-testid={`room-${r.slug}`}
                   >
@@ -342,7 +342,7 @@ export default function Community() {
                       <div className={`text-sm font-semibold leading-tight truncate ${isActive ? "text-indigo-900 dark:text-indigo-200" : ""}`}>
                         {r.name}
                       </div>
-                      <div className="text-[10px] text-gray-500 dark:text-gray-400 leading-tight">
+                      <div className="text-[10px] text-muted-foreground dark:text-gray-400 leading-tight">
                         {r.messageCount} {r.messageCount === 1 ? "msg" : "msgs"}
                       </div>
                     </div>
@@ -354,18 +354,18 @@ export default function Community() {
         </aside>
 
         {/* Main feed */}
-        <main className="flex-1 rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 flex flex-col min-h-[60vh]">
+        <main className="flex-1 rounded-2xl border border-border dark:border-gray-700 bg-card dark:bg-gray-900 flex flex-col min-h-[60vh]">
           {/* Room title strip */}
           {activeRoom && (
-            <div className="px-4 py-3 border-b border-gray-200 dark:border-gray-700 flex items-center gap-3">
+            <div className="px-4 py-3 border-b border-border dark:border-gray-700 flex items-center gap-3">
               <span className="text-2xl">{activeRoom.flag}</span>
               <div className="min-w-0 flex-1">
                 <h2 className="text-base font-bold leading-tight">{activeRoom.name}</h2>
-                <p className="text-[11px] text-gray-500 dark:text-gray-400 leading-tight truncate">
+                <p className="text-[11px] text-muted-foreground dark:text-gray-400 leading-tight truncate">
                   {activeRoom.description}
                 </p>
               </div>
-              <div className="text-[10px] text-gray-500 dark:text-gray-400 inline-flex items-center gap-1 shrink-0">
+              <div className="text-[10px] text-muted-foreground dark:text-gray-400 inline-flex items-center gap-1 shrink-0">
                 <ShieldCheck className="h-3 w-3 text-emerald-600" />
                 Moderated
               </div>
@@ -375,7 +375,7 @@ export default function Community() {
           {/* Messages */}
           <div ref={feedRef} className="flex-1 overflow-y-auto p-3 sm:p-4 space-y-3" data-testid="messages-feed">
             {messages.length === 0 ? (
-              <div className="text-center py-10 text-sm text-gray-500 dark:text-gray-400">
+              <div className="text-center py-10 text-sm text-muted-foreground dark:text-gray-400">
                 No messages yet. Be the first to start a conversation in #{activeRoom?.name ?? activeSlug}.
               </div>
             ) : (
@@ -396,18 +396,18 @@ export default function Community() {
                       <div className={`text-[11px] font-semibold mb-0.5 px-1 ${
                         mine
                           ? "text-indigo-600 dark:text-indigo-300"
-                          : "text-gray-700 dark:text-gray-300"
+                          : "text-foreground/80 dark:text-gray-300"
                       }`}>
                         {mine ? "You" : userDisplayName(m.firstName)}
                       </div>
                       <div className={`rounded-2xl px-3 py-2 text-sm leading-snug whitespace-pre-wrap break-words ${
                         mine
                           ? "bg-indigo-600 text-white rounded-tr-sm"
-                          : "bg-gray-100 dark:bg-gray-800 text-gray-900 dark:text-gray-100 rounded-tl-sm"
+                          : "bg-secondary dark:bg-gray-800 text-foreground dark:text-gray-100 rounded-tl-sm"
                       }`}>
                         {m.body}
                       </div>
-                      <div className="flex items-center gap-2 mt-0.5 text-[10px] text-gray-500 dark:text-gray-400 px-1">
+                      <div className="flex items-center gap-2 mt-0.5 text-[10px] text-muted-foreground dark:text-gray-400 px-1">
                         <span>{timeAgo(m.createdAt)}</span>
                         {!mine && (
                           <button
@@ -429,7 +429,7 @@ export default function Community() {
           </div>
 
           {/* Composer */}
-          <div className="border-t border-gray-200 dark:border-gray-700 p-3 bg-gray-50/50 dark:bg-gray-800/30">
+          <div className="border-t border-border dark:border-gray-700 p-3 bg-gray-50/50 dark:bg-gray-800/30">
             {!user ? (
               <div className="text-sm text-center py-3">
                 <Link href="/login" className="text-indigo-700 dark:text-indigo-300 underline font-semibold">
@@ -486,7 +486,7 @@ export default function Community() {
                     }}
                     placeholder={`Message #${activeRoom?.name ?? activeSlug}…`}
                     rows={1}
-                    className="flex-1 resize-none rounded-xl border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 min-h-[40px] max-h-32"
+                    className="flex-1 resize-none rounded-xl border border-border dark:border-gray-600 bg-card dark:bg-gray-900 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400 min-h-[40px] max-h-32"
                     data-testid="composer-input"
                   />
                   <Button
@@ -498,7 +498,7 @@ export default function Community() {
                     <Send className="h-4 w-4" />
                   </Button>
                 </div>
-                <div className="mt-1.5 flex items-center justify-between text-[10px] text-gray-500 dark:text-gray-400">
+                <div className="mt-1.5 flex items-center justify-between text-[10px] text-muted-foreground dark:text-gray-400">
                   <span>
                     {tier === "pro" ? (
                       <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-300">

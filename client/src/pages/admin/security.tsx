@@ -33,7 +33,7 @@ type DashboardStats = {
 };
 
 const SEVERITY_COLORS: Record<string, string> = {
-  low: "bg-blue-100 text-blue-800",
+  low: "bg-primary/10 text-primary",
   medium: "bg-yellow-100 text-yellow-800",
   high: "bg-orange-100 text-orange-800",
   critical: "bg-red-100 text-red-800",
@@ -51,7 +51,7 @@ const TYPE_LABELS: Record<string, string> = {
 function SeverityBadge({ severity }: { severity: string }) {
   return (
     <span
-      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${SEVERITY_COLORS[severity] ?? "bg-gray-100 text-gray-700"}`}
+      className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${SEVERITY_COLORS[severity] ?? "bg-secondary text-foreground/80"}`}
       data-testid={`badge-severity-${severity}`}
     >
       {severity.toUpperCase()}
@@ -355,8 +355,8 @@ const EVENT_COLORS: Record<string, string> = {
   xss_attempt: "bg-red-200 text-red-900",
   restricted_route_access: "bg-purple-100 text-purple-800",
   file_upload_rejected: "bg-yellow-100 text-yellow-800",
-  payment_attempt: "bg-blue-100 text-blue-800",
-  admin_access: "bg-gray-100 text-gray-700",
+  payment_attempt: "bg-primary/10 text-primary",
+  admin_access: "bg-secondary text-foreground/80",
 };
 
 function SecurityAiTab() {
@@ -408,7 +408,7 @@ function SecurityAiTab() {
           <h3 className="text-sm font-semibold mb-2">Risk Point Scoring</h3>
           <div className="flex flex-wrap gap-2">
             {Object.entries(dashboard.riskScoring).map(([type, pts]) => (
-              <span key={type} className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs ${EVENT_COLORS[type] ?? "bg-gray-100 text-gray-700"}`} data-testid={`risk-score-${type}`}>
+              <span key={type} className={`inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs ${EVENT_COLORS[type] ?? "bg-secondary text-foreground/80"}`} data-testid={`risk-score-${type}`}>
                 {type.replace(/_/g, " ")}: <strong>+{pts}</strong>
               </span>
             ))}
@@ -496,7 +496,7 @@ function SecurityAiTab() {
                 {events.map((ev) => (
                   <TableRow key={ev.id} data-testid={`event-row-${ev.id}`}>
                     <TableCell>
-                      <span className={`inline-flex px-1.5 py-0.5 rounded text-xs ${EVENT_COLORS[ev.eventType] ?? "bg-gray-100 text-gray-700"}`}>
+                      <span className={`inline-flex px-1.5 py-0.5 rounded text-xs ${EVENT_COLORS[ev.eventType] ?? "bg-secondary text-foreground/80"}`}>
                         {ev.eventType.replace(/_/g, " ")}
                       </span>
                     </TableCell>
@@ -530,21 +530,21 @@ type VulnerabilitySummary = {
 };
 
 const LAYER_COLORS: Record<string, string> = {
-  HTTP: "bg-blue-100 text-blue-800",
+  HTTP: "bg-primary/10 text-primary",
   API: "bg-purple-100 text-purple-800",
   Auth: "bg-yellow-100 text-yellow-800",
   Payment: "bg-green-100 text-green-800",
   Admin: "bg-orange-100 text-orange-800",
   Upload: "bg-teal-100 text-teal-800",
   Database: "bg-indigo-100 text-indigo-800",
-  Logging: "bg-gray-100 text-gray-700",
+  Logging: "bg-secondary text-foreground/80",
   Monitoring: "bg-pink-100 text-pink-800",
 };
 
 const PRIORITY_COLORS: Record<string, string> = {
   critical: "border-red-400 bg-red-50 text-red-800",
   high: "border-orange-400 bg-orange-50 text-orange-800",
-  info: "border-blue-300 bg-blue-50 text-blue-800",
+  info: "border-primary/20 bg-primary/5 text-primary",
 };
 
 function VulnerabilitySummaryTab() {
@@ -593,7 +593,7 @@ function VulnerabilitySummaryTab() {
         <div className="space-y-2">
           <h3 className="text-sm font-semibold">Recommendations</h3>
           {data.recommendations.map((rec, i) => (
-            <div key={i} className={`rounded-md border px-3 py-2 text-xs ${PRIORITY_COLORS[rec.priority] ?? "border-gray-300 bg-gray-50"}`} data-testid={`recommendation-${i}`}>
+            <div key={i} className={`rounded-md border px-3 py-2 text-xs ${PRIORITY_COLORS[rec.priority] ?? "border-border bg-muted/50"}`} data-testid={`recommendation-${i}`}>
               <span className="font-semibold uppercase mr-2">{rec.priority}</span>
               {rec.message}
             </div>
@@ -607,7 +607,7 @@ function VulnerabilitySummaryTab() {
         {Object.entries(grouped).map(([layer, controls]) => (
           <div key={layer}>
             <div className="flex items-center gap-2 mb-1">
-              <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${LAYER_COLORS[layer] ?? "bg-gray-100 text-gray-700"}`}>
+              <span className={`inline-flex items-center px-2 py-0.5 rounded text-xs font-semibold ${LAYER_COLORS[layer] ?? "bg-secondary text-foreground/80"}`}>
                 {layer}
               </span>
             </div>
@@ -640,7 +640,7 @@ type AccessViolation = {
 };
 
 const REASON_LABELS: Record<string, { label: string; color: string }> = {
-  unauthenticated: { label: "No Session", color: "bg-gray-100 text-gray-700" },
+  unauthenticated: { label: "No Session", color: "bg-secondary text-foreground/80" },
   free_plan: { label: "Free Plan", color: "bg-yellow-100 text-yellow-800" },
   insufficient_plan: { label: "Wrong Plan", color: "bg-orange-100 text-orange-800" },
   expired: { label: "Expired", color: "bg-red-100 text-red-800" },
@@ -656,8 +656,8 @@ function AccessViolationsTab() {
     <div className="space-y-4">
       <div className="flex items-center justify-between">
         <div>
-          <h3 className="font-semibold text-gray-900 dark:text-white">Premium Access Violations</h3>
-          <p className="text-sm text-gray-500 dark:text-gray-400">
+          <h3 className="font-semibold text-foreground dark:text-white">Premium Access Violations</h3>
+          <p className="text-sm text-muted-foreground dark:text-gray-400">
             Real-time log of blocked attempts to access premium APIs — refreshes every 15s.
           </p>
         </div>
@@ -666,14 +666,14 @@ function AccessViolationsTab() {
         </Button>
       </div>
 
-      {isLoading && <p className="text-center text-gray-500 py-8">Loading…</p>}
+      {isLoading && <p className="text-center text-muted-foreground py-8">Loading…</p>}
 
       {!isLoading && (!data?.violations || data.violations.length === 0) && (
         <Card>
           <CardContent className="py-12 text-center">
             <CheckCircle className="h-12 w-12 text-green-500 mx-auto mb-3" />
-            <p className="font-semibold text-gray-700 dark:text-white">No violations recorded</p>
-            <p className="text-sm text-gray-500 mt-1">All premium access attempts have been authorised.</p>
+            <p className="font-semibold text-foreground/80 dark:text-white">No violations recorded</p>
+            <p className="text-sm text-muted-foreground mt-1">All premium access attempts have been authorised.</p>
           </CardContent>
         </Card>
       )}
@@ -694,16 +694,16 @@ function AccessViolationsTab() {
               </TableHeader>
               <TableBody>
                 {data.violations.map((v, i) => {
-                  const reasonInfo = REASON_LABELS[v.reason] || { label: v.reason, color: "bg-gray-100 text-gray-700" };
+                  const reasonInfo = REASON_LABELS[v.reason] || { label: v.reason, color: "bg-secondary text-foreground/80" };
                   return (
                     <TableRow key={i} data-testid={`violation-row-${i}`}>
-                      <TableCell className="text-xs text-gray-500 whitespace-nowrap">
+                      <TableCell className="text-xs text-muted-foreground whitespace-nowrap">
                         {new Date(v.timestamp).toLocaleString()}
                       </TableCell>
-                      <TableCell className="text-xs font-mono text-blue-700 dark:text-blue-400">
+                      <TableCell className="text-xs font-mono text-primary dark:text-blue-400">
                         <span className="mr-1 text-gray-400">{v.method}</span>{v.endpoint}
                       </TableCell>
-                      <TableCell className="text-xs font-mono text-gray-600 dark:text-gray-300 max-w-[120px] truncate">
+                      <TableCell className="text-xs font-mono text-muted-foreground dark:text-gray-300 max-w-[120px] truncate">
                         {v.userId ?? <span className="text-gray-400 italic">anon</span>}
                       </TableCell>
                       <TableCell>
@@ -714,7 +714,7 @@ function AccessViolationsTab() {
                           {reasonInfo.label}
                         </span>
                       </TableCell>
-                      <TableCell className="text-xs font-mono text-gray-500">{v.ip}</TableCell>
+                      <TableCell className="text-xs font-mono text-muted-foreground">{v.ip}</TableCell>
                     </TableRow>
                   );
                 })}
@@ -745,7 +745,7 @@ export default function AdminSecurity() {
       </div>
 
       <div className="flex items-center gap-3">
-        <Shield className="h-6 w-6 text-blue-600" />
+        <Shield className="h-6 w-6 text-primary" />
         <div>
           <h1 className="text-xl font-bold">Security Monitor</h1>
           <p className="text-sm text-muted-foreground">Automated threat detection, fraud alerts, and admin audit log</p>

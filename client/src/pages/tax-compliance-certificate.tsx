@@ -135,7 +135,7 @@ function TaxComplianceCertificatePaywall() {
 
         <Link
           href="/pricing"
-          className="inline-flex items-center gap-2 bg-white text-emerald-700 font-bold px-5 py-3 rounded-2xl hover:bg-emerald-50 transition-colors shadow-lg"
+          className="inline-flex items-center gap-2 bg-card text-emerald-700 font-bold px-5 py-3 rounded-2xl hover:bg-emerald-50 transition-colors shadow-lg"
           data-testid="tcc-paywall-upgrade"
         >
           <Crown className="h-5 w-5" />
@@ -151,7 +151,7 @@ function TaxComplianceCertificatePaywall() {
       </div>
 
       <div className="mt-6 text-center">
-        <Link href="/dashboard" className="text-sm text-gray-500 hover:text-gray-700 underline underline-offset-2">
+        <Link href="/dashboard" className="text-sm text-muted-foreground hover:text-foreground underline underline-offset-2">
           ← Back to dashboard
         </Link>
       </div>
@@ -273,12 +273,12 @@ export default function TaxComplianceCertificate() {
           <Calendar className="h-5 w-5 text-amber-600" />
           When to apply
         </h2>
-        <p className="text-sm text-gray-700 dark:text-gray-300 leading-snug mb-2">
+        <p className="text-sm text-foreground/80 dark:text-gray-300 leading-snug mb-2">
           TCC is valid 12 months. Apply 1–3 months before you need it for an
           embassy or job. Don't apply 9 months early — by the time you submit,
           the certificate may be flagged as stale by a strict embassy.
         </p>
-        <p className="text-xs text-gray-600 dark:text-gray-400 leading-snug">
+        <p className="text-xs text-muted-foreground dark:text-gray-400 leading-snug">
           Pro tip: UK Tier 2 / Skilled Worker applications sometimes ask for
           a TCC issued within the last 3 months. Time the download to match
           your visa appointment date.
@@ -292,7 +292,7 @@ export default function TaxComplianceCertificate() {
           {STEPS.map((step) => (
             <li
               key={step.n}
-              className="rounded-2xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-900 p-4 shadow-sm"
+              className="rounded-2xl border border-border dark:border-gray-700 bg-card dark:bg-gray-900 p-4 shadow-sm"
               data-testid={`tcc-step-${step.n}`}
             >
               <div className="flex items-start gap-3">
@@ -301,7 +301,7 @@ export default function TaxComplianceCertificate() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <h3 className="font-bold text-base mb-1 leading-tight">{step.title}</h3>
-                  <p className="text-sm text-gray-700 dark:text-gray-300 leading-snug">
+                  <p className="text-sm text-foreground/80 dark:text-gray-300 leading-snug">
                     {step.body}
                   </p>
                   {step.cta?.href && (
@@ -363,7 +363,7 @@ export default function TaxComplianceCertificate() {
           href={ITAX_URL}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 bg-white text-emerald-700 font-bold px-6 py-3 rounded-2xl hover:bg-emerald-50 transition-colors shadow-md"
+          className="inline-flex items-center gap-2 bg-card text-emerald-700 font-bold px-6 py-3 rounded-2xl hover:bg-emerald-50 transition-colors shadow-md"
           data-testid="tcc-start-itax"
         >
           Open iTax <ExternalLink className="h-4 w-4" />

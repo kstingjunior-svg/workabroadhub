@@ -49,10 +49,10 @@ const countryData = [
   { code: "canada", name: "Canada", flagEmoji: "🇨🇦", color: "from-red-600 to-red-700", accent: "bg-red-500" },
   // 2026-07: Luxembourg added.
   { code: "luxembourg", name: "Luxembourg", flagEmoji: "🇱🇺", color: "from-sky-500 to-red-600", accent: "bg-sky-500" },
-  { code: "uk", name: "UK", flagEmoji: "🇬🇧", color: "from-blue-700 to-red-700", accent: "bg-blue-600" },
+  { code: "uk", name: "UK", flagEmoji: "🇬🇧", color: "from-blue-700 to-red-700", accent: "bg-primary" },
   { code: "australia", name: "Australia", flagEmoji: "🇦🇺", color: "from-blue-600 to-yellow-500", accent: "bg-blue-500" },
   { code: "uae", name: "UAE", flagEmoji: "🇦🇪", color: "from-green-600 to-red-600", accent: "bg-green-500" },
-  { code: "europe", name: "Europe", flagEmoji: "🇪🇺", color: "from-blue-600 to-blue-800", accent: "bg-blue-600" },
+  { code: "europe", name: "Europe", flagEmoji: "🇪🇺", color: "from-blue-600 to-blue-800", accent: "bg-primary" },
 ];
 
 const categoryIcons: Record<string, typeof FileText> = {
@@ -366,7 +366,7 @@ function ApplicationStepsSection({ visa }: { visa: StudentVisaWithDetails }) {
       <CardHeader>
         <div className="flex items-center gap-3">
           <div className="p-2 bg-blue-500/10 rounded-lg">
-            <Users className="h-5 w-5 text-blue-500" />
+            <Users className="h-5 w-5 text-primary" />
           </div>
           <div>
             <CardTitle className="text-lg">Application Process</CardTitle>
@@ -668,7 +668,7 @@ function StudentVisaPaywall() {
               </ul>
             </div>
 
-            <div className="rounded-xl bg-white dark:bg-slate-900 border border-violet-200 dark:border-violet-900 p-4 space-y-3">
+            <div className="rounded-xl bg-card dark:bg-slate-900 border border-violet-200 dark:border-violet-900 p-4 space-y-3">
               <div className="flex items-baseline justify-between gap-3 flex-wrap">
                 <div>
                   <div className="text-3xl font-bold">KES 4,500<span className="text-base font-normal text-muted-foreground"> / year</span></div>
@@ -736,7 +736,7 @@ export default function StudentVisas() {
                   <GraduationCap className="h-5 w-5 text-primary" />
                 </div>
                 <div>
-                  <div className="mb-4 rounded-xl border border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/30 px-4 py-3 text-sm text-blue-900 dark:text-blue-100">
+                  <div className="mb-4 rounded-xl border border-primary/20 dark:border-blue-800 bg-primary/5 dark:bg-blue-950/30 px-4 py-3 text-sm text-primary dark:text-slate-200">
                     <strong>Educational Guide:</strong> This guide is for educational purposes only. Visa requirements may change. Always confirm the latest requirements with the relevant embassy or immigration authority.
                   </div>
                                     <h1 className="text-lg font-bold">Student Visa — Educational Guide</h1>

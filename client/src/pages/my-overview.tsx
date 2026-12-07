@@ -117,7 +117,7 @@ function paymentStatusConfig(status: string) {
 
 function requestStatusConfig(status: string) {
   if (status === "completed")   return { label: "Completed", cls: "text-green-700 bg-green-100 dark:text-green-300 dark:bg-green-900/30" };
-  if (status === "in_progress") return { label: "Processing", cls: "text-blue-700 bg-blue-100 dark:text-blue-300 dark:bg-blue-900/30" };
+  if (status === "in_progress") return { label: "Processing", cls: "text-primary bg-primary/10 dark:text-blue-300 dark:bg-blue-900/30" };
   if (status === "failed")      return { label: "Failed", cls: "text-red-700 bg-red-100 dark:text-red-300 dark:bg-red-900/30" };
   return { label: "Pending", cls: "text-amber-700 bg-amber-100 dark:text-amber-300 dark:bg-amber-900/30" };
 }
@@ -144,15 +144,15 @@ function Section({ title, icon, children, linkHref, linkLabel }: {
   linkLabel?: string;
 }) {
   return (
-    <section className="bg-white dark:bg-gray-900 rounded-2xl border border-gray-100 dark:border-gray-800 shadow-sm overflow-hidden">
-      <div className="flex items-center justify-between px-4 py-3 border-b border-gray-100 dark:border-gray-800">
+    <section className="bg-card dark:bg-gray-900 rounded-2xl border border-border/60 dark:border-gray-800 shadow-sm overflow-hidden">
+      <div className="flex items-center justify-between px-4 py-3 border-b border-border/60 dark:border-gray-800">
         <div className="flex items-center gap-2">
-          <span className="text-gray-500 dark:text-gray-400">{icon}</span>
-          <h2 className="text-sm font-semibold text-gray-800 dark:text-gray-100">{title}</h2>
+          <span className="text-muted-foreground dark:text-gray-400">{icon}</span>
+          <h2 className="text-sm font-semibold text-foreground dark:text-gray-100">{title}</h2>
         </div>
         {linkHref && (
           <Link href={linkHref}>
-            <span className="text-[11px] text-blue-600 dark:text-blue-400 font-medium hover:underline flex items-center gap-0.5">
+            <span className="text-[11px] text-primary dark:text-blue-400 font-medium hover:underline flex items-center gap-0.5">
               {linkLabel ?? "View all"} <ChevronRight className="h-3 w-3" />
             </span>
           </Link>
@@ -216,7 +216,7 @@ export default function MyOverview() {
   const planLabel   = isPro ? "Pro" : plan?.planId === "basic" ? "Basic" : "Free";
   const planColor   = isPro
     ? "text-amber-700 bg-amber-100 dark:text-amber-300 dark:bg-amber-900/30"
-    : "text-gray-600 bg-gray-100 dark:text-gray-300 dark:bg-gray-800";
+    : "text-muted-foreground bg-secondary dark:text-gray-300 dark:bg-gray-800";
 
   // AI results — most recent completed/processing service requests
   const cvRequest = userData?.services.find(
@@ -295,8 +295,8 @@ export default function MyOverview() {
       label: "Subscription",
       value: planLabel,
       sub: isPro ? "Full access" : "Upgrade for more",
-      icon: <Star className="h-5 w-5 text-blue-600 dark:text-blue-400" />,
-      bg: "bg-blue-50 dark:bg-blue-900/20",
+      icon: <Star className="h-5 w-5 text-primary dark:text-blue-400" />,
+      bg: "bg-primary/5 dark:bg-blue-900/20",
       href: isPro ? "/my-account" : "/payment",
       testId: "card-subscription-status",
     },
@@ -305,7 +305,7 @@ export default function MyOverview() {
   // ── Loading skeleton ──────────────────────────────────────────────────────
   if (userDataLoading) {
     return (
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950 p-4 space-y-4 max-w-2xl mx-auto">
+      <div className="min-h-screen bg-muted/50 dark:bg-gray-950 p-4 space-y-4 max-w-2xl mx-auto">
         <Skeleton className="h-8 w-40 rounded-xl" />
         <div className="grid grid-cols-2 gap-3">
           {[1, 2, 3, 4].map(i => <Skeleton key={i} className="h-24 rounded-2xl" />)}
@@ -316,7 +316,7 @@ export default function MyOverview() {
   }
 
   return (
-    <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+    <div className="min-h-screen bg-muted/50 dark:bg-gray-950">
       <div className="max-w-2xl mx-auto px-4 py-5 space-y-5 pb-28">
 
         {/* ── Header ─────────────────────────────────────────────────── */}
@@ -332,8 +332,8 @@ export default function MyOverview() {
         </div>
 
         <div>
-          <h1 className="text-xl font-bold text-gray-900 dark:text-gray-50" data-testid="text-page-title">My Overview</h1>
-          <p className="text-sm text-gray-500 dark:text-gray-400 mt-0.5">
+          <h1 className="text-xl font-bold text-foreground dark:text-gray-50" data-testid="text-page-title">My Overview</h1>
+          <p className="text-sm text-muted-foreground dark:text-gray-400 mt-0.5">
             {user?.firstName ?? user?.email ?? "Your account"} · Live from Supabase
           </p>
         </div>
@@ -350,9 +350,9 @@ export default function MyOverview() {
                   {c.icon}
                 </div>
                 <div>
-                  <p className="text-[11px] font-semibold uppercase tracking-wide text-gray-500 dark:text-gray-400">{c.label}</p>
-                  <p className="text-xl font-bold text-gray-900 dark:text-gray-50 leading-tight mt-0.5">{c.value}</p>
-                  <p className="text-[11px] text-gray-500 dark:text-gray-400 mt-0.5">{c.sub}</p>
+                  <p className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground dark:text-gray-400">{c.label}</p>
+                  <p className="text-xl font-bold text-foreground dark:text-gray-50 leading-tight mt-0.5">{c.value}</p>
+                  <p className="text-[11px] text-muted-foreground dark:text-gray-400 mt-0.5">{c.sub}</p>
                 </div>
               </div>
             </Link>
@@ -385,10 +385,10 @@ export default function MyOverview() {
                   >
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0 flex-1">
-                        <p className="text-sm font-semibold text-gray-800 dark:text-gray-100 truncate" data-testid={`text-service-name-${p.id}`}>
+                        <p className="text-sm font-semibold text-foreground dark:text-gray-100 truncate" data-testid={`text-service-name-${p.id}`}>
                           {displayName}
                         </p>
-                        <p className="text-xs font-medium text-gray-500 dark:text-gray-400 mt-0.5">
+                        <p className="text-xs font-medium text-muted-foreground dark:text-gray-400 mt-0.5">
                           {p.currency} {Number(p.amount).toLocaleString()}
                           {p.method === "mpesa" ? " · M-Pesa" : p.method === "paypal" ? " · PayPal" : ""}
                         </p>
@@ -451,7 +451,7 @@ export default function MyOverview() {
                     data-testid={`item-service-${s.id}`}
                   >
                     <div className="min-w-0 flex-1">
-                      <p className="text-sm font-semibold text-gray-800 dark:text-gray-100 truncate">{name}</p>
+                      <p className="text-sm font-semibold text-foreground dark:text-gray-100 truncate">{name}</p>
                       <span
                         className={`inline-block mt-0.5 text-[10px] font-semibold px-2 py-0.5 rounded-full ${
                           status === "active"
@@ -520,13 +520,13 @@ export default function MyOverview() {
 
               {/* ── COMPLETED: CV Score ──────────────────────────────────── */}
               {cvScore != null && (
-                <div className="flex items-center gap-3 p-3 bg-blue-50 dark:bg-blue-900/20 rounded-xl" data-testid="card-cv-score">
-                  <div className="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center shrink-0">
+                <div className="flex items-center gap-3 p-3 bg-primary/5 dark:bg-blue-900/20 rounded-xl" data-testid="card-cv-score">
+                  <div className="w-12 h-12 rounded-full bg-primary flex items-center justify-center shrink-0">
                     <span className="text-white font-bold text-lg">{cvScore}</span>
                   </div>
                   <div>
-                    <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">ATS CV Score</p>
-                    <p className="text-xs text-gray-500 dark:text-gray-400">
+                    <p className="text-sm font-semibold text-foreground dark:text-gray-100">ATS CV Score</p>
+                    <p className="text-xs text-muted-foreground dark:text-gray-400">
                       {cvScore >= 80 ? "Excellent — ready to apply!" : cvScore >= 60 ? "Good — minor improvements recommended" : "Needs work — let AI rewrite it"}
                     </p>
                   </div>
@@ -538,12 +538,12 @@ export default function MyOverview() {
               {cvOutputText && (
                 <button
                   onClick={() => downloadText(cvOutputText, `WorkAbroad-CV-${Date.now()}.txt`)}
-                  className="w-full flex items-center gap-3 px-4 py-3 bg-white dark:bg-gray-800 border border-green-200 dark:border-green-700/40 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors text-left"
+                  className="w-full flex items-center gap-3 px-4 py-3 bg-card dark:bg-gray-800 border border-green-200 dark:border-green-700/40 rounded-xl hover:bg-accent dark:hover:bg-gray-750 transition-colors text-left"
                   data-testid="button-download-cv"
                 >
-                  <Download className="h-4 w-4 text-blue-600 dark:text-blue-400 shrink-0" />
+                  <Download className="h-4 w-4 text-primary dark:text-blue-400 shrink-0" />
                   <div>
-                    <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">Download Improved CV</p>
+                    <p className="text-sm font-semibold text-foreground dark:text-gray-100">Download Improved CV</p>
                     <p className="text-xs text-gray-400 dark:text-gray-500">AI-rewritten · ATS-optimised · ready</p>
                   </div>
                   <CheckCircle2 className="h-4 w-4 text-green-500 ml-auto shrink-0" />
@@ -554,12 +554,12 @@ export default function MyOverview() {
               {coverLetterText && (
                 <Link href="/my-documents">
                   <button
-                    className="w-full flex items-center gap-3 px-4 py-3 bg-white dark:bg-gray-800 border border-green-200 dark:border-green-700/40 rounded-xl hover:bg-gray-50 dark:hover:bg-gray-750 transition-colors text-left"
+                    className="w-full flex items-center gap-3 px-4 py-3 bg-card dark:bg-gray-800 border border-green-200 dark:border-green-700/40 rounded-xl hover:bg-accent dark:hover:bg-gray-750 transition-colors text-left"
                     data-testid="button-view-cover-letter"
                   >
                     <FileText className="h-4 w-4 text-purple-600 dark:text-purple-400 shrink-0" />
                     <div>
-                      <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">View Cover Letter</p>
+                      <p className="text-sm font-semibold text-foreground dark:text-gray-100">View Cover Letter</p>
                       <p className="text-xs text-gray-400 dark:text-gray-500">AI-generated · ready to send</p>
                     </div>
                     <CheckCircle2 className="h-4 w-4 text-green-500 ml-auto shrink-0" />
@@ -579,12 +579,12 @@ export default function MyOverview() {
                 .map((s) => (
                   <Link key={s.id} href="/my-documents">
                     <button
-                      className="w-full flex items-center gap-3 px-4 py-3 bg-white dark:bg-gray-800 border border-green-200 dark:border-green-700/40 rounded-xl hover:bg-gray-50 transition-colors text-left"
+                      className="w-full flex items-center gap-3 px-4 py-3 bg-card dark:bg-gray-800 border border-green-200 dark:border-green-700/40 rounded-xl hover:bg-accent transition-colors text-left"
                       data-testid={`button-ai-result-${s.id}`}
                     >
                       <Eye className="h-4 w-4 text-teal-600 dark:text-teal-400 shrink-0" />
                       <div>
-                        <p className="text-sm font-semibold text-gray-800 dark:text-gray-100">
+                        <p className="text-sm font-semibold text-foreground dark:text-gray-100">
                           {serviceLabel(s.service_id, serviceMap)} — Result ready
                         </p>
                         <p className="text-xs text-gray-400 dark:text-gray-500">{fmtDate(s.created_at)}</p>
@@ -606,13 +606,13 @@ export default function MyOverview() {
         >
           <div className="grid grid-cols-3 gap-3 mb-4" data-testid="section-referral-stats">
             {[
-              { label: "Total Referrals", value: String(totalReferrals), color: "text-blue-700 dark:text-blue-300", bg: "bg-blue-50 dark:bg-blue-900/20" },
+              { label: "Total Referrals", value: String(totalReferrals), color: "text-primary dark:text-blue-300", bg: "bg-primary/5 dark:bg-blue-900/20" },
               { label: "Pending", value: pendingEarnings > 0 ? fmtKES(pendingEarnings) : "—", color: "text-amber-700 dark:text-amber-300", bg: "bg-amber-50 dark:bg-amber-900/20" },
               { label: "Paid Out", value: paidEarnings > 0 ? fmtKES(paidEarnings) : "—", color: "text-green-700 dark:text-green-300", bg: "bg-green-50 dark:bg-green-900/20" },
             ].map((stat) => (
               <div key={stat.label} className={`${stat.bg} rounded-xl p-3 text-center`} data-testid={`stat-referral-${stat.label.toLowerCase().replace(/\s+/g, "-")}`}>
                 <p className={`text-lg font-bold ${stat.color}`}>{stat.value}</p>
-                <p className="text-[10px] text-gray-500 dark:text-gray-400 mt-0.5 leading-tight">{stat.label}</p>
+                <p className="text-[10px] text-muted-foreground dark:text-gray-400 mt-0.5 leading-tight">{stat.label}</p>
               </div>
             ))}
           </div>
@@ -627,9 +627,9 @@ export default function MyOverview() {
               </Link>
             </div>
           ) : (
-            <div className="flex items-center gap-2 mt-1 p-3 bg-gray-50 dark:bg-gray-800 rounded-xl">
+            <div className="flex items-center gap-2 mt-1 p-3 bg-muted/50 dark:bg-gray-800 rounded-xl">
               <TrendingUp className="h-4 w-4 text-green-500 shrink-0" />
-              <p className="text-xs text-gray-600 dark:text-gray-300">
+              <p className="text-xs text-muted-foreground dark:text-gray-300">
                 You've referred <strong>{totalReferrals}</strong> {totalReferrals === 1 ? "person" : "people"}.
                 {pendingEarnings > 0 && ` ${fmtKES(pendingEarnings)} is pending payout.`}
               </p>

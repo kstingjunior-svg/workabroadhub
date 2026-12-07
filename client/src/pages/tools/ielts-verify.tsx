@@ -210,8 +210,8 @@ export default function IeltsVerifyPage() {
             <GraduationCap className="h-3.5 w-3.5" />
             AI IELTS TRF VERIFICATION
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Verify an IELTS certificate</h1>
-          <p className="text-sm text-gray-600 dark:text-gray-400 max-w-lg mx-auto leading-relaxed">
+          <h1 className="text-3xl font-bold text-foreground dark:text-white">Verify an IELTS certificate</h1>
+          <p className="text-sm text-muted-foreground dark:text-gray-400 max-w-lg mx-auto leading-relaxed">
             Our AI reads the Test Report Form, checks band-score math, formatting, and security features, and shows you exactly where to verify officially.
           </p>
           <p className="text-xs font-semibold text-teal-700 dark:text-teal-300">
@@ -243,26 +243,26 @@ export default function IeltsVerifyPage() {
                     <Camera className="h-8 w-8 text-teal-600 dark:text-teal-400" />
                   </div>
                   <div className="text-center">
-                    <p className="font-semibold text-gray-900 dark:text-white">Upload your TRF</p>
-                    <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">Photo (JPG/PNG/WEBP) or the file itself (PDF or Word) · up to 8 MB</p>
+                    <p className="font-semibold text-foreground dark:text-white">Upload your TRF</p>
+                    <p className="text-xs text-muted-foreground dark:text-gray-400 mt-1">Photo (JPG/PNG/WEBP) or the file itself (PDF or Word) · up to 8 MB</p>
                   </div>
                 </button>
               ) : (
                 <div className="space-y-3">
                   {preview ? (
-                    <div className="rounded-lg overflow-hidden border border-gray-200 dark:border-gray-800 max-h-80">
+                    <div className="rounded-lg overflow-hidden border border-border dark:border-gray-800 max-h-80">
                       <img src={preview} alt="TRF preview" className="w-full h-auto object-contain max-h-80" />
                     </div>
                   ) : (
-                    <div className="rounded-lg border border-gray-200 dark:border-gray-800 p-4 flex items-center gap-3 bg-gray-50 dark:bg-gray-900/50" data-testid="ielts-doc-card">
+                    <div className="rounded-lg border border-border dark:border-gray-800 p-4 flex items-center gap-3 bg-muted/50 dark:bg-gray-900/50" data-testid="ielts-doc-card">
                       <div className="h-12 w-12 rounded-md bg-teal-100 dark:bg-teal-950/40 flex items-center justify-center flex-shrink-0">
                         <span className="text-xs font-bold text-teal-700 dark:text-teal-300">
                           {/\.pdf$/i.test(file.name) ? "PDF" : "DOC"}
                         </span>
                       </div>
                       <div className="min-w-0 flex-1">
-                        <p className="font-semibold text-gray-900 dark:text-white truncate text-sm">{file.name}</p>
-                        <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                        <p className="font-semibold text-foreground dark:text-white truncate text-sm">{file.name}</p>
+                        <p className="text-xs text-muted-foreground dark:text-gray-400 mt-0.5">
                           {(file.size / 1024).toFixed(0)} KB · ready to verify
                         </p>
                       </div>
@@ -281,7 +281,7 @@ export default function IeltsVerifyPage() {
                   </div>
                 </div>
               )}
-              <div className="text-[11px] text-gray-500 dark:text-gray-400 flex items-start gap-1.5 leading-relaxed pt-2 border-t border-gray-100 dark:border-gray-800">
+              <div className="text-[11px] text-muted-foreground dark:text-gray-400 flex items-start gap-1.5 leading-relaxed pt-2 border-t border-border/60 dark:border-gray-800">
                 <Info className="h-3 w-3 flex-shrink-0 mt-0.5" />
                 <span>Your TRF is analyzed then discarded. This is a screening — only the official IELTS Verification Service (institutions only) can confirm authenticity.</span>
               </div>
@@ -317,11 +317,11 @@ function ResultView({ result, showTechnical, onToggleTechnical, onReset }: {
             </div>
             <div className="flex-1 min-w-0">
               <p className={`text-xs uppercase tracking-widest font-bold ${style.text}`}>{style.label}</p>
-              <h2 className="text-lg font-bold text-gray-900 dark:text-white mt-0.5 leading-tight">{result.headline}</h2>
-              <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed mt-2">{result.explanation}</p>
+              <h2 className="text-lg font-bold text-foreground dark:text-white mt-0.5 leading-tight">{result.headline}</h2>
+              <p className="text-sm text-foreground/80 dark:text-gray-300 leading-relaxed mt-2">{result.explanation}</p>
             </div>
           </div>
-          <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-200 dark:border-gray-800">
+          <div className="grid grid-cols-2 gap-4 pt-4 border-t border-border dark:border-gray-800">
             <TrustGauge value={result.overallTrust} label="Overall Trust" />
             <TrustGauge value={result.confidence} label="AI Confidence" muted />
           </div>
@@ -339,38 +339,38 @@ function ResultView({ result, showTechnical, onToggleTechnical, onReset }: {
 
       <Card>
         <CardContent className="pt-4 pb-4">
-          <button type="button" onClick={onToggleTechnical} className="w-full flex items-center justify-between text-sm font-semibold text-gray-900 dark:text-white">
+          <button type="button" onClick={onToggleTechnical} className="w-full flex items-center justify-between text-sm font-semibold text-foreground dark:text-white">
             <span>Technical Report ({result.subScores.length + result.findings.length} checks)</span>
             {showTechnical ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </button>
           {showTechnical && (
             <div className="mt-4 space-y-4">
               <div className="space-y-2">
-                <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Sub-scores</p>
+                <p className="text-xs font-semibold text-muted-foreground dark:text-gray-400 uppercase tracking-wider">Sub-scores</p>
                 {result.subScores.map((s) => (
                   <div key={s.key} className="space-y-1">
                     <div className="flex justify-between text-xs">
-                      <span className="font-medium text-gray-900 dark:text-gray-100">{s.label}</span>
+                      <span className="font-medium text-foreground dark:text-gray-100">{s.label}</span>
                       <span className="font-bold">{Math.round(s.score)}%</span>
                     </div>
-                    <div className="h-1.5 rounded-full bg-gray-200 dark:bg-gray-800 overflow-hidden">
+                    <div className="h-1.5 rounded-full bg-muted dark:bg-gray-800 overflow-hidden">
                       <div className={`h-full ${s.score >= 80 ? "bg-emerald-500" : s.score >= 60 ? "bg-amber-500" : s.score >= 40 ? "bg-orange-500" : "bg-red-600"}`} style={{ width: `${Math.max(4, s.score)}%` }} />
                     </div>
-                    <p className="text-[11px] text-gray-600 dark:text-gray-400 leading-snug">{s.detail}</p>
+                    <p className="text-[11px] text-muted-foreground dark:text-gray-400 leading-snug">{s.detail}</p>
                   </div>
                 ))}
               </div>
-              <div className="space-y-2 pt-3 border-t border-gray-200 dark:border-gray-800">
-                <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">All findings</p>
+              <div className="space-y-2 pt-3 border-t border-border dark:border-gray-800">
+                <p className="text-xs font-semibold text-muted-foreground dark:text-gray-400 uppercase tracking-wider">All findings</p>
                 {result.findings.map((f) => <FindingRow key={f.id} finding={f} />)}
               </div>
               {(result.positiveIndicators.length > 0) && (
-                <div className="space-y-2 pt-3 border-t border-gray-200 dark:border-gray-800">
-                  <p className="text-xs font-semibold text-gray-500 dark:text-gray-400 uppercase tracking-wider">Positive observations</p>
+                <div className="space-y-2 pt-3 border-t border-border dark:border-gray-800">
+                  <p className="text-xs font-semibold text-muted-foreground dark:text-gray-400 uppercase tracking-wider">Positive observations</p>
                   {result.positiveIndicators.map((i, idx) => (
                     <div key={`p-${idx}`} className="flex items-start gap-2 text-xs">
                       <CheckCircle2 className="h-3.5 w-3.5 text-emerald-500 flex-shrink-0 mt-0.5" />
-                      <span className="text-gray-700 dark:text-gray-300">{i}</span>
+                      <span className="text-foreground/80 dark:text-gray-300">{i}</span>
                     </div>
                   ))}
                 </div>
@@ -385,7 +385,7 @@ function ResultView({ result, showTechnical, onToggleTechnical, onReset }: {
           <RefreshCw className="h-4 w-4 mr-2" /> Verify another
         </Button>
       </div>
-      <p className="text-[11px] text-center text-gray-500 dark:text-gray-400 leading-relaxed">{result.disclaimer}</p>
+      <p className="text-[11px] text-center text-muted-foreground dark:text-gray-400 leading-relaxed">{result.disclaimer}</p>
     </div>
   );
 }
@@ -394,8 +394,8 @@ function TrustGauge({ value, label, muted = false }: { value: number; label: str
   const color = value >= 80 ? "text-emerald-600" : value >= 60 ? "text-amber-600" : value >= 40 ? "text-orange-600" : "text-red-600";
   return (
     <div className="text-center">
-      <div className={`text-3xl font-extrabold ${muted ? "text-gray-500 dark:text-gray-400" : color}`}>{value}%</div>
-      <p className="text-xs text-gray-600 dark:text-gray-400 mt-0.5">{label}</p>
+      <div className={`text-3xl font-extrabold ${muted ? "text-muted-foreground dark:text-gray-400" : color}`}>{value}%</div>
+      <p className="text-xs text-muted-foreground dark:text-gray-400 mt-0.5">{label}</p>
     </div>
   );
 }
@@ -419,8 +419,8 @@ function CandidateCard({ fields, provider }: { fields: Record<string, any>; prov
         <div className="flex items-center gap-3">
           <FileText className="h-6 w-6 text-teal-600 dark:text-teal-400" />
           <div className="flex-1 min-w-0">
-            <p className="text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400 font-semibold">Certificate summary</p>
-            <h3 className="text-lg font-bold text-gray-900 dark:text-white truncate">
+            <p className="text-xs uppercase tracking-widest text-muted-foreground dark:text-gray-400 font-semibold">Certificate summary</p>
+            <h3 className="text-lg font-bold text-foreground dark:text-white truncate">
               {fields.candidateName || "Unknown candidate"}
             </h3>
           </div>
@@ -431,11 +431,11 @@ function CandidateCard({ fields, provider }: { fields: Record<string, any>; prov
           )}
         </div>
         {rows.length > 0 && (
-          <div className="grid grid-cols-2 gap-x-4 gap-y-2 pt-2 border-t border-gray-200 dark:border-gray-800 text-sm">
+          <div className="grid grid-cols-2 gap-x-4 gap-y-2 pt-2 border-t border-border dark:border-gray-800 text-sm">
             {rows.map(([label, value]) => (
               <div key={label}>
-                <p className="text-[11px] uppercase tracking-wider text-gray-500 dark:text-gray-400 font-semibold">{label}</p>
-                <p className="text-gray-900 dark:text-white font-medium truncate">{value}</p>
+                <p className="text-[11px] uppercase tracking-wider text-muted-foreground dark:text-gray-400 font-semibold">{label}</p>
+                <p className="text-foreground dark:text-white font-medium truncate">{value}</p>
               </div>
             ))}
           </div>
@@ -463,31 +463,31 @@ function BandScoreCard({ fields, findings }: { fields: Record<string, any>; find
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <GraduationCap className="h-5 w-5 text-teal-600 dark:text-teal-400" />
-            <p className="text-sm font-bold text-gray-900 dark:text-white">Band scores</p>
+            <p className="text-sm font-bold text-foreground dark:text-white">Band scores</p>
           </div>
           {overall != null && (
             <div className="text-right">
-              <p className="text-[10px] uppercase tracking-widest text-gray-500 dark:text-gray-400 font-semibold">Overall</p>
+              <p className="text-[10px] uppercase tracking-widest text-muted-foreground dark:text-gray-400 font-semibold">Overall</p>
               <p className="text-2xl font-extrabold text-teal-600 dark:text-teal-400">{overall}</p>
             </div>
           )}
         </div>
-        <div className="grid grid-cols-4 gap-2 pt-2 border-t border-gray-200 dark:border-gray-800">
+        <div className="grid grid-cols-4 gap-2 pt-2 border-t border-border dark:border-gray-800">
           {scores.map(({ label, value }) => (
-            <div key={label} className="text-center bg-gray-50 dark:bg-gray-900 rounded-lg p-2">
-              <p className="text-[10px] uppercase tracking-wider text-gray-500 dark:text-gray-400 font-semibold">{label}</p>
-              <p className="text-lg font-bold text-gray-900 dark:text-white mt-0.5">{value ?? "—"}</p>
+            <div key={label} className="text-center bg-muted/50 dark:bg-gray-900 rounded-lg p-2">
+              <p className="text-[10px] uppercase tracking-wider text-muted-foreground dark:text-gray-400 font-semibold">{label}</p>
+              <p className="text-lg font-bold text-foreground dark:text-white mt-0.5">{value ?? "—"}</p>
             </div>
           ))}
         </div>
         {consistencyStatus === "pass" && (
-          <div className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 pt-2 border-t border-gray-200 dark:border-gray-800">
+          <div className="flex items-center gap-1.5 text-xs text-emerald-700 dark:text-emerald-400 pt-2 border-t border-border dark:border-gray-800">
             <CheckCircle2 className="h-3.5 w-3.5" />
             <span>Overall band correctly matches the IELTS calculation from section scores.</span>
           </div>
         )}
         {consistencyStatus === "fail" && (
-          <div className="flex items-start gap-1.5 text-xs text-red-700 dark:text-red-400 pt-2 border-t border-gray-200 dark:border-gray-800">
+          <div className="flex items-start gap-1.5 text-xs text-red-700 dark:text-red-400 pt-2 border-t border-border dark:border-gray-800">
             <XCircle className="h-3.5 w-3.5 flex-shrink-0 mt-0.5" />
             <span>{inconsistent?.detail}</span>
           </div>
@@ -505,7 +505,7 @@ function OfficialResourcesPanel({ resources, provider }: { resources: OfficialRe
           <p className="text-xs uppercase tracking-widest text-teal-700 dark:text-teal-400 font-bold">
             Official IELTS Verification
           </p>
-          <p className="text-sm text-gray-700 dark:text-gray-300 mt-1 leading-relaxed">
+          <p className="text-sm text-foreground/80 dark:text-gray-300 mt-1 leading-relaxed">
             {provider
               ? `${provider.name} appears to be the issuing partner. Use the links below — the Test Taker Portal is for candidates, the Verification Service is for institutions only.`
               : "The provider (British Council / IDP / IELTS USA) couldn't be identified from the TRF. Use the general IELTS resources below."}
@@ -524,18 +524,18 @@ function OfficialResourcesPanel({ resources, provider }: { resources: OfficialRe
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
                   <span className="font-medium">{r.label}</span>
-                  <span className={`text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded ${r.audience === "candidates" ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" : r.audience === "institutions" ? "bg-blue-100 text-blue-700 dark:bg-blue-950/40 dark:text-blue-300" : "bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300"}`}>
+                  <span className={`text-[10px] uppercase tracking-wider font-bold px-1.5 py-0.5 rounded ${r.audience === "candidates" ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950/40 dark:text-emerald-300" : r.audience === "institutions" ? "bg-primary/10 text-primary dark:bg-blue-950/40 dark:text-blue-300" : "bg-secondary text-foreground/80 dark:bg-gray-800 dark:text-gray-300"}`}>
                     {r.audience}
                   </span>
                 </div>
-                {r.note && <p className="text-[11px] text-gray-600 dark:text-gray-400 leading-snug mt-0.5">{r.note}</p>}
+                {r.note && <p className="text-[11px] text-muted-foreground dark:text-gray-400 leading-snug mt-0.5">{r.note}</p>}
               </div>
               <ExternalLink className="h-3.5 w-3.5 flex-shrink-0 opacity-60 mt-0.5" />
             </a>
           ))}
         </div>
         {provider && (provider.contacts.supportPhone || provider.contacts.supportEmail) && (
-          <div className="pt-3 border-t border-teal-200 dark:border-teal-900 space-y-1 text-xs text-gray-700 dark:text-gray-300">
+          <div className="pt-3 border-t border-teal-200 dark:border-teal-900 space-y-1 text-xs text-foreground/80 dark:text-gray-300">
             <p className="font-semibold text-teal-700 dark:text-teal-400 uppercase tracking-wider text-[11px]">Direct contact</p>
             {provider.contacts.supportPhone && <div className="flex items-center gap-1.5"><Phone className="h-3 w-3" /> {provider.contacts.supportPhone}</div>}
             {provider.contacts.supportEmail && <div className="flex items-center gap-1.5"><Mail  className="h-3 w-3" /> {provider.contacts.supportEmail}</div>}
@@ -550,8 +550,8 @@ function RecommendationsPanel({ recommendations }: { recommendations: string[] }
   return (
     <Card>
       <CardContent className="pt-5 pb-5">
-        <p className="text-xs uppercase tracking-widest text-gray-500 dark:text-gray-400 font-bold mb-3">What to do next</p>
-        <ol className="space-y-2 text-sm text-gray-700 dark:text-gray-300">
+        <p className="text-xs uppercase tracking-widest text-muted-foreground dark:text-gray-400 font-bold mb-3">What to do next</p>
+        <ol className="space-y-2 text-sm text-foreground/80 dark:text-gray-300">
           {recommendations.map((rec, idx) => (
             <li key={idx} className="flex items-start gap-2 leading-relaxed">
               <span className="flex-shrink-0 w-5 h-5 rounded-full bg-teal-100 dark:bg-teal-950/40 text-teal-700 dark:text-teal-400 text-xs font-bold flex items-center justify-center mt-0.5">{idx + 1}</span>
@@ -581,12 +581,12 @@ function ConcernsPanel({ findings, indicators }: { findings: Finding[]; indicato
               <p className={`text-xs font-semibold ${f.status === "fail" ? "text-red-900 dark:text-red-200" : "text-amber-900 dark:text-amber-200"}`}>
                 {f.status === "fail" ? "❌" : "⚠️"} {f.label}
               </p>
-              <p className="text-[11px] text-gray-800 dark:text-gray-200 leading-relaxed mt-1">{f.detail}</p>
+              <p className="text-[11px] text-foreground dark:text-gray-200 leading-relaxed mt-1">{f.detail}</p>
             </div>
           ))}
           {indicators.map((ind, idx) => (
             <div key={`ind-${idx}`} className="rounded-md p-2.5 bg-amber-100/60 dark:bg-amber-950/25">
-              <p className="text-[11px] text-gray-800 dark:text-gray-200 leading-relaxed">
+              <p className="text-[11px] text-foreground dark:text-gray-200 leading-relaxed">
                 <strong className="text-amber-900 dark:text-amber-200">Forensic observation:</strong> {ind}
               </p>
             </div>
@@ -607,13 +607,13 @@ function FindingRow({ finding }: { finding: Finding }) {
     finding.status === "pass" ? "text-emerald-500" :
     finding.status === "fail" ? "text-red-500" :
     finding.status === "warn" ? "text-amber-500" :
-                                 "text-blue-500";
+                                 "text-primary";
   return (
     <div className="flex items-start gap-2 text-xs">
       <Icon className={`h-3.5 w-3.5 flex-shrink-0 mt-0.5 ${color}`} />
       <div>
-        <span className="font-semibold text-gray-900 dark:text-white">{finding.label}:</span>{" "}
-        <span className="text-gray-700 dark:text-gray-300">{finding.detail}</span>
+        <span className="font-semibold text-foreground dark:text-white">{finding.label}:</span>{" "}
+        <span className="text-foreground/80 dark:text-gray-300">{finding.detail}</span>
       </div>
     </div>
   );

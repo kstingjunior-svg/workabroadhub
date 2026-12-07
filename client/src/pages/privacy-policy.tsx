@@ -236,10 +236,10 @@ export default function PrivacyPolicy() {
                 If unresolved, you may lodge a complaint with the <strong>Office of the Data Protection Commissioner (Kenya)</strong>.
               </p>
 
-              <div className="p-4 bg-blue-50 dark:bg-blue-950/30 rounded-xl border border-blue-200 dark:border-blue-800 not-prose mt-6">
-                <p className="text-sm text-blue-800 dark:text-blue-200">
+              <div className="p-4 bg-primary/5 dark:bg-blue-950/30 rounded-xl border border-primary/20 dark:border-blue-800 not-prose mt-6">
+                <p className="text-sm text-primary dark:text-slate-300">
                   <strong>Google Play Data Safety:</strong> See our full{" "}
-                  <Link href="/data-safety" className="underline text-blue-700 dark:text-blue-300">Data Safety disclosure page</Link>{" "}
+                  <Link href="/data-safety" className="underline text-primary dark:text-blue-300">Data Safety disclosure page</Link>{" "}
                   for answers to the Google Play Store Data Safety form, a complete list of third-party services, and user rights under KDPA 2019.
                 </p>
               </div>

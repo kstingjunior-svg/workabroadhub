@@ -999,7 +999,7 @@ function ServiceOrderFlowInner() {
         <Card>
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <Sparkles className="h-5 w-5 text-blue-500" />
+              <Sparkles className="h-5 w-5 text-primary" />
               {meta.name}
             </CardTitle>
             <CardDescription>{meta.description}</CardDescription>
@@ -1294,7 +1294,7 @@ function ServiceOrderFlowInner() {
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/40 px-3 py-2 text-[11px] text-slate-600 dark:text-slate-400 flex items-center gap-2">
+              <div className="rounded-xl border border-border dark:border-slate-800 bg-muted/50 dark:bg-slate-900/40 px-3 py-2 text-[11px] text-muted-foreground dark:text-slate-400 flex items-center gap-2">
                 <span>🇰🇪 M-Pesa (Safaricom lines only)</span>
               </div>
 
@@ -1324,14 +1324,14 @@ function ServiceOrderFlowInner() {
                 <div className="flex-1 h-px bg-border" />
               </div>
 
-              <div className="rounded-xl border border-blue-300 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/30 px-3 py-2 text-[11px] text-blue-800 dark:text-blue-200 flex flex-col gap-1">
+              <div className="rounded-xl border border-primary/20 dark:border-blue-800 bg-primary/5 dark:bg-blue-950/30 px-3 py-2 text-[11px] text-primary dark:text-slate-300 flex flex-col gap-1">
                 <span>🌍 Not in Kenya? Use PayPal — works with any card (Visa, Mastercard, PayPal balance)</span>
                 {paypalCfg && (() => {
                   const exact = (paypalCfg.exactPriceSlugs ?? []).includes(String(slug));
                   const rate = paypalCfg.kesToUsdRate || 130;
                   const usd = exact ? Math.max(1, Math.round((amount / rate) * 100) / 100).toFixed(2) : paypalCfg.flatFeeUsd;
                   return (
-                    <strong className="text-blue-900 dark:text-blue-100" data-testid="text-paypal-charge">
+                    <strong className="text-primary dark:text-slate-200" data-testid="text-paypal-charge">
                       PayPal charge: USD {usd}{exact ? ` (≈ KES ${amount.toLocaleString()})` : ` — includes 1 year of full portal access`}
                     </strong>
                   );
@@ -1356,7 +1356,7 @@ function ServiceOrderFlowInner() {
 
           {stage === "processing" && (
             <CardContent className="text-center py-12 space-y-3">
-              <Loader2 className="h-12 w-12 animate-spin text-blue-500 mx-auto" />
+              <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto" />
               <h3 className="font-semibold text-lg">Generating your {serviceName || meta.name}…</h3>
               <p className="text-sm text-muted-foreground">
                 <Clock className="inline h-3.5 w-3.5 mr-1" />
@@ -1472,7 +1472,7 @@ function ServiceOrderFlowInner() {
                       setDownloadBusy(null);
                     }
                   }}
-                  className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-blue-600 hover:bg-blue-700 disabled:opacity-70 disabled:cursor-wait text-white font-semibold text-sm"
+                  className="inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-primary hover:bg-primary/90 disabled:opacity-70 disabled:cursor-wait text-white font-semibold text-sm"
                   data-testid="success-download-docx"
                 >
                   {downloadBusy === "docx" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />} Word
@@ -1529,7 +1529,7 @@ function ServiceOrderFlowInner() {
                 <AlertCircle className="h-7 w-7 text-amber-600 dark:text-amber-400" />
               </div>
               <div className="space-y-2">
-                <h3 className="font-semibold text-lg text-gray-900 dark:text-gray-100">
+                <h3 className="font-semibold text-lg text-foreground dark:text-gray-100">
                   We're on it — your payment is safe
                 </h3>
                 <p className="text-sm text-muted-foreground leading-relaxed">

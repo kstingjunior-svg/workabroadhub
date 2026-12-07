@@ -49,25 +49,25 @@ export default function AdminDashboard() {
         {/* STATS */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
 
-          <div className="p-4 bg-white shadow rounded dark:bg-card">
-            <h2 className="text-gray-500">Users</h2>
+          <div className="p-4 bg-card shadow rounded dark:bg-card">
+            <h2 className="text-muted-foreground">Users</h2>
             <p className="text-2xl font-bold">{stats?.users ?? 0}</p>
           </div>
 
-          <div className="p-4 bg-white shadow rounded dark:bg-card">
-            <h2 className="text-gray-500">Revenue (KES)</h2>
+          <div className="p-4 bg-card shadow rounded dark:bg-card">
+            <h2 className="text-muted-foreground">Revenue (KES)</h2>
             <p className="text-2xl font-bold">{stats?.revenue ?? 0}</p>
           </div>
 
-          <div className="p-4 bg-white shadow rounded dark:bg-card">
-            <h2 className="text-gray-500">Active PRO</h2>
+          <div className="p-4 bg-card shadow rounded dark:bg-card">
+            <h2 className="text-muted-foreground">Active PRO</h2>
             <p className="text-2xl font-bold">{stats?.active_pro ?? 0}</p>
           </div>
 
         </div>
 
         {/* PAYMENTS TABLE */}
-        <div className="bg-white shadow rounded p-4 dark:bg-card">
+        <div className="bg-card shadow rounded p-4 dark:bg-card">
           <h2 className="text-lg font-semibold mb-3">Recent Payments</h2>
 
           <div className="overflow-x-auto">

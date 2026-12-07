@@ -23,7 +23,7 @@ const STATUS: Record<string, { label: string; hint: string; icon: typeof CheckCi
   blocked:   { label: "Bot-shy",  hint: "Site is up but refuses automated checks — works for visitors", icon: ShieldAlert, cls: "text-sky-700 bg-sky-50 border-sky-200" },
   broken:    { label: "Broken",   hint: "Page gone (404/410)",                                 icon: XCircle,       cls: "text-red-700 bg-red-50 border-red-200" },
   error:     { label: "Error",    hint: "Timeout, server or network error — may be temporary", icon: AlertTriangle, cls: "text-amber-700 bg-amber-50 border-amber-200" },
-  unchecked: { label: "Not yet checked", hint: "Added since the last run",                    icon: HelpCircle,    cls: "text-gray-600 bg-gray-50 border-gray-200" },
+  unchecked: { label: "Not yet checked", hint: "Added since the last run",                    icon: HelpCircle,    cls: "text-muted-foreground bg-muted/50 border-border" },
 };
 
 const fmt = (d: string | null) =>

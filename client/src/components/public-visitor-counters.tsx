@@ -10,8 +10,8 @@ import { useVisitorMetrics, type VisitorStatus } from "@/hooks/use-live-visitor-
 const fmt = (n: number | null) => (n == null ? "—" : n.toLocaleString("en-KE"));
 
 const STATUS: Record<VisitorStatus, { dot: string; label: string; pulse: boolean }> = {
-  live:       { dot: "#2F8F5B", label: "Live",             pulse: true },
-  polling:    { dot: "#2F8F5B", label: "Live (updating every 20 s)", pulse: false },
+  live:       { dot: "hsl(var(--primary))", label: "Live",             pulse: true },
+  polling:    { dot: "hsl(var(--primary))", label: "Live (updating every 20 s)", pulse: false },
   connecting: { dot: "#B0A894", label: "Connecting…",      pulse: false },
   offline:    { dot: "#C2410C", label: "Reconnecting — showing last known figures", pulse: false },
 };
@@ -27,14 +27,14 @@ export function PublicVisitorCounters({ compact = false }: { compact?: boolean }
 
   return (
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5" data-testid="public-visitor-counters" data-status={m.status}>
-      <span className="flex items-center gap-1.5 font-semibold text-xs uppercase tracking-widest" style={{ color: "#4A6A5E" }} title={st.label} aria-label={`Status: ${st.label}`}>
+      <span className="flex items-center gap-1.5 font-semibold text-xs uppercase tracking-widest" style={{ color: "hsl(var(--primary))" }} title={st.label} aria-label={`Status: ${st.label}`}>
         <span className={`inline-block h-2 w-2 rounded-full ${st.pulse ? "animate-pulse" : ""}`} style={{ background: st.dot }} />
         LIVE
       </span>
       {items.map((it, i) => (
-        <span key={it.key} className={`flex items-baseline gap-1 ${compact ? "text-xs" : "text-sm"}`} style={{ color: "#2A3A4A" }}>
+        <span key={it.key} className={`flex items-baseline gap-1 ${compact ? "text-xs" : "text-sm"}`} style={{ color: "hsl(var(--foreground))" }}>
           {i > 0 && <span aria-hidden className="mr-1.5" style={{ color: "#C9C2B6" }}>·</span>}
-          <strong style={{ color: "#1A2530" }} data-testid={it.testId}>{fmt(it.value)}</strong>
+          <strong style={{ color: "hsl(var(--foreground))" }} data-testid={it.testId}>{fmt(it.value)}</strong>
           <span>{it.label}</span>
         </span>
       ))}

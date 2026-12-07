@@ -188,7 +188,7 @@ export default function AgenciesMarketplace() {
           <div className="relative max-w-xl mx-auto">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
             <Input
-              className="pl-9 bg-white text-foreground"
+              className="pl-9 bg-card text-foreground"
               placeholder="Search jobs, agencies, or countries..."
               value={search}
               onChange={e => setSearch(e.target.value)}

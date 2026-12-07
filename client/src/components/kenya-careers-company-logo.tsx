@@ -65,7 +65,7 @@ export function CompanyLogo({ name, logoUrl, size = "md", className = "" }: Comp
         <img
           src={logoUrl}
           alt={`${name} logo`}
-          className={`${sizeCls} rounded-lg object-cover bg-white ring-1 ring-border`}
+          className={`${sizeCls} rounded-lg object-cover bg-card ring-1 ring-border`}
           loading="lazy"
           onError={(e) => {
             // Hide the broken image — the fallback circle becomes visible

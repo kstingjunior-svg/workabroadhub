@@ -97,13 +97,13 @@ export function RateAgencyModal({ open, onOpenChange, licenseNumber, agencyName 
 
         <div className="space-y-5 pt-1">
           <div>
-            <p className="font-semibold text-sm text-gray-800 dark:text-gray-200">{agencyName}</p>
+            <p className="font-semibold text-sm text-foreground dark:text-gray-200">{agencyName}</p>
             <p className="text-xs text-muted-foreground font-mono">{licenseNumber}</p>
           </div>
 
           {/* Not logged in */}
           {!user && (
-            <div className="p-4 bg-gray-50 dark:bg-gray-800 rounded-lg text-center">
+            <div className="p-4 bg-muted/50 dark:bg-gray-800 rounded-lg text-center">
               <p className="text-sm text-muted-foreground">Please <strong>log in</strong> to rate this agency.</p>
             </div>
           )}
@@ -147,14 +147,14 @@ export function RateAgencyModal({ open, onOpenChange, licenseNumber, agencyName 
           {user && !loadingEligibility && eligibility?.eligible && !submitted && (
             <>
               {isUpdate && (
-                <p className="text-xs text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/20 px-3 py-2 rounded">
+                <p className="text-xs text-primary dark:text-blue-400 bg-primary/5 dark:bg-blue-900/20 px-3 py-2 rounded">
                   You already rated this agency. Submitting again will update your rating.
                 </p>
               )}
 
               {/* Stars */}
               <div className="space-y-2">
-                <p className="text-sm font-medium text-gray-700 dark:text-gray-200">Your Rating <span className="text-red-500">*</span></p>
+                <p className="text-sm font-medium text-foreground/80 dark:text-gray-200">Your Rating <span className="text-red-500">*</span></p>
                 <div
                   className="flex gap-1.5"
                   onMouseLeave={() => setHovered(0)}
@@ -188,7 +188,7 @@ export function RateAgencyModal({ open, onOpenChange, licenseNumber, agencyName 
 
               {/* Comment */}
               <div className="space-y-1.5">
-                <p className="text-sm font-medium text-gray-700 dark:text-gray-200">Comment <span className="text-muted-foreground font-normal">(optional)</span></p>
+                <p className="text-sm font-medium text-foreground/80 dark:text-gray-200">Comment <span className="text-muted-foreground font-normal">(optional)</span></p>
                 <Textarea
                   placeholder="Share your experience with this agency — processing time, communication, transparency..."
                   value={comment}

@@ -104,7 +104,7 @@ export default function Referrals() {
 
   const statusBadge = (status: string) => {
     if (status === "paid") return <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 text-xs">Paid</Badge>;
-    if (status === "processing") return <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 text-xs">Sending…</Badge>;
+    if (status === "processing") return <Badge className="bg-primary/10 text-primary dark:bg-blue-900/30 dark:text-blue-300 text-xs">Sending…</Badge>;
     if (status === "failed") return <Badge variant="destructive" className="text-xs">Failed</Badge>;
     return <Badge variant="secondary" className="text-xs">Pending</Badge>;
   };
@@ -170,13 +170,13 @@ export default function Referrals() {
       <div className="bg-blue-900 text-white px-4 py-3 sticky top-0 z-10">
         <div className="flex items-center gap-3">
           <Link href="/">
-            <Button variant="ghost" size="icon" className="text-white hover:bg-blue-800" data-testid="button-back">
+            <Button variant="ghost" size="icon" className="text-white hover:bg-primary/90" data-testid="button-back">
               <ArrowLeft className="h-5 w-5" />
             </Button>
           </Link>
           <div>
             <h1 className="text-lg font-semibold">Refer & Earn</h1>
-            <p className="text-blue-200 text-xs">Get paid every time a friend goes Pro</p>
+            <p className="text-slate-300 text-xs">Get paid every time a friend goes Pro</p>
           </div>
         </div>
       </div>
@@ -240,7 +240,7 @@ export default function Referrals() {
         <div className="grid grid-cols-3 gap-3">
           <Card>
             <CardContent className="p-3 text-center">
-              <Users className="h-5 w-5 mx-auto text-blue-600 mb-1" />
+              <Users className="h-5 w-5 mx-auto text-primary mb-1" />
               <p className="text-xl font-bold" data-testid="stat-total-referrals">{stats?.totalReferrals ?? 0}</p>
               <p className="text-xs text-muted-foreground">Friends</p>
             </CardContent>
@@ -343,7 +343,7 @@ export default function Referrals() {
             </div>
 
             {showQR && (
-              <div className="mt-3 p-4 bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-700 rounded-2xl flex flex-col items-center gap-3">
+              <div className="mt-3 p-4 bg-card dark:bg-gray-900 border border-border dark:border-gray-700 rounded-2xl flex flex-col items-center gap-3">
                 <img
                   src={qrUrl}
                   alt={`Referral QR code for ${refCode}`}
@@ -392,14 +392,14 @@ export default function Referrals() {
           </CardHeader>
           <CardContent className="space-y-3">
             <div className="flex gap-3 items-start">
-              <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-bold shrink-0">1</div>
+              <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-sm font-bold shrink-0">1</div>
               <div>
                 <p className="font-semibold text-sm">Share your link</p>
                 <p className="text-xs text-muted-foreground">WhatsApp groups, SACCO, college noticeboard, family.</p>
               </div>
             </div>
             <div className="flex gap-3 items-start">
-              <div className="w-7 h-7 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center text-sm font-bold shrink-0">2</div>
+              <div className="w-7 h-7 rounded-full bg-primary/10 text-primary flex items-center justify-center text-sm font-bold shrink-0">2</div>
               <div>
                 <p className="font-semibold text-sm">Friend signs up via your link & pays</p>
                 <p className="text-xs text-muted-foreground">
@@ -451,7 +451,7 @@ export default function Referrals() {
 
         {/* Become Pro yourself CTA */}
         {totalEarned >= 600 && (
-          <Card className="bg-gradient-to-br from-blue-600 to-violet-600 text-white border-0">
+          <Card className="bg-primary text-white border-0">
             <CardContent className="p-4 flex items-center gap-3">
               <Crown className="h-6 w-6 shrink-0" />
               <div className="flex-1 min-w-0">
@@ -459,7 +459,7 @@ export default function Referrals() {
                 <p className="text-xs text-white/85">Convert your KES {totalEarned} earnings into a free Pro month.</p>
               </div>
               <Link href="/pricing">
-                <Button size="sm" variant="secondary" className="text-blue-700 font-semibold whitespace-nowrap" data-testid="button-convert-earnings">
+                <Button size="sm" variant="secondary" className="text-primary font-semibold whitespace-nowrap" data-testid="button-convert-earnings">
                   Upgrade
                 </Button>
               </Link>

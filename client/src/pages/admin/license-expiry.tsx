@@ -62,7 +62,7 @@ function getStatusBadge(category: string, daysRemaining: number) {
       );
     case "expiring_soon":
       return (
-        <Badge className="bg-orange-500 hover:bg-orange-600 text-white" data-testid={`badge-status-expiring-soon`}>
+        <Badge className="bg-primary hover:bg-primary/90 text-white" data-testid={`badge-status-expiring-soon`}>
           <AlertTriangle className="h-3 w-3 mr-1" />
           {daysRemaining} days left
         </Badge>

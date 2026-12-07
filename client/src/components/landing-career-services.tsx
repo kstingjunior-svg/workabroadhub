@@ -36,10 +36,10 @@ const kes = (n: number) => `KES ${n.toLocaleString("en-KE")}`;
 
 export function LandingCareerServices() {
   return (
-    <section id="career-services" className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 bg-slate-50 dark:bg-slate-950">
+    <section id="career-services" className="py-14 sm:py-20 px-4 sm:px-6 lg:px-8 bg-muted/50 dark:bg-slate-950">
       <div className="max-w-5xl mx-auto space-y-5">
         {/* Heading */}
-        <div className="rounded-3xl bg-[#07101f] px-5 py-7 sm:px-10 sm:py-9 text-center shadow-lg">
+        <div className="rounded-3xl bg-[hsl(var(--navy))] px-5 py-7 sm:px-10 sm:py-9 text-center shadow-lg">
           <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
             Get Your CV Professionally Prepared in <span className="text-emerald-400">3 Minutes</span>
           </h2>
@@ -60,7 +60,7 @@ export function LandingCareerServices() {
         </div>
 
         {/* Cards */}
-        <div className="rounded-3xl bg-[#07101f] p-4 sm:p-6 shadow-lg">
+        <div className="rounded-3xl bg-[hsl(var(--navy))] p-4 sm:p-6 shadow-lg">
           <div className="text-center mb-4 sm:mb-5">
             <h3 className="text-xl sm:text-2xl font-extrabold text-white">Choose What You Need</h3>
             <p className="text-sm sm:text-base text-slate-300 mt-1">Professional career documents at affordable prices</p>
@@ -74,7 +74,7 @@ export function LandingCareerServices() {
               const Icon = c.icon;
               return (
                 <li key={c.key}
-                  className={`relative h-full rounded-2xl border p-5 sm:p-6 flex flex-col ${c.primary ? "border-2 border-emerald-500 bg-emerald-950/25 shadow-[0_0_0_4px_rgba(16,185,129,0.08)]" : "border-slate-700 bg-[#0b1628]"}`}
+                  className={`relative h-full rounded-2xl border p-5 sm:p-6 flex flex-col ${c.primary ? "border-2 border-emerald-500 bg-emerald-950/25 shadow-[0_0_0_4px_rgba(16,185,129,0.08)]" : "border-slate-700 bg-[hsl(var(--navy-2))]"}`}
                   data-testid={`landing-service-card-${c.key}`}>
                   <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-emerald-500/15" aria-hidden="true">
                     <Icon className="h-6 w-6 text-emerald-400" />
@@ -86,7 +86,7 @@ export function LandingCareerServices() {
                   </p>
                   <p className="mt-3 text-[15px] text-slate-200 leading-relaxed flex-1">{c.body}</p>
                   <Link href={c.to}
-                    className={`mt-6 w-full min-h-[52px] rounded-xl font-extrabold text-sm sm:text-base tracking-wide inline-flex items-center justify-center gap-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[#07101f] ${c.primary
+                    className={`mt-6 w-full min-h-[52px] rounded-xl font-extrabold text-sm sm:text-base tracking-wide inline-flex items-center justify-center gap-2 transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300 focus-visible:ring-offset-2 focus-visible:ring-offset-[hsl(var(--navy))] ${c.primary
                       ? "bg-emerald-600 hover:bg-emerald-500 text-white"
                       : "border border-emerald-500/70 text-emerald-300 hover:bg-emerald-600 hover:text-white"}`}
                     data-testid={`btn-service-${c.key}`}>
@@ -100,7 +100,7 @@ export function LandingCareerServices() {
         </div>
 
         <div className="flex items-center justify-center text-sm">
-          <Link href="/services" className="inline-flex items-center gap-1 text-slate-600 dark:text-slate-300 hover:underline" data-testid="link-see-all-services">
+          <Link href="/services" className="inline-flex items-center gap-1 text-muted-foreground dark:text-slate-300 hover:underline" data-testid="link-see-all-services">
             See all career services <ArrowRight className="h-4 w-4" />
           </Link>
         </div>

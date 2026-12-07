@@ -306,10 +306,10 @@ export default function AutoApply() {
           </div>
         </div>
         <div className="max-w-xl mx-auto px-4 mt-6">
-          <Card className="border-blue-200 dark:border-blue-700">
+          <Card className="border-primary/20 dark:border-blue-700">
             <CardContent className="p-6 text-center space-y-4">
-              <div className="h-14 w-14 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto">
-                <Lock className="h-7 w-7 text-blue-600 dark:text-blue-400" />
+              <div className="h-14 w-14 bg-primary/10 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto">
+                <Lock className="h-7 w-7 text-primary dark:text-blue-400" />
               </div>
               <div>
                 <h3 className="font-bold text-base mb-1">Sign in to use AI Auto-Apply</h3>
@@ -318,7 +318,7 @@ export default function AutoApply() {
                 </p>
               </div>
               <a href="/?redirect=/tools/auto-apply" className="block w-full">
-                <Button className="w-full gap-2 bg-blue-600 hover:bg-blue-700 text-white" data-testid="button-login-autoapply">
+                <Button className="w-full gap-2 bg-primary hover:bg-primary/90 text-white" data-testid="button-login-autoapply">
                   <Zap className="h-4 w-4" /> Sign In &amp; Continue
                 </Button>
               </a>
@@ -462,7 +462,7 @@ export default function AutoApply() {
             const active = thisIdx === currentIdx;
             return (
               <div key={key} className="flex items-center gap-1">
-                <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${done ? "bg-white text-violet-700" : active ? "bg-yellow-400 text-violet-900" : "bg-white/20 text-white/50"}`}>
+                <div className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-bold ${done ? "bg-card text-violet-700" : active ? "bg-yellow-400 text-violet-900" : "bg-white/20 text-white/50"}`}>
                   {done ? "✓" : i + 1}
                 </div>
                 <span className={active ? "font-semibold text-white" : done ? "text-white/80" : "text-white/40"}>{label}</span>
@@ -504,8 +504,8 @@ export default function AutoApply() {
                       onClick={() => toggleCountry(code)}
                       className={`text-xs px-3 py-2 rounded-lg border text-left transition-all ${
                         selectedCountries.includes(code)
-                          ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 font-medium"
-                          : "border-muted bg-background text-muted-foreground hover:border-blue-300"
+                          ? "border-primary bg-primary/5 dark:bg-blue-900/20 text-primary dark:text-blue-300 font-medium"
+                          : "border-muted bg-background text-muted-foreground hover:border-primary/40"
                       }`}
                       data-testid={`toggle-country-${code}`}
                     >
@@ -527,8 +527,8 @@ export default function AutoApply() {
                       onClick={() => setExperience(experience === value ? "" : value)}
                       className={`text-xs px-3 py-1.5 rounded-full border transition-all ${
                         experience === value
-                          ? "border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-300 font-medium"
-                          : "border-muted text-muted-foreground hover:border-blue-300"
+                          ? "border-primary bg-primary/5 dark:bg-blue-900/20 text-primary dark:text-blue-300 font-medium"
+                          : "border-muted text-muted-foreground hover:border-primary/40"
                       }`}
                       data-testid={`toggle-exp-${value}`}
                     >
@@ -591,7 +591,7 @@ export default function AutoApply() {
                 <p className="text-xs text-muted-foreground">{selected.size} selected for application</p>
               </div>
               <div className="flex gap-2">
-                <button className="text-xs text-blue-600 dark:text-blue-400" onClick={() => setSelected(new Set(matches.map(j => j.id)))} data-testid="button-select-all">
+                <button className="text-xs text-primary dark:text-blue-400" onClick={() => setSelected(new Set(matches.map(j => j.id)))} data-testid="button-select-all">
                   Select all
                 </button>
                 <span className="text-muted-foreground text-xs">·</span>
@@ -625,7 +625,7 @@ export default function AutoApply() {
                     >
                       <CardContent className="p-3">
                         <div className="flex items-start gap-3">
-                          <div className={`mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 transition-all ${isChecked ? "bg-blue-500 border-blue-500" : "border-muted-foreground/30"}`}>
+                          <div className={`mt-0.5 w-5 h-5 rounded border-2 flex items-center justify-center shrink-0 transition-all ${isChecked ? "bg-blue-500 border-primary" : "border-muted-foreground/30"}`}>
                             {isChecked && <CheckCircle2 className="h-3.5 w-3.5 text-white" />}
                           </div>
                           <div className="flex-1 min-w-0">
@@ -671,7 +671,7 @@ export default function AutoApply() {
                 ) : (
                   <>
                     <Button
-                      className="w-full gap-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold h-11"
+                      className="w-full gap-2 bg-primary hover:bg-primary/90 text-white font-semibold h-11"
                       onClick={handleGenerate}
                       disabled={selected.size === 0}
                       data-testid="button-generate-auto"
@@ -714,8 +714,8 @@ export default function AutoApply() {
         {step === "generating" && (
           <div className="space-y-4">
             <div className="text-center py-6">
-              <div className="h-16 w-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                <Loader2 className="h-8 w-8 text-blue-600 animate-spin" />
+              <div className="h-16 w-16 bg-primary/10 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                <Loader2 className="h-8 w-8 text-primary animate-spin" />
               </div>
               <h3 className="font-semibold mb-1">Writing your cover letters…</h3>
               <p className="text-sm text-muted-foreground">AI is generating personalised applications for {selectedJobs.length} job{selectedJobs.length !== 1 ? "s" : ""}</p>

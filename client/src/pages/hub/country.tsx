@@ -103,8 +103,8 @@ export default function HubCountryPage() {
     path:        `/hub/countries/${slug}`,
   });
 
-  if (isLoading) return <div className="min-h-screen flex items-center justify-center text-slate-500"><Loader2 className="h-5 w-5 animate-spin inline mr-2" /> Loading…</div>;
-  if (error || !data) return <div className="min-h-screen flex items-center justify-center text-slate-500">This country isn't ready yet. <Link href="/hub"><a className="ml-1 underline">Back to Hub</a></Link></div>;
+  if (isLoading) return <div className="min-h-screen flex items-center justify-center text-muted-foreground"><Loader2 className="h-5 w-5 animate-spin inline mr-2" /> Loading…</div>;
+  if (error || !data) return <div className="min-h-screen flex items-center justify-center text-muted-foreground">This country isn't ready yet. <Link href="/hub"><a className="ml-1 underline">Back to Hub</a></Link></div>;
 
   const { country, visaTypes } = data;
   const chosenVisa = visaTypes.find((v) => v.code === chosenVisaCode) ?? visaTypes[0];
@@ -123,22 +123,22 @@ export default function HubCountryPage() {
       <section className="relative overflow-hidden">
         <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, ${heroTintForIso(country.iso2)} 0%, #FEF3C7 100%)`, opacity: 0.35 }} />
         <div className="relative max-w-5xl mx-auto px-4 sm:px-6 pt-12 pb-8 sm:pt-16 sm:pb-12">
-          <div className="flex items-center gap-2 text-sm text-slate-600 mb-4">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground mb-4">
             <Link href="/hub"><a className="hover:text-orange-700">Hub</a></Link>
             <span>/</span>
-            <span className="text-slate-800 font-medium">{country.name}</span>
+            <span className="text-foreground font-medium">{country.name}</span>
           </div>
           <div className="flex items-start gap-4">
             <div className="text-6xl sm:text-7xl">{country.flag_emoji}</div>
             <div className="flex-1">
-              <h1 className="text-3xl sm:text-5xl font-serif font-bold text-slate-800" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>
+              <h1 className="text-3xl sm:text-5xl font-serif font-bold text-foreground" style={{ fontFamily: "Georgia, 'Times New Roman', serif" }}>
                 {country.name}
               </h1>
-              <div className="mt-1 text-sm text-slate-500 flex items-center gap-2">
+              <div className="mt-1 text-sm text-muted-foreground flex items-center gap-2">
                 <MapPin className="h-3.5 w-3.5" /> {country.region}
                 {country.official_languages?.length > 0 && <span>· Speaks {country.official_languages.join(", ")}</span>}
               </div>
-              <p className="mt-4 text-slate-700 text-base sm:text-lg leading-relaxed max-w-2xl">
+              <p className="mt-4 text-foreground/80 text-base sm:text-lg leading-relaxed max-w-2xl">
                 {country.welcome_tagline}
               </p>
             </div>
@@ -151,7 +151,7 @@ export default function HubCountryPage() {
         <Card className="rounded-3xl border-0 shadow-lg overflow-hidden">
           <CardContent className="p-0">
             <div className="grid grid-cols-1 md:grid-cols-3">
-              <div className="p-8 bg-gradient-to-br from-emerald-50 to-white flex flex-col items-center justify-center text-center md:border-r border-slate-100">
+              <div className="p-8 bg-gradient-to-br from-emerald-50 to-white flex flex-col items-center justify-center text-center md:border-r border-border/60">
                 <div className="relative w-32 h-32">
                   <svg viewBox="0 0 100 100" className="w-full h-full -rotate-90">
                     <circle cx="50" cy="50" r="42" strokeWidth="10" stroke="#dcfce7" fill="none" />
@@ -163,14 +163,14 @@ export default function HubCountryPage() {
                     <div className="text-xs text-emerald-600 uppercase tracking-wider font-semibold">Ease</div>
                   </div>
                 </div>
-                <p className="mt-3 text-sm text-slate-600 max-w-[14rem]">
+                <p className="mt-3 text-sm text-muted-foreground max-w-[14rem]">
                   Kenyans typically find {country.name} welcoming — this is the country's overall ease score.
                 </p>
               </div>
               <div className="p-8 md:col-span-2 space-y-4">
                 <div>
-                  <div className="text-xs font-semibold tracking-widest text-slate-500 uppercase">Get a personal match score</div>
-                  <p className="text-slate-700 mt-1">
+                  <div className="text-xs font-semibold tracking-widest text-muted-foreground uppercase">Get a personal match score</div>
+                  <p className="text-foreground/80 mt-1">
                     Take 20 seconds on the <Link href="/hub"><a className="text-orange-700 underline font-medium">Hub homepage</a></Link> and we'll tell you exactly how much of {country.name}'s requirements you already meet — plus the shortest path to 100%.
                   </p>
                 </div>
@@ -179,7 +179,7 @@ export default function HubCountryPage() {
                     href={country.shortage_list_url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 text-sm text-blue-700 hover:underline"
+                    className="inline-flex items-center gap-2 text-sm text-primary hover:underline"
                   >
                     <Sparkles className="h-3.5 w-3.5" /> {country.name} publishes an official occupational shortage list — check if you're on it
                     <ExternalLink className="h-3 w-3" />
@@ -193,7 +193,7 @@ export default function HubCountryPage() {
 
       {/* Visa pathway chips */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 pb-4">
-        <div className="text-xs font-semibold tracking-widest text-slate-500 uppercase mb-3 px-1">Pick a pathway</div>
+        <div className="text-xs font-semibold tracking-widest text-muted-foreground uppercase mb-3 px-1">Pick a pathway</div>
         <div className="flex flex-wrap gap-2">
           {visaTypes.map((v) => (
             <button
@@ -202,7 +202,7 @@ export default function HubCountryPage() {
               className={`px-4 py-2.5 rounded-full text-sm font-medium transition ${
                 (chosenVisa?.code ?? "") === v.code
                   ? "bg-orange-500 text-white shadow"
-                  : "bg-white text-slate-700 border border-slate-200 hover:border-orange-300"
+                  : "bg-card text-foreground/80 border border-border hover:border-orange-300"
               }`}
               data-testid={`hub-visa-chip-${v.code}`}
             >
@@ -211,18 +211,18 @@ export default function HubCountryPage() {
           ))}
         </div>
         {chosenVisa && (
-          <p className="text-sm text-slate-600 mt-4 max-w-3xl leading-relaxed">
-            <span className="font-semibold text-slate-800">{chosenVisa.name} —</span> {chosenVisa.traveler_benefit}
+          <p className="text-sm text-muted-foreground mt-4 max-w-3xl leading-relaxed">
+            <span className="font-semibold text-foreground">{chosenVisa.name} —</span> {chosenVisa.traveler_benefit}
           </p>
         )}
       </section>
 
       {/* Journey — river-stone timeline */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 py-6">
-        <div className="text-xs font-semibold tracking-widest text-slate-500 uppercase mb-4 px-1">Your journey, step by step</div>
+        <div className="text-xs font-semibold tracking-widest text-muted-foreground uppercase mb-4 px-1">Your journey, step by step</div>
         <div className="space-y-4">
           {steps.length === 0 && (
-            <div className="text-center py-8 text-slate-500">Loading steps…</div>
+            <div className="text-center py-8 text-muted-foreground">Loading steps…</div>
           )}
           {steps.map((s, stepIdx) => (
             <div key={`wrap-${s.step_order}`}>
@@ -231,16 +231,16 @@ export default function HubCountryPage() {
                   outlined activate button. Non-blocking — the "keep going
                   without" line at the bottom acknowledges the free path. */}
               {stepIdx === 3 && (
-                <div className="mb-4 rounded-3xl border border-slate-200 bg-white p-5 sm:p-6 shadow-sm" data-testid="hub-vault-callout">
+                <div className="mb-4 rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-sm" data-testid="hub-vault-callout">
                   <div className="flex items-start gap-4">
                     <div className="flex-shrink-0 h-10 w-10 rounded-full bg-amber-50 border border-amber-200 flex items-center justify-center">
                       <Lock className="h-4 w-4 text-amber-700" />
                     </div>
                     <div className="flex-1">
-                      <h4 className="font-serif text-lg font-bold text-slate-800" style={{ fontFamily: "Georgia, serif" }}>
+                      <h4 className="font-serif text-lg font-bold text-foreground" style={{ fontFamily: "Georgia, serif" }}>
                         Tired of re-uploading your passport every time you switch pathways?
                       </h4>
-                      <p className="text-sm text-slate-600 mt-2 leading-relaxed">
+                      <p className="text-sm text-muted-foreground mt-2 leading-relaxed">
                         For KES 3,900 a month (about $29), our Vault stores your passport, your CV, your photo, and every other document once — then auto-fills every application form for you and converts your CV into {country.name === "Germany" ? "Germany's official Europass" : country.name === "Canada" ? "Canada's IRCC" : country.name === "Australia" ? "Australia's DHA"  : "the destination country's official"} format. Most travelers save four hours on their first application alone; the Vault pays for itself before you even submit.
                       </p>
                       <div className="mt-4 flex flex-col sm:flex-row items-start sm:items-center gap-3">
@@ -253,7 +253,7 @@ export default function HubCountryPage() {
                             Activate my Vault — KES 3,900/mo
                           </Button>
                         </Link>
-                        <span className="text-xs text-slate-500">Cancel anytime, keep your documents forever.</span>
+                        <span className="text-xs text-muted-foreground">Cancel anytime, keep your documents forever.</span>
                       </div>
                       <p className="text-xs text-slate-400 mt-3">You can keep going without the Vault — you'll just fill each form manually.</p>
                     </div>
@@ -272,13 +272,13 @@ export default function HubCountryPage() {
                 <CardContent className="p-0">
                   <div className="p-5 sm:p-6">
                     <div className="flex items-start gap-4">
-                      <div className={`flex-shrink-0 h-12 w-12 rounded-full flex items-center justify-center font-bold text-lg ${canDoNow ? "bg-orange-100 text-orange-700" : "bg-slate-100 text-slate-500"}`}>
+                      <div className={`flex-shrink-0 h-12 w-12 rounded-full flex items-center justify-center font-bold text-lg ${canDoNow ? "bg-orange-100 text-orange-700" : "bg-secondary text-muted-foreground"}`}>
                         {s.step_order}
                       </div>
                       <div className="flex-1 min-w-0">
-                        <h3 className="text-lg font-bold text-slate-800">{s.step_title}</h3>
-                        <p className="text-sm text-slate-600 mt-1.5 leading-relaxed">{s.step_gentle_description}</p>
-                        <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-600">
+                        <h3 className="text-lg font-bold text-foreground">{s.step_title}</h3>
+                        <p className="text-sm text-muted-foreground mt-1.5 leading-relaxed">{s.step_gentle_description}</p>
+                        <div className="mt-3 flex flex-wrap gap-3 text-xs text-muted-foreground">
                           <span className="inline-flex items-center gap-1"><Clock className="h-3.5 w-3.5 text-slate-400" /> {s.estimated_days_min}–{s.estimated_days_max} days</span>
                           {s.estimated_cost_kes > 0 && <span className="inline-flex items-center gap-1"><Coins className="h-3.5 w-3.5 text-slate-400" /> ~KES {s.estimated_cost_kes.toLocaleString()}</span>}
                           {s.can_parallelize && <span className="inline-flex items-center gap-1 text-emerald-700"><CheckCircle2 className="h-3.5 w-3.5" /> Can run in parallel</span>}
@@ -300,15 +300,15 @@ export default function HubCountryPage() {
                     {isOpen && s.required_documents?.length > 0 && (
                       <div className="mt-4 ml-16 space-y-2">
                         {s.required_documents.map((d, i) => (
-                          <div key={i} className="p-3 rounded-2xl bg-slate-50 text-sm">
-                            <div className="font-medium text-slate-800">{d.name}</div>
-                            {d.source && <div className="text-xs text-slate-500 mt-0.5">From: {d.source}</div>}
-                            {d.note && <div className="text-xs text-slate-600 mt-0.5">{d.note}</div>}
+                          <div key={i} className="p-3 rounded-2xl bg-muted/50 text-sm">
+                            <div className="font-medium text-foreground">{d.name}</div>
+                            {d.source && <div className="text-xs text-muted-foreground mt-0.5">From: {d.source}</div>}
+                            {d.note && <div className="text-xs text-muted-foreground mt-0.5">{d.note}</div>}
                           </div>
                         ))}
                         {s.external_url && (
                           <a href={s.external_url} target="_blank" rel="noopener noreferrer"
-                             className="inline-flex items-center gap-1 text-xs text-blue-700 hover:underline">
+                             className="inline-flex items-center gap-1 text-xs text-primary hover:underline">
                             Official portal <ExternalLink className="h-3 w-3" />
                           </a>
                         )}
@@ -327,20 +327,20 @@ export default function HubCountryPage() {
             of the timeline. Aesthetic lock, not an actual block — the /hub/tracker
             page IS reachable, but this visual reminds free users that Vault
             members get the pretty progress-tracked version. */}
-        <div className="mt-6 rounded-3xl border border-dashed border-slate-300 bg-slate-50/70 p-6 flex items-start gap-4" data-testid="hub-tracker-preview-locked">
-          <div className="flex-shrink-0 h-10 w-10 rounded-full bg-slate-100 border border-slate-200 flex items-center justify-center">
-            <Lock className="h-4 w-4 text-slate-500" />
+        <div className="mt-6 rounded-3xl border border-dashed border-border bg-slate-50/70 p-6 flex items-start gap-4" data-testid="hub-tracker-preview-locked">
+          <div className="flex-shrink-0 h-10 w-10 rounded-full bg-secondary border border-border flex items-center justify-center">
+            <Lock className="h-4 w-4 text-muted-foreground" />
           </div>
           <div className="flex-1">
-            <div className="font-semibold text-slate-700">Track this journey step-by-step</div>
-            <p className="text-sm text-slate-500 mt-1">Free with any Vault subscription. Every step you tick off updates automatically, and we'll nudge you on WhatsApp if you're falling behind pace.</p>
+            <div className="font-semibold text-foreground/80">Track this journey step-by-step</div>
+            <p className="text-sm text-muted-foreground mt-1">Free with any Vault subscription. Every step you tick off updates automatically, and we'll nudge you on WhatsApp if you're falling behind pace.</p>
             <div className="mt-3 flex flex-wrap gap-2 items-center">
               <Link href="/services/order/hub_vault_monthly">
                 <Button variant="outline" size="sm" className="rounded-2xl border-orange-500 text-orange-700 hover:bg-orange-50">
                   Get the Vault + Tracker
                 </Button>
               </Link>
-              <Link href="/hub/tracker" className="text-xs text-slate-500 hover:text-slate-700 underline">
+              <Link href="/hub/tracker" className="text-xs text-muted-foreground hover:text-foreground underline">
                 Or open the basic tracker anyway
               </Link>
             </div>
@@ -350,7 +350,7 @@ export default function HubCountryPage() {
 
       {/* Footer CTA */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
-        <Card className="rounded-3xl border-0 bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-xl">
+        <Card className="rounded-3xl border-0 bg-primary text-white shadow-xl">
           <CardContent className="p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-4 justify-between">
             <div>
               <div className="text-2xl font-bold" style={{ fontFamily: "Georgia, serif" }}>Ready to start your {country.name} journey?</div>
@@ -360,7 +360,7 @@ export default function HubCountryPage() {
               <Button
                 onClick={() => startJourney.mutate()}
                 disabled={startJourney.isPending}
-                className="rounded-2xl bg-white text-orange-700 hover:bg-orange-50 font-semibold gap-2"
+                className="rounded-2xl bg-card text-orange-700 hover:bg-orange-50 font-semibold gap-2"
                 data-testid="hub-start-journey"
               >
                 {startJourney.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Starting…</> : <>Start my {country.name} journey <ArrowRight className="h-4 w-4" /></>}

@@ -35,7 +35,7 @@ export function FirebaseConnectionBanner() {
         left: 0,
         right: 0,
         background: "#FFEAA7",
-        color: "#1A2530",
+        color: "hsl(var(--foreground))",
         textAlign: "center",
         padding: "8px 16px",
         zIndex: 9998,

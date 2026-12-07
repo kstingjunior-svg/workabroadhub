@@ -52,11 +52,11 @@ const ACCENT_STYLES: Record<string, { card: string; iconBg: string; iconColor: s
     label: "text-emerald-700 dark:text-emerald-300",
   },
   blue: {
-    card: "bg-gradient-to-br from-blue-500/10 via-sky-500/10 to-cyan-500/10 border-blue-200 dark:border-blue-900",
-    iconBg: "bg-blue-100 dark:bg-blue-900/30",
-    iconColor: "text-blue-700 dark:text-blue-300",
-    bar: "bg-gradient-to-r from-blue-500 to-cyan-500",
-    label: "text-blue-700 dark:text-blue-300",
+    card: "bg-primary border-primary/20 dark:border-blue-900",
+    iconBg: "bg-primary/10 dark:bg-blue-900/30",
+    iconColor: "text-primary dark:text-blue-300",
+    bar: "bg-primary",
+    label: "text-primary dark:text-blue-300",
   },
   amber: {
     card: "bg-gradient-to-br from-amber-500/10 via-orange-500/10 to-yellow-500/10 border-amber-200 dark:border-amber-900",
@@ -73,10 +73,10 @@ const ACCENT_STYLES: Record<string, { card: string; iconBg: string; iconColor: s
     label: "text-rose-700 dark:text-rose-300",
   },
   indigo: {
-    card: "bg-gradient-to-br from-indigo-500/10 via-purple-500/10 to-violet-500/10 border-indigo-200 dark:border-indigo-900",
+    card: "bg-primary border-indigo-200 dark:border-indigo-900",
     iconBg: "bg-indigo-100 dark:bg-indigo-900/30",
     iconColor: "text-indigo-700 dark:text-indigo-300",
-    bar: "bg-gradient-to-r from-indigo-500 to-purple-500",
+    bar: "bg-primary",
     label: "text-indigo-700 dark:text-indigo-300",
   },
   cyan: {

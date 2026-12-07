@@ -41,9 +41,9 @@ export default function BlogIndex() {
   return (
     <div className="min-h-screen bg-background">
       {/* Hero */}
-      <section className="bg-gradient-to-br from-indigo-600 via-blue-600 to-cyan-600 text-white">
+      <section className="bg-primary text-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-          <div className="flex items-center gap-2 text-sm mb-3 text-blue-100/80">
+          <div className="flex items-center gap-2 text-sm mb-3 text-slate-200/80">
             <Link href="/"><span className="hover:text-white cursor-pointer">Home</span></Link>
             <span>/</span>
             <span>Blog</span>
@@ -51,7 +51,7 @@ export default function BlogIndex() {
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight mb-4 flex items-center gap-3">
             <BookOpen className="h-8 w-8 sm:h-10 sm:w-10" /> WorkAbroad Hub Blog
           </h1>
-          <p className="text-base sm:text-lg text-blue-100/90 max-w-3xl leading-relaxed">
+          <p className="text-base sm:text-lg text-slate-200/90 max-w-3xl leading-relaxed">
             Practical, up-to-date guides written by our founder Antony Macloud and reviewed
             by professionals actively working in the field. No fluff, no clickbait — just
             the information Kenyans applying for overseas jobs actually need.
@@ -85,7 +85,7 @@ export default function BlogIndex() {
                 className="cursor-pointer overflow-hidden hover:shadow-xl transition-all duration-300 hover:-translate-y-1 h-full flex flex-col"
                 data-testid={`blog-card-${post.slug}`}
               >
-                <div className="bg-gradient-to-br from-blue-500/10 via-indigo-500/10 to-purple-500/10 h-32 flex items-center justify-center text-5xl">
+                <div className="bg-primary h-32 flex items-center justify-center text-5xl">
                   {post.heroEmoji}
                 </div>
                 <CardContent className="p-5 flex flex-col flex-1">
@@ -97,7 +97,7 @@ export default function BlogIndex() {
                     <span className="flex items-center gap-1"><Clock className="h-3 w-3" /> {post.readMinutes} min</span>
                     <span>{new Date(post.publishedAt).toLocaleDateString("en-KE", { month: "short", day: "numeric", year: "numeric" })}</span>
                   </div>
-                  <div className="mt-3 text-sm font-medium text-blue-600 flex items-center gap-1">
+                  <div className="mt-3 text-sm font-medium text-primary flex items-center gap-1">
                     Read article <ArrowRight className="h-3 w-3" />
                   </div>
                 </CardContent>
@@ -115,12 +115,12 @@ export default function BlogIndex() {
       <section className="bg-slate-900 text-white py-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto text-center space-y-4">
           <h2 className="text-2xl sm:text-3xl font-bold">Ready to take the next step?</h2>
-          <p className="text-blue-100/80">
+          <p className="text-slate-200/80">
             Start with the free ATS CV Checker — most visa applications begin with a strong CV.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
             <Link href="/tools/ats-cv-checker">
-              <Button size="lg" className="bg-white text-blue-950 hover:bg-blue-50">
+              <Button size="lg" className="bg-card text-blue-950 hover:bg-blue-50">
                 Free ATS CV Check
               </Button>
             </Link>

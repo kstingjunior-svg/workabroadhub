@@ -79,12 +79,12 @@ export default function ScoutJobDetailPage() {
   }, [jobId, user?.id]);
 
   if (isLoading) {
-    return <div className="mx-auto max-w-3xl px-4 py-8 text-sm text-gray-500">Loading scout job...</div>;
+    return <div className="mx-auto max-w-3xl px-4 py-8 text-sm text-muted-foreground">Loading scout job...</div>;
   }
   if (error || !data) {
     return (
       <div className="mx-auto max-w-3xl px-4 py-8 space-y-3">
-        <p className="text-sm text-gray-600">This scout job is not available.</p>
+        <p className="text-sm text-muted-foreground">This scout job is not available.</p>
         <Link href="/scout-jobs"><Button variant="outline"><ArrowLeft className="h-4 w-4 mr-2" />Back to scout jobs</Button></Link>
       </div>
     );
@@ -105,11 +105,11 @@ export default function ScoutJobDetailPage() {
             <div className="flex-1">
               <div className="flex items-center gap-2 mb-1">
                 <Briefcase className="h-5 w-5 text-teal-500" />
-                <h1 className="text-xl font-bold text-gray-900 dark:text-white">
+                <h1 className="text-xl font-bold text-foreground dark:text-white">
                   {data.jobTitle}
                 </h1>
               </div>
-              <div className="flex flex-wrap items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+              <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground dark:text-gray-400">
                 <MapPin className="h-4 w-4" />
                 <span>
                   {data.jobCountry}
@@ -121,7 +121,7 @@ export default function ScoutJobDetailPage() {
             </div>
             {data.salaryText && (
               <div className="text-right">
-                <div className="text-xs text-gray-500 dark:text-gray-400">Salary</div>
+                <div className="text-xs text-muted-foreground dark:text-gray-400">Salary</div>
                 <div className="text-sm font-bold text-emerald-600 dark:text-emerald-400">
                   {data.salaryText}
                 </div>
@@ -129,21 +129,21 @@ export default function ScoutJobDetailPage() {
             )}
           </div>
 
-          <div className="pt-2 border-t border-gray-100 dark:border-gray-800">
-            <div className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-semibold mb-1">
+          <div className="pt-2 border-t border-border/60 dark:border-gray-800">
+            <div className="text-xs text-muted-foreground dark:text-gray-400 uppercase tracking-wide font-semibold mb-1">
               Job details
             </div>
-            <p className="text-sm text-gray-800 dark:text-gray-200 whitespace-pre-wrap leading-relaxed">
+            <p className="text-sm text-foreground dark:text-gray-200 whitespace-pre-wrap leading-relaxed">
               {data.jobDescription}
             </p>
           </div>
 
           {data.howToApply && (
-            <div className="pt-2 border-t border-gray-100 dark:border-gray-800">
-              <div className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide font-semibold mb-1">
+            <div className="pt-2 border-t border-border/60 dark:border-gray-800">
+              <div className="text-xs text-muted-foreground dark:text-gray-400 uppercase tracking-wide font-semibold mb-1">
                 How to apply
               </div>
-              <p className="text-sm text-gray-800 dark:text-gray-200 whitespace-pre-wrap leading-relaxed">
+              <p className="text-sm text-foreground dark:text-gray-200 whitespace-pre-wrap leading-relaxed">
                 {data.howToApply}
               </p>
             </div>
@@ -155,16 +155,16 @@ export default function ScoutJobDetailPage() {
       <Card>
         <CardContent className="pt-5 pb-5 space-y-3">
           <div className="flex items-center gap-2">
-            <User className="h-4 w-4 text-gray-500" />
+            <User className="h-4 w-4 text-muted-foreground" />
             <div className="text-sm">
-              <span className="font-semibold text-gray-900 dark:text-white">{data.scoutName}</span>
-              <span className="text-gray-500"> — Scout, based in {data.scoutCountry}</span>
+              <span className="font-semibold text-foreground dark:text-white">{data.scoutName}</span>
+              <span className="text-muted-foreground"> — Scout, based in {data.scoutCountry}</span>
             </div>
           </div>
 
           {data.contactLocked ? (
             <div className="rounded-lg border border-dashed border-teal-300 dark:border-teal-800 p-4 space-y-2 bg-teal-50/40 dark:bg-teal-950/20">
-              <p className="text-sm text-gray-700 dark:text-gray-300">
+              <p className="text-sm text-foreground/80 dark:text-gray-300">
                 Sign in to see the scout's WhatsApp and email so you can contact them directly.
               </p>
               <Button

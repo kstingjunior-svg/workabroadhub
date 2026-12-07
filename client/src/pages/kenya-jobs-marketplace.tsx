@@ -33,7 +33,7 @@ const PERIOD: Record<string, string> = { month: "/month", week: "/week", day: "/
 const BADGE: Record<string, [string, string]> = {
   verified: ["Verified employer", "bg-emerald-100 text-emerald-800"],
   contact_confirmed: ["Contact confirmed", "bg-sky-100 text-sky-800"],
-  admin_posted: ["Listed by WorkAbroadHub", "bg-slate-100 text-slate-700"],
+  admin_posted: ["Listed by WorkAbroadHub", "bg-secondary text-foreground/80"],
   pending: ["Verification pending", "bg-amber-50 text-amber-800"],
 };
 const POPULAR_TOWNS = ["Nairobi CBD", "Westlands", "Ruiru", "Thika", "Kahawa Wendani", "Kasarani", "Embakasi", "Kitengela", "Rongai", "Mombasa CBD", "Nakuru", "Eldoret", "Kisumu", "Kakamega", "Machakos", "Nyeri"];
@@ -67,19 +67,19 @@ function Marketplace({ initial }: { initial: URLSearchParams }) {
   const renderCard = (j: Job, d: string | null) => <JobCard j={{ ...j, distanceLabel: d } as any} cat={catLabel(j.category)} onOpen={() => navigate(`/kenya-careers/job/${j.id}`)} />;
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950">
+    <div className="min-h-screen bg-muted/50 dark:bg-slate-950">
       <div className="max-w-6xl mx-auto px-4 pt-16 sm:pt-8 pb-10 space-y-8">
-        <NearbyJobsExplorer<Job> source="lj" categories={catList} defaultRadius={25}
+        <NearbyJobsExplorer<Job> headingLevel="h1" source="lj" categories={catList} defaultRadius={25}
           initialQuery={initial.get("search") ?? initial.get("q") ?? ""} initialCategory={initial.get("category") ?? "all"}
           title="Find Jobs Near You" subtitle="Real vacancies from shops, businesses and families across Kenya. See how far each job is and call or WhatsApp the employer directly."
           renderCard={renderCard} toPoint={ljToPoint} />
 
         <section className="grid gap-3 sm:grid-cols-3 text-sm">
-          <Link href="/kenya-careers/employers"><div className="rounded-xl bg-white dark:bg-slate-900 border p-4 flex items-center gap-3 cursor-pointer hover:border-emerald-500"><Building2 className="h-5 w-5 text-emerald-600" /><div><b>Hiring?</b> Post your vacancy</div><ChevronRight className="ml-auto h-4 w-4" /></div></Link>
-          <Link href="/kenya-careers?institution=school"><div className="rounded-xl bg-white dark:bg-slate-900 border p-4 flex items-center gap-3 cursor-pointer hover:border-emerald-500"><School className="h-5 w-5 text-emerald-600" /><div>Teaching & school jobs</div><ChevronRight className="ml-auto h-4 w-4" /></div></Link>
-          <Link href="/kenya-careers?classic=1"><div className="rounded-xl bg-white dark:bg-slate-900 border p-4 flex items-center gap-3 cursor-pointer hover:border-emerald-500"><Briefcase className="h-5 w-5 text-emerald-600" /><div>Employers directory</div><ChevronRight className="ml-auto h-4 w-4" /></div></Link>
+          <Link href="/kenya-careers/employers"><div className="rounded-xl bg-card dark:bg-slate-900 border p-4 flex items-center gap-3 cursor-pointer hover:border-emerald-500"><Building2 className="h-5 w-5 text-emerald-600" /><div><b>Hiring?</b> Post your vacancy</div><ChevronRight className="ml-auto h-4 w-4" /></div></Link>
+          <Link href="/kenya-careers?institution=school"><div className="rounded-xl bg-card dark:bg-slate-900 border p-4 flex items-center gap-3 cursor-pointer hover:border-emerald-500"><School className="h-5 w-5 text-emerald-600" /><div>Teaching & school jobs</div><ChevronRight className="ml-auto h-4 w-4" /></div></Link>
+          <Link href="/kenya-careers?classic=1"><div className="rounded-xl bg-card dark:bg-slate-900 border p-4 flex items-center gap-3 cursor-pointer hover:border-emerald-500"><Briefcase className="h-5 w-5 text-emerald-600" /><div>Employers directory</div><ChevronRight className="ml-auto h-4 w-4" /></div></Link>
         </section>
-        <p className="text-xs text-slate-500">Never pay anyone to get a job. Genuine employers don't charge registration, interview or training fees. Report a suspicious listing from the job page.</p>
+        <p className="text-xs text-muted-foreground">Never pay anyone to get a job. Genuine employers don't charge registration, interview or training fees. Report a suspicious listing from the job page.</p>
       </div>
     </div>
   );
@@ -95,28 +95,28 @@ function JobCard({ j, cat, onOpen }: { j: Job; cat: string; onOpen: () => void }
   const [label, cls] = BADGE[j.badge] ?? BADGE.pending;
   const p = pay(j);
   return (
-    <article className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 shadow-sm flex flex-col gap-2" data-testid={`lj-card-${j.id}`}>
+    <article className="rounded-2xl bg-card dark:bg-slate-900 border border-border dark:border-slate-800 p-4 shadow-sm flex flex-col gap-2" data-testid={`lj-card-${j.id}`}>
       <div className="flex items-start justify-between gap-2">
         <div className="min-w-0">
           <h3 className="font-bold text-base leading-snug cursor-pointer hover:underline" onClick={onOpen}>{j.title}</h3>
-          <div className="text-sm text-slate-600 dark:text-slate-300 truncate">{j.employer.name}</div>
+          <div className="text-sm text-muted-foreground dark:text-slate-300 truncate">{j.employer.name}</div>
         </div>
         <span className={`shrink-0 text-[11px] px-2 py-0.5 rounded-full inline-flex items-center gap-1 ${cls}`}>{j.badge === "verified" && <BadgeCheck className="h-3 w-3" />}{label}</span>
       </div>
-      <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-slate-600 dark:text-slate-300">
+      <div className="flex flex-wrap gap-x-3 gap-y-1 text-sm text-muted-foreground dark:text-slate-300">
         <span className="inline-flex items-center gap-1"><MapPin className="h-3.5 w-3.5" />{[j.estate, j.town, j.county].filter(Boolean).join(", ")}{(j as any).distanceLabel ? ` · ${(j as any).distanceLabel}` : ""}{j.locationMode === "service_area" ? ` · covers ${j.serviceRadiusKm} km` : ""}</span>
         {p && <span className="font-semibold text-emerald-700 dark:text-emerald-400">{p}</span>}
       </div>
       <div className="flex flex-wrap gap-1.5 text-xs">
-        <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5">{cat}</span>
-        <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5">{TYPE_LABEL[j.employmentType] ?? j.employmentType}</span>
-        <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5">{j.vacancies} vacanc{j.vacancies === 1 ? "y" : "ies"}</span>
-        <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-2 py-0.5">Posted {ago(j.postedAt)}</span>
+        <span className="rounded-full bg-secondary dark:bg-slate-800 px-2 py-0.5">{cat}</span>
+        <span className="rounded-full bg-secondary dark:bg-slate-800 px-2 py-0.5">{TYPE_LABEL[j.employmentType] ?? j.employmentType}</span>
+        <span className="rounded-full bg-secondary dark:bg-slate-800 px-2 py-0.5">{j.vacancies} vacanc{j.vacancies === 1 ? "y" : "ies"}</span>
+        <span className="rounded-full bg-secondary dark:bg-slate-800 px-2 py-0.5">Posted {ago(j.postedAt)}</span>
         {j.deadline && <span className="rounded-full bg-amber-50 text-amber-800 px-2 py-0.5">Apply by {new Date(j.deadline).toLocaleDateString("en-KE", { day: "numeric", month: "short" })}</span>}
       </div>
       <div className="flex flex-wrap items-center gap-2 pt-1 mt-auto">
         <LocalJobContactButtons jobId={j.id} canCall={j.canCall} canWhatsApp={j.canWhatsApp} size="sm" job={ljUnlockJob(j)} />
-        <button onClick={onOpen} className="h-9 px-3 text-sm rounded-full border border-slate-300 dark:border-slate-700 hover:border-emerald-500" data-testid={`btn-view-${j.id}`}>View job details</button>
+        <button onClick={onOpen} className="h-9 px-3 text-sm rounded-full border border-border dark:border-slate-700 hover:border-emerald-500" data-testid={`btn-view-${j.id}`}>View job details</button>
       </div>
     </article>
   );

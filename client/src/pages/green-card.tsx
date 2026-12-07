@@ -198,7 +198,7 @@ const conversionServices = [
     description: "Get a professionally rewritten CV tailored for the US job market by our experts.",
     href: "/services",
     badge: "Career Service",
-    badgeColor: "bg-blue-100 text-blue-700",
+    badgeColor: "bg-primary/10 text-primary",
     icon: Star,
   },
   {
@@ -206,7 +206,7 @@ const conversionServices = [
     description: "1-on-1 coaching to prepare you for US employer and embassy interviews.",
     href: "/services",
     badge: "Career Service",
-    badgeColor: "bg-blue-100 text-blue-700",
+    badgeColor: "bg-primary/10 text-primary",
     icon: Users,
   },
   {
@@ -241,13 +241,13 @@ export default function GreenCardPage() {
       <meta property="og:type" content="article" />
       <meta name="robots" content="index, follow" />
 
-      <div className="min-h-screen bg-gray-50 dark:bg-gray-950">
+      <div className="min-h-screen bg-muted/50 dark:bg-gray-950">
 
         {/* ── Hero ─────────────────────────────────────────────────────── */}
-        <div className="bg-gradient-to-br from-blue-700 via-blue-600 to-indigo-700 text-white">
+        <div className="bg-[hsl(var(--navy))] text-white">
           <div className="max-w-4xl mx-auto px-4 py-12 md:py-20">
             {/* Breadcrumb */}
-            <nav className="flex items-center gap-2 text-blue-200 text-sm mb-6" aria-label="Breadcrumb">
+            <nav className="flex items-center gap-2 text-slate-300 text-sm mb-6" aria-label="Breadcrumb">
               <Link href="/">
                 <span className="hover:text-white transition-colors cursor-pointer">Home</span>
               </Link>
@@ -266,12 +266,12 @@ export default function GreenCardPage() {
 
             <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-4">
               USA Green Card Guide
-              <span className="block text-blue-200 text-2xl md:text-3xl font-medium mt-2">
+              <span className="block text-slate-300 text-2xl md:text-3xl font-medium mt-2">
                 DV Lottery 2025 / 2026 — Complete Overview
               </span>
             </h1>
 
-            <p className="text-blue-100 text-lg md:text-xl max-w-2xl leading-relaxed mb-8">
+            <p className="text-slate-200 text-lg md:text-xl max-w-2xl leading-relaxed mb-8">
               The Diversity Visa (DV) Lottery gives 55,000 people each year the chance to live and work permanently in the United States. 
               This guide covers everything you need to know — eligibility, how to apply, and the key dates to watch.
             </p>
@@ -284,9 +284,9 @@ export default function GreenCardPage() {
                 { label: "Entry Cost", value: "FREE", icon: TrendingUp },
               ].map((stat) => (
                 <div key={stat.label} className="bg-white/10 rounded-xl p-3 text-center">
-                  <stat.icon className="h-5 w-5 mx-auto mb-1 text-blue-200" />
+                  <stat.icon className="h-5 w-5 mx-auto mb-1 text-slate-300" />
                   <div className="text-xl font-bold">{stat.value}</div>
-                  <div className="text-xs text-blue-200">{stat.label}</div>
+                  <div className="text-xs text-slate-300">{stat.label}</div>
                 </div>
               ))}
             </div>
@@ -316,12 +316,12 @@ export default function GreenCardPage() {
 
           {/* ── What is the DV Lottery ──────────────────────────────────── */}
           <section aria-labelledby="what-is-dv">
-            <h2 id="what-is-dv" className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
-              <Globe className="h-6 w-6 text-blue-600" />
+            <h2 id="what-is-dv" className="text-2xl font-bold text-foreground dark:text-white mb-6 flex items-center gap-2">
+              <Globe className="h-6 w-6 text-primary" />
               What is the Green Card Lottery?
             </h2>
             <Card>
-              <CardContent className="p-6 space-y-4 text-gray-700 dark:text-gray-300 leading-relaxed">
+              <CardContent className="p-6 space-y-4 text-foreground/80 dark:text-gray-300 leading-relaxed">
                 <p>
                   The <strong>Diversity Immigrant Visa Program</strong> — commonly called the Green Card Lottery or DV Lottery — 
                   is a US government program that makes up to <strong>55,000 immigrant visas (green cards)</strong> available 
@@ -337,8 +337,8 @@ export default function GreenCardPage() {
                   — there is no exam, no essay, and no way to improve your chances beyond submitting a valid entry during the 
                   registration window.
                 </p>
-                <div className="bg-blue-50 dark:bg-blue-950 border border-blue-200 dark:border-blue-800 rounded-lg p-4 mt-4">
-                  <p className="text-blue-800 dark:text-blue-200 text-sm font-medium">
+                <div className="bg-primary/5 dark:bg-blue-950 border border-primary/20 dark:border-blue-800 rounded-lg p-4 mt-4">
+                  <p className="text-primary dark:text-slate-300 text-sm font-medium">
                     🔑 Key fact: Selection gives you a chance to apply for a visa — it does not guarantee a green card. 
                     You still need to pass a medical exam, background check, and embassy interview.
                   </p>
@@ -349,7 +349,7 @@ export default function GreenCardPage() {
 
           {/* ── Eligibility ────────────────────────────────────────────── */}
           <section aria-labelledby="eligibility">
-            <h2 id="eligibility" className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+            <h2 id="eligibility" className="text-2xl font-bold text-foreground dark:text-white mb-6 flex items-center gap-2">
               <CheckCircle2 className="h-6 w-6 text-green-600" />
               Eligibility Requirements
             </h2>
@@ -362,8 +362,8 @@ export default function GreenCardPage() {
                         <req.icon className="h-5 w-5 text-green-600" />
                       </div>
                       <div>
-                        <h3 className="font-semibold text-gray-900 dark:text-white mb-1">{req.title}</h3>
-                        <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed">{req.description}</p>
+                        <h3 className="font-semibold text-foreground dark:text-white mb-1">{req.title}</h3>
+                        <p className="text-muted-foreground dark:text-gray-400 text-sm leading-relaxed">{req.description}</p>
                       </div>
                     </div>
                   </CardContent>
@@ -374,8 +374,8 @@ export default function GreenCardPage() {
 
           {/* ── Application Steps ──────────────────────────────────────── */}
           <section aria-labelledby="application-steps">
-            <h2 id="application-steps" className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
-              <FileText className="h-6 w-6 text-blue-600" />
+            <h2 id="application-steps" className="text-2xl font-bold text-foreground dark:text-white mb-6 flex items-center gap-2">
+              <FileText className="h-6 w-6 text-primary" />
               Application Steps
             </h2>
             <div className="space-y-4">
@@ -383,14 +383,14 @@ export default function GreenCardPage() {
                 <Card key={s.step}>
                   <CardContent className="p-5">
                     <div className="flex items-start gap-4">
-                      <div className="flex-shrink-0 w-10 h-10 bg-blue-600 text-white rounded-full flex items-center justify-center font-bold text-lg">
+                      <div className="flex-shrink-0 w-10 h-10 bg-primary text-white rounded-full flex items-center justify-center font-bold text-lg">
                         {s.step}
                       </div>
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center gap-2 mb-1">
-                          <h3 className="font-semibold text-gray-900 dark:text-white">{s.title}</h3>
+                          <h3 className="font-semibold text-foreground dark:text-white">{s.title}</h3>
                         </div>
-                        <p className="text-gray-600 dark:text-gray-400 text-sm leading-relaxed mb-3">{s.description}</p>
+                        <p className="text-muted-foreground dark:text-gray-400 text-sm leading-relaxed mb-3">{s.description}</p>
                         <div className="flex items-start gap-2 bg-amber-50 dark:bg-amber-950/50 border border-amber-200 dark:border-amber-800 rounded-lg p-3">
                           <AlertTriangle className="h-4 w-4 text-amber-600 flex-shrink-0 mt-0.5" />
                           <p className="text-amber-800 dark:text-amber-200 text-xs font-medium">{s.tip}</p>
@@ -405,10 +405,10 @@ export default function GreenCardPage() {
 
           {/* ── Official Apply Button ──────────────────────────────────── */}
           <section className="text-center py-6">
-            <div className="bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl p-8 text-white">
+            <div className="bg-primary rounded-2xl p-8 text-white">
               <Flag className="h-12 w-12 mx-auto mb-4 opacity-90" />
               <h2 className="text-2xl font-bold mb-2">Ready to Enter the DV Lottery?</h2>
-              <p className="text-blue-100 mb-6 max-w-md mx-auto">
+              <p className="text-slate-200 mb-6 max-w-md mx-auto">
                 The official entry is at dvprogram.state.gov. It is completely free. 
                 Do not pay any third party to submit your application.
               </p>
@@ -420,13 +420,13 @@ export default function GreenCardPage() {
               >
                 <Button
                   size="lg"
-                  className="bg-white text-blue-700 hover:bg-blue-50 font-bold px-8 py-3 text-base shadow-lg"
+                  className="bg-card text-primary hover:bg-blue-50 font-bold px-8 py-3 text-base shadow-lg"
                 >
                   Apply on Official Website
                   <ExternalLink className="ml-2 h-5 w-5" />
                 </Button>
               </a>
-              <p className="text-blue-200 text-xs mt-4">
+              <p className="text-slate-300 text-xs mt-4">
                 Opens dvprogram.state.gov — official US Department of State website
               </p>
             </div>
@@ -434,7 +434,7 @@ export default function GreenCardPage() {
 
           {/* ── Important Dates ────────────────────────────────────────── */}
           <section aria-labelledby="important-dates">
-            <h2 id="important-dates" className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+            <h2 id="important-dates" className="text-2xl font-bold text-foreground dark:text-white mb-6 flex items-center gap-2">
               <Calendar className="h-6 w-6 text-purple-600" />
               Important Dates
             </h2>
@@ -442,26 +442,26 @@ export default function GreenCardPage() {
               {importantDates.map((d) => (
                 <Card key={d.event} className={
                   d.status === "closed"
-                    ? "border-gray-200 opacity-70"
+                    ? "border-border opacity-70"
                     : d.status === "active"
                     ? "border-green-400 ring-1 ring-green-400"
-                    : "border-blue-200"
+                    : "border-primary/20"
                 }>
                   <CardContent className="p-4">
                     <div className="flex items-start justify-between gap-2">
                       <div>
-                        <p className="font-semibold text-gray-900 dark:text-white text-sm">{d.event}</p>
-                        <p className="text-gray-500 dark:text-gray-400 text-sm mt-0.5">{d.dates}</p>
+                        <p className="font-semibold text-foreground dark:text-white text-sm">{d.event}</p>
+                        <p className="text-muted-foreground dark:text-gray-400 text-sm mt-0.5">{d.dates}</p>
                         <p className={`text-xs font-medium mt-1 ${
                           d.status === "active" ? "text-green-600" :
                           d.status === "closed" ? "text-gray-400" :
-                          "text-blue-600"
+                          "text-primary"
                         }`}>{d.note}</p>
                       </div>
                       <Badge variant="outline" className={
                         d.status === "active" ? "border-green-500 text-green-700 bg-green-50" :
-                        d.status === "closed" ? "border-gray-300 text-gray-400" :
-                        "border-blue-400 text-blue-700 bg-blue-50"
+                        d.status === "closed" ? "border-border text-gray-400" :
+                        "border-blue-400 text-primary bg-primary/5"
                       }>
                         {d.status === "active" ? "Active" : d.status === "closed" ? "Closed" : "Upcoming"}
                       </Badge>
@@ -474,7 +474,7 @@ export default function GreenCardPage() {
 
           {/* ── FAQ ───────────────────────────────────────────────────── */}
           <section aria-labelledby="faq">
-            <h2 id="faq" className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-2">
+            <h2 id="faq" className="text-2xl font-bold text-foreground dark:text-white mb-6 flex items-center gap-2">
               <BookOpen className="h-6 w-6 text-teal-600" />
               Frequently Asked Questions
             </h2>
@@ -483,10 +483,10 @@ export default function GreenCardPage() {
                 <Accordion type="single" collapsible className="w-full">
                   {faqs.map((faq, i) => (
                     <AccordionItem key={i} value={`faq-${i}`}>
-                      <AccordionTrigger className="px-6 text-left font-medium text-gray-900 dark:text-white hover:no-underline">
+                      <AccordionTrigger className="px-6 text-left font-medium text-foreground dark:text-white hover:no-underline">
                         {faq.q}
                       </AccordionTrigger>
-                      <AccordionContent className="px-6 pb-4 text-gray-600 dark:text-gray-400 text-sm leading-relaxed">
+                      <AccordionContent className="px-6 pb-4 text-muted-foreground dark:text-gray-400 text-sm leading-relaxed">
                         {faq.a}
                       </AccordionContent>
                     </AccordionItem>
@@ -539,11 +539,11 @@ export default function GreenCardPage() {
           <section aria-labelledby="conversion">
             <div className="border-t pt-10">
               <div className="text-center mb-8">
-                <Badge className="bg-blue-100 text-blue-700 mb-3">Boost Your Chances Once You Arrive</Badge>
-                <h2 id="conversion" className="text-2xl font-bold text-gray-900 dark:text-white mb-3">
+                <Badge className="bg-primary/10 text-primary mb-3">Boost Your Chances Once You Arrive</Badge>
+                <h2 id="conversion" className="text-2xl font-bold text-foreground dark:text-white mb-3">
                   Prepare for the US Job Market
                 </h2>
-                <p className="text-gray-500 dark:text-gray-400 max-w-xl mx-auto">
+                <p className="text-muted-foreground dark:text-gray-400 max-w-xl mx-auto">
                   Getting a green card is only the first step. Let us help you land a great job once you're in the US 
                   with professional CV writing, interview coaching, and AI-powered career tools.
                 </p>
@@ -553,19 +553,19 @@ export default function GreenCardPage() {
                 {conversionServices.map((svc) => (
                   <Link key={svc.title} href={svc.href}>
                     <Card
-                      className="cursor-pointer hover:shadow-md transition-shadow border hover:border-blue-300 h-full"
+                      className="cursor-pointer hover:shadow-md transition-shadow border hover:border-primary/40 h-full"
                       data-testid={`card-service-${svc.title.toLowerCase().replace(/\s+/g, "-")}`}
                     >
                       <CardContent className="p-5 h-full flex flex-col">
                         <div className="flex items-start justify-between mb-3">
-                          <div className="bg-blue-100 dark:bg-blue-900/30 p-2 rounded-lg">
-                            <svc.icon className="h-5 w-5 text-blue-600" />
+                          <div className="bg-primary/10 dark:bg-blue-900/30 p-2 rounded-lg">
+                            <svc.icon className="h-5 w-5 text-primary" />
                           </div>
                           <Badge className={`text-xs ${svc.badgeColor}`}>{svc.badge}</Badge>
                         </div>
-                        <h3 className="font-semibold text-gray-900 dark:text-white mb-1">{svc.title}</h3>
-                        <p className="text-gray-500 dark:text-gray-400 text-sm flex-1">{svc.description}</p>
-                        <div className="flex items-center gap-1 mt-3 text-blue-600 text-sm font-medium">
+                        <h3 className="font-semibold text-foreground dark:text-white mb-1">{svc.title}</h3>
+                        <p className="text-muted-foreground dark:text-gray-400 text-sm flex-1">{svc.description}</p>
+                        <div className="flex items-center gap-1 mt-3 text-primary text-sm font-medium">
                           Get started <ArrowRight className="h-4 w-4" />
                         </div>
                       </CardContent>
@@ -576,10 +576,10 @@ export default function GreenCardPage() {
 
               {!user && (
                 <div className="mt-6 text-center">
-                  <p className="text-gray-500 text-sm mb-3">Create a free account to access all career tools</p>
+                  <p className="text-muted-foreground text-sm mb-3">Create a free account to access all career tools</p>
                   <Link href="/">
                     <Button
-                      className="bg-blue-600 hover:bg-blue-700 text-white px-8"
+                      className="bg-primary hover:bg-primary/90 text-white px-8"
                       data-testid="button-signup-green-card"
                     >
                       Get Started — Free
@@ -592,8 +592,8 @@ export default function GreenCardPage() {
           </section>
 
           {/* ── Disclaimer Footer ─────────────────────────────────────── */}
-          <section className="bg-gray-100 dark:bg-gray-900 rounded-xl p-5 text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
-            <p className="font-semibold text-gray-700 dark:text-gray-300 mb-2 flex items-center gap-2">
+          <section className="bg-secondary dark:bg-gray-900 rounded-xl p-5 text-sm text-muted-foreground dark:text-gray-400 leading-relaxed">
+            <p className="font-semibold text-foreground/80 dark:text-gray-300 mb-2 flex items-center gap-2">
               <AlertTriangle className="h-4 w-4 text-amber-500" />
               Important Disclaimer
             </p>
@@ -606,7 +606,7 @@ export default function GreenCardPage() {
                 href="https://dvprogram.state.gov"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline text-blue-600 hover:text-blue-700"
+                className="underline text-primary hover:text-primary/80"
               >
                 dvprogram.state.gov
               </a>{" "}
@@ -615,7 +615,7 @@ export default function GreenCardPage() {
                 href="https://travel.state.gov"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="underline text-blue-600 hover:text-blue-700"
+                className="underline text-primary hover:text-primary/80"
               >
                 travel.state.gov
               </a>{" "}

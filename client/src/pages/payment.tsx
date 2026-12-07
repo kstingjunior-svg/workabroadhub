@@ -328,7 +328,7 @@ export default function Payment() {
     paypal: {
       label: "Pay with PayPal 🌍  ·  Full portal access",
       sublabel: `Flat KES ${PAYPAL_FLAT_FEE_KES.toLocaleString()} (~$${PAYPAL_FLAT_FEE_USD.toFixed(2)} USD)  ·  Unlocks every service`,
-      icon: <span className="text-blue-700 font-bold text-xs tracking-tight">PAY<span className="text-blue-400">PAL</span></span>,
+      icon: <span className="text-primary font-bold text-xs tracking-tight">PAY<span className="text-blue-400">PAL</span></span>,
     },
   };
 
@@ -1165,7 +1165,7 @@ export default function Payment() {
 
     return (
       <div className="space-y-2" role="radiogroup" aria-label="Choose payment method">
-        <p className="text-sm font-medium text-gray-700 dark:text-gray-300">
+        <p className="text-sm font-medium text-foreground/80 dark:text-gray-300">
           Choose payment method:
         </p>
         {methods.map((method) => {
@@ -1184,17 +1184,17 @@ export default function Payment() {
               className={`w-full flex items-center gap-3 px-4 py-3 rounded-xl border-2 transition-all text-left ${
                 isSelected
                   ? "border-green-500 bg-green-50 dark:bg-green-900/20"
-                  : "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600"
+                  : "border-border dark:border-gray-700 bg-card dark:bg-gray-800 hover:border-gray-300 dark:hover:border-gray-600"
               }`}
             >
               <div className={`flex items-center justify-center h-9 w-9 rounded-full shrink-0 ${
-                isSelected ? "bg-green-100 dark:bg-green-800" : "bg-gray-100 dark:bg-gray-700"
+                isSelected ? "bg-green-100 dark:bg-green-800" : "bg-secondary dark:bg-gray-700"
               }`}>
                 {info.icon}
               </div>
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2">
-                  <span className={`font-semibold text-sm ${isSelected ? "text-green-700 dark:text-green-300" : "text-gray-800 dark:text-gray-200"}`}>
+                  <span className={`font-semibold text-sm ${isSelected ? "text-green-700 dark:text-green-300" : "text-foreground dark:text-gray-200"}`}>
                     {info.label}
                   </span>
                   {isRecommended && (
@@ -1207,7 +1207,7 @@ export default function Payment() {
                     </span>
                   )}
                 </div>
-                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5 truncate">{info.sublabel}</p>
+                <p className="text-xs text-muted-foreground dark:text-gray-400 mt-0.5 truncate">{info.sublabel}</p>
               </div>
               {isSelected && (
                 <CheckCircle className="h-5 w-5 text-green-500 shrink-0" aria-hidden="true" />
@@ -1224,7 +1224,7 @@ export default function Payment() {
     if (!showFailover || !alternative) return null;
     return (
       <div
-        className="mt-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3 text-sm text-blue-800 dark:text-blue-200"
+        className="mt-3 bg-primary/5 dark:bg-blue-900/20 border border-primary/20 dark:border-blue-800 rounded-lg p-3 text-sm text-primary dark:text-slate-300"
         role="alert"
         data-testid="section-failover-suggestion"
       >
@@ -1233,7 +1233,7 @@ export default function Payment() {
         <button
           type="button"
           onClick={switchToAlternative}
-          className="text-xs font-semibold text-blue-700 dark:text-blue-300 underline hover:no-underline"
+          className="text-xs font-semibold text-primary dark:text-blue-300 underline hover:no-underline"
           data-testid="button-switch-alternative"
         >
           Switch to {METHOD_LABELS[alternative.alternative]?.label ?? alternative.alternative} instead
@@ -1289,9 +1289,9 @@ export default function Payment() {
           </p>
         </div>
 
-        <div className="bg-white dark:bg-gray-900 px-4 py-3 space-y-3">
+        <div className="bg-card dark:bg-gray-900 px-4 py-3 space-y-3">
           {/* PayBill steps */}
-          <ol className="text-xs text-gray-700 dark:text-gray-300 space-y-1.5 list-decimal list-inside leading-relaxed">
+          <ol className="text-xs text-foreground/80 dark:text-gray-300 space-y-1.5 list-decimal list-inside leading-relaxed">
             <li>Go to <strong>M-Pesa</strong> → <strong>Lipa na M-Pesa</strong> → <strong>Pay Bill</strong></li>
             <li>Enter Business Number: <strong className="font-mono text-orange-700 dark:text-orange-400">{PAYBILL_NUMBER}</strong></li>
             <li>Enter Account Number: <strong className="font-mono text-orange-700 dark:text-orange-400">{accountRef}</strong></li>
@@ -1320,8 +1320,8 @@ export default function Payment() {
           </div>
 
           {/* Transaction code submission */}
-          <div className="pt-1 border-t border-gray-100 dark:border-gray-800">
-            <p className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-1.5">
+          <div className="pt-1 border-t border-border/60 dark:border-gray-800">
+            <p className="text-xs font-medium text-foreground/80 dark:text-gray-300 mb-1.5">
               After paying, enter your M-Pesa confirmation code:
             </p>
             <div className="flex gap-2">
@@ -1356,13 +1356,13 @@ export default function Payment() {
 
   return (
     <section
-      className="min-h-screen flex items-center bg-gray-100 dark:bg-gray-900 px-4 py-8 pb-bottom-nav"
+      className="min-h-screen flex items-center bg-secondary dark:bg-gray-900 px-4 py-8 pb-bottom-nav"
       aria-labelledby="payment-heading"
     >
       <div className="w-full max-w-md mx-auto">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 mb-6"
+          className="inline-flex items-center gap-2 text-sm text-muted-foreground dark:text-gray-400 hover:text-foreground dark:hover:text-gray-100 mb-6"
           aria-label="Go back to home page"
           data-testid="link-back-home"
         >
@@ -1404,7 +1404,7 @@ export default function Payment() {
           </div>
         )}
 
-        <Card className="bg-white dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden">
+        <Card className="bg-card dark:bg-gray-800 rounded-xl shadow-lg overflow-hidden">
           <CardContent className="p-6 space-y-6">
 
             {/* ── Success state ── */}
@@ -1426,21 +1426,21 @@ export default function Payment() {
                 <div>
                   <h2 className="text-2xl font-bold text-green-600 dark:text-green-400">Payment Successful!</h2>
                   {activatedPlanId ? (
-                    <p className="text-base font-semibold text-gray-800 dark:text-gray-100 mt-1">
+                    <p className="text-base font-semibold text-foreground dark:text-gray-100 mt-1">
                       Your account is now upgraded to{" "}
-                      <span className={`${activatedPlanId === "pro" ? "text-amber-600 dark:text-amber-400" : "text-blue-600 dark:text-blue-400"}`}>
+                      <span className={`${activatedPlanId === "pro" ? "text-amber-600 dark:text-amber-400" : "text-primary dark:text-blue-400"}`}>
                         {activatedPlanId.charAt(0).toUpperCase() + activatedPlanId.slice(1)} Plan
                       </span>
                     </p>
                   ) : (
-                    <p className="text-base font-semibold text-gray-800 dark:text-gray-100 mt-1">
+                    <p className="text-base font-semibold text-foreground dark:text-gray-100 mt-1">
                       Your account is now upgraded
                     </p>
                   )}
                 </div>
 
                 {/* Details */}
-                <p className="text-sm text-gray-500 dark:text-gray-400" data-testid="text-success-message">
+                <p className="text-sm text-muted-foreground dark:text-gray-400" data-testid="text-success-message">
                   All features are now unlocked. Redirecting you to the dashboard…
                 </p>
 
@@ -1479,10 +1479,10 @@ export default function Payment() {
                 <div className={`h-14 w-14 rounded-full flex items-center justify-center mx-auto ${cancelledByUser ? "bg-red-100" : "bg-amber-100"}`}>
                   <AlertCircle className={`h-8 w-8 ${cancelledByUser ? "text-red-600" : "text-amber-600"}`} />
                 </div>
-                <h2 className="text-xl font-bold text-gray-800 dark:text-gray-100">
+                <h2 className="text-xl font-bold text-foreground dark:text-gray-100">
                   {cancelledByUser ? "Payment Cancelled" : "No response received"}
                 </h2>
-                <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed">
+                <p className="text-sm text-muted-foreground dark:text-gray-400 leading-relaxed">
                   {cancelledByUser
                     ? "You cancelled the M-Pesa PIN prompt. That's okay — tap below to send a new prompt and try again."
                     : "The M-Pesa prompt may still be on its way, or it may have expired. Check your M-Pesa messages — if you received a confirmation, your payment went through."}
@@ -1503,7 +1503,7 @@ export default function Payment() {
                     <button
                       onClick={() => queryPaymentMutation.mutate()}
                       disabled={queryPaymentMutation.isPending || isRetrying || paymentMutation.isPending}
-                      className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white py-3 rounded-xl font-semibold transition-colors"
+                      className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 disabled:opacity-60 text-white py-3 rounded-xl font-semibold transition-colors"
                       data-testid="button-check-payment-status"
                     >
                       {queryPaymentMutation.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle className="h-4 w-4" />}
@@ -1573,7 +1573,7 @@ export default function Payment() {
                   {renderManualPaybillBox()}
                   <Link
                     href="/"
-                    className="text-sm text-gray-500 dark:text-gray-400 underline text-center"
+                    className="text-sm text-muted-foreground dark:text-gray-400 underline text-center"
                     data-testid="link-home-from-timeout"
                   >
                     Back to home
@@ -1599,9 +1599,9 @@ export default function Payment() {
                 </div>
 
                 <div>
-                  <h2 className="text-xl font-bold text-gray-900 dark:text-gray-100">M-Pesa Prompt Sent!</h2>
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                    Sent to <span className="font-semibold text-gray-700 dark:text-gray-300">{phoneNumber}</span>
+                  <h2 className="text-xl font-bold text-foreground dark:text-gray-100">M-Pesa Prompt Sent!</h2>
+                  <p className="text-sm text-muted-foreground dark:text-gray-400 mt-1">
+                    Sent to <span className="font-semibold text-foreground/80 dark:text-gray-300">{phoneNumber}</span>
                   </p>
                 </div>
 
@@ -1641,11 +1641,11 @@ export default function Payment() {
                         className="text-green-500 transition-all duration-500"
                       />
                     </svg>
-                    <span className="absolute inset-0 flex items-center justify-center text-lg font-bold text-gray-800 dark:text-gray-100">
+                    <span className="absolute inset-0 flex items-center justify-center text-lg font-bold text-foreground dark:text-gray-100">
                       {secondsLeft}
                     </span>
                   </div>
-                  <p className="text-xs text-gray-500 dark:text-gray-400">seconds to enter your PIN</p>
+                  <p className="text-xs text-muted-foreground dark:text-gray-400">seconds to enter your PIN</p>
                 </div>
 
                 {/* Action buttons */}
@@ -1655,7 +1655,7 @@ export default function Payment() {
                     <button
                       onClick={() => queryPaymentMutation.mutate()}
                       disabled={queryPaymentMutation.isPending || isRetrying}
-                      className="w-full flex items-center justify-center gap-2 bg-blue-600 hover:bg-blue-700 disabled:opacity-60 text-white py-2.5 rounded-xl font-semibold text-sm transition-colors"
+                      className="w-full flex items-center justify-center gap-2 bg-primary hover:bg-primary/90 disabled:opacity-60 text-white py-2.5 rounded-xl font-semibold text-sm transition-colors"
                       data-testid="button-check-payment-status-polling"
                     >
                       {queryPaymentMutation.isPending
@@ -1668,7 +1668,7 @@ export default function Payment() {
                   {/* Resend prompt — locked for first 18s to stop impulse taps */}
                   {resendUnlockSeconds > 0 ? (
                     <div
-                      className="w-full flex items-center justify-center gap-2 border border-gray-200 dark:border-gray-700 text-gray-400 dark:text-gray-600 py-2.5 rounded-xl text-sm cursor-not-allowed select-none"
+                      className="w-full flex items-center justify-center gap-2 border border-border dark:border-gray-700 text-gray-400 dark:text-gray-600 py-2.5 rounded-xl text-sm cursor-not-allowed select-none"
                       data-testid="button-retry-payment-polling-locked"
                       aria-disabled="true"
                     >
@@ -1679,7 +1679,7 @@ export default function Payment() {
                     <button
                       onClick={handleRetry}
                       disabled={isRetrying || queryPaymentMutation.isPending}
-                      className="w-full flex items-center justify-center gap-2 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-800 disabled:opacity-60 py-2.5 rounded-xl font-medium text-sm transition-colors"
+                      className="w-full flex items-center justify-center gap-2 border border-border dark:border-gray-600 text-foreground/80 dark:text-gray-300 hover:bg-accent dark:hover:bg-gray-800 disabled:opacity-60 py-2.5 rounded-xl font-medium text-sm transition-colors"
                       data-testid="button-retry-payment-polling"
                     >
                       {isRetrying ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
@@ -1696,7 +1696,7 @@ export default function Payment() {
                   <h2 id="payment-heading" className="text-2xl font-bold mb-2">
                     {selectedPlan ? `${selectedPlan.planName} Plan` : "Premium Access"}
                   </h2>
-                  <p className="text-gray-600 dark:text-gray-400 mb-3">
+                  <p className="text-muted-foreground dark:text-gray-400 mb-3">
                     Pay{" "}
                     {referralApplied && (
                       <span className="line-through opacity-50 text-sm mr-1">KES {(basePaymentAmount ?? 0).toLocaleString()}</span>
@@ -1723,12 +1723,12 @@ export default function Payment() {
                   </div>
 
                   <div
-                    className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-3 text-sm space-y-1 mb-3"
+                    className="bg-primary/5 dark:bg-blue-900/20 rounded-lg p-3 text-sm space-y-1 mb-3"
                     role="list"
                     aria-label="What's included"
                   >
-                    <p className="font-semibold text-blue-900 dark:text-blue-100">What you unlock:</p>
-                    <ul className="text-blue-800 dark:text-blue-200 space-y-1">
+                    <p className="font-semibold text-primary dark:text-slate-200">What you unlock:</p>
+                    <ul className="text-primary dark:text-slate-300 space-y-1">
                       {[...CHECKOUT_HEADLINE_FEATURES, ...PRO_FEATURES].map((item) => (
                         <li key={item} className="flex items-center gap-2">
                           <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" aria-hidden="true" />
@@ -1795,7 +1795,7 @@ export default function Payment() {
 
                 {/* Step 6: Payment method selector — recommended first */}
                 {optionsLoading ? (
-                  <div className="flex items-center gap-2 text-sm text-gray-500" data-testid="loading-payment-options">
+                  <div className="flex items-center gap-2 text-sm text-muted-foreground" data-testid="loading-payment-options">
                     <Loader2 className="h-4 w-4 animate-spin" />
                     Finding best payment method for you…
                   </div>
@@ -1830,7 +1830,7 @@ export default function Payment() {
                     )}
 
                     <div className="space-y-1">
-                      <label htmlFor="phone" className="text-sm font-medium text-gray-700 dark:text-gray-300">
+                      <label htmlFor="phone" className="text-sm font-medium text-foreground/80 dark:text-gray-300">
                         Safaricom M-Pesa Number
                       </label>
                       <Input
@@ -1870,12 +1870,12 @@ export default function Payment() {
                         {agreedToTerms
                           ? <CheckSquare className="h-5 w-5 text-green-600 flex-shrink-0 mt-0.5" />
                           : <Square className="h-5 w-5 text-gray-400 flex-shrink-0 mt-0.5" />}
-                        <span className="text-xs text-gray-600 dark:text-gray-400 leading-relaxed">
+                        <span className="text-xs text-muted-foreground dark:text-gray-400 leading-relaxed">
                           I confirm I am 18+ and agree to the{" "}
-                          <a href="/terms-of-service" target="_blank" className="text-blue-600 underline" data-testid="link-terms-payment">Terms of Service</a>,{" "}
-                          <a href="/privacy-policy" target="_blank" className="text-blue-600 underline" data-testid="link-privacy-payment">Privacy Policy</a>,{" "}
-                          <a href="/refund-policy" target="_blank" className="text-blue-600 underline" data-testid="link-refund-payment">Refund Policy</a>, and{" "}
-                          <a href="/legal-disclaimer" target="_blank" className="text-blue-600 underline" data-testid="link-disclaimer-payment">Legal Disclaimer</a>.
+                          <a href="/terms-of-service" target="_blank" className="text-primary underline" data-testid="link-terms-payment">Terms of Service</a>,{" "}
+                          <a href="/privacy-policy" target="_blank" className="text-primary underline" data-testid="link-privacy-payment">Privacy Policy</a>,{" "}
+                          <a href="/refund-policy" target="_blank" className="text-primary underline" data-testid="link-refund-payment">Refund Policy</a>, and{" "}
+                          <a href="/legal-disclaimer" target="_blank" className="text-primary underline" data-testid="link-disclaimer-payment">Legal Disclaimer</a>.
                           I understand this is a career consultation fee and does not guarantee employment.
                         </span>
                       </button>
@@ -1985,7 +1985,7 @@ export default function Payment() {
                       )}
                     </button>
 
-                    <p className="text-xs text-gray-500 dark:text-gray-400 text-center mt-3">
+                    <p className="text-xs text-muted-foreground dark:text-gray-400 text-center mt-3">
                       You'll receive an STK push on your phone. Enter your PIN to confirm.
                     </p>
 
@@ -2007,7 +2007,7 @@ export default function Payment() {
                     {renderFailoverBanner()}
                     {renderManualPaybillBox()}
 
-                    <div className="flex items-center justify-center gap-2 text-xs text-gray-500 dark:text-gray-400 pt-2 border-t mt-3">
+                    <div className="flex items-center justify-center gap-2 text-xs text-muted-foreground dark:text-gray-400 pt-2 border-t mt-3">
                       <Shield className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Secured by Safaricom M-Pesa. Your information is protected.</span>
                     </div>
@@ -2030,7 +2030,7 @@ export default function Payment() {
                     )}
 
                     {/* Info box */}
-                    <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-3 text-xs text-blue-800 dark:text-blue-200">
+                    <div className="bg-primary/5 dark:bg-blue-900/20 border border-primary/20 dark:border-blue-800 rounded-lg p-3 text-xs text-primary dark:text-slate-300">
                       <p className="font-semibold mb-1">PayPal Secure Checkout</p>
                       <p className="leading-relaxed">
                         PayPal payments are for <strong>full portal access (1 year)</strong>. You will be charged{" "}
@@ -2051,7 +2051,7 @@ export default function Payment() {
 
                     {/* SDK loading */}
                     {paypalConfig?.enabled && !paypalScriptReady && (
-                      <div className="flex items-center justify-center gap-2 py-5 text-sm text-gray-500 dark:text-gray-400">
+                      <div className="flex items-center justify-center gap-2 py-5 text-sm text-muted-foreground dark:text-gray-400">
                         <Loader2 className="h-4 w-4 animate-spin" />
                         Loading PayPal…
                       </div>
@@ -2059,7 +2059,7 @@ export default function Payment() {
 
                     {/* Capture in progress */}
                     {paypalPending && (
-                      <div className="flex items-center justify-center gap-2 py-5 text-sm text-blue-700 dark:text-blue-300">
+                      <div className="flex items-center justify-center gap-2 py-5 text-sm text-primary dark:text-blue-300">
                         <Loader2 className="h-4 w-4 animate-spin" />
                         Confirming your payment…
                       </div>
@@ -2090,14 +2090,14 @@ export default function Payment() {
                         type="button"
                         onClick={payWithPayPalRedirect}
                         disabled={paypalRedirecting || paypalPending}
-                        className="w-full text-xs text-blue-700 dark:text-blue-300 underline underline-offset-2 py-1"
+                        className="w-full text-xs text-primary dark:text-blue-300 underline underline-offset-2 py-1"
                         data-testid="link-paypal-redirect"
                       >
                         {paypalRedirecting ? "Opening PayPal…" : "PayPal window didn't open? Pay on PayPal's website instead"}
                       </button>
                     )}
 
-                    <div className="flex items-center justify-center gap-2 text-xs text-gray-400 dark:text-gray-500 pt-1 border-t border-gray-100 dark:border-gray-800">
+                    <div className="flex items-center justify-center gap-2 text-xs text-gray-400 dark:text-gray-500 pt-1 border-t border-border/60 dark:border-gray-800">
                       <Shield className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>256-bit SSL secured by PayPal. We never see your card details.</span>
                     </div>
@@ -2110,7 +2110,7 @@ export default function Payment() {
         </Card>
 
         {!paymentSuccess && !isProcessing && !timedOut && (
-          <p className="text-xs text-gray-500 dark:text-gray-400 text-center mt-4 px-4" role="note">
+          <p className="text-xs text-muted-foreground dark:text-gray-400 text-center mt-4 px-4" role="note">
             This is a professional career consultation service fee. We do NOT sell jobs or guarantee employment.
           </p>
         )}
