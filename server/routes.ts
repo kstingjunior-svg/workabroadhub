@@ -1601,6 +1601,14 @@ Sitemap: https://workabroadhub.tech/sitemap.xml
 Crawl-delay: 1`);
   });
 
+  // 2026-12-07: IndexNow key file — lets Bing/Edge accept our URL submissions.
+  {
+    const { INDEXNOW_KEY } = await import("./lib/indexnow");
+    app.get(`/${INDEXNOW_KEY}.txt`, (_req, res) => {
+      res.type("text/plain").send(INDEXNOW_KEY);
+    });
+  }
+
   // Security: CSRF token endpoint — must be registered immediately after session
   // middleware (setupAuth) so req.session is available. The frontend fetches this
   // once on startup and sends the token as X-CSRF-Token on every mutating request.
@@ -23180,6 +23188,8 @@ Tone examples:
 
   if (process.env.NODE_ENV === "production") {
     import("./lib/nanjila-voice").then((m) => m.startVoiceMaintenance()).catch(() => {});
+    // 2026-12-07: push our sitemap to Bing (Edge/Yahoo/DuckDuckGo) once per deploy.
+    import("./lib/indexnow").then((m) => m.scheduleIndexNow()).catch(() => {});
   }
 
   // ── Nanjila voice: admin monitor + cache pre-warm ─────────────────────────
