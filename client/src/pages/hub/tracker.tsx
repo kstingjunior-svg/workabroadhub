@@ -124,7 +124,7 @@ export default function HubTracker() {
               <h2 className="text-xl font-bold text-foreground">No journeys yet</h2>
               <p className="text-muted-foreground mt-2">Head to the Hub, pick a country you're curious about, and hit "Start my journey" on the country page.</p>
               <Link href="/hub">
-                <Button className="mt-5 rounded-2xl bg-orange-500 hover:bg-orange-600 text-white gap-2">
+                <Button className="mt-5 rounded-2xl bg-primary hover:bg-primary/90 text-white gap-2">
                   Explore the Hub <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>

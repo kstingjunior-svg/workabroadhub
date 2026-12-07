@@ -827,7 +827,7 @@ export default function AdminPayments() {
                   </Button>
                   <Button
                     size="sm"
-                    className="h-7 text-xs bg-orange-600 hover:bg-orange-700 text-white"
+                    className="h-7 text-xs bg-primary hover:bg-primary/90 text-white"
                     onClick={() => querySafaricomMutation.mutate()}
                     disabled={querySafaricomMutation.isPending}
                     data-testid="button-query-safaricom-batch"
@@ -1950,7 +1950,7 @@ export default function AdminPayments() {
               </div>
               <Button
                 data-testid="button-grant-plan"
-                className="w-full sm:w-auto bg-orange-500 hover:bg-orange-600 text-white"
+                className="w-full sm:w-auto bg-primary hover:bg-primary/90 text-white"
                 disabled={grantPlanMutation.isPending || !grantUserId || !grantTxCode}
                 onClick={() => grantPlanMutation.mutate()}
               >

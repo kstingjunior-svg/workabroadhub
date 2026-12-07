@@ -350,7 +350,7 @@ export default function HubCountryPage() {
 
       {/* Footer CTA */}
       <section className="max-w-5xl mx-auto px-4 sm:px-6 py-10">
-        <Card className="rounded-3xl border-0 bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-xl">
+        <Card className="rounded-3xl border-0 bg-primary text-white shadow-xl">
           <CardContent className="p-6 sm:p-8 flex flex-col sm:flex-row items-start sm:items-center gap-4 justify-between">
             <div>
               <div className="text-2xl font-bold" style={{ fontFamily: "Georgia, serif" }}>Ready to start your {country.name} journey?</div>

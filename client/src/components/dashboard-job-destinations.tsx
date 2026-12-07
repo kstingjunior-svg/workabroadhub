@@ -112,7 +112,7 @@ export function DashboardJobDestinations() {
   const shownPortals = shown.reduce((a, x) => a + x.portals, 0);
 
   return (
-    <section id="job-destinations" className="scroll-mt-20 rounded-2xl bg-gradient-to-b from-[#071533] to-[#0b1f3f] p-4 sm:p-6 shadow-lg ring-1 ring-white/10" aria-labelledby="dest-heading" data-testid="section-destinations">
+    <section id="job-destinations" className="scroll-mt-20 rounded-2xl bg-gradient-to-b from-[#071533] to-[hsl(var(--navy))] p-4 sm:p-6 shadow-lg ring-1 ring-white/10" aria-labelledby="dest-heading" data-testid="section-destinations">
       {/* Header */}
       <div className="flex flex-col gap-1">
         <h2 id="dest-heading" className="flex items-center gap-2 text-2xl sm:text-3xl font-extrabold !text-white">
@@ -139,7 +139,7 @@ export function DashboardJobDestinations() {
           const checked = fmtDate(s?.lastChecked);
           return (
             <Link key={d.slug} href={`/country/${d.slug}`} data-testid={`dest-${d.slug}`}
-              className="group relative flex flex-col gap-3 overflow-hidden rounded-2xl bg-gradient-to-br from-[#0f2a55] to-[#0b1f3f] p-4 ring-1 ring-white/10 shadow-md transition hover:ring-emerald-400/60 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+              className="group relative flex flex-col gap-3 overflow-hidden rounded-2xl bg-gradient-to-br from-[#0f2a55] to-[hsl(var(--navy))] p-4 ring-1 ring-white/10 shadow-md transition hover:ring-emerald-400/60 hover:shadow-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
               <div className="flex items-center gap-3">
                 <Flag iso={d.iso} name={d.name} />
                 <h3 className="min-w-0 flex-1 text-base sm:text-lg font-extrabold leading-tight !text-white">{d.name}</h3>

@@ -36,7 +36,7 @@ const TONE: Record<string, { icon: string; pill: string; btn: string }> = {
   purple: { icon: "bg-violet-600 text-white",  pill: "bg-violet-50 text-violet-700 dark:bg-violet-950/50 dark:text-violet-300",   btn: "bg-violet-600 hover:bg-violet-700" },
   green:  { icon: "bg-emerald-600 text-white", pill: "bg-emerald-50 text-emerald-700 dark:bg-emerald-950/50 dark:text-emerald-300", btn: "bg-emerald-600 hover:bg-emerald-700" },
   blue:   { icon: "bg-primary text-white",    pill: "bg-primary/5 text-primary",                                                   btn: "bg-slate-900 hover:bg-slate-800 dark:bg-slate-700 dark:hover:bg-slate-600" },
-  orange: { icon: "bg-orange-500 text-white",  pill: "bg-orange-50 text-orange-700 dark:bg-orange-950/50 dark:text-orange-300",   btn: "bg-orange-500 hover:bg-orange-600" },
+  orange: { icon: "bg-orange-500 text-white",  pill: "bg-orange-50 text-orange-700 dark:bg-orange-950/50 dark:text-orange-300",   btn: "bg-primary hover:bg-primary/90" },
 };
 
 function plus(n?: number) {

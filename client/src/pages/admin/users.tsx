@@ -1120,7 +1120,7 @@ export default function UsersPage() {
                         onClick={() => createAndGrantMutation.mutate()}
                         disabled={createAndGrantMutation.isPending}
                         data-testid="button-create-and-grant"
-                        className="bg-orange-600 hover:bg-orange-700 text-white text-xs h-8"
+                        className="bg-primary hover:bg-primary/90 text-white text-xs h-8"
                         size="sm"
                       >
                         {createAndGrantMutation.isPending
@@ -1177,7 +1177,7 @@ export default function UsersPage() {
                   <Button variant="outline" size="sm" onClick={() => refetchStuck()} disabled={stuckFetching} data-testid="button-refresh-stuck" className="border-orange-300 text-orange-700 hover:bg-orange-100 dark:border-orange-700 dark:text-orange-300 h-7 text-xs gap-1">
                     <RefreshCw className={`h-3 w-3 ${stuckFetching ? "animate-spin" : ""}`} />Refresh
                   </Button>
-                  <Button size="sm" onClick={() => activateAllMutation.mutate()} disabled={activateAllMutation.isPending || !stuckPayments?.length} data-testid="button-activate-all-stuck" className="bg-orange-600 hover:bg-orange-700 text-white h-7 text-xs gap-1">
+                  <Button size="sm" onClick={() => activateAllMutation.mutate()} disabled={activateAllMutation.isPending || !stuckPayments?.length} data-testid="button-activate-all-stuck" className="bg-primary hover:bg-primary/90 text-white h-7 text-xs gap-1">
                     {activateAllMutation.isPending ? <><Loader2 className="h-3 w-3 animate-spin" />Activating…</> : <><Crown className="h-3 w-3" />Activate All</>}
                   </Button>
                 </div>

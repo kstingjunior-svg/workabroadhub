@@ -134,7 +134,7 @@ export default function HubHomepage() {
             <Button
               onClick={() => planMutation.mutate()}
               disabled={planMutation.isPending || occupation.trim().length < 2}
-              className="w-full h-12 rounded-2xl bg-gradient-to-r from-orange-500 to-orange-600 hover:from-orange-600 hover:to-orange-700 text-white font-semibold text-base shadow-lg shadow-orange-200/50 gap-2"
+              className="w-full h-12 rounded-2xl bg-primary hover:from-orange-600 hover:to-orange-700 text-white font-semibold text-base shadow-lg shadow-orange-200/50 gap-2"
               data-testid="hub-button-plan"
             >
               {planMutation.isPending ? <><Loader2 className="h-4 w-4 animate-spin" /> Building your plan…</> : <>Show me my options <ArrowRight className="h-4 w-4" /></>}
