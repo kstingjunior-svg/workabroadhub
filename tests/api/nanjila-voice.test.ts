@@ -29,11 +29,12 @@ vi.mock("../../server/db", () => ({
 // ── Fake ElevenLabs ──────────────────────────────────────────────────────────
 const ttsCalls: Array<{ url: string; body: any }> = [];
 let ttsStatus = 200;
+let sub: { used: number; limit: number } | null = { used: 100, limit: 100000 };
 let models = ["eleven_v4_turbo", "eleven_multilingual_v2"];
 function fakeFetch(url: string, init?: any) {
   if (url.endsWith("/models")) return Promise.resolve(new Response(JSON.stringify(models.map((m) => ({ model_id: m, can_do_text_to_speech: true }))), { status: 200 }));
   if (/\/voices\//.test(url)) return Promise.resolve(new Response("{}", { status: 200 }));
-  if (url.endsWith("/user/subscription")) return Promise.resolve(new Response(JSON.stringify({ character_count: 100, character_limit: 100000 }), { status: 200 }));
+  if (url.endsWith("/user/subscription")) return Promise.resolve(sub ? new Response(JSON.stringify({ character_count: sub.used, character_limit: sub.limit }), { status: 200 }) : new Response("down", { status: 503 }));
   if (/text-to-speech/.test(url)) {
     ttsCalls.push({ url, body: JSON.parse(init.body) });
     if (ttsStatus !== 200) return Promise.resolve(new Response(JSON.stringify({ detail: { message: "quota_exceeded" } }), { status: ttsStatus }));
@@ -54,7 +55,7 @@ const flush = () => new Promise((r) => setTimeout(r, 20));
 const VOICE = "AbCdEf1234567890";
 
 beforeEach(() => {
-  cache.clear(); usage.length = 0; ttsCalls.length = 0; ttsStatus = 200; models = ["eleven_v4_turbo", "eleven_multilingual_v2"];
+  cache.clear(); usage.length = 0; ttsCalls.length = 0; ttsStatus = 200; sub = { used: 100, limit: 100000 }; models = ["eleven_v4_turbo", "eleven_multilingual_v2"];
   vi.stubGlobal("fetch", vi.fn(fakeFetch));
 });
 
@@ -118,7 +119,23 @@ describe("caching + cost control", () => {
     expect(b.speechHash("Same words")).not.toBe(h1);
   }, 120_000);
 
-  it("enforces the monthly character limit", async () => {
+  it("ElevenLabs' own counter is the budget — the local cap doesn't block while the account has credit", async () => {
+    const v = await load({ ELEVENLABS_API_KEY: "k", NANJIRA_VOICE_ID: VOICE, NANJIRA_TTS_MONTHLY_CHAR_LIMIT: "30" });
+    await v.registerSpeech("Twenty chars of text", "reply"); await flush();
+    await v.registerSpeech("Another twenty chars", "reply"); await flush();
+    expect(ttsCalls).toHaveLength(2);
+  }, 120_000);
+
+  it("stops when the ElevenLabs account is nearly used up", async () => {
+    sub = { used: 99_700, limit: 100_000 };
+    const v = await load({ ELEVENLABS_API_KEY: "k", NANJIRA_VOICE_ID: VOICE });
+    await v.registerSpeech("Hello there", "reply"); await flush();
+    expect(ttsCalls).toHaveLength(0);
+    expect(usage.some((u) => u.status === "limit")).toBe(true);
+  }, 120_000);
+
+  it("falls back to the local monthly limit when the account can't be read", async () => {
+    sub = null;
     const v = await load({ ELEVENLABS_API_KEY: "k", NANJIRA_VOICE_ID: VOICE, NANJIRA_TTS_MONTHLY_CHAR_LIMIT: "30" });
     await v.registerSpeech("Twenty chars of text", "reply"); await flush();         // 20 → allowed
     await v.registerSpeech("Another twenty chars", "reply"); await flush();         // 40 → over limit

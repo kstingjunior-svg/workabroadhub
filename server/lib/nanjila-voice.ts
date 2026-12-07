@@ -162,13 +162,24 @@ export async function elevenLabsSubscription(force = false) {
   } catch { return accountQuota; }
 }
 
+// 2026-12-07 (Tony: "she only talks on her introduction, then goes mute"):
+// our own ledger counts characters per CALENDAR month and counted far more
+// than ElevenLabs bills (ledger ~35k vs ElevenLabs 7.6k of 38.6k used), so
+// the local cap blocked every new reply while the account had ~31k left.
+// ElevenLabs' own counter is the real budget (auto top-up is off, so it can
+// never overspend) — use it whenever we can read it, keeping a small reserve.
+// The local ledger cap is only the fallback when the account can't be read.
+const QUOTA_RESERVE_CHARS = 500;
 async function withinLimits(chars: number): Promise<string | null> {
+  const q = await elevenLabsSubscription();
+  if (q && q.limit > 0) {
+    if (q.used + chars > q.limit - QUOTA_RESERVE_CHARS) return "ElevenLabs account quota exhausted";
+    return null;
+  }
   const c = voiceConfig();
   if (c.monthlyCharLimit != null && (await charsUsedThisMonth()) + chars > c.monthlyCharLimit) {
     return "monthly character limit reached";
   }
-  const q = await elevenLabsSubscription();
-  if (q && q.limit > 0 && q.used + chars > q.limit) return "ElevenLabs account quota exhausted";
   return null;
 }
 
@@ -226,6 +237,7 @@ async function generateAndStore(hash: string, text: string, kind: string): Promi
       );
       monthCache = null;
       await logUsage(kind, "generated", text.length, Date.now() - t0, null);
+      if (accountQuota) accountQuota.used += text.length; // keep the cached quota honest between refreshes
       return audio;
     } catch (e: any) {
       await logUsage(kind, "error", 0, Date.now() - t0, e?.message ?? String(e));
