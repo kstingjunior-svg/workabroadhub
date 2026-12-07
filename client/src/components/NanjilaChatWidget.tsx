@@ -226,7 +226,7 @@ function TypingIndicator() {
 }
 
 // ── Animated speaking waves (used in header while voice plays) ───────────────
-function SpeakingWaves({ active }: { active: boolean }) {
+function SpeakingWaves({ active, dark = false }: { active: boolean; dark?: boolean }) {
   return (
     <div
       className={`flex items-end gap-0.5 transition-all duration-500 ${active ? "opacity-100" : "opacity-30"}`}
@@ -240,8 +240,8 @@ function SpeakingWaves({ active }: { active: boolean }) {
             width: 3,
             height: active ? h : 6,
             background: active
-              ? "linear-gradient(180deg, #4ade80 0%, #22d3ee 100%)"
-              : "rgba(255,255,255,0.5)",
+              ? (dark ? "linear-gradient(180deg, #10b981 0%, #0d9488 100%)" : "linear-gradient(180deg, #4ade80 0%, #22d3ee 100%)")
+              : dark ? "rgba(15,23,42,0.25)" : "rgba(255,255,255,0.5)",
             animation: active ? "nanjilaWave 0.8s ease-in-out infinite alternate" : "none",
             animationDelay: `${i * 0.1}s`,
             transition: "height 0.3s ease",
@@ -256,6 +256,9 @@ function SpeakingWaves({ active }: { active: boolean }) {
 export default function NanjilaChatWidget() {
   const [open, setOpen] = useState(false);
   const [bouncing, setBouncing] = useState(false);
+  const [expanded, setExpanded] = useState(false);
+  // Lift the closed pill above the mobile bottom nav when that nav is shown.
+  const [hasBottomNav, setHasBottomNav] = useState(false);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
@@ -327,6 +330,17 @@ export default function NanjilaChatWidget() {
   useEffect(() => { if (!open) wakeUrlRef.current = null; }, [open]);
 
   useEffect(() => { setOpen(false); }, [location]);
+  useEffect(() => { if (!open) setExpanded(false); }, [open]);
+  useEffect(() => {
+    const check = () => {
+      const nav = document.querySelector("nav.safe-area-bottom") as HTMLElement | null;
+      setHasBottomNav(Boolean(nav && getComputedStyle(nav).display !== "none"));
+    };
+    check();
+    const t = setTimeout(check, 600);
+    window.addEventListener("resize", check);
+    return () => { clearTimeout(t); window.removeEventListener("resize", check); };
+  }, [location]);
 
   // ── Proactive open trigger ────────────────────────────────────────────────
   // The useNanjilaIdleNudge hook dispatches window CustomEvent("nanjila:open",
@@ -927,129 +941,125 @@ export default function NanjilaChatWidget() {
 
   const waLink = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent("Hi Nanjila, I need help with WorkAbroad Hub...")}`;
 
+  // ── 2026-12-07 (Tony): floating-assistant layout ─────────────────────────
+  // Closed: a small pill. Open: bottom sheet on phones (site still visible
+  // above it), slim docked panel on desktop. Full screen only via the
+  // explicit expand button. One close control (no FAB X any more).
+  const lastVoiceMsg = [...messages].reverse().find((m) => m.role === "nanjila" && m.audioUrl);
+  const lastNanjilaMsg = [...messages].reverse().find((m) => m.role === "nanjila");
+  const captionText = (lastNanjilaMsg?.text || "").replace(/\*+/g, "").replace(/\s+/g, " ").trim();
+  const showVoiceStage = convo !== "off" || isSpeaking;
+  function replayLast() {
+    if (!lastVoiceMsg?.audioUrl) return;
+    setVoiceBlocked(false);
+    void playVoice(lastVoiceMsg.audioUrl, true);
+  }
+  function closeWidget() {
+    if (convo !== "off") endConversation();
+    if (listening) stopListening();
+    setOpen(false);
+  }
+
+  const iconBtn = "flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-white/75 hover:text-white hover:bg-white/10 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white/60";
+
+  const panelCls = expanded
+    ? "fixed inset-0 sm:inset-auto sm:right-6 sm:bottom-6 sm:top-6 sm:w-[min(720px,calc(100vw-48px))] rounded-none sm:rounded-2xl"
+    : "fixed inset-x-0 bottom-0 h-[62dvh] max-h-[620px] min-h-[380px] rounded-t-2xl sm:inset-x-auto sm:right-6 sm:bottom-6 sm:w-[380px] sm:h-[min(600px,calc(100dvh-48px))] sm:max-h-none sm:min-h-0 sm:rounded-2xl";
+
   return (
-    <div
-      ref={containerRef}
-      className="fixed bottom-4 right-3 sm:bottom-8 sm:right-8 z-[999] flex flex-col items-end"
-      data-testid="nanjila-chat-widget"
-    >
+    <div ref={containerRef} data-testid="nanjila-chat-widget" data-expanded={expanded ? "1" : "0"}>
       {open && (
         <div
-          className="mb-3 sm:mb-4 flex flex-col rounded-[20px] overflow-hidden bg-[#F0F2F5]"
-          style={{
-            // Fits small phones: never wider than the screen or taller than
-            // the space above the bubble.
-            width: "min(360px, calc(100vw - 24px))",
-            height: "min(520px, calc(100dvh - 120px))",
-            boxShadow: "0 12px 48px rgba(0,0,0,0.20)",
-            animation: "nanjilaSlideUp 0.25s ease-out",
-          }}
+          className={`${panelCls} z-[999] flex flex-col overflow-hidden bg-slate-50 border border-slate-200/80`}
+          style={{ boxShadow: "0 -8px 40px rgba(11,27,51,0.18), 0 12px 48px rgba(11,27,51,0.16)", animation: "nanjilaSlideUp 0.22s ease-out" }}
+          role="dialog"
+          aria-label="Nanjila, WorkAbroad Hub assistant"
           data-testid="nanjila-chat-window"
         >
           {/* ── Header ──────────────────────────────────────────────────────── */}
-          <div
-            className="flex items-center gap-3 px-4 py-3 flex-shrink-0"
-            style={{
-              background: isSpeaking
-                ? "linear-gradient(135deg, #0d3d2e 0%, #134e38 100%)"
-                : "linear-gradient(135deg, hsl(var(--navy)) 0%, hsl(var(--navy)) 100%)",
-              transition: "background 0.6s ease",
-            }}
-          >
-            {/* Avatar with speaking pulse */}
-            <div className="relative flex-shrink-0">
-              <img
-                src={nanjilaAvatarUrl}
-                alt="Nanjila"
-                className="w-10 h-10 rounded-full object-cover"
-                style={{
-                  border: isSpeaking ? "2.5px solid #4ade80" : "2.5px solid #25D366",
-                  boxShadow: isSpeaking ? "0 0 0 4px rgba(74,222,128,0.25)" : "none",
-                  transition: "box-shadow 0.4s ease, border-color 0.4s ease",
-                }}
-              />
-              <span
-                className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full border-2"
-                style={{
-                  background: isSpeaking ? "#4ade80" : "#4CAF50",
-                  borderColor: isSpeaking ? "#0d3d2e" : "hsl(var(--foreground))",
-                  transition: "background 0.4s ease",
-                }}
-              />
-            </div>
-
-            {/* Name + status */}
-            <div className="flex-1 min-w-0">
-              <h4 className="text-white font-semibold text-sm leading-snug">Nanjila</h4>
-              <p
-                className="text-xs font-medium transition-all duration-300"
-                style={{ color: isSpeaking ? "#86efac" : "rgba(255,255,255,0.65)" }}
-              >
-                {isSpeaking ? "🎙 Speaking…" : greetingLoading ? "Connecting…" : "AI Career Assistant · Online"}
-              </p>
-            </div>
-
-            {/* Speaking waves in header */}
-            <div className="mr-2">
-              <SpeakingWaves active={isSpeaking} />
-            </div>
-
-            {/* Mute / unmute Nanjila's voice (remembered on this browser) */}
-            <button
-              onClick={() => setMuted(!voiceMuted)}
-              className="text-white/70 hover:text-white transition-colors flex-shrink-0 mr-2"
-              data-testid="nanjila-mute-btn"
-              aria-label={voiceMuted ? "Unmute Nanjila" : "Mute Nanjila"}
-              aria-pressed={voiceMuted}
-              title={voiceMuted ? "Unmute Nanjila" : "Mute Nanjila"}
-            >
-              {voiceMuted ? (
-                <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zM19 12c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>
-              ) : (
-                <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
-              )}
-            </button>
-
-            {/* Close */}
-            <button
-              onClick={() => setOpen(false)}
-              className="text-white/60 hover:text-white transition-colors flex-shrink-0"
-              data-testid="nanjila-close-btn"
-              aria-label="Close chat"
-            >
-              <svg viewBox="0 0 24 24" className="w-5 h-5 fill-current">
-                <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
-              </svg>
-            </button>
-          </div>
-
-          {/* ── Messages area ────────────────────────────────────────────────── */}
-          <div className="flex-1 overflow-y-auto px-3 py-3 min-h-0">
-            {/* Greeting loading state */}
-            {greetingLoading && (
-              <div className="flex gap-2 mb-3 justify-start">
+          <div className="flex-shrink-0 bg-[hsl(var(--navy))]">
+            {!expanded && (
+              <div className="sm:hidden flex justify-center pt-2" aria-hidden="true">
+                <span className="block w-10 h-1 rounded-full bg-white/25" />
+              </div>
+            )}
+            <div className="flex items-center gap-2.5 pl-3.5 pr-2 py-2.5">
+              <div className="relative flex-shrink-0">
                 <img
                   src={nanjilaAvatarUrl}
                   alt="Nanjila"
-                  className="w-7 h-7 rounded-full object-cover flex-shrink-0 mt-auto"
+                  className="w-9 h-9 rounded-full object-cover"
+                  style={{
+                    border: isSpeaking ? "2px solid #4ade80" : "2px solid rgba(255,255,255,0.25)",
+                    boxShadow: isSpeaking ? "0 0 0 4px rgba(74,222,128,0.22)" : "none",
+                    transition: "box-shadow 0.4s ease, border-color 0.4s ease",
+                  }}
                 />
+                <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[hsl(var(--navy))]" aria-hidden="true" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h4 className="text-white font-semibold text-sm leading-tight">Nanjila</h4>
+                <p className="text-[11px] leading-tight mt-0.5 truncate" style={{ color: isSpeaking || convo === "listening" ? "#86efac" : "rgba(255,255,255,0.65)" }} aria-live="polite">
+                  {convo === "listening" ? "Listening…" : isSpeaking ? "Speaking…" : convo === "thinking" || loading ? "Thinking…" : greetingLoading ? "Connecting…" : "Online · AI career assistant"}
+                </p>
+              </div>
+              <button
+                onClick={() => setMuted(!voiceMuted)}
+                className={iconBtn}
+                data-testid="nanjila-mute-btn"
+                aria-label={voiceMuted ? "Unmute Nanjila" : "Mute Nanjila"}
+                aria-pressed={voiceMuted}
+                title={voiceMuted ? "Unmute Nanjila" : "Mute Nanjila"}
+              >
+                {voiceMuted ? (
+                  <svg viewBox="0 0 24 24" className="w-[18px] h-[18px] fill-current"><path d="M16.5 12A4.5 4.5 0 0 0 14 7.97v2.21l2.45 2.45c.03-.2.05-.41.05-.63zM19 12c0 .94-.2 1.82-.54 2.64l1.51 1.51A8.8 8.8 0 0 0 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3 3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06a8.99 8.99 0 0 0 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4 9.91 6.09 12 8.18V4z"/></svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" className="w-[18px] h-[18px] fill-current"><path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/></svg>
+                )}
+              </button>
+              <button
+                onClick={() => setExpanded((v) => !v)}
+                className={iconBtn}
+                data-testid="nanjila-expand-btn"
+                aria-label={expanded ? "Exit full screen" : "Full screen"}
+                aria-pressed={expanded}
+                title={expanded ? "Exit full screen" : "Full screen"}
+              >
+                {expanded ? (
+                  <svg viewBox="0 0 24 24" className="w-[18px] h-[18px] fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M4 14h6v6M20 10h-6V4M14 10l7-7M3 21l7-7"/></svg>
+                ) : (
+                  <svg viewBox="0 0 24 24" className="w-[18px] h-[18px] fill-none stroke-current" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                )}
+              </button>
+              <button
+                onClick={() => setOpen(false)}
+                className={iconBtn}
+                data-testid="nanjila-minimize-btn"
+                aria-label="Minimise chat"
+                title="Minimise"
+              >
+                <svg viewBox="0 0 24 24" className="w-[18px] h-[18px] fill-none stroke-current" strokeWidth="2.2" strokeLinecap="round"><path d="M6 9l6 6 6-6"/></svg>
+              </button>
+              <button
+                onClick={closeWidget}
+                className={iconBtn}
+                data-testid="nanjila-close-btn"
+                aria-label="Close chat"
+                title="Close"
+              >
+                <svg viewBox="0 0 24 24" className="w-[18px] h-[18px] fill-current"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" /></svg>
+              </button>
+            </div>
+          </div>
+
+          {/* ── Messages area (scrolls inside the panel) ─────────────────────── */}
+          <div className="flex-1 overflow-y-auto overscroll-contain px-3 py-3 min-h-0">
+            {greetingLoading && (
+              <div className="flex gap-2 mb-3 justify-start">
+                <img src={nanjilaAvatarUrl} alt="Nanjila" className="w-7 h-7 rounded-full object-cover flex-shrink-0 mt-auto" />
                 <div className="bg-card border border-border/60 shadow-sm rounded-2xl rounded-tl-sm px-4 py-3 flex items-center gap-2">
-                  <div className="flex items-end gap-0.5">
-                    {[0, 1, 2, 3, 4].map((i) => (
-                      <div
-                        key={i}
-                        className="rounded-full"
-                        style={{
-                          width: 3,
-                          height: 12,
-                          background: "linear-gradient(180deg, #4ade80 0%, #22d3ee 100%)",
-                          animation: "nanjilaWave 0.8s ease-in-out infinite alternate",
-                          animationDelay: `${i * 0.1}s`,
-                        }}
-                      />
-                    ))}
-                  </div>
-                  <span className="text-xs text-gray-400 italic">Nanjila is saying hello…</span>
+                  <SpeakingWaves active />
+                  <span className="text-xs text-muted-foreground italic">Nanjila is saying hello…</span>
                 </div>
               </div>
             )}
@@ -1058,52 +1068,50 @@ export default function NanjilaChatWidget() {
               <MessageBubble
                 key={msg.id}
                 msg={msg}
-                showAvatar={
-                  msg.role === "nanjila" &&
-                  (idx === 0 || messages[idx - 1]?.role !== "nanjila")
-                }
+                showAvatar={msg.role === "nanjila" && (idx === 0 || messages[idx - 1]?.role !== "nanjila")}
                 onPlayStateChange={setIsSpeaking}
               />
             ))}
-            {/* Browser refused to auto-play her voice → offer a tap (captions stay). */}
-            {voiceBlocked && !voiceMuted && (() => {
-              const last = [...messages].reverse().find((m) => m.role === "nanjila" && m.audioUrl);
-              return last ? (
-                <button
-                  onClick={() => { setVoiceBlocked(false); playVoice(last.audioUrl, true); }}
-                  className="mb-3 ml-9 text-xs px-3 py-1.5 rounded-full border border-teal-200 bg-teal-50 text-teal-700 hover:bg-teal-100"
-                  data-testid="nanjila-tap-to-hear"
-                >
-                  🔊 Tap to hear Nanjila
-                </button>
-              ) : null;
-            })()}
+            {voiceBlocked && !voiceMuted && lastVoiceMsg && (
+              <button
+                onClick={() => { setVoiceBlocked(false); playVoice(lastVoiceMsg.audioUrl, true); }}
+                className="mb-3 ml-9 text-xs px-3 py-1.5 rounded-full border border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                data-testid="nanjila-tap-to-hear"
+              >
+                🔊 Tap to hear Nanjila
+              </button>
+            )}
 
-            {/* Quick intros — fixed phrases with cached audio */}
+            {/* Quick actions — fixed phrases with cached audio */}
             {!loading && !greetingLoading && messages.length === 1 && messages[0].id === "greeting" && (
-              <div className="flex flex-wrap gap-1.5 mb-3 ml-9" data-testid="nanjila-intro-chips">
-                {([
-                  ["jobs", "🌍 Find jobs abroad"],
-                  ["cv", "📄 CV services"],
-                  ["visa", "🛂 Check a visa"],
-                  ["offer", "✉️ Check a job offer"],
-                ] as const).map(([key, label]) => (
-                  <button
-                    key={key}
-                    onClick={() => sendIntro(key, label)}
-                    className="text-xs px-3 py-1.5 rounded-full border border-teal-200 bg-card text-teal-700 hover:bg-teal-50"
-                    data-testid={`nanjila-intro-${key}`}
-                  >
-                    {label}
-                  </button>
-                ))}
+              <div className="mb-3 sm:ml-9" data-testid="nanjila-intro-chips">
+                <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-2">Quick actions</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {([
+                    ["visa", "Check a Visa", "🛂"],
+                    ["offer", "Check a Job Offer", "✉️"],
+                    ["jobs", "Find Jobs Abroad", "🌍"],
+                    ["cv", "CV Services", "📄"],
+                  ] as const).map(([key, label, icon]) => (
+                    <button
+                      key={key}
+                      onClick={() => sendIntro(key, label)}
+                      className="flex items-center gap-2 text-left text-[13px] font-medium leading-tight px-3 py-2.5 rounded-xl border border-slate-200 bg-white text-slate-800 hover:border-emerald-300 hover:bg-emerald-50/60 transition-colors min-w-0"
+                      data-testid={`nanjila-intro-${key}`}
+                    >
+                      <span aria-hidden="true" className="text-base leading-none">{icon}</span>
+                      <span className="min-w-0">{label}</span>
+                    </button>
+                  ))}
+                </div>
                 {micSupported && (
                   <button
                     onClick={startConversation}
-                    className="text-xs px-3 py-1.5 rounded-full border border-teal-600 bg-teal-600 text-white hover:bg-teal-700"
+                    className="mt-2 w-full flex items-center justify-center gap-2 text-[13px] font-semibold px-3 py-2.5 rounded-xl bg-[hsl(var(--primary))] text-white hover:opacity-90 transition-opacity"
                     data-testid="nanjila-intro-talk"
                   >
-                    🎙️ Talk to Nanjila
+                    <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true"><path d="M12 14a3 3 0 003-3V5a3 3 0 10-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.92V22h2v-4.08A7 7 0 0019 11h-2z" /></svg>
+                    Talk to Nanjila
                   </button>
                 )}
               </div>
@@ -1116,98 +1124,115 @@ export default function NanjilaChatWidget() {
           {/* ── Mic error banner ─────────────────────────────────────────────── */}
           {micError && (
             <div className="flex-shrink-0 bg-red-50 border-t border-red-200 px-3 py-2 flex items-start gap-2">
-              <svg viewBox="0 0 24 24" className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5 fill-current">
-                <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" />
-              </svg>
+              <svg viewBox="0 0 24 24" className="w-4 h-4 text-red-500 flex-shrink-0 mt-0.5 fill-current"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z" /></svg>
               <p className="text-xs text-red-700 leading-snug flex-1">{micError}</p>
-              <button
-                onClick={() => setMicError(null)}
-                className="text-red-400 hover:text-red-600 text-xs font-bold"
-                aria-label="Dismiss"
-              >✕</button>
+              <button onClick={() => setMicError(null)} className="text-red-400 hover:text-red-600 text-xs font-bold" aria-label="Dismiss">✕</button>
             </div>
           )}
 
-          {/* ── Hands-free conversation bar ───────────────────────────────────── */}
-          {convo !== "off" && (
+          {/* ── Voice stage: speaking / listening, captions, controls ──────── */}
+          {showVoiceStage && (
             <div
-              className="flex-shrink-0 border-t border-teal-200 bg-teal-50 px-3 py-2.5 flex items-center gap-3"
+              className="flex-shrink-0 border-t border-emerald-200 bg-gradient-to-b from-emerald-50 to-white px-3 pt-2.5 pb-2"
               data-testid="nanjila-convo-bar"
-              data-state={convo}
-              onClick={() => { if (convo === "speaking") stopVoice(); }}
-              role={convo === "speaking" ? "button" : undefined}
+              data-state={convo !== "off" ? convo : "speaking"}
             >
-              <div className={`w-2.5 h-2.5 rounded-full ${convo === "listening" ? "bg-red-500 animate-pulse" : convo === "speaking" ? "bg-emerald-500 animate-pulse" : "bg-amber-400"}`} />
-              <div className="flex-1 min-w-0">
-                <p className="text-xs font-semibold text-teal-900">
-                  {convo === "listening" ? "Listening… just talk" : convo === "thinking" ? "Nanjila is thinking…" : "Nanjila is speaking"}
-                </p>
-                <p className="text-[10px] text-teal-700 truncate">
-                  {convoHint || (convo === "speaking" ? (isIOS() ? "Tap here to interrupt" : "Start talking to interrupt") : convo === "listening" ? "I'll reply when you pause" : "")}
-                </p>
-              </div>
-              {convo === "listening" && (
-                <div className="flex items-end gap-0.5 h-5" aria-hidden="true">
-                  {[0.5, 0.75, 1, 0.75, 0.5].map((f, i) => (
-                    <div key={i} className="w-1 rounded-full bg-red-500 transition-all duration-75" style={{ height: `${Math.max(3, Math.min(20, (micLevel * f) / 2))}px` }} />
-                  ))}
-                </div>
-              )}
-              <button
-                onClick={(e) => { e.stopPropagation(); endConversation(); }}
-                className="text-xs font-semibold px-3 py-1.5 rounded-full bg-card border border-teal-300 text-teal-800 hover:bg-teal-100"
-                data-testid="nanjila-convo-end"
+              <div
+                className="flex items-start gap-3"
+                onClick={() => { if (isSpeaking) stopVoice(); }}
+                role={isSpeaking ? "button" : undefined}
+                aria-label={isSpeaking ? "Interrupt Nanjila" : undefined}
               >
-                End
-              </button>
+                <div className="flex items-end gap-0.5 h-6 pt-0.5 flex-shrink-0" aria-hidden="true">
+                  {convo === "listening" ? (
+                    [0.5, 0.75, 1, 0.75, 0.5].map((f, i) => (
+                      <div key={i} className="w-1 rounded-full bg-red-500 transition-all duration-75" style={{ height: `${Math.max(4, Math.min(24, (micLevel * f) / 2))}px` }} />
+                    ))
+                  ) : isSpeaking ? (
+                    <SpeakingWaves active dark />
+                  ) : (
+                    <div className="w-2.5 h-2.5 rounded-full bg-amber-400 animate-pulse mb-1.5" />
+                  )}
+                </div>
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-semibold text-emerald-900">
+                    {convo === "listening" ? "Listening… just talk" : convo === "thinking" ? "Nanjila is thinking…" : "Nanjila is speaking"}
+                  </p>
+                  <p className="text-[12px] leading-snug text-slate-700 line-clamp-2" data-testid="nanjila-voice-caption" aria-live="polite">
+                    {convo === "listening"
+                      ? (convoHint || "I'll reply when you pause")
+                      : isSpeaking
+                        ? (captionText || (isIOS() ? "Tap here to interrupt" : "Start talking to interrupt"))
+                        : convoHint}
+                  </p>
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 mt-2">
+                <button
+                  onClick={() => stopVoice()}
+                  disabled={!isSpeaking}
+                  className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                  data-testid="nanjila-voice-stop"
+                >
+                  ■ Stop
+                </button>
+                <button
+                  onClick={replayLast}
+                  disabled={!lastVoiceMsg || voiceMuted}
+                  className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 disabled:opacity-40"
+                  data-testid="nanjila-voice-replay"
+                >
+                  ↻ Replay
+                </button>
+                <button
+                  onClick={() => setMuted(!voiceMuted)}
+                  className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-white border border-slate-200 text-slate-700 hover:bg-slate-100"
+                  aria-pressed={voiceMuted}
+                  data-testid="nanjila-voice-mute"
+                >
+                  {voiceMuted ? "Unmute" : "Mute"}
+                </button>
+                {convo !== "off" && (
+                  <button
+                    onClick={(e) => { e.stopPropagation(); endConversation(); }}
+                    className="ml-auto text-[11px] font-semibold px-3 py-1 rounded-full bg-[hsl(var(--navy))] text-white hover:opacity-90"
+                    data-testid="nanjila-convo-end"
+                  >
+                    End voice
+                  </button>
+                )}
+              </div>
             </div>
           )}
 
           {transcribing && convo === "off" && (
-            <div className="flex-shrink-0 bg-teal-50 border-t border-teal-200 px-3 py-2 text-xs text-teal-800" data-testid="nanjila-transcribing">
+            <div className="flex-shrink-0 bg-emerald-50 border-t border-emerald-200 px-3 py-2 text-xs text-emerald-900" data-testid="nanjila-transcribing">
               Writing down what you said…
             </div>
           )}
 
-          {/* ── Live listening indicator with waveform ───────────────────────── */}
+          {/* ── Live listening indicator (single voice note) ─────────────────── */}
           {listening && convo === "off" && (
             <div className="flex-shrink-0 bg-red-50 border-t border-red-200 px-3 py-2 flex items-center gap-3">
               <div className="w-2 h-2 rounded-full bg-red-500 animate-pulse" />
               <span className="text-xs font-medium text-red-700">Listening…</span>
-              {/* Animated 7-bar waveform — heights react to mic input level */}
               <div className="flex items-end gap-0.5 h-5 flex-1" aria-hidden="true">
-                {[0, 1, 2, 3, 4, 5, 6].map((i) => {
-                  // Scale per-bar by position so middle bars are tallest at
-                  // the same level — looks more like a real voice waveform
-                  // than a flat line. Multiply by current level (0-100).
-                  const factor = [0.5, 0.75, 0.9, 1.0, 0.9, 0.75, 0.5][i];
-                  const h = Math.max(2, (micLevel * factor) / 5);
-                  return (
-                    <div
-                      key={i}
-                      className="w-1 rounded-full bg-red-500 transition-all duration-75"
-                      style={{ height: `${h}px` }}
-                    />
-                  );
-                })}
+                {[0.5, 0.75, 0.9, 1.0, 0.9, 0.75, 0.5].map((factor, i) => (
+                  <div key={i} className="w-1 rounded-full bg-red-500 transition-all duration-75" style={{ height: `${Math.max(2, (micLevel * factor) / 5)}px` }} />
+                ))}
               </div>
-              {/* 2026-10 (Tony: "it keeps cutting off after two words"):
-                  swapped the misleading "silent/loud" meter for a
-                  user-facing instruction. Mic no longer auto-sends on
-                  silence — the user controls when they're done. */}
-              <span className="text-[10px] text-red-600 font-medium whitespace-nowrap">
-                Tap mic to stop
-              </span>
+              <span className="text-[10px] text-red-600 font-medium whitespace-nowrap">Tap mic to stop</span>
             </div>
           )}
 
-          {/* ── Input area ───────────────────────────────────────────────────── */}
-          <div className="flex-shrink-0 border-t border-border bg-card px-3 py-2">
-            <div className="flex items-end gap-2">
+          {/* ── Input area (fixed at the bottom of the panel) ─────────────────── */}
+          <div className="flex-shrink-0 border-t border-slate-200 bg-white px-2.5 pt-2" style={{ paddingBottom: "max(8px, env(safe-area-inset-bottom))" }}>
+            <div className="flex items-end gap-1.5 min-w-0">
               <button
                 onClick={() => fileInputRef.current?.click()}
-                className="flex-shrink-0 text-gray-400 hover:text-teal-600 transition-colors mb-1.5"
+                className="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-slate-500 hover:text-emerald-700 hover:bg-slate-100 transition-colors disabled:opacity-40"
                 title="Upload CV (PDF or Word)"
+                aria-label="Attach a file"
                 data-testid="nanjila-attach-btn"
                 disabled={loading || greetingLoading}
               >
@@ -1228,82 +1253,67 @@ export default function NanjilaChatWidget() {
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder={greetingLoading ? "Nanjila is saying hello…" : "Ask me anything… or upload your CV 📎"}
+                placeholder={greetingLoading ? "Nanjila is saying hello…" : "Ask Nanjila anything…"}
                 rows={1}
                 disabled={loading || greetingLoading}
-                className="flex-1 resize-none bg-muted/50 border border-border rounded-xl px-3 py-2 text-sm text-foreground placeholder-gray-400 focus:outline-none focus:ring-1 focus:ring-teal-400 focus:border-teal-400 max-h-24 overflow-y-auto"
+                className="flex-1 min-w-0 resize-none bg-slate-50 border border-slate-200 rounded-2xl px-3 py-2 text-[15px] sm:text-sm text-foreground placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-emerald-500/30 focus:border-emerald-500 max-h-24 overflow-y-auto"
                 style={{ lineHeight: "1.4" }}
+                aria-label="Message Nanjila"
                 data-testid="nanjila-message-input"
               />
-              {/* 2026-10 (Tony): voice input. Hidden entirely on browsers
-                  that don't support SpeechRecognition (Firefox / older iOS)
-                  so users don't see a dead button. When live, pulses red
-                  while listening. */}
               {micSupported && (
                 <button
                   onClick={startConversation}
                   disabled={greetingLoading || (loading && convo === "off")}
-                  className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all mb-0.5 disabled:opacity-40 ${
-                    convo !== "off" ? "bg-teal-600 text-white" : "bg-teal-50 text-teal-700 hover:bg-teal-100 border border-teal-200"
+                  className={`flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all disabled:opacity-40 ${
+                    convo !== "off" ? "bg-emerald-600 text-white" : "bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200"
                   }`}
                   title={convo !== "off" ? "End conversation" : "Talk to Nanjila — hands-free conversation"}
                   aria-label={convo !== "off" ? "End voice conversation" : "Start voice conversation"}
                   aria-pressed={convo !== "off"}
                   data-testid="nanjila-talk-btn"
                 >
-                  <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
-                    <path d="M7 10h2v4H7zm4-3h2v10h-2zm4 2h2v6h-2zM3 11h2v2H3zm16 0h2v2h-2z" />
-                  </svg>
+                  <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current"><path d="M7 10h2v4H7zm4-3h2v10h-2zm4 2h2v6h-2zM3 11h2v2H3zm16 0h2v2h-2z" /></svg>
                 </button>
               )}
               {micSupported && (
                 <button
                   onClick={toggleMic}
                   disabled={loading || greetingLoading || transcribing || convo !== "off"}
-                  className={`flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center transition-all mb-0.5 disabled:opacity-40 ${
-                    listening
-                      ? "bg-red-500 text-white animate-pulse"
-                      : "bg-secondary text-muted-foreground hover:bg-accent"
+                  className={`flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center transition-all disabled:opacity-40 ${
+                    listening ? "bg-red-500 text-white animate-pulse" : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                   }`}
                   title={listening ? "Tap to stop — then review & tap send" : "Tap to speak — mic stays on until you tap again"}
                   aria-label={listening ? "Stop recording" : "Start voice input"}
                   data-testid="nanjila-mic-btn"
                 >
                   {listening ? (
-                    <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
-                      <rect x="6" y="6" width="12" height="12" rx="2" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current"><rect x="6" y="6" width="12" height="12" rx="2" /></svg>
                   ) : (
-                    <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current">
-                      <path d="M12 14a3 3 0 003-3V5a3 3 0 10-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.92V22h2v-4.08A7 7 0 0019 11h-2z" />
-                    </svg>
+                    <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current"><path d="M12 14a3 3 0 003-3V5a3 3 0 10-6 0v6a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 006 6.92V22h2v-4.08A7 7 0 0019 11h-2z" /></svg>
                   )}
                 </button>
               )}
               <button
                 onClick={() => sendMessage(input)}
                 disabled={loading || greetingLoading || !input.trim()}
-                className="flex-shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-white transition-all mb-0.5 disabled:opacity-40"
-                style={{ background: "linear-gradient(135deg, #0d9488 0%, #14b8a6 100%)" }}
+                className="flex-shrink-0 w-9 h-9 rounded-full flex items-center justify-center text-white bg-[hsl(var(--primary))] hover:opacity-90 transition-all disabled:opacity-40"
+                aria-label="Send message"
                 data-testid="nanjila-send-btn"
               >
-                <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white">
-                  <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" />
-                </svg>
+                <svg viewBox="0 0 24 24" className="w-4 h-4 fill-white"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z" /></svg>
               </button>
             </div>
-            <div className="flex items-center justify-between mt-1.5">
-              <span className="text-[10px] text-gray-400">Shift+Enter for new line</span>
+            <div className="flex items-center justify-between mt-1.5 px-1">
+              <span className="hidden sm:inline text-[10px] text-slate-400">Shift+Enter for new line</span>
               <a
                 href={waLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-center gap-1 text-[10px] text-[#25D366] hover:text-[#128C7E] transition-colors"
+                className="ml-auto flex items-center gap-1 text-[10px] text-[#128C7E] hover:underline"
                 data-testid="nanjila-whatsapp-link"
               >
-                <svg viewBox="0 0 24 24" className="w-3 h-3 fill-current">
-                  <path d="M12 2C6.48 2 2 6.48 2 12c0 1.88.53 3.63 1.44 5.12L2 22l5.12-1.44C8.37 21.47 10.12 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2z" />
-                </svg>
+                <svg viewBox="0 0 24 24" className="w-3 h-3 fill-current"><path d="M12 2C6.48 2 2 6.48 2 12c0 1.88.53 3.63 1.44 5.12L2 22l5.12-1.44C8.37 21.47 10.12 22 12 22c5.52 0 10-4.48 10-10S17.52 2 12 2z" /></svg>
                 Also on WhatsApp
               </a>
             </div>
@@ -1311,58 +1321,33 @@ export default function NanjilaChatWidget() {
         </div>
       )}
 
-      {/* ── FAB ─────────────────────────────────────────────────────────────── */}
-      <div className="relative" style={{ width: 72, height: 72 }}>
-        <div
-          className="absolute inset-0 rounded-full pointer-events-none"
-          style={{
-            margin: -10,
-            background: isSpeaking
-              ? "radial-gradient(circle, rgba(74,222,128,0.45) 0%, rgba(34,211,238,0.2) 50%, transparent 75%)"
-              : "radial-gradient(circle, rgba(37,211,102,0.35) 0%, rgba(18,140,126,0.15) 50%, transparent 75%)",
-            zIndex: 0,
-            transition: "background 0.5s ease",
-            animation: isSpeaking ? "nanjilaGlow 1s ease-in-out infinite alternate" : "none",
-          }}
-          aria-hidden="true"
-        />
+      {/* ── Closed state: small floating pill ─────────────────────────────── */}
+      {!open && (
         <button
           onClick={handleFabClick}
-          className={`absolute inset-0 rounded-full overflow-hidden border-none outline-none cursor-pointer ${bouncing ? "nanjila-bounce" : "nanjila-fab"}`}
+          className={`fixed right-3 sm:right-6 z-[999] flex items-center gap-2.5 pl-1.5 pr-4 py-1.5 rounded-full bg-white border border-slate-200 text-left cursor-pointer hover:shadow-xl transition-shadow focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-500 ${bouncing ? "nanjila-bounce" : ""}`}
           style={{
-            background: open
-              ? "linear-gradient(135deg, hsl(var(--navy)) 0%, hsl(var(--navy)) 100%)"
-              : "linear-gradient(145deg, #128C7E 0%, #25D366 100%)",
-            boxShadow: isSpeaking
-              ? "0 8px 28px rgba(74,222,128,0.6)"
-              : "0 8px 24px rgba(37,211,102,0.4)",
-            zIndex: 1,
-            transition: "box-shadow 0.4s ease",
+            bottom: hasBottomNav ? "calc(76px + env(safe-area-inset-bottom))" : "calc(16px + env(safe-area-inset-bottom))",
+            boxShadow: "0 8px 28px rgba(11,27,51,0.18)",
           }}
-          aria-label={open ? "Close Nanjila chat" : "Chat with Nanjila AI"}
+          aria-label="Chat with Nanjila AI"
           data-testid="nanjila-chat-button"
         >
-          {open ? (
-            <svg viewBox="0 0 24 24" className="w-7 h-7 fill-white mx-auto">
-              <path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z" />
-            </svg>
-          ) : (
-            <img src={nanjilaAvatarUrl} alt="Chat with Nanjila" className="w-full h-full object-cover" />
-          )}
+          <span className="relative flex-shrink-0">
+            <img src={nanjilaAvatarUrl} alt="" className="w-10 h-10 rounded-full object-cover" />
+            <span className="nanjila-status-dot absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full border-2 border-white bg-emerald-500" aria-hidden="true" />
+          </span>
+          <span className="flex flex-col leading-tight">
+            <span className="text-[11px] text-slate-500">Need help?</span>
+            <span className="text-sm font-semibold text-[hsl(var(--navy))]">Ask Nanjila</span>
+          </span>
         </button>
-        {!open && (
-          <span
-            className="nanjila-status-dot absolute bottom-1 right-1 w-4 h-4 rounded-full border-2 border-white"
-            style={{ background: "#4CAF50", zIndex: 2 }}
-            aria-hidden="true"
-          />
-        )}
-      </div>
+      )}
 
       <style>{`
         @keyframes nanjilaSlideUp {
-          from { opacity: 0; transform: translateY(16px) scale(0.97); }
-          to   { opacity: 1; transform: translateY(0) scale(1); }
+          from { opacity: 0; transform: translateY(24px); }
+          to   { opacity: 1; transform: translateY(0); }
         }
         @keyframes nanjilaTyping {
           0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
@@ -1371,10 +1356,6 @@ export default function NanjilaChatWidget() {
         @keyframes nanjilaWave {
           0%   { transform: scaleY(0.4); }
           100% { transform: scaleY(1); }
-        }
-        @keyframes nanjilaGlow {
-          from { opacity: 0.8; }
-          to   { opacity: 1; }
         }
       `}</style>
     </div>
