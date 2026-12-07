@@ -270,7 +270,7 @@ export default function VisaAssistantPage() {
         {/* ── Header ─────────────────────────────────────────── */}
         <div className="bg-[hsl(var(--navy))] text-white">
           <div className="max-w-4xl mx-auto px-4 py-6">
-            <nav className="flex items-center gap-2 text-blue-200 text-sm mb-4" aria-label="Breadcrumb">
+            <nav className="flex items-center gap-2 text-slate-300 text-sm mb-4" aria-label="Breadcrumb">
               <Link href="/"><span className="hover:text-white cursor-pointer">Home</span></Link>
               <ChevronRight className="h-3 w-3" />
               <span className="text-white font-medium">Visa Assistant</span>
@@ -287,7 +287,7 @@ export default function VisaAssistantPage() {
                     {isPro && <Badge className="bg-yellow-400 text-yellow-900 text-xs font-bold">PRO</Badge>}
                     {isBasic && <Badge className="bg-blue-400 text-primary text-xs font-bold">BASIC</Badge>}
                   </h1>
-                  <p className="text-blue-200 text-sm">Ask anything visa-related. We answer in plain English.</p>
+                  <p className="text-slate-300 text-sm">Ask anything visa-related. We answer in plain English.</p>
                 </div>
               </div>
 
@@ -301,7 +301,7 @@ export default function VisaAssistantPage() {
                   ) : (
                     <div>
                       <div
-                        className={`text-sm font-bold ${remaining <= 1 ? "text-red-300" : "text-blue-100"}`}
+                        className={`text-sm font-bold ${remaining <= 1 ? "text-red-300" : "text-slate-200"}`}
                         data-testid="text-questions-remaining"
                       >
                         {remaining} question{remaining !== 1 ? "s" : ""} left today

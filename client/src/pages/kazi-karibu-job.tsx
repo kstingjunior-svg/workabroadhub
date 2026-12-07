@@ -376,7 +376,7 @@ export default function KaziKaribuJob() {
               // ── Contact-isolation mode (poster opted for interest flow) ──
               <div className="mt-6 flex items-start gap-2 p-3 rounded-lg bg-primary/5 dark:bg-blue-900/20 border border-primary/20 dark:border-blue-800">
                 <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                <div className="text-xs text-primary dark:text-blue-200">
+                <div className="text-xs text-primary dark:text-slate-300">
                   <strong>The poster keeps their contact private.</strong> Express interest below and the poster
                   will review your profile — they'll reach out if they want to shortlist you.
                   Never send money to a poster; if anyone asks, <Link href="/report-scam"><span className="underline">report it</span></Link>.
@@ -429,7 +429,7 @@ export default function KaziKaribuJob() {
                     </p>
                     <div className="flex items-start gap-2 p-3 mb-4 rounded-lg bg-primary/5 dark:bg-blue-900/20 border border-primary/20 dark:border-blue-800">
                       <Info className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                      <p className="text-xs text-primary dark:text-blue-200">
+                      <p className="text-xs text-primary dark:text-slate-300">
                         Track this in <Link href="/kazi-karibu/my-interests"><span className="underline font-medium">My interests</span></Link>. If the poster releases their contact, it appears there.
                       </p>
                     </div>
@@ -458,7 +458,7 @@ export default function KaziKaribuJob() {
 
                     <div className="flex items-start gap-2 p-3 mb-4 rounded-lg bg-primary/5 dark:bg-blue-900/20 border border-primary/20 dark:border-blue-800">
                       <ShieldCheck className="h-4 w-4 text-primary shrink-0 mt-0.5" />
-                      <p className="text-xs text-primary dark:text-blue-200">
+                      <p className="text-xs text-primary dark:text-slate-300">
                         <strong>Your safety:</strong> the poster only sees your contact when you express interest.
                         You'll see theirs when they choose to share it with you. Never send money to a poster.
                       </p>

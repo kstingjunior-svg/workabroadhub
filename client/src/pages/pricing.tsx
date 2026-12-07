@@ -1,3 +1,4 @@
+import { usePlatformNumbers } from "@/lib/platform-numbers";
 import { useState, useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { apiRequest } from "@/lib/queryClient";
@@ -115,7 +116,7 @@ const PLAN_UI: Omit<PlanConfig, "price">[] = [
     iconBg:    "bg-amber-100 dark:bg-amber-900/30",
     iconColor: "text-amber-600",
     cardClass: "border-amber-400 shadow-2xl shadow-amber-200/60 dark:shadow-amber-900/30",
-    btnClass:  "bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg shadow-amber-200 dark:shadow-amber-900/30",
+    btnClass:  "bg-primary hover:bg-primary/90 text-white shadow-lg",
     highlight: true,
     urgency:   "Best value for a real job search — save KES 7,500 vs paying month-by-month",
   },
@@ -152,11 +153,12 @@ const PLAN_UI: Omit<PlanConfig, "price">[] = [
 ];
 
 export default function PricingPage() {
+  const platformNums = usePlatformNumbers();
   // 2026-08 SEO: pricing page had generic homepage title. Now targets
   // "workabroad hub pricing" and cost-comparison queries.
   usePageSeo({
     title:       "Pricing — Career Consultation from KES 1,000/mo · Pay by M-Pesa or PayPal | WorkAbroad Hub",
-    description: "Transparent pricing for Kenya's leading overseas-jobs platform. Start free, upgrade to Monthly (KES 1,000/mo) or Yearly (KES 4,500/yr — save KES 7,500). M-Pesa + PayPal accepted.",
+    description: "Transparent pricing for Kenya-focused overseas career guidance. Start free, upgrade to Monthly (KES 1,000/mo) or Yearly (KES 4,500/yr — save KES 7,500). M-Pesa + PayPal accepted.",
     path:        "/pricing",
     keywords:    [
       "workabroad hub pricing",
@@ -270,7 +272,7 @@ export default function PricingPage() {
       {/* ── HERO ── */}
       <div
         ref={heroRef}
-        className="relative bg-gradient-to-br from-amber-600 via-orange-600 to-red-700 text-white pt-14 pb-14 px-4 text-center overflow-hidden"
+        className="relative bg-[hsl(var(--navy))] bg-[radial-gradient(50rem_22rem_at_50%_-4rem,hsl(var(--emerald-bright)/0.22),transparent_70%)] text-white pt-14 pb-14 px-4 text-center overflow-hidden"
         data-testid="pricing-hero"
       >
         <div className="absolute -top-16 -left-16 w-64 h-64 bg-white/5 rounded-full blur-3xl pointer-events-none" />
@@ -278,7 +280,7 @@ export default function PricingPage() {
 
         <div className="relative max-w-2xl mx-auto">
           <Badge className="mb-5 bg-white/20 text-white border-white/30 text-xs font-semibold uppercase tracking-widest px-4 py-1.5 whitespace-normal text-center max-w-full" data-testid="hero-badge">
-            <Globe className="h-3.5 w-3.5 mr-1.5 flex-shrink-0" /> Kenya's #1 Overseas Job Platform
+            <Globe className="h-3.5 w-3.5 mr-1.5 flex-shrink-0" /> Kenya-focused overseas career guidance
           </Badge>
 
           {/* 2026-09 (Tony's "lead with the real commitment" request): the
@@ -290,7 +292,7 @@ export default function PricingPage() {
             Your Career Consultation — From KES 4,500/Year 🌍
           </h1>
 
-          <p className="text-orange-100 text-base md:text-lg mb-3 max-w-lg mx-auto" data-testid="hero-subtext">
+          <p className="text-slate-200 text-base md:text-lg mb-3 max-w-lg mx-auto" data-testid="hero-subtext">
             Verified overseas jobs, smart tools, scam protection, and someone real to talk to.{" "}
             {publicStats?.totalUsers
               ? <>Trusted by <strong className="text-white">{publicStats.totalUsers.toLocaleString()}+ members</strong> across UK, Canada, UAE & beyond.</>
@@ -349,10 +351,10 @@ export default function PricingPage() {
             </div>
           )}
 
-          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mt-8 text-sm text-orange-100">
+          <div className="flex flex-wrap items-center justify-center gap-4 sm:gap-6 mt-8 text-sm text-slate-300">
             <span className="flex items-center gap-1.5"><Shield className="h-4 w-4 text-green-300" /> <strong className="text-white">Licensed</strong> agencies</span>
             <span className="flex items-center gap-1.5"><TrendingUp className="h-4 w-4 text-yellow-300" /> <strong className="text-white">365 days</strong> full access</span>
-            <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> <strong className="text-white">30+</strong> verified job portals</span>
+            <span className="flex items-center gap-1.5"><Users className="h-4 w-4" /> <strong className="text-white">{platformNums.portalsLabel}</strong> verified job portals</span>
           </div>
         </div>
       </div>
@@ -414,7 +416,7 @@ export default function PricingPage() {
                 Monthly — KES 1,000
               </Button>
               <Button
-                className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white font-semibold"
+                className="bg-primary hover:bg-primary/90 text-white font-semibold"
                 onClick={() => goToPayment("pro")}
                 data-testid="btn-upsell-yearly"
               >
@@ -616,7 +618,7 @@ export default function PricingPage() {
             <div className="flex flex-col sm:flex-row gap-3 justify-center mt-6">
               <Button
                 size="lg"
-                className="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-white shadow-lg px-10 text-base h-auto py-3 whitespace-normal max-w-full"
+                className="bg-primary hover:bg-primary/90 text-white shadow-lg px-10 text-base h-auto py-3 whitespace-normal max-w-full"
                 onClick={() => goToPayment("pro")}
                 data-testid="btn-cta2"
               >
@@ -697,7 +699,7 @@ export default function PricingPage() {
 
         {/* ── BOTTOM CTA ── */}
         {!isActive && (
-          <div className="mt-14 rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 p-8 text-center text-white shadow-xl shadow-amber-200/40 dark:shadow-amber-900/30" data-testid="bottom-cta">
+          <div className="mt-14 rounded-2xl bg-[hsl(var(--navy))] p-8 text-center text-white shadow-xl" data-testid="bottom-cta">
             <Crown className="h-10 w-10 mx-auto mb-3 opacity-90" />
             <h2 className="text-2xl sm:text-3xl font-extrabold mb-2">Ready to work abroad?</h2>
             <p className="text-white/80 mb-6 max-w-sm mx-auto text-sm">
@@ -736,7 +738,7 @@ export default function PricingPage() {
       {/* ── STICKY BOTTOM BAR ── */}
       {stickyVisible && !isActive && (
         <div
-          className="fixed bottom-0 left-0 right-0 z-50 bg-gradient-to-r from-amber-500 to-orange-500 text-white py-3 px-4 flex items-center justify-between shadow-2xl"
+          className="fixed bottom-0 left-0 right-0 z-50 bg-[hsl(var(--navy))] text-white py-3 px-4 flex items-center justify-between shadow-2xl"
           data-testid="sticky-cta"
         >
           <div className="flex flex-col">

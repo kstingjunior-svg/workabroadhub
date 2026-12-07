@@ -27,11 +27,11 @@ const post = async (url: string, body: any) => {
 };
 
 export function NearbyJobsExplorer<T extends { id: string }>({
-  source, categories = [], defaultRadius = 10, renderCard, toPoint, title = "Find work near you", subtitle, initialQuery = "", initialCategory = "all", hero = true,
+  source, categories = [], defaultRadius = 10, renderCard, toPoint, title = "Find work near you", subtitle, initialQuery = "", initialCategory = "all", hero = true, headingLevel = "h2",
 }: {
   source: Source; categories?: { id: string; label: string }[]; defaultRadius?: number | null;
   renderCard: (item: T, distance: string | null) => ReactNode; toPoint: (item: T) => MapPoint | null;
-  title?: string; subtitle?: string; initialQuery?: string; initialCategory?: string; hero?: boolean;
+  title?: string; subtitle?: string; initialQuery?: string; initialCategory?: string; hero?: boolean; headingLevel?: "h1" | "h2";
 }) {
   const ep = EP[source];
   const [q, setQ] = useState(initialQuery);
@@ -94,7 +94,7 @@ export function NearbyJobsExplorer<T extends { id: string }>({
     <div className="space-y-4">
       {hero && (
         <div className="rounded-2xl bg-gradient-to-br from-[#062a1f] via-[#0b3b2c] to-[#0f172a] p-4 sm:p-6 text-white">
-          <h2 className="text-2xl sm:text-3xl font-extrabold !text-white" style={{ color: "#fff" }}>{title}</h2>
+          {(() => { const H = headingLevel; return <H className="text-2xl sm:text-3xl font-extrabold !text-white" style={{ color: "#fff" }}>{title}</H>; })()}
           {subtitle && <p className="text-slate-200 mt-1">{subtitle}</p>}
           <div className="mt-4 space-y-2">
             <button type="button" onClick={useMyLocation} className="w-full sm:w-auto h-14 px-6 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-base inline-flex items-center justify-center gap-2 tracking-wide" data-testid="btn-use-my-location">
@@ -114,7 +114,7 @@ export function NearbyJobsExplorer<T extends { id: string }>({
 
       {origin && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/5 text-primary dark:bg-blue-950 dark:text-blue-200 px-3 py-1.5"><MapPin className="h-4 w-4" />Searching around <b>{origin.label}</b>
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-primary/5 text-primary dark:bg-blue-950 dark:text-slate-300 px-3 py-1.5"><MapPin className="h-4 w-4" />Searching around <b>{origin.label}</b>
             <button onClick={() => setOrigin(null)} aria-label="Clear location" className="ml-1"><X className="h-4 w-4" /></button></span>
         </div>
       )}

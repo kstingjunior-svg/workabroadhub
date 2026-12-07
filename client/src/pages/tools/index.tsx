@@ -233,10 +233,10 @@ export default function ToolsHub() {
   return (
     <div className="min-h-screen bg-background pb-20">
       {/* Header */}
-      <div className="bg-gradient-to-br from-blue-600 to-teal-500 px-4 pt-10 pb-8 text-white">
+      <div className="bg-[hsl(var(--navy))] px-4 pt-10 pb-8 text-white">
         <div className="max-w-2xl mx-auto">
           <Link href={user ? "/dashboard" : "/"}>
-            <button className="flex items-center gap-1 text-blue-100 text-sm mb-4 hover:text-white" data-testid="link-back-home">
+            <button className="ml-12 sm:ml-0 flex items-center gap-1 text-slate-300 text-sm mb-4 hover:text-white" data-testid="link-back-home">
               <ArrowLeft className="h-4 w-4" /> {user ? "Dashboard" : "Home"}
             </button>
           </Link>
@@ -246,7 +246,7 @@ export default function ToolsHub() {
               Growth Tools Suite
             </div>
             <h1 className="text-2xl font-bold mb-2" data-testid="text-tools-title">Tools that work for you.</h1>
-            <p className="text-blue-100 text-sm max-w-md mx-auto">
+            <p className="text-slate-200 text-sm max-w-md mx-auto">
               The things we wish we'd had — a free CV health check, sponsored job listings, ready-to-use CV templates, and professional screening tools at KES 300 per check (M-Pesa or PayPal), pay only when you use them.
             </p>
           </div>

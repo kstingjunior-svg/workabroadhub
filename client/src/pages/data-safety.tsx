@@ -188,7 +188,7 @@ export default function DataSafetyPage() {
 
         <Card className="bg-primary/5 dark:bg-blue-950/30 border-primary/20 dark:border-blue-800">
           <CardContent className="p-4 text-sm space-y-2">
-            <p className="font-semibold text-primary dark:text-blue-200">Contact our Data Protection Officer</p>
+            <p className="font-semibold text-primary dark:text-slate-300">Contact our Data Protection Officer</p>
             <p className="text-primary dark:text-blue-300">
               For data requests, deletions, or complaints under the Kenya Data Protection Act, 2019:
             </p>

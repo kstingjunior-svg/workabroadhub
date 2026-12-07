@@ -1324,14 +1324,14 @@ function ServiceOrderFlowInner() {
                 <div className="flex-1 h-px bg-border" />
               </div>
 
-              <div className="rounded-xl border border-primary/20 dark:border-blue-800 bg-primary/5 dark:bg-blue-950/30 px-3 py-2 text-[11px] text-primary dark:text-blue-200 flex flex-col gap-1">
+              <div className="rounded-xl border border-primary/20 dark:border-blue-800 bg-primary/5 dark:bg-blue-950/30 px-3 py-2 text-[11px] text-primary dark:text-slate-300 flex flex-col gap-1">
                 <span>🌍 Not in Kenya? Use PayPal — works with any card (Visa, Mastercard, PayPal balance)</span>
                 {paypalCfg && (() => {
                   const exact = (paypalCfg.exactPriceSlugs ?? []).includes(String(slug));
                   const rate = paypalCfg.kesToUsdRate || 130;
                   const usd = exact ? Math.max(1, Math.round((amount / rate) * 100) / 100).toFixed(2) : paypalCfg.flatFeeUsd;
                   return (
-                    <strong className="text-primary dark:text-blue-100" data-testid="text-paypal-charge">
+                    <strong className="text-primary dark:text-slate-200" data-testid="text-paypal-charge">
                       PayPal charge: USD {usd}{exact ? ` (≈ KES ${amount.toLocaleString()})` : ` — includes 1 year of full portal access`}
                     </strong>
                   );

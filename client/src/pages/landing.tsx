@@ -738,7 +738,7 @@ export default function Landing() {
               <h2 className="text-3xl sm:text-4xl lg:text-5xl font-bold tracking-tight text-white">
                 Explore Target Countries
               </h2>
-              <p className="text-base sm:text-lg text-blue-100/80 max-w-2xl mx-auto leading-relaxed">
+              <p className="text-base sm:text-lg text-slate-200/80 max-w-2xl mx-auto leading-relaxed">
                 Access verified job portals, visa guidance, and career resources for the world's top destinations.
               </p>
             </div>
@@ -762,7 +762,7 @@ export default function Landing() {
                       </div>
                       <div className="flex-1">
                         <h3 className="font-bold text-lg text-white">{country.name}</h3>
-                        <p className="text-sm text-blue-200/70">{country.tagline}</p>
+                        <p className="text-sm text-slate-300/70">{country.tagline}</p>
                       </div>
                     </div>
                     
@@ -792,14 +792,14 @@ export default function Landing() {
             <div className="mt-12 sm:mt-16 text-center space-y-4">
               <Button 
                 size="lg" 
-                className="text-base px-8 py-6 rounded-xl bg-gradient-to-r from-cyan-500 to-blue-600 hover:from-cyan-400 hover:to-blue-500 border-0 shadow-lg shadow-cyan-500/25 hover:shadow-xl transition-all duration-300" 
+                className="text-base px-8 py-6 rounded-xl bg-[hsl(var(--navy))] border-0 shadow-lg shadow-cyan-500/25 hover:shadow-xl transition-all duration-300" 
                 onClick={openSignUp}
                 data-testid="button-countries-cta"
               >
                 Access Verified Job Portals
                 <ExternalLink className="ml-2 h-5 w-5" />
               </Button>
-              <p className="text-sm text-blue-200/60">
+              <p className="text-sm text-slate-300/60">
                 Career consultation fee of <span className="font-semibold text-white">KES 4,500</span> includes WhatsApp guidance + ongoing resource access
               </p>
             </div>
@@ -1203,7 +1203,7 @@ export default function Landing() {
               <h2 className="text-2xl sm:text-3xl font-bold text-white">
                 Trusted by Job Seekers Across Kenya
               </h2>
-              <p className="text-blue-100/70 max-w-xl mx-auto">
+              <p className="text-slate-200/70 max-w-xl mx-auto">
                 Join thousands who have used WorkAbroad Hub to find verified overseas employment opportunities
               </p>
             </div>
@@ -1217,7 +1217,7 @@ export default function Landing() {
               ].map((stat, index) => (
                 <div key={index} className="text-center p-4 sm:p-6 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-sm min-w-0" data-testid={`stat-${stat.id}`}>
                   <div className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2 break-words">{stat.value}</div>
-                  <div className="text-sm font-medium text-blue-200">{stat.label}</div>
+                  <div className="text-sm font-medium text-slate-300">{stat.label}</div>
                   <div className="text-xs text-blue-300/60 mt-1">{stat.sublabel}</div>
                 </div>
               ))}

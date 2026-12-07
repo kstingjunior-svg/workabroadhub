@@ -290,7 +290,7 @@ export default function TrustPage() {
       <section className="bg-slate-900 text-white py-12 px-4 sm:px-6 lg:px-8 mt-10">
         <div className="max-w-3xl mx-auto text-center space-y-3">
           <h2 className="text-2xl font-bold">Still have questions?</h2>
-          <p className="text-blue-100/80">Email the founder directly. Every serious enquiry gets a reply.</p>
+          <p className="text-slate-200/80">Email the founder directly. Every serious enquiry gets a reply.</p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
             <a href="mailto:support@workabroadhub.tech">
               <Button size="lg" className="bg-card text-blue-950 hover:bg-blue-50 gap-2">

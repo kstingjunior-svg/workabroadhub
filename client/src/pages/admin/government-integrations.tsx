@@ -196,7 +196,7 @@ function syncStatusBadge(status: string) {
       return <Badge className="bg-red-100 text-red-800 dark:bg-red-900 dark:text-red-200" data-testid={`sync-status-${status}`}><XCircle className="w-3 h-3 mr-1" />Failed</Badge>;
     case "pending":
     case "in_progress":
-      return <Badge className="bg-primary/10 text-primary dark:bg-blue-900 dark:text-blue-200" data-testid={`sync-status-${status}`}><Clock className="w-3 h-3 mr-1" />Pending</Badge>;
+      return <Badge className="bg-primary/10 text-primary dark:bg-blue-900 dark:text-slate-300" data-testid={`sync-status-${status}`}><Clock className="w-3 h-3 mr-1" />Pending</Badge>;
     default:
       return <Badge variant="outline" data-testid={`sync-status-${status}`}>{status}</Badge>;
   }
@@ -986,7 +986,7 @@ function AdaptersTab() {
 function overrideStatusBadge(status: string) {
   switch (status) {
     case "submitted":
-      return <Badge className="bg-primary/10 text-primary dark:bg-blue-900 dark:text-blue-200" data-testid={`override-status-${status}`}><Clock className="w-3 h-3 mr-1" />Submitted</Badge>;
+      return <Badge className="bg-primary/10 text-primary dark:bg-blue-900 dark:text-slate-300" data-testid={`override-status-${status}`}><Clock className="w-3 h-3 mr-1" />Submitted</Badge>;
     case "in_review":
       return <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900 dark:text-yellow-200" data-testid={`override-status-${status}`}><Eye className="w-3 h-3 mr-1" />In Review</Badge>;
     case "approved":
@@ -1707,7 +1707,7 @@ function DowntimeAnalyticsTab() {
       case "fallback_activated":
         return <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900 dark:text-orange-200" data-testid={`event-type-${eventType}`}><AlertTriangle className="w-3 h-3 mr-1" />Fallback Activated</Badge>;
       case "fallback_deactivated":
-        return <Badge className="bg-primary/10 text-primary dark:bg-blue-900 dark:text-blue-200" data-testid={`event-type-${eventType}`}><CheckCircle2 className="w-3 h-3 mr-1" />Fallback Deactivated</Badge>;
+        return <Badge className="bg-primary/10 text-primary dark:bg-blue-900 dark:text-slate-300" data-testid={`event-type-${eventType}`}><CheckCircle2 className="w-3 h-3 mr-1" />Fallback Deactivated</Badge>;
       default:
         return <Badge variant="outline" data-testid={`event-type-${eventType}`}>{eventType}</Badge>;
     }

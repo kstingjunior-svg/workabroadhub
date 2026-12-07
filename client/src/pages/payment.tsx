@@ -1224,7 +1224,7 @@ export default function Payment() {
     if (!showFailover || !alternative) return null;
     return (
       <div
-        className="mt-3 bg-primary/5 dark:bg-blue-900/20 border border-primary/20 dark:border-blue-800 rounded-lg p-3 text-sm text-primary dark:text-blue-200"
+        className="mt-3 bg-primary/5 dark:bg-blue-900/20 border border-primary/20 dark:border-blue-800 rounded-lg p-3 text-sm text-primary dark:text-slate-300"
         role="alert"
         data-testid="section-failover-suggestion"
       >
@@ -1727,8 +1727,8 @@ export default function Payment() {
                     role="list"
                     aria-label="What's included"
                   >
-                    <p className="font-semibold text-primary dark:text-blue-100">What you unlock:</p>
-                    <ul className="text-primary dark:text-blue-200 space-y-1">
+                    <p className="font-semibold text-primary dark:text-slate-200">What you unlock:</p>
+                    <ul className="text-primary dark:text-slate-300 space-y-1">
                       {[...CHECKOUT_HEADLINE_FEATURES, ...PRO_FEATURES].map((item) => (
                         <li key={item} className="flex items-center gap-2">
                           <CheckCircle className="h-4 w-4 text-green-600 flex-shrink-0" aria-hidden="true" />
@@ -2030,7 +2030,7 @@ export default function Payment() {
                     )}
 
                     {/* Info box */}
-                    <div className="bg-primary/5 dark:bg-blue-900/20 border border-primary/20 dark:border-blue-800 rounded-lg p-3 text-xs text-primary dark:text-blue-200">
+                    <div className="bg-primary/5 dark:bg-blue-900/20 border border-primary/20 dark:border-blue-800 rounded-lg p-3 text-xs text-primary dark:text-slate-300">
                       <p className="font-semibold mb-1">PayPal Secure Checkout</p>
                       <p className="leading-relaxed">
                         PayPal payments are for <strong>full portal access (1 year)</strong>. You will be charged{" "}

@@ -46,7 +46,7 @@ export function ReportShareBar({ toolName, reportId }: ReportShareBarProps) {
       <CardContent className="p-4">
         <div className="flex items-center gap-2 mb-3">
           <Share2 className="h-4 w-4 text-primary" />
-          <p className="text-sm font-semibold text-primary dark:text-blue-200">Share Your Results</p>
+          <p className="text-sm font-semibold text-primary dark:text-slate-300">Share Your Results</p>
           <Link href={`/report/${toolName}/${reportId}`} className="ml-auto">
             <Button variant="ghost" size="sm" className="h-7 text-xs gap-1 text-primary dark:text-blue-400 px-2" data-testid="button-view-report">
               <ExternalLink className="h-3 w-3" /> View Full Report

@@ -137,9 +137,9 @@ export default function VisaGuidesPage() {
       <div className="min-h-screen bg-muted/50 dark:bg-gray-950">
 
         {/* ── Hero ─────────────────────────────────────────────── */}
-        <div className="bg-gradient-to-br from-blue-700 via-blue-600 to-teal-600 text-white">
+        <div className="bg-[hsl(var(--navy))] text-white">
           <div className="max-w-5xl mx-auto px-4 py-14 md:py-20">
-            <nav className="flex items-center gap-2 text-blue-200 text-sm mb-6" aria-label="Breadcrumb">
+            <nav className="flex items-center gap-2 text-slate-300 text-sm mb-6" aria-label="Breadcrumb">
               <Link href="/">
                 <span className="hover:text-white transition-colors cursor-pointer">Home</span>
               </Link>
@@ -159,7 +159,7 @@ export default function VisaGuidesPage() {
             <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-4">
               Visa & Immigration Guides
             </h1>
-            <p className="text-blue-100 text-lg md:text-xl max-w-2xl leading-relaxed mb-8">
+            <p className="text-slate-200 text-lg md:text-xl max-w-2xl leading-relaxed mb-8">
               Step-by-step guides for the most popular work visa and immigration destinations.
               Eligibility, application steps, costs, and official government links — all in one place.
             </p>
@@ -172,7 +172,7 @@ export default function VisaGuidesPage() {
                 { icon: DollarSign, label: "Entry Cost Guide", value: "Included" },
                 { icon: Shield, label: "Official Links", value: "Verified" },
               ].map((s) => (
-                <div key={s.label} className="flex items-center gap-2 text-blue-100">
+                <div key={s.label} className="flex items-center gap-2 text-slate-200">
                   <s.icon className="h-4 w-4 text-blue-300" />
                   <span className="text-sm">{s.label}: <strong className="text-white">{s.value}</strong></span>
                 </div>
@@ -195,7 +195,7 @@ export default function VisaGuidesPage() {
         <div className="max-w-5xl mx-auto px-4 py-12 space-y-14">
 
         {/* 2026-07: Play Store compliance — visa info is educational, not authoritative. */}
-        <div className="mb-4 rounded-xl border border-primary/20 dark:border-blue-800 bg-primary/5 dark:bg-blue-950/30 px-4 py-3 text-sm text-primary dark:text-blue-100">
+        <div className="mb-4 rounded-xl border border-primary/20 dark:border-blue-800 bg-primary/5 dark:bg-blue-950/30 px-4 py-3 text-sm text-primary dark:text-slate-200">
           <strong>Educational Guide:</strong> This guide is for educational purposes only. Visa requirements may change. Always confirm the latest requirements with the relevant embassy or immigration authority.
         </div>
 
@@ -265,13 +265,13 @@ export default function VisaGuidesPage() {
 
           {/* ── Conversion: Need Help? ─────────────────────────── */}
           <section aria-labelledby="help-heading">
-            <div className="bg-gradient-to-r from-blue-600 to-teal-600 rounded-2xl p-8 text-white mb-8">
+            <div className="bg-[hsl(var(--navy))] rounded-2xl p-8 text-white mb-8">
               <div className="max-w-xl">
                 <Badge className="bg-white/20 text-white border-white/30 mb-4">Need Help Applying?</Badge>
                 <h2 id="help-heading" className="text-2xl font-bold mb-3">
                   Let Our Experts Guide You
                 </h2>
-                <p className="text-blue-100 mb-6">
+                <p className="text-slate-200 mb-6">
                   Reading the guide is step one. Our consultants have helped thousands of Kenyan professionals
                   successfully navigate work visa applications. Don't go it alone.
                 </p>

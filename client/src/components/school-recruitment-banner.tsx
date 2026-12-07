@@ -108,7 +108,7 @@ export function SchoolRecruitmentBanner({ onBrowse }: { onBrowse?: () => void })
           <SchoolIllustration className="w-full h-auto max-w-sm mx-auto drop-shadow-sm" />
         </div>
       </div>
-      <div className="h-1 w-full bg-gradient-to-r from-blue-600 via-emerald-500 to-orange-400" aria-hidden="true" />
+      <div className="h-1 w-full bg-[hsl(var(--navy))]" aria-hidden="true" />
     </section>
   );
 }

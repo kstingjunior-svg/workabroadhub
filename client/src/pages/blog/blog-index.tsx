@@ -43,7 +43,7 @@ export default function BlogIndex() {
       {/* Hero */}
       <section className="bg-primary text-white">
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
-          <div className="flex items-center gap-2 text-sm mb-3 text-blue-100/80">
+          <div className="flex items-center gap-2 text-sm mb-3 text-slate-200/80">
             <Link href="/"><span className="hover:text-white cursor-pointer">Home</span></Link>
             <span>/</span>
             <span>Blog</span>
@@ -51,7 +51,7 @@ export default function BlogIndex() {
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight mb-4 flex items-center gap-3">
             <BookOpen className="h-8 w-8 sm:h-10 sm:w-10" /> WorkAbroad Hub Blog
           </h1>
-          <p className="text-base sm:text-lg text-blue-100/90 max-w-3xl leading-relaxed">
+          <p className="text-base sm:text-lg text-slate-200/90 max-w-3xl leading-relaxed">
             Practical, up-to-date guides written by our founder Antony Macloud and reviewed
             by professionals actively working in the field. No fluff, no clickbait — just
             the information Kenyans applying for overseas jobs actually need.
@@ -115,7 +115,7 @@ export default function BlogIndex() {
       <section className="bg-slate-900 text-white py-14 px-4 sm:px-6 lg:px-8">
         <div className="max-w-3xl mx-auto text-center space-y-4">
           <h2 className="text-2xl sm:text-3xl font-bold">Ready to take the next step?</h2>
-          <p className="text-blue-100/80">
+          <p className="text-slate-200/80">
             Start with the free ATS CV Checker — most visa applications begin with a strong CV.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">

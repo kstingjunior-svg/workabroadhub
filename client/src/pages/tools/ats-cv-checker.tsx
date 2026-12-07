@@ -324,7 +324,7 @@ export default function ATSCVChecker() {
       {/* Header */}
       <div className="bg-primary px-4 pt-10 pb-6 text-white">
         <Link href="/tools">
-          <button className="flex items-center gap-1 text-blue-100 text-sm mb-4 hover:text-white" data-testid="link-back-tools">
+          <button className="flex items-center gap-1 text-slate-200 text-sm mb-4 hover:text-white" data-testid="link-back-tools">
             <ArrowLeft className="h-4 w-4" /> Tools
           </button>
         </Link>
@@ -334,7 +334,7 @@ export default function ATSCVChecker() {
           </div>
           <div>
             <h1 className="text-xl font-bold" data-testid="text-page-title">CV Health Check</h1>
-            <p className="text-blue-100 text-xs">Is your CV getting ignored? Let's find out.</p>
+            <p className="text-slate-200 text-xs">Is your CV getting ignored? Let's find out.</p>
           </div>
           <Badge className="ml-auto bg-white/20 text-white border-white/30 text-xs">
             <Sparkles className="h-3 w-3 mr-1" /> Free
@@ -346,7 +346,7 @@ export default function ATSCVChecker() {
         <AiDisclaimer className="mb-4" />
         {/* Intro / Guide */}
         <div className="bg-primary/5 dark:bg-blue-900/20 border border-primary/20 dark:border-blue-700 rounded-xl p-4 space-y-2">
-          <p className="text-sm font-semibold text-primary dark:text-blue-200">Why ATS matters for overseas job applications</p>
+          <p className="text-sm font-semibold text-primary dark:text-slate-300">Why ATS matters for overseas job applications</p>
           <p className="text-xs text-primary dark:text-blue-300 leading-relaxed">
             99% of large employers in the UK, Canada, UAE, and Australia use Applicant Tracking Systems (ATS) to automatically filter CVs. If your CV uses tables, text boxes, graphics, or missing section headers, ATS software cannot read it — and you are rejected before any human sees your application.
           </p>

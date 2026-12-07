@@ -392,7 +392,7 @@ export default function NeaAgenciesPage() {
           <CardContent className="p-4">
             <div className="flex items-start gap-3">
               <Info className="h-5 w-5 text-primary mt-0.5 shrink-0" />
-              <div className="text-sm text-primary dark:text-blue-200">
+              <div className="text-sm text-primary dark:text-slate-300">
                 <p className="font-medium">Protect Yourself from Job Scams</p>
                 <p className="mt-1">Before paying any recruitment fee, search for the agency below to check if they hold a valid recruitment agency licence. Unlicensed agents are illegal.</p>
               </div>
@@ -1025,7 +1025,7 @@ export default function NeaAgenciesPage() {
 
                 <div className="p-3 bg-primary/5 dark:bg-blue-950/30 rounded-lg">
                   <h4 className="font-semibold text-primary dark:text-blue-300 mb-2">What You Should Do</h4>
-                  <ol className="list-decimal list-inside text-sm space-y-1 text-primary dark:text-blue-200">
+                  <ol className="list-decimal list-inside text-sm space-y-1 text-primary dark:text-slate-300">
                     <li>Do NOT pay any money to this agency</li>
                     <li>Verify their status directly with the National Employment Authority (NEA)</li>
                     <li>Look for agencies with valid, active licenses</li>
@@ -1165,7 +1165,7 @@ export default function NeaAgenciesPage() {
                 {/* Step 2: Upload proof */}
                 {user && claimStep === 2 && (
                   <div className="space-y-3" data-testid="claim-step-2">
-                    <div className="p-3 bg-primary/5 dark:bg-blue-950/30 border border-primary/20 dark:border-blue-800 rounded-lg text-sm text-primary dark:text-blue-200">
+                    <div className="p-3 bg-primary/5 dark:bg-blue-950/30 border border-primary/20 dark:border-blue-800 rounded-lg text-sm text-primary dark:text-slate-300">
                       <p className="font-semibold">Required: License Proof</p>
                       <p className="text-xs mt-0.5 text-primary dark:text-blue-300">Upload your recruitment agency licence certificate, business registration certificate, or official government document proving ownership. Accepted: JPG, PNG, PDF (max 10MB each, up to 3 files).</p>
                     </div>

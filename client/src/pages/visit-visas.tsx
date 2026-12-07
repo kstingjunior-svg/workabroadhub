@@ -367,15 +367,15 @@ export default function VisitVisasPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-14 sm:py-20">
           <div className="flex items-center gap-2 mb-4">
             <Link href="/">
-              <span className="text-blue-100/80 hover:text-white text-sm cursor-pointer">Home</span>
+              <span className="text-slate-200/80 hover:text-white text-sm cursor-pointer">Home</span>
             </Link>
-            <span className="text-blue-100/50">/</span>
+            <span className="text-slate-200/50">/</span>
             <span className="text-sm">Visit Visas</span>
           </div>
           <h1 className="text-3xl sm:text-5xl font-bold tracking-tight mb-4">
             Apply for your visit visa here
           </h1>
-          <p className="text-blue-100/90 max-w-3xl text-base sm:text-lg leading-relaxed">
+          <p className="text-slate-200/90 max-w-3xl text-base sm:text-lg leading-relaxed">
             One-click apply for a visit visa to any of the {COUNTRIES.length} countries
             we cover. Every "Apply Now" button below goes <b>directly</b> to the
             official government portal or the authorised Nairobi application
@@ -531,10 +531,10 @@ export default function VisitVisasPage() {
 
                   {/* Where to apply from Kenya */}
                   <div className="p-4 rounded-lg bg-primary/5 dark:bg-blue-950/40 border border-primary/20 dark:border-blue-900">
-                    <div className="flex items-center gap-2 text-sm font-semibold text-primary dark:text-blue-100 mb-1">
+                    <div className="flex items-center gap-2 text-sm font-semibold text-primary dark:text-slate-200 mb-1">
                       <MapPin className="h-4 w-4" /> Where to apply from Nairobi
                     </div>
-                    <p className="text-sm text-blue-900/90 dark:text-blue-100/90 leading-relaxed">
+                    <p className="text-sm text-blue-900/90 dark:text-slate-200/90 leading-relaxed">
                       {c.applyFrom}
                     </p>
                   </div>
@@ -600,7 +600,7 @@ export default function VisitVisasPage() {
           <h2 className="text-2xl sm:text-3xl font-bold">
             Planning to WORK abroad, not just visit?
           </h2>
-          <p className="text-blue-100/80 max-w-2xl mx-auto">
+          <p className="text-slate-200/80 max-w-2xl mx-auto">
             Visit visas are for tourism and short trips. If you're looking for
             long-term overseas employment, our career-consultation service
             covers verified job portals, visa-sponsoring employers, CV

@@ -1399,7 +1399,7 @@ export default function Dashboard() {
                 {currentPlanId === "pro" ? "Pro" : "Basic"}
               </span>
             ) : (
-              <span className="inline-flex items-center bg-white/15 text-blue-100 text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap">
+              <span className="inline-flex items-center bg-white/15 text-slate-200 text-[10px] font-semibold px-2 py-0.5 rounded-full whitespace-nowrap">
                 Free
               </span>
             )}
@@ -2158,7 +2158,7 @@ export default function Dashboard() {
 
         {/* STUDY ABROAD */}
         <Link href="/student-visas">
-          <div className="bg-gradient-to-br from-cyan-600 to-blue-700 rounded-2xl p-5 shadow-lg cursor-pointer hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] transition-all duration-200" data-testid="card-study-abroad">
+          <div className="bg-[hsl(var(--navy))] rounded-2xl p-5 shadow-lg cursor-pointer hover:shadow-xl hover:scale-[1.01] active:scale-[0.99] transition-all duration-200" data-testid="card-study-abroad">
             <div className="flex items-center gap-4">
               <div className="w-12 h-12 rounded-2xl bg-white/20 flex items-center justify-center flex-shrink-0">
                 <GraduationCap className="h-6 w-6 text-white" />

@@ -208,7 +208,7 @@ export default function JobApplicationAssistant() {
             </Button>
 
             <div className="flex items-start gap-4">
-              <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center flex-shrink-0">
+              <div className="w-12 h-12 rounded-xl bg-primary hover:bg-primary/90 flex items-center justify-center flex-shrink-0">
                 <Sparkles className="h-6 w-6 text-white" />
               </div>
               <div>
@@ -545,7 +545,7 @@ export default function JobApplicationAssistant() {
               <Button
                 onClick={() => generateMutation.mutate()}
                 disabled={generateMutation.isPending || !canSubmit}
-                className="w-full h-12 text-base bg-gradient-to-r from-blue-600 to-teal-500 hover:from-blue-700 hover:to-teal-600 text-white shadow-md"
+                className="w-full h-12 text-base bg-primary hover:bg-primary/90 text-white shadow-md"
                 data-testid="generate-btn"
               >
                 {generateMutation.isPending ? (

@@ -101,12 +101,16 @@ export function LiveActivityFeed({ className, inline = false }: { className?: st
     // 2026-12 redesign: the floating toast must not cover the homepage hero
     // CTAs — on a page with the hero it starts only once the visitor has
     // scrolled past it. Inline mode and other pages are unchanged.
-    const heroEl = inline ? null : document.querySelector('[data-testid="home-hero"]');
+    // Staging review fix: this toast can mount BEFORE the lazy homepage has
+    // rendered its hero, so decide by URL and measure the hero at scroll time.
+    const onHome = !inline && typeof window !== "undefined" && window.location.pathname === "/";
     let t: ReturnType<typeof setTimeout> | null = null;
     const arm = () => { if (!t) t = setTimeout(() => setStarted(true), SHOW_DELAY_MS); };
-    if (!heroEl) { arm(); return () => { if (t) clearTimeout(t); }; }
+    if (!onHome) { arm(); return () => { if (t) clearTimeout(t); }; }
     const onScroll = () => {
-      if (window.scrollY > (heroEl as HTMLElement).offsetHeight * 0.8) { arm(); window.removeEventListener("scroll", onScroll); }
+      const heroEl = document.querySelector('[data-testid="home-hero"]') as HTMLElement | null;
+      const limit = (heroEl?.offsetHeight ?? window.innerHeight) * 0.8;
+      if (window.scrollY > limit) { arm(); window.removeEventListener("scroll", onScroll); }
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => { window.removeEventListener("scroll", onScroll); if (t) clearTimeout(t); };

@@ -176,7 +176,7 @@ export default function Referrals() {
           </Link>
           <div>
             <h1 className="text-lg font-semibold">Refer & Earn</h1>
-            <p className="text-blue-200 text-xs">Get paid every time a friend goes Pro</p>
+            <p className="text-slate-300 text-xs">Get paid every time a friend goes Pro</p>
           </div>
         </div>
       </div>

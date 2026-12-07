@@ -232,11 +232,11 @@ export default function AutoApplyPage() {
                   </Badge>
                 )}
               </h1>
-              <p className="text-blue-100/90 mt-1 text-sm">
+              <p className="text-slate-200/90 mt-1 text-sm">
                 Hunting {agent.target_roles.length} role{agent.target_roles.length !== 1 ? "s" : ""} across {agent.target_countries.length} {agent.target_countries.length === 1 ? "country" : "countries"}
                 {agent.last_scan_at ? ` · Last scan ${timeAgo(agent.last_scan_at)}` : " · No scans yet"}
                 {plan && (
-                  <span className="text-blue-200/70"> · {plan.maxMatchesPerDay} matches/day cap</span>
+                  <span className="text-slate-300/70"> · {plan.maxMatchesPerDay} matches/day cap</span>
                 )}
               </p>
             </div>
@@ -280,10 +280,10 @@ export default function AutoApplyPage() {
           <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex items-start gap-3">
             <Loader2 className="h-5 w-5 text-primary animate-spin flex-shrink-0 mt-0.5" />
             <div className="flex-1">
-              <p className="text-sm font-medium text-primary dark:text-blue-100">
+              <p className="text-sm font-medium text-primary dark:text-slate-200">
                 Your agent is warming up — first scan runs in ~5 minutes.
               </p>
-              <p className="text-xs text-blue-800/80 dark:text-blue-200/80 mt-1">
+              <p className="text-xs text-blue-800/80 dark:text-slate-300/80 mt-1">
                 Don't want to wait? Click <b>Scan now</b> above to start immediately. Matches will appear here as they're found.
               </p>
             </div>
@@ -642,7 +642,7 @@ function StatTile({ label, value }: { label: string; value: string | number }) {
   return (
     <div className="rounded-lg bg-white/10 border border-white/20 p-3">
       <div className="text-2xl font-bold">{value}</div>
-      <div className="text-xs text-blue-100/70">{label}</div>
+      <div className="text-xs text-slate-200/70">{label}</div>
     </div>
   );
 }
@@ -757,7 +757,7 @@ function OnboardingForm({ onCreated }: { onCreated: () => void }) {
         <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8 py-12 text-center">
           <div className="text-5xl mb-3">🤖</div>
           <h1 className="text-3xl sm:text-4xl font-bold mb-3">Set up your AutoApply Agent</h1>
-          <p className="text-blue-100/90 max-w-xl mx-auto">
+          <p className="text-slate-200/90 max-w-xl mx-auto">
             Every night your agent scans real overseas job boards, ranks them against your CV, and
             drafts cover letters for the top matches. Wake up to a curated inbox — ready to apply
             with one click.

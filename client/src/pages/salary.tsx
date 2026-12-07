@@ -282,7 +282,7 @@ function RoleDetailView({ roleKey, onBack }: { roleKey: string; onBack: () => vo
                       <div className="text-[10px] uppercase tracking-wide text-primary dark:text-blue-300 mb-0.5">
                         vs Nairobi
                       </div>
-                      <div className="font-bold text-primary dark:text-blue-200 tabular-nums">
+                      <div className="font-bold text-primary dark:text-slate-300 tabular-nums">
                         {vsKenyaPercent !== null
                           ? <>{vsKenyaPercent > 0 ? "+" : ""}{vsKenyaPercent}%</>
                           : `${c.vsKenyaMultiplier}×`}

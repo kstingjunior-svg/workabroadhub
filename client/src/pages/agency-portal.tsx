@@ -880,7 +880,7 @@ export default function AgencyPortal() {
           <div className="mb-6 p-4 rounded-lg bg-primary/5 dark:bg-blue-950/30 border border-primary/20 dark:border-blue-800 flex items-start gap-3" data-testid="portal-manually-verified-banner">
             <Shield className="h-5 w-5 text-primary flex-shrink-0 mt-0.5" />
             <div>
-              <p className="font-semibold text-primary dark:text-blue-200 text-sm flex items-center gap-2">
+              <p className="font-semibold text-primary dark:text-slate-300 text-sm flex items-center gap-2">
                 License Temporarily Manually Verified
                 <span className="text-xs font-normal bg-primary/10 dark:bg-blue-900 text-primary dark:text-blue-300 px-2 py-0.5 rounded-full">Manual Override Active</span>
               </p>

@@ -330,7 +330,7 @@ export default function RevenueLivePage() {
                       const sameDay = when.toDateString() === today.toDateString();
                       const tierColor =
                         p.tier === "trial"   ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200" :
-                        p.tier === "monthly" ? "bg-primary/10 text-primary dark:bg-blue-900/40 dark:text-blue-200" :
+                        p.tier === "monthly" ? "bg-primary/10 text-primary dark:bg-blue-900/40 dark:text-slate-300" :
                         p.tier === "yearly"  ? "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200" :
                         p.tier === "yearly_referral" ? "bg-orange-100 text-orange-800 dark:bg-orange-900/40 dark:text-orange-200" :
                         "bg-secondary text-foreground dark:bg-gray-700 dark:text-gray-200";

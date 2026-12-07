@@ -835,7 +835,7 @@ export default function VisaCountryPage() {
               </Badge>
             </div>
 
-            <div className="mb-4 rounded-xl border border-primary/20 dark:border-blue-800 bg-primary/5 dark:bg-blue-950/30 px-4 py-3 text-sm text-primary dark:text-blue-100">
+            <div className="mb-4 rounded-xl border border-primary/20 dark:border-blue-800 bg-primary/5 dark:bg-blue-950/30 px-4 py-3 text-sm text-primary dark:text-slate-200">
               <strong>Educational Guide:</strong> This guide is for educational purposes only. Visa requirements may change. Always confirm the latest requirements with the relevant embassy or immigration authority.
             </div>
                         <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-3">
@@ -1033,10 +1033,10 @@ export default function VisaCountryPage() {
 
           {/* ── Conversion: Need Help? ───────────────────────── */}
           <section>
-            <div className="bg-gradient-to-r from-blue-600 to-teal-600 rounded-2xl p-8 text-white mb-6">
+            <div className="bg-[hsl(var(--navy))] rounded-2xl p-8 text-white mb-6">
               <Badge className="bg-white/20 text-white border-white/30 mb-4">Need Help Applying?</Badge>
               <h2 className="text-xl font-bold mb-2">Let Our Experts Help You Land in {country.name}</h2>
-              <p className="text-blue-100 text-sm mb-5 max-w-md">
+              <p className="text-slate-200 text-sm mb-5 max-w-md">
                 Our consultants have helped thousands of Kenyan professionals navigate the visa process.
                 From CV optimisation to interview coaching — we've got you covered.
               </p>

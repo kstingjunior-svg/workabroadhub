@@ -247,7 +247,7 @@ export default function GreenCardPage() {
         <div className="bg-[hsl(var(--navy))] text-white">
           <div className="max-w-4xl mx-auto px-4 py-12 md:py-20">
             {/* Breadcrumb */}
-            <nav className="flex items-center gap-2 text-blue-200 text-sm mb-6" aria-label="Breadcrumb">
+            <nav className="flex items-center gap-2 text-slate-300 text-sm mb-6" aria-label="Breadcrumb">
               <Link href="/">
                 <span className="hover:text-white transition-colors cursor-pointer">Home</span>
               </Link>
@@ -266,12 +266,12 @@ export default function GreenCardPage() {
 
             <h1 className="text-3xl md:text-5xl font-bold leading-tight mb-4">
               USA Green Card Guide
-              <span className="block text-blue-200 text-2xl md:text-3xl font-medium mt-2">
+              <span className="block text-slate-300 text-2xl md:text-3xl font-medium mt-2">
                 DV Lottery 2025 / 2026 — Complete Overview
               </span>
             </h1>
 
-            <p className="text-blue-100 text-lg md:text-xl max-w-2xl leading-relaxed mb-8">
+            <p className="text-slate-200 text-lg md:text-xl max-w-2xl leading-relaxed mb-8">
               The Diversity Visa (DV) Lottery gives 55,000 people each year the chance to live and work permanently in the United States. 
               This guide covers everything you need to know — eligibility, how to apply, and the key dates to watch.
             </p>
@@ -284,9 +284,9 @@ export default function GreenCardPage() {
                 { label: "Entry Cost", value: "FREE", icon: TrendingUp },
               ].map((stat) => (
                 <div key={stat.label} className="bg-white/10 rounded-xl p-3 text-center">
-                  <stat.icon className="h-5 w-5 mx-auto mb-1 text-blue-200" />
+                  <stat.icon className="h-5 w-5 mx-auto mb-1 text-slate-300" />
                   <div className="text-xl font-bold">{stat.value}</div>
-                  <div className="text-xs text-blue-200">{stat.label}</div>
+                  <div className="text-xs text-slate-300">{stat.label}</div>
                 </div>
               ))}
             </div>
@@ -338,7 +338,7 @@ export default function GreenCardPage() {
                   registration window.
                 </p>
                 <div className="bg-primary/5 dark:bg-blue-950 border border-primary/20 dark:border-blue-800 rounded-lg p-4 mt-4">
-                  <p className="text-primary dark:text-blue-200 text-sm font-medium">
+                  <p className="text-primary dark:text-slate-300 text-sm font-medium">
                     🔑 Key fact: Selection gives you a chance to apply for a visa — it does not guarantee a green card. 
                     You still need to pass a medical exam, background check, and embassy interview.
                   </p>
@@ -408,7 +408,7 @@ export default function GreenCardPage() {
             <div className="bg-primary rounded-2xl p-8 text-white">
               <Flag className="h-12 w-12 mx-auto mb-4 opacity-90" />
               <h2 className="text-2xl font-bold mb-2">Ready to Enter the DV Lottery?</h2>
-              <p className="text-blue-100 mb-6 max-w-md mx-auto">
+              <p className="text-slate-200 mb-6 max-w-md mx-auto">
                 The official entry is at dvprogram.state.gov. It is completely free. 
                 Do not pay any third party to submit your application.
               </p>
@@ -426,7 +426,7 @@ export default function GreenCardPage() {
                   <ExternalLink className="ml-2 h-5 w-5" />
                 </Button>
               </a>
-              <p className="text-blue-200 text-xs mt-4">
+              <p className="text-slate-300 text-xs mt-4">
                 Opens dvprogram.state.gov — official US Department of State website
               </p>
             </div>

@@ -418,7 +418,7 @@ export default function ToolReport() {
         />
 
         {/* CTA — Try the tool yourself */}
-        <Card className="bg-gradient-to-r from-blue-600 to-teal-600 border-0 text-white overflow-hidden">
+        <Card className="bg-[hsl(var(--navy))] border-0 text-white overflow-hidden">
           <CardContent className="p-5">
             <div className="flex items-start gap-4">
               <div className="h-12 w-12 bg-white/20 rounded-xl flex items-center justify-center shrink-0">

@@ -69,7 +69,7 @@ function Marketplace({ initial }: { initial: URLSearchParams }) {
   return (
     <div className="min-h-screen bg-muted/50 dark:bg-slate-950">
       <div className="max-w-6xl mx-auto px-4 pt-16 sm:pt-8 pb-10 space-y-8">
-        <NearbyJobsExplorer<Job> source="lj" categories={catList} defaultRadius={25}
+        <NearbyJobsExplorer<Job> headingLevel="h1" source="lj" categories={catList} defaultRadius={25}
           initialQuery={initial.get("search") ?? initial.get("q") ?? ""} initialCategory={initial.get("category") ?? "all"}
           title="Find Jobs Near You" subtitle="Real vacancies from shops, businesses and families across Kenya. See how far each job is and call or WhatsApp the employer directly."
           renderCard={renderCard} toPoint={ljToPoint} />

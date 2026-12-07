@@ -348,9 +348,9 @@ function AgencyDetailView({ agencyId, onBack }: { agencyId: string; onBack: () =
           <CardContent className="p-4 flex items-start gap-3">
             <Shield className="h-6 w-6 text-primary flex-shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <h4 className="font-semibold text-primary dark:text-blue-200 flex items-center gap-2">
+              <h4 className="font-semibold text-primary dark:text-slate-300 flex items-center gap-2">
                 Temporarily Manually Verified
-                <Badge className="bg-primary/10 text-primary dark:bg-blue-900 dark:text-blue-200 text-xs">
+                <Badge className="bg-primary/10 text-primary dark:bg-blue-900 dark:text-slate-300 text-xs">
                   Manual Override
                 </Badge>
               </h4>

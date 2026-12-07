@@ -88,8 +88,10 @@ export function GlobalBackButton() {
           75%  { transform: scale(1.02) rotate(-1deg); }
           100% { transform: scale(1) rotate(0deg); }
         }
+        /* 2026-12 redesign: one wiggle when a page opens (still clearly
+           noticeable), no endless pulse — calmer, premium feel. */
         .wah-back-btn {
-          animation: wah-pulse-soft 3s ease-out infinite, wah-tada 0.7s ease-out;
+          animation: wah-tada 0.7s ease-out;
         }
         .wah-back-btn:hover {
           animation-play-state: paused;
@@ -104,14 +106,14 @@ export function GlobalBackButton() {
         data-testid="global-back-button"
         className="wah-back-btn fixed left-3 z-[1000] flex items-center justify-center
                    h-11 w-11 rounded-full
-                   bg-white/95 dark:bg-gray-800/95 backdrop-blur-sm
-                   text-indigo-700 dark:text-indigo-300
-                   border border-indigo-200 dark:border-indigo-700
-                   shadow-md
+                   bg-card/95 backdrop-blur-sm
+                   text-foreground
+                   border border-border
+                   shadow-[0_4px_14px_-4px_rgba(11,27,51,0.25)]
                    transition-all duration-150
-                   hover:scale-110 hover:shadow-lg hover:bg-indigo-50 dark:hover:bg-indigo-900/40
+                   hover:scale-105 hover:text-primary hover:border-primary/40
                    active:scale-95
-                   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500
+                   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring
                    pointer-events-auto"
         style={{
           // Sit just below the iOS safe-area / notch on mobile; sensible default on desktop.

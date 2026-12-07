@@ -912,7 +912,7 @@ export default function LinkedinOptimizePage() {
                         onClick={() => toggleTargetCountry(c)}
                         className={`text-xs px-2.5 py-1 rounded-full border transition-colors ${
                           active
-                            ? "bg-blue-500/25 border-blue-400 text-blue-100"
+                            ? "bg-blue-500/25 border-blue-400 text-slate-200"
                             : "bg-slate-800/50 border-slate-700 text-gray-400 hover:text-gray-200 hover:border-slate-500"
                         }`}
                         data-testid={`toggle-country-${c}`}
@@ -1174,7 +1174,7 @@ export default function LinkedinOptimizePage() {
                           <div className="text-muted-foreground">{new Date(v.at).toLocaleString()}</div>
                         </div>
                         <Button size="sm" variant="ghost" onClick={() => restoreVersion(i)}
-                                className="text-blue-300 hover:text-blue-100 hover:bg-blue-900/30 h-6 px-2">
+                                className="text-blue-300 hover:text-slate-200 hover:bg-blue-900/30 h-6 px-2">
                           <Undo2 className="h-3 w-3 mr-1" /> Restore
                         </Button>
                       </div>
@@ -1227,7 +1227,7 @@ export default function LinkedinOptimizePage() {
                     <CardTitle className="text-sm text-white">Headline</CardTitle>
                     <div className="flex items-center gap-1">
                       <Button variant="ghost" size="sm" onClick={loadHeadlineVariants} disabled={headlineLoading}
-                              className="text-blue-300 hover:text-blue-100 hover:bg-blue-950/40 h-7 text-xs">
+                              className="text-blue-300 hover:text-slate-200 hover:bg-blue-950/40 h-7 text-xs">
                         {headlineLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <><Sparkles className="h-3 w-3 mr-1" />5 variants</>}
                       </Button>
                       <CopyBtn text={rewrite.headline} />
@@ -1292,8 +1292,8 @@ export default function LinkedinOptimizePage() {
                           disabled={toneLoading !== null}
                           className={`text-[11px] px-2.5 py-1 rounded-full border transition-colors ${
                             toneLoading === t
-                              ? "bg-blue-500/30 border-blue-400 text-blue-100"
-                              : "bg-slate-800/50 border-slate-700 text-gray-300 hover:border-primary/40 hover:text-blue-200"
+                              ? "bg-blue-500/30 border-blue-400 text-slate-200"
+                              : "bg-slate-800/50 border-slate-700 text-gray-300 hover:border-primary/40 hover:text-slate-300"
                           }`}
                           data-testid={`tone-${t}`}
                         >
@@ -1342,7 +1342,7 @@ export default function LinkedinOptimizePage() {
                   <CardContent>
                     <div className="flex flex-wrap gap-1.5">
                       {rewrite.skills.map((s, i) => (
-                        <Badge key={i} className="bg-blue-950/40 border border-blue-800/50 text-blue-100">{s}</Badge>
+                        <Badge key={i} className="bg-blue-950/40 border border-blue-800/50 text-slate-200">{s}</Badge>
                       ))}
                     </div>
                   </CardContent>
@@ -1462,7 +1462,7 @@ export default function LinkedinOptimizePage() {
                         <span className="text-[10px] uppercase text-muted-foreground font-semibold">Visibility</span>
                         <Badge className={
                           recruiterView.visibilityRating === "Very High" ? "bg-green-500/25 text-green-100 border-green-500/40" :
-                          recruiterView.visibilityRating === "High"      ? "bg-blue-500/25  text-blue-100  border-blue-500/40"  :
+                          recruiterView.visibilityRating === "High"      ? "bg-blue-500/25  text-slate-200  border-blue-500/40"  :
                           recruiterView.visibilityRating === "Medium"    ? "bg-amber-500/25 text-amber-100 border-amber-500/40" :
                                                                           "bg-red-500/25   text-red-100   border-red-500/40"
                         }>{recruiterView.visibilityRating}</Badge>

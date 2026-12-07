@@ -492,7 +492,7 @@ export default function KenyaCareers() {
             options={[{ v: "all", l: "All counties" }, ...(filters?.counties ?? []).map((c) => ({ v: c, l: c }))]} />
           <SelectBox icon={<Building2 className="h-5 w-5 text-sky-400" aria-hidden="true" />} label="Industry" value={dirIndustry} onChange={setDirIndustry} testId="kc-employer-industry"
             options={[{ v: "all", l: "All industries" }, ...industryOptions.map((i) => ({ v: i, l: i }))]} />
-          <button type="submit" className="inline-flex items-center justify-center gap-2.5 h-[60px] px-8 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 text-[17px] font-semibold shadow-[0_10px_30px_-10px_rgba(16,185,129,0.6)] hover:brightness-110 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" data-testid="kc-employer-filter-btn">
+          <button type="submit" className="inline-flex items-center justify-center gap-2.5 h-[60px] px-8 rounded-xl bg-primary hover:bg-primary/90 text-[17px] font-semibold shadow-[0_10px_30px_-10px_rgba(16,185,129,0.6)] hover:brightness-110 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300" data-testid="kc-employer-filter-btn">
             <SlidersHorizontal className="h-5 w-5" aria-hidden="true" /> Filter
           </button>
         </form>
@@ -753,7 +753,7 @@ export default function KenyaCareers() {
               <h3 className="text-lg font-semibold">Hiring in Kenya?</h3>
               <p className="text-sm text-slate-300">Post your vacancies free and reach 14,000+ registered job-seekers.</p>
             </div>
-            <Link href="/kenya-careers/employers" className="inline-flex items-center gap-2 h-12 px-6 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 font-semibold whitespace-nowrap hover:brightness-110" data-testid="link-employers-page">
+            <Link href="/kenya-careers/employers" className="inline-flex items-center gap-2 h-12 px-6 rounded-xl bg-primary hover:bg-primary/90 font-semibold whitespace-nowrap hover:brightness-110" data-testid="link-employers-page">
               <Briefcase className="h-5 w-5" aria-hidden="true" /> Post a Job
             </Link>
           </div>

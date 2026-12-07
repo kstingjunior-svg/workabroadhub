@@ -171,7 +171,7 @@ export default function MyCareer() {
             </div>
             <div>
               <h1 className="text-2xl sm:text-3xl font-bold">My Career</h1>
-              <p className="text-sm text-blue-100">Applications, CV performance, and interview progress — all in one place.</p>
+              <p className="text-sm text-slate-200">Applications, CV performance, and interview progress — all in one place.</p>
             </div>
           </div>
         </div>

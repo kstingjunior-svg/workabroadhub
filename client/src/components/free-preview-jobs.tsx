@@ -112,7 +112,7 @@ export function FreePreviewJobs() {
         <CardContent className="p-4 text-center space-y-3">
           <div className="flex items-center justify-center gap-2">
             <Shield className="h-5 w-5 text-primary dark:text-blue-400" />
-            <p className="text-sm font-semibold text-primary dark:text-blue-200">
+            <p className="text-sm font-semibold text-primary dark:text-slate-300">
               Preview Only
             </p>
           </div>

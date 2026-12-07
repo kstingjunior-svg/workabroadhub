@@ -347,7 +347,7 @@ export function DashboardJobRecommendations() {
           {!hasResults && (
             <div className="bg-card dark:bg-gray-800 rounded-2xl border border-border/60 dark:border-gray-700 p-4 shadow-sm">
               <div className="flex items-start gap-3 mb-4">
-                <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-600 to-teal-500 flex items-center justify-center flex-shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-primary hover:bg-primary/90 flex items-center justify-center flex-shrink-0">
                   <TrendingUp className="h-5 w-5 text-white" />
                 </div>
                 <div>
@@ -396,7 +396,7 @@ export function DashboardJobRecommendations() {
                 <Button
                   onClick={() => matchMutation.mutate()}
                   disabled={matchMutation.isPending || !cvFile}
-                  className="bg-gradient-to-r from-blue-600 to-teal-500 hover:from-blue-700 hover:to-teal-600 text-white text-sm h-9 px-4"
+                  className="bg-primary hover:bg-primary/90 text-white text-sm h-9 px-4"
                   data-testid="btn-find-jobs"
                 >
                   {matchMutation.isPending ? (

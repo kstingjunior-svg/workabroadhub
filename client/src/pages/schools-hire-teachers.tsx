@@ -71,7 +71,7 @@ export default function SchoolsHireTeachers() {
               <Link href={registerHref} className="inline-flex items-center justify-center gap-1.5 h-12 px-6 rounded-full bg-primary hover:bg-primary/90 text-white font-semibold shadow-sm" data-testid="btn-register-school">
                 Register Your School <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
-              <Link href={postHref} className="inline-flex items-center justify-center h-12 px-6 rounded-full border border-blue-700 text-primary dark:text-blue-200 font-semibold hover:bg-blue-50 dark:hover:bg-blue-950/40" data-testid="btn-post-vacancy">
+              <Link href={postHref} className="inline-flex items-center justify-center h-12 px-6 rounded-full border border-blue-700 text-primary dark:text-slate-300 font-semibold hover:bg-blue-50 dark:hover:bg-blue-950/40" data-testid="btn-post-vacancy">
                 Post a Vacancy
               </Link>
             </div>

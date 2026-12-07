@@ -9,29 +9,7 @@ import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import ConsultationBookingModal from "@/components/consultation-booking-modal";
 import { useToast } from "@/hooks/use-toast";
-import {
-  Globe,
-  ArrowLeft,
-  FileEdit,
-  MessageSquare,
-  Compass,
-  Linkedin,
-  Headphones,
-  FileCheck,
-  ShieldCheck,
-  BellRing,
-  Briefcase,
-  MapPin,
-  Check,
-  Star,
-  Flame,
-  Sparkles,
-  RefreshCw,
-  Search,
-  PhoneCall,
-  AlertCircle,
-  RotateCcw,
-} from "lucide-react";
+import { Globe, ArrowLeft, FileEdit, MessageSquare, Compass, Linkedin, Headphones, FileCheck, ShieldCheck, BellRing, Briefcase, MapPin, Check, Star, Flame, Sparkles, RefreshCw, Search, PhoneCall, AlertCircle, RotateCcw, Wallet, UserCheck } from "lucide-react";
 import { Link } from "wouter";
 import { useEffect, useState } from "react";
 import { useLocation } from "wouter";
@@ -578,29 +556,24 @@ export default function Services() {
 
       <main className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-24">
         {/* Conversion banners */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8">
-          <div className="flex items-center gap-3 bg-primary/5 border border-primary/20 rounded-xl px-4 py-3">
-            <span className="text-2xl">🔥</span>
-            <div>
-              <p className="font-semibold text-sm">Start with just Ksh 200</p>
-              <p className="text-xs text-muted-foreground">No hidden charges</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 bg-green-50 dark:bg-green-950/30 border border-green-200 dark:border-green-800 rounded-xl px-4 py-3">
-            <span className="text-2xl">🚀</span>
-            <div>
-              <p className="font-semibold text-sm">No agents. Apply yourself.</p>
-              <p className="text-xs text-muted-foreground">You stay in control</p>
-            </div>
-          </div>
-          <div className="flex items-center gap-3 bg-primary/5 dark:bg-blue-950/30 border border-primary/20 dark:border-blue-800 rounded-xl px-4 py-3">
-            <span className="text-2xl">💯</span>
-            <div>
-              <p className="font-semibold text-sm">Trusted by Kenyan job seekers</p>
-              <p className="text-xs text-muted-foreground">Affordable for every Kenyan</p>
-            </div>
-          </div>
-        </div>
+        {/* Conversion banners — 2026-12 redesign: one card style, line icons (no emoji) */}
+        <ul className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-8" role="list">
+          {([
+            [Wallet, "Start with just Ksh 200", "No hidden charges"],
+            [UserCheck, "No agents. Apply yourself.", "You stay in control"],
+            [ShieldCheck, "Trusted by Kenyan job seekers", "Affordable for every Kenyan"],
+          ] as const).map(([Icon, t, d]) => (
+            <li key={t} className="flex items-center gap-3 rounded-xl border bg-card px-4 py-3 shadow-sm">
+              <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary" aria-hidden="true">
+                <Icon className="h-5 w-5" />
+              </span>
+              <div>
+                <p className="font-semibold text-sm">{t}</p>
+                <p className="text-xs text-muted-foreground">{d}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
 
         <div className="mb-8 text-center">
           <h1 className="text-3xl font-serif font-bold mb-3">

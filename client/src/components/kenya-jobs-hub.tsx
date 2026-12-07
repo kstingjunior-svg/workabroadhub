@@ -147,7 +147,7 @@ export function KenyaSectionNav({ onFindJobs, clearBackButton = false }: { onFin
           </ul>
           <Link
             href="/employer/dashboard"
-            className="hidden md:inline-flex shrink-0 items-center gap-2.5 h-[48px] lg:h-[52px] px-5 lg:px-7 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 text-[16px] font-semibold shadow-[0_8px_24px_-8px_rgba(37,99,235,0.7)] hover:brightness-110 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+            className="hidden md:inline-flex shrink-0 items-center gap-2.5 h-[48px] lg:h-[52px] px-5 lg:px-7 rounded-xl bg-primary hover:bg-primary/90 text-[16px] font-semibold shadow-[0_8px_24px_-8px_rgba(37,99,235,0.7)] hover:brightness-110 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
             data-testid="kjh-post-job"
           >
             <Briefcase className="h-5 w-5" aria-hidden="true" /> Post a Job
@@ -156,7 +156,7 @@ export function KenyaSectionNav({ onFindJobs, clearBackButton = false }: { onFin
         {/* Mobile: Post a Job as a full-width touch target under the 4 items */}
         <div className="md:hidden px-4 pb-3">
           <Link href="/employer/dashboard"
-            className="flex items-center justify-center gap-2 h-11 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 text-[15px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+            className="flex items-center justify-center gap-2 h-11 rounded-xl bg-primary hover:bg-primary/90 text-[15px] font-semibold focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
             data-testid="kjh-post-job-mobile">
             <Briefcase className="h-5 w-5" aria-hidden="true" /> Post a Job
           </Link>
@@ -296,7 +296,7 @@ export function KenyaJobsHub() {
             <button
               type="submit"
               disabled={searching}
-              className="inline-flex items-center justify-center gap-3 h-[68px] px-10 rounded-xl bg-gradient-to-r from-blue-600 to-emerald-500 text-[18px] sm:text-[20px] font-semibold shadow-[0_10px_30px_-10px_rgba(16,185,129,0.6)] hover:brightness-110 disabled:opacity-80 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
+              className="inline-flex items-center justify-center gap-3 h-[68px] px-10 rounded-xl bg-primary hover:bg-primary/90 text-[18px] sm:text-[20px] font-semibold shadow-[0_10px_30px_-10px_rgba(16,185,129,0.6)] hover:brightness-110 disabled:opacity-80 transition focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
               data-testid="kjh-search-btn"
             >
               {searching ? <Loader2 className="h-6 w-6 animate-spin" aria-hidden="true" /> : <Search className="h-6 w-6" aria-hidden="true" />}
