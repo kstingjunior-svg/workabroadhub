@@ -51,8 +51,8 @@ const SAMPLE_LICENCE = (() => {
 
 // 2026-12-07 UI audit: one style for every desktop nav item (no wrapping,
 // 44px tall hit area, visible keyboard focus) and every mobile menu row.
-const NAV_LINK = "inline-flex items-center gap-1 h-11 px-2.5 xl:px-3 rounded-lg text-sm font-medium whitespace-nowrap text-foreground/80 hover:text-foreground hover:bg-accent/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
-const MOBILE_LINK = "flex items-center gap-2 min-h-[48px] px-3 rounded-lg text-[15px] font-medium text-foreground hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const NAV_LINK = "inline-flex items-center gap-1 h-11 px-2.5 xl:px-3 rounded-lg text-sm font-medium whitespace-nowrap text-slate-300 hover:text-white hover:bg-white/[0.07] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300";
+const MOBILE_LINK = "flex items-center gap-2 min-h-[48px] px-3 rounded-lg text-[15px] font-medium text-slate-200 hover:bg-white/[0.07] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300";
 
 export default function Landing() {
   const { t } = useTranslation();
@@ -320,7 +320,7 @@ export default function Landing() {
           labels never wrap, consistent hover/focus styling, and a proper
           grouped mobile panel below 1024px. All link targets/test ids kept. */}
       <nav
-        className="fixed top-0 left-0 right-0 z-50 bg-background/90 backdrop-blur-md border-b"
+        className="fixed top-0 left-0 right-0 z-50 bg-[hsl(var(--navy))]/85 backdrop-blur-xl border-b border-white/10 text-white"
         role="navigation"
         aria-label="Main navigation"
       >
@@ -336,7 +336,7 @@ export default function Landing() {
               <a href="#how-it-works" className={NAV_LINK} data-testid="link-how-it-works-nav">How it works</a>
               <a href="#pricing" className={NAV_LINK} data-testid="link-pricing">Pricing</a>
               <Link href="/visa-guides" className={NAV_LINK} data-testid="link-visa-guides-nav">Guides</Link>
-              <Link href="/visa-assistant" className={`${NAV_LINK} text-primary hover:text-primary/80 font-semibold`} data-testid="link-visa-assistant-nav">
+              <Link href="/visa-assistant" className={`${NAV_LINK} !text-emerald-300 hover:!text-emerald-200 font-semibold`} data-testid="link-visa-assistant-nav">
                 <Sparkles className="h-4 w-4" aria-hidden="true" /> AI Assistant
               </Link>
               <DropdownMenu>
@@ -353,12 +353,12 @@ export default function Landing() {
               </DropdownMenu>
             </div>
 
-            <div className="hidden lg:flex items-center gap-1 xl:gap-2 shrink-0 pl-2 border-l border-border/60">
+            <div className="hidden lg:flex items-center gap-1 xl:gap-2 shrink-0 pl-2 border-l border-white/10 [&_button]:text-slate-200">
               <LanguageSelector compact />
-              <Button variant="ghost" size="sm" onClick={openLogin} data-testid="button-login" aria-label="Log in to your account" className="whitespace-nowrap">
+              <Button variant="ghost" size="sm" onClick={openLogin} data-testid="button-login" aria-label="Log in to your account" className="whitespace-nowrap hover:bg-white/10 hover:text-white">
                 {t("common.login")}
               </Button>
-              <Button size="sm" onClick={openSignUp} data-testid="button-get-started" aria-label="Sign up for a new account" className="whitespace-nowrap">
+              <Button size="sm" onClick={openSignUp} data-testid="button-get-started" aria-label="Sign up for a new account" className="whitespace-nowrap !bg-emerald-400 !text-[hsl(var(--navy))] !border-emerald-400 hover:!bg-emerald-300">
                 {t("common.signUp")}
               </Button>
             </div>
@@ -366,16 +366,16 @@ export default function Landing() {
             {/* Below 1024px: Login + Sign Up stay in the bar (2026-09: returning
                 users must see Login without opening the menu) + menu toggle. */}
             <div className="flex lg:hidden items-center gap-1.5 shrink-0">
-              <Button variant="outline" size="sm" onClick={openLogin} data-testid="button-login-mobile-bar" aria-label="Log in to your account" className="px-2.5 h-10 whitespace-nowrap">
+              <Button variant="outline" size="sm" onClick={openLogin} data-testid="button-login-mobile-bar" aria-label="Log in to your account" className="px-2.5 h-10 whitespace-nowrap !bg-white/5 !border-white/20 !text-white">
                 {t("common.login")}
               </Button>
-              <Button size="sm" onClick={openSignUp} data-testid="button-get-started-mobile" aria-label="Sign up for a new account" className="px-3 h-10 whitespace-nowrap">
+              <Button size="sm" onClick={openSignUp} data-testid="button-get-started-mobile" aria-label="Sign up for a new account" className="px-3 h-10 whitespace-nowrap !bg-emerald-400 !text-[hsl(var(--navy))] !border-emerald-400">
                 {t("common.signUp")}
               </Button>
               <button
                 type="button"
                 onClick={() => setMobileMenuOpen((o) => !o)}
-                className="h-11 w-11 -mr-1 inline-flex items-center justify-center rounded-lg text-foreground hover:bg-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                className="h-11 w-11 -mr-1 inline-flex items-center justify-center rounded-lg text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300"
                 aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
                 aria-expanded={mobileMenuOpen}
                 aria-controls="mobile-nav-panel"
@@ -391,11 +391,11 @@ export default function Landing() {
         {mobileMenuOpen && (
           <div
             id="mobile-nav-panel"
-            className="lg:hidden border-t bg-background shadow-lg max-h-[calc(100dvh-4rem)] overflow-y-auto"
+            className="lg:hidden border-t border-white/10 bg-[hsl(var(--navy))] shadow-2xl max-h-[calc(100dvh-4rem)] overflow-y-auto"
             aria-label="Mobile navigation"
           >
             <div className="max-w-7xl mx-auto px-3 sm:px-6 py-3">
-              <p className="px-3 pt-1 pb-2 text-xs font-semibold uppercase tracking-wider text-muted-foreground">Explore</p>
+              <p className="px-3 pt-1 pb-2 text-xs font-semibold uppercase tracking-wider text-slate-400">Explore</p>
               <ul className="grid sm:grid-cols-2 gap-x-4">
                 {([
                   ["#countries", "Countries", "link-countries-mobile", false],
@@ -412,7 +412,7 @@ export default function Landing() {
                   <li key={href}>
                     {isRoute ? (
                       <Link href={href} onClick={() => setMobileMenuOpen(false)} className={MOBILE_LINK} data-testid={testId}>
-                        {label === "AI Assistant" && <Sparkles className="h-4 w-4 text-primary" aria-hidden="true" />}
+                        {label === "AI Assistant" && <Sparkles className="h-4 w-4 text-emerald-300" aria-hidden="true" />}
                         {label}
                       </Link>
                     ) : (
@@ -421,16 +421,16 @@ export default function Landing() {
                   </li>
                 ))}
               </ul>
-              <div className="mt-3 pt-3 border-t flex flex-col sm:flex-row sm:items-center gap-3">
+              <div className="mt-3 pt-3 border-t border-white/10 flex flex-col sm:flex-row sm:items-center gap-3 [&_button]:text-slate-200">
                 <div className="flex items-center gap-2 px-3">
-                  <span className="text-sm text-muted-foreground">Language</span>
+                  <span className="text-sm text-slate-400">Language</span>
                   <LanguageSelector />
                 </div>
                 <div className="flex gap-2 sm:ml-auto">
-                  <Button variant="outline" onClick={() => { setMobileMenuOpen(false); openLogin(); }} data-testid="button-login-mobile" aria-label="Log in to your account" className="flex-1 sm:flex-none h-11">
+                  <Button variant="outline" onClick={() => { setMobileMenuOpen(false); openLogin(); }} data-testid="button-login-mobile" aria-label="Log in to your account" className="flex-1 sm:flex-none h-11 !bg-white/5 !border-white/20 !text-white">
                     {t("common.login")}
                   </Button>
-                  <Button onClick={() => { setMobileMenuOpen(false); openSignUp(); }} data-testid="button-signup-mobile-panel" className="flex-1 sm:flex-none h-11">
+                  <Button onClick={() => { setMobileMenuOpen(false); openSignUp(); }} data-testid="button-signup-mobile-panel" className="flex-1 sm:flex-none h-11 !bg-emerald-400 !text-[hsl(var(--navy))] !border-emerald-400">
                     {t("common.signUp")}
                   </Button>
                 </div>
