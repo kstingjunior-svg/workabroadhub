@@ -54,6 +54,10 @@ const SAMPLE_LICENCE = (() => {
 const NAV_LINK = "inline-flex items-center gap-1 h-11 px-2.5 xl:px-3 rounded-lg text-sm font-medium whitespace-nowrap text-slate-300 hover:text-white hover:bg-white/[0.07] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300";
 const MOBILE_LINK = "flex items-center gap-2 min-h-[48px] px-3 rounded-lg text-[15px] font-medium text-slate-200 hover:bg-white/[0.07] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-300";
 
+// 2026-12 redesign (Tony approved "tighten it"): duplicate / low-value homepage
+// sections are hidden, not deleted — flip to true to bring them all back.
+const SHOW_LEGACY_SECTIONS = false;
+
 export default function Landing() {
   const { t } = useTranslation();
   const { toast } = useToast();
@@ -344,7 +348,7 @@ export default function Landing() {
                   More <ChevronDown className="h-4 w-4" aria-hidden="true" />
                 </DropdownMenuTrigger>
                 <DropdownMenuContent align="end" className="min-w-[12rem]">
-                  <DropdownMenuItem asChild><a href="#features" data-testid="link-features">Features</a></DropdownMenuItem>
+                  <DropdownMenuItem asChild><a href="#free-tools" data-testid="link-features">Features</a></DropdownMenuItem>
                   <DropdownMenuItem asChild><Link href="/faq" data-testid="link-faq">FAQ</Link></DropdownMenuItem>
                   <DropdownMenuItem asChild><Link href="/about" data-testid="link-about">About us</Link></DropdownMenuItem>
                   <DropdownMenuItem asChild><Link href="/contact" data-testid="link-contact-nav">Contact</Link></DropdownMenuItem>
@@ -401,7 +405,7 @@ export default function Landing() {
                   ["#countries", "Countries", "link-countries-mobile", false],
                   ["#how-it-works", "How it works", "link-how-it-works-nav-mobile", false],
                   ["#pricing", "Pricing", "link-pricing-mobile", false],
-                  ["#features", "Features", "link-features-mobile", false],
+                  ["#free-tools", "Features", "link-features-mobile", false],
                   ["/visa-guides", "Guides", "link-visa-guides-nav-mobile", true],
                   ["/visa-assistant", "AI Assistant", "link-visa-assistant-nav-mobile", true],
                   ["/green-card", "US Green Card guide", "link-green-card-nav-mobile", true],
@@ -689,24 +693,17 @@ export default function Landing() {
 
         {/* 2026-11 (Tony): AutoApply Agent promo removed from the homepage for now — no one has used it yet. The tool itself is still at /autoapply. */}
 
-        {/* ── FINAL CTA — closing argument before the trust footer (Phase 3) ─
-            Limited-slots urgency, dual payment buttons, social-proof line. */}
-        <LandingFinalCta onStartClick={openSignUp} />
 
-        {/* FOR LICENSED AGENCIES — 2026-11 light redesign (components/landing-agency-cta.tsx) */}
-        <LandingAgencyCta agencyTotal={agencyTotal} agencyValid={agencyValid} agencyExpired={agencyExpired} countries={platform.countries} />
 
         {/* ═══════════════════════════════════════════════════════════════ */}
+        {SHOW_LEGACY_SECTIONS && (<>
         {/* PLATFORM STATS SECTION                                         */}
         {/* ═══════════════════════════════════════════════════════════════ */}
         <PlatformStatsSection stats={publicStats} />
+        </>)}
 
-        {/* ── HOW IT WORKS — 3-step strip (Phase 3) ────────────────────────
-            Sits directly under the hero + stats so visitors see the simple
-            process before scrolling into Free Tools / Countries / Pricing.
-            Reinforces the verify-first framing established in the hero. */}
-        <LandingHowItWorks />
 
+        {SHOW_LEGACY_SECTIONS && (<>
         {/* ── "We've been where you are" trust block — sits between the
             process strip and the legal promise, so visitors see our story
             before any rules-and-disclaimers copy. */}
@@ -715,12 +712,15 @@ export default function Landing() {
             <WeveBeenWhereYouAre />
           </div>
         </section>
+        </>)}
 
+        {SHOW_LEGACY_SECTIONS && (<>
         {/* ── OUR PROMISE — friendly reframe of the legal disclaimer ─────
             Replaces the cold defensive 'WorkAbroad Hub is NOT a recruitment
             agency' alert with three soft promise cards that build trust
             instead of triggering doubt. */}
         <LandingOurPromise />
+        </>)}
 
 
         {/* Explore Countries Section - PREMIUM REDESIGN */}
@@ -806,6 +806,7 @@ export default function Landing() {
           </div>
         </section>
 
+        {SHOW_LEGACY_SECTIONS && (<>
         {/* Licensed Recruitment Agencies Section */}
         <section className="py-24 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
           {/* Background gradient */}
@@ -912,6 +913,7 @@ export default function Landing() {
             </div>
           </div>
         </section>
+        </>)}
 
 
         {/* Pricing Section */}
@@ -971,6 +973,7 @@ export default function Landing() {
         </section>
 
 
+        {SHOW_LEGACY_SECTIONS && (<>
         {/* Why Choose Us Section - PREMIUM REDESIGN */}
         <section id="features" className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
           {/* Soft gradient background - light blue to white */}
@@ -1041,8 +1044,10 @@ export default function Landing() {
             </div>
           </div>
         </section>
+        </>)}
 
 
+        {SHOW_LEGACY_SECTIONS && (<>
         {/* Trust Section */}
         <section className="py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-b from-muted/30 to-background border-t">
           <div className="max-w-4xl mx-auto">
@@ -1061,6 +1066,7 @@ export default function Landing() {
             </div>
           </div>
         </section>
+        </>)}
 
         {/* Success Stories Section - Dynamic from Database */}
         <SuccessStoriesSection />
@@ -1109,6 +1115,7 @@ export default function Landing() {
         {/* Meet Your Advisors Section */}
         <AdvisorsSection />
 
+        {SHOW_LEGACY_SECTIONS && (<>
         {/* How It Works Section - SEO Rich */}
         <section id="how-it-works" className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8 relative overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-b from-blue-50/30 via-background to-slate-50/30 dark:from-blue-950/10 dark:via-background dark:to-slate-950/10" />
@@ -1186,7 +1193,9 @@ export default function Landing() {
             </div>
           </div>
         </section>
+        </>)}
 
+        {SHOW_LEGACY_SECTIONS && (<>
         {/* Success Stats Section - SEO Rich */}
         <section className="py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-r from-slate-900 via-blue-950 to-slate-900">
           <div className="max-w-7xl mx-auto">
@@ -1215,6 +1224,16 @@ export default function Landing() {
             </div>
           </div>
         </section>
+        </>)}
+
+        {/* ── HOW IT WORKS — 3-step strip (Phase 3) ────────────────────────
+            Sits directly under the hero + stats so visitors see the simple
+            process before scrolling into Free Tools / Countries / Pricing.
+            Reinforces the verify-first framing established in the hero. */}
+        <LandingHowItWorks />
+
+        {/* FOR LICENSED AGENCIES — 2026-11 light redesign (components/landing-agency-cta.tsx) */}
+        <LandingAgencyCta agencyTotal={agencyTotal} agencyValid={agencyValid} agencyExpired={agencyExpired} countries={platform.countries} />
 
         {/* FAQ Section - SEO Rich */}
         <section id="faq" className="py-20 sm:py-28 px-4 sm:px-6 lg:px-8">
@@ -1307,6 +1326,10 @@ export default function Landing() {
             </Accordion>
           </div>
         </section>
+
+        {/* ── FINAL CTA — closing argument before the trust footer (Phase 3) ─
+            Limited-slots urgency, dual payment buttons, social-proof line. */}
+        <LandingFinalCta onStartClick={openSignUp} />
       </main>
 
       {/* Footer - SEO Enhanced */}
