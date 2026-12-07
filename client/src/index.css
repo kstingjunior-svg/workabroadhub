@@ -165,75 +165,79 @@ html.text-size-larger {
   --elevate-1: rgba(0,0,0, .03);
   --elevate-2: rgba(0,0,0, .08);
 
-  /* 2026-06 design foundation — "Bone, Ember & Acacia".
-     Warm Kenyan-earth palette replacing the generic SaaS blue/white.
-     Maps the design spec (PART 1) onto the existing shadcn token names so
-     every component picks them up automatically:
-       background  → Savanna Cream  #FAF5EC
-       foreground  → Espresso       #2B1810
-       primary     → Ember Orange   #C2461E   (was sky blue)
-       secondary   → Bone           #F0E8DA
-       accent      → Honey Gold     #C29D4F   (was teal)
-       success     → Acacia Green   #2D4D2A   (already added below)
-       destructive → Bloodstone     #7A3825
-     All HSL values verified for WCAG AA at minimum; AAA on most pairs.
-     See `design-spec.md` for the full token table. */
-  --background: 36 56% 95%;       /* Savanna Cream  #FAF5EC */
-  --foreground: 20 47% 12%;       /* Espresso       #2B1810 */
+  /* 2026-12 REDESIGN — "Navy & Emerald" (Tony: light premium + navy accents).
+     One design system for the whole product. Same shadcn token names as
+     before, so every component/page picks it up automatically.
+       background   Cloud      #F7F9FC   page canvas
+       card         White      #FFFFFF   surfaces
+       foreground   Ink Navy   #0B1B33   text, headings, dark bands
+       primary      Emerald    #047857   the ONE brand accent (CTAs, links, focus)
+       secondary    Mist       #EEF2F7   quiet buttons / chips
+       muted-fg     Slate      #475569   secondary text (AA on white & cloud)
+       sidebar      Deep Navy  #0B1B33   admin + app sidebars
+     All text pairs ≥ 4.5:1 (WCAG AA). */
+  --background: 216 45% 98%;      /* #F7F9FC */
+  --foreground: 216 65% 12%;      /* #0B1B33 */
 
-  --border: 38 28% 80%;           /* Warm sand line */
+  --border: 216 28% 89%;          /* #DCE3EC */
 
-  --card: 0 0% 100%;              /* keep cards bright by default — Bone via .bg-bone if needed */
-  --card-foreground: 20 47% 12%;
-  --card-border: 38 28% 82%;
+  --card: 0 0% 100%;
+  --card-foreground: 216 65% 12%;
+  --card-border: 216 28% 90%;
 
-  --sidebar: 38 38% 90%;          /* Bone — sidebars sit on Bone, content on Cream */
-  --sidebar-foreground: 20 47% 12%;
-  --sidebar-border: 38 28% 80%;
-  --sidebar-primary: 15 73% 44%;  /* Ember */
-  --sidebar-primary-foreground: 36 56% 95%;
-  --sidebar-accent: 36 56% 95%;   /* Cream — selected item lifts onto cream */
-  --sidebar-accent-foreground: 20 47% 12%;
-  --sidebar-ring: 15 73% 44%;
+  --sidebar: 216 65% 12%;         /* Deep Navy */
+  --sidebar-foreground: 214 32% 91%;
+  --sidebar-border: 216 45% 20%;
+  --sidebar-primary: 160 84% 39%; /* Emerald on navy */
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 216 50% 18%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-ring: 160 84% 39%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 20 47% 12%;
-  --popover-border: 38 28% 80%;
+  --popover-foreground: 216 65% 12%;
+  --popover-border: 216 28% 88%;
 
-  --primary: 15 73% 44%;          /* Ember Orange — primary CTA */
-  --primary-foreground: 36 56% 95%;
+  --primary: 162 94% 24%;         /* #047857 Emerald 700 — AA with white text */
+  --primary-foreground: 0 0% 100%;
 
-  --secondary: 38 38% 90%;        /* Bone */
-  --secondary-foreground: 23 24% 19%;  /* Cinder text on Bone */
+  --secondary: 214 32% 94%;       /* Mist */
+  --secondary-foreground: 216 65% 12%;
 
-  --muted: 38 28% 89%;             /* Soft sand */
-  --muted-foreground: 31 15% 36%;  /* Smoke — secondary text */
+  --muted: 214 32% 95%;
+  --muted-foreground: 215 19% 35%; /* #475569 */
 
-  --accent: 38 47% 53%;            /* Honey Gold — premium accent, KSh chip */
-  --accent-foreground: 20 47% 12%; /* Espresso on Honey for readability */
+  --accent: 214 40% 94%;          /* hover / selected surface */
+  --accent-foreground: 216 65% 12%;
 
-  --destructive: 13 51% 31%;       /* Bloodstone — warm destructive, not cherry red */
-  --destructive-foreground: 36 56% 95%;
+  --destructive: 0 72% 42%;       /* #B91C1C */
+  --destructive-foreground: 0 0% 100%;
 
-  --input: 38 28% 80%;
-  --ring: 15 73% 44%;              /* Ember focus ring — matches primary */
+  --input: 216 24% 84%;
+  --ring: 162 94% 30%;
 
-  --chart-1: 15 73% 44%;           /* Ember */
-  --chart-2: 38 47% 53%;           /* Honey */
-  --chart-3: 115 28% 23%;          /* Acacia */
-  --chart-4: 228 25% 32%;          /* Soft Indigo */
-  --chart-5: 15 51% 44%;           /* Warning Clay */
+  --chart-1: 162 94% 30%;          /* Emerald */
+  --chart-2: 216 65% 22%;          /* Navy */
+  --chart-3: 199 89% 42%;          /* Sky */
+  --chart-4: 38 92% 45%;           /* Amber */
+  --chart-5: 262 70% 55%;          /* Violet */
 
-  /* Accessibility: Success/warning colors retuned to the warm palette */
-  --success: 115 28% 23%;          /* Acacia Green */
-  --success-foreground: 36 56% 95%;
-  --warning: 15 51% 44%;           /* Warning Clay */
-  --warning-foreground: 36 56% 95%;
+  --success: 162 94% 24%;
+  --success-foreground: 0 0% 100%;
+  --warning: 32 95% 38%;           /* #BF6A02 — AA on white */
+  --warning-foreground: 0 0% 100%;
+
+  /* Brand extras (use via bg-[hsl(var(--navy))] or the .bg-navy utility) */
+  --navy: 216 65% 12%;
+  --navy-2: 216 55% 17%;
+  --emerald-bright: 160 84% 39%;
 
   --font-sans: 'Manrope', system-ui, -apple-system, sans-serif;
-  --font-serif: 'Fraunces', Georgia, serif;
+  /* 2026-12 redesign: headings use the same modern sans as the UI
+     (var name kept so existing font-serif/font-display classes follow). */
+  --font-serif: 'Manrope', system-ui, -apple-system, sans-serif;
   --font-mono: 'Geist Mono', Menlo, monospace;
-  --radius: .5rem;
+  --radius: .625rem;
   --shadow-2xs: 0px 1px 2px 0px rgba(0,0,0,0.03);
   --shadow-xs: 0px 1px 3px 0px rgba(0,0,0,0.04);
   --shadow-sm: 0px 2px 4px 0px rgba(0,0,0,0.05), 0px 1px 2px -1px rgba(0,0,0,0.03);
@@ -276,60 +280,57 @@ html.text-size-larger {
   --elevate-1: rgba(255,255,255, .04);
   --elevate-2: rgba(255,255,255, .09);
 
-  /* Dark mode — warm Cinder + Ember rather than generic charcoal.
-     Background sits in the deep-Espresso family (warm near-black) so
-     Ember CTAs glow on it the way embers do in a real fire, and so the
-     palette feels like the same product after dark — not a different app. */
-  --background: 22 30% 7%;         /* Deep Espresso */
-  --foreground: 36 56% 95%;        /* Cream text */
+  /* 2026-12 redesign — Navy night (same product after dark). */
+  --background: 218 50% 7%;        /* #091120 */
+  --foreground: 214 32% 94%;
 
-  --border: 22 20% 22%;            /* Cinder line */
+  --border: 216 35% 20%;
 
-  --card: 22 25% 10%;              /* Slightly lifted from bg */
-  --card-foreground: 36 56% 95%;
-  --card-border: 22 20% 20%;
+  --card: 217 45% 10%;
+  --card-foreground: 214 32% 94%;
+  --card-border: 216 35% 18%;
 
-  --sidebar: 22 27% 9%;
-  --sidebar-foreground: 36 56% 95%;
-  --sidebar-border: 22 20% 20%;
-  --sidebar-primary: 15 73% 50%;   /* Ember, slightly brighter in dark */
-  --sidebar-primary-foreground: 36 56% 95%;
-  --sidebar-accent: 22 20% 16%;
-  --sidebar-accent-foreground: 36 56% 95%;
-  --sidebar-ring: 15 73% 50%;
+  --sidebar: 218 55% 6%;
+  --sidebar-foreground: 214 32% 91%;
+  --sidebar-border: 216 35% 16%;
+  --sidebar-primary: 160 84% 39%;
+  --sidebar-primary-foreground: 0 0% 100%;
+  --sidebar-accent: 216 45% 14%;
+  --sidebar-accent-foreground: 0 0% 100%;
+  --sidebar-ring: 160 84% 39%;
 
-  --popover: 22 25% 10%;
-  --popover-foreground: 36 56% 95%;
-  --popover-border: 22 20% 22%;
+  --popover: 217 45% 10%;
+  --popover-foreground: 214 32% 94%;
+  --popover-border: 216 35% 20%;
 
-  --primary: 15 73% 50%;           /* Ember */
-  --primary-foreground: 36 56% 95%;
+  --primary: 160 84% 39%;
+  --primary-foreground: 218 50% 7%;
 
-  --secondary: 22 22% 18%;         /* Warm dark surface */
-  --secondary-foreground: 36 40% 85%;
+  --secondary: 216 40% 16%;
+  --secondary-foreground: 214 32% 94%;
 
-  --muted: 22 18% 15%;
-  --muted-foreground: 36 18% 65%;
+  --muted: 216 40% 14%;
+  --muted-foreground: 215 20% 70%;
 
-  --accent: 38 47% 55%;            /* Honey Gold — pops on dark Espresso */
-  --accent-foreground: 22 30% 7%;
+  --accent: 216 40% 16%;
+  --accent-foreground: 214 32% 94%;
 
-  --destructive: 13 60% 50%;
-  --destructive-foreground: 36 56% 95%;
+  --destructive: 0 72% 55%;
+  --destructive-foreground: 0 0% 100%;
 
-  --input: 22 20% 25%;
-  --ring: 15 73% 50%;
+  --input: 216 35% 24%;
+  --ring: 160 84% 45%;
 
-  --chart-1: 15 73% 50%;
-  --chart-2: 38 47% 55%;
-  --chart-3: 115 28% 45%;
-  --chart-4: 228 25% 50%;
-  --chart-5: 15 51% 50%;
+  --chart-1: 160 84% 45%;
+  --chart-2: 214 60% 70%;
+  --chart-3: 199 89% 55%;
+  --chart-4: 38 92% 55%;
+  --chart-5: 262 70% 65%;
 
-  --success: 115 28% 45%;
-  --success-foreground: 36 56% 95%;
-  --warning: 38 80% 55%;
-  --warning-foreground: 22 30% 7%;
+  --success: 160 84% 39%;
+  --success-foreground: 218 50% 7%;
+  --warning: 38 92% 55%;
+  --warning-foreground: 218 50% 7%;
 
   --shadow-2xs: 0px 1px 2px 0px rgba(0,0,0,0.2);
   --shadow-xs: 0px 1px 3px 0px rgba(0,0,0,0.3);
@@ -362,27 +363,28 @@ html.text-size-larger {
      h1 looks chunkier and friendlier than a 14pt h4. The italic +
      softness axes are reserved for hero / display moments and applied
      via the .font-display utility, not globally. */
+  /* 2026-12 redesign: modern sans headings, tight tracking, inherit colour
+     (no forced colour — headings inside dark bands stay light). */
   h1, h2, h3, h4, h5, h6,
   .font-display {
     font-family: var(--font-serif);
-    font-feature-settings: "tnum" 0, "ss01";
-    font-variation-settings: "opsz" 28, "SOFT" 50;
-    letter-spacing: -0.015em;
-    color: hsl(var(--foreground));
+    font-feature-settings: "ss01";
+    letter-spacing: -0.022em;
+    text-wrap: balance;
   }
 
-  h1 { font-variation-settings: "opsz" 96, "SOFT" 60; font-weight: 600; }
-  h2 { font-variation-settings: "opsz" 60, "SOFT" 50; font-weight: 600; }
-  h3 { font-variation-settings: "opsz" 36, "SOFT" 40; font-weight: 500; }
+  h1 { font-weight: 800; letter-spacing: -0.03em; }
+  h2 { font-weight: 800; letter-spacing: -0.025em; }
+  h3 { font-weight: 700; }
+  h4, h5, h6 { font-weight: 700; letter-spacing: -0.01em; }
 
   /* Currency / numeric displays — Fraunces tabular variant.
      Use `<span class="font-amount">KES 99</span>` anywhere a price renders. */
   .font-amount {
-    font-family: var(--font-serif);
+    font-family: var(--font-sans);
     font-feature-settings: "tnum", "lnum";
-    font-variation-settings: "opsz" 48, "SOFT" 80;
-    font-weight: 500;
-    letter-spacing: 0;
+    font-weight: 800;
+    letter-spacing: -0.01em;
   }
 }
 

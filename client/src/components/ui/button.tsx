@@ -5,19 +5,21 @@ import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/lib/utils"
 
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0" +
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-lg text-sm font-semibold tracking-[-0.005em] transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0" +
   " hover-elevate active-elevate-2",
   {
     variants: {
       variant: {
         default:
-          "bg-primary text-primary-foreground border border-primary-border",
+          "bg-primary text-primary-foreground border border-primary-border shadow-[0_1px_2px_rgba(4,120,87,0.25),inset_0_1px_0_rgba(255,255,255,0.12)]",
         destructive:
           "bg-destructive text-destructive-foreground border border-destructive-border",
         outline:
           // Shows the background color of whatever card / sidebar / accent background it is inside of.
           // Inherits the current text color.
-          " border [border-color:var(--button-outline)]  shadow-xs active:shadow-none ",
+          " border border-input bg-card/60 shadow-xs active:shadow-none ",
+        // 2026-12 redesign: deep-navy solid for secondary emphasis on light pages.
+        navy: "bg-[hsl(var(--navy))] text-white border border-[hsl(var(--navy))] shadow-sm",
         secondary: "border bg-secondary text-secondary-foreground border border-secondary-border ",
         // Add a transparent border so that when someone toggles a border on later, it doesn't shift layout/size.
         ghost: "border border-transparent",
@@ -28,8 +30,8 @@ const buttonVariants = cva(
       // but will expand to fit large amounts of content.
       size: {
         default: "min-h-11 px-4 py-2",
-        sm: "min-h-9 rounded-md px-3 text-xs",
-        lg: "min-h-12 rounded-md px-8",
+        sm: "min-h-9 rounded-lg px-3 text-xs",
+        lg: "min-h-12 rounded-lg px-7 text-base",
         xl: "min-h-14 rounded-xl px-8 text-base font-semibold",
         icon: "h-11 w-11",
       },
