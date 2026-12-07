@@ -9,7 +9,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Globe } from "lucide-react";
 
-export function LanguageSelector() {
+export function LanguageSelector({ compact = false }: { compact?: boolean } = {}) {
   const { i18n } = useTranslation();
   const currentLang = languages.find((l) => l.code === i18n.language) || languages[0];
 
@@ -26,10 +26,12 @@ export function LanguageSelector() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" data-testid="button-language-selector">
-          <Globe className="h-4 w-4 mr-1" />
-          <span className="hidden sm:inline">{currentLang.flag} {currentLang.name}</span>
-          <span className="sm:hidden">{currentLang.flag}</span>
+        {/* 2026-12-07 UI audit: flag emojis render as plain "GB"/"KE" letters
+            on Windows — show the language name / code instead. */}
+        <Button variant="ghost" size="sm" data-testid="button-language-selector" aria-label={`Language: ${currentLang.name}. Change language`} className="whitespace-nowrap">
+          <Globe className="h-4 w-4 mr-1" aria-hidden="true" />
+          <span className={compact ? "hidden xl:inline" : "hidden sm:inline"}>{currentLang.name}</span>
+          <span className={`${compact ? "xl:hidden" : "sm:hidden"} uppercase text-xs font-semibold`}>{currentLang.code}</span>
         </Button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end">
@@ -39,7 +41,7 @@ export function LanguageSelector() {
             onClick={() => changeLanguage(lang.code)}
             data-testid={`menu-language-${lang.code}`}
           >
-            <span className="mr-2">{lang.flag}</span>
+            <span className="mr-2 inline-flex w-7 justify-center rounded bg-muted text-[10px] font-semibold uppercase text-muted-foreground" aria-hidden="true">{lang.code}</span>
             {lang.name}
             {i18n.language === lang.code && (
               <span className="ml-auto text-xs text-muted-foreground">✓</span>

@@ -50,7 +50,7 @@ const SAMPLE_LICENCE = (() => {
 
 // 2026-12-07 UI audit: one style for every desktop nav item (no wrapping,
 // 44px tall hit area, visible keyboard focus) and every mobile menu row.
-const NAV_LINK = "inline-flex items-center gap-1 h-11 px-3 rounded-lg text-sm font-medium whitespace-nowrap text-foreground/80 hover:text-foreground hover:bg-accent/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
+const NAV_LINK = "inline-flex items-center gap-1 h-11 px-2.5 xl:px-3 rounded-lg text-sm font-medium whitespace-nowrap text-foreground/80 hover:text-foreground hover:bg-accent/60 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 const MOBILE_LINK = "flex items-center gap-2 min-h-[48px] px-3 rounded-lg text-[15px] font-medium text-foreground hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring";
 
 export default function Landing() {
@@ -312,7 +312,6 @@ export default function Landing() {
 
   return (
     <div className="min-h-screen bg-background">
-      <a href="#main-content" className="skip-link">Skip to main content</a>
       {/* Navigation — 2026-12-07 UI audit.
           Was: 10 links + language + 2 buttons + microcopy squeezed into one
           row from 1024px → every label wrapped to two lines and the logo was
@@ -353,8 +352,8 @@ export default function Landing() {
               </DropdownMenu>
             </div>
 
-            <div className="hidden lg:flex items-center gap-2 shrink-0">
-              <LanguageSelector />
+            <div className="hidden lg:flex items-center gap-1 xl:gap-2 shrink-0 pl-2 border-l border-border/60">
+              <LanguageSelector compact />
               <Button variant="ghost" size="sm" onClick={openLogin} data-testid="button-login" aria-label="Log in to your account" className="whitespace-nowrap">
                 {t("common.login")}
               </Button>
@@ -440,7 +439,7 @@ export default function Landing() {
         )}
       </nav>
 
-      <main id="main-content" tabIndex={-1} className="pt-16 focus:outline-none" role="main">
+      <main className="pt-16" role="main">
         {/* Hero Section - Human Centered Trust Panel */}
         <section
           id="hero"
@@ -674,7 +673,7 @@ export default function Landing() {
                 location: ev.location,
                 timeAgo: (() => {
                   const mins = Math.floor((Date.now() - ev.joined) / 60000);
-                  return mins < 60 ? `${mins}m ago` : `${Math.floor(mins / 60)}h ago`;
+                  return mins < 60 ? `${mins}m ago` : mins < 2880 ? `${Math.floor(mins / 60)}h ago` : `${Math.floor(mins / 1440)} days ago`;
                 })(),
               })) : apiItems.map(ev => ({
                 key: String(ev.id),
@@ -682,7 +681,7 @@ export default function Landing() {
                 location: ev.location ?? 'Kenya',
                 timeAgo: (() => {
                   const mins = Math.floor((Date.now() - new Date(ev.createdAt).getTime()) / 60000);
-                  return mins < 60 ? `${mins}m ago` : `${Math.floor(mins / 60)}h ago`;
+                  return mins < 60 ? `${mins}m ago` : mins < 2880 ? `${Math.floor(mins / 60)}h ago` : `${Math.floor(mins / 1440)} days ago`;
                 })(),
               }));
 
@@ -1252,15 +1251,15 @@ export default function Landing() {
               </p>
             </div>
             
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 sm:gap-8">
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
               {[
                 { value: platform.portalsLabel, label: "Job Portals", sublabel: "Curated & updated regularly", id: "portals" },
                 { value: String(platform.countries), label: "Countries Covered", sublabel: "UK, Canada, the Gulf, Australia, Europe & more", id: "countries" },
                 { value: agencyTotal, label: "Licensed Recruitment Agencies", sublabel: "Check before you pay", id: "agencies" },
                 { value: "WhatsApp", label: "Support", sublabel: "During working hours", id: "support" }
               ].map((stat, index) => (
-                <div key={index} className="text-center p-6 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-sm" data-testid={`stat-${stat.id}`}>
-                  <div className="text-3xl sm:text-4xl font-bold text-white mb-2">{stat.value}</div>
+                <div key={index} className="text-center p-4 sm:p-6 bg-white/5 rounded-2xl border border-white/10 backdrop-blur-sm min-w-0" data-testid={`stat-${stat.id}`}>
+                  <div className="text-2xl sm:text-3xl lg:text-4xl font-bold text-white mb-2 break-words">{stat.value}</div>
                   <div className="text-sm font-medium text-blue-200">{stat.label}</div>
                   <div className="text-xs text-blue-300/60 mt-1">{stat.sublabel}</div>
                 </div>

@@ -854,6 +854,14 @@ export function AuthModal({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [verifyCode]);
 
+  // 2026-12-07 UI audit: Escape closes the dialog wherever focus is.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, onClose]);
+
   if (!open) return null;
 
   return (
@@ -863,7 +871,6 @@ export function AuthModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="auth-modal-title"
-      onKeyDown={(e) => { if (e.key === "Escape") onClose(); }}
     >
       <div
         className="absolute inset-0 bg-black/60 backdrop-blur-sm"
