@@ -18,21 +18,14 @@
     <meta http-equiv="Expires"       content="0" />
     <meta name="version"             content="2026.04.14.003" />
 
-    <!-- 2026-06: Theme persistence — eliminates the flash-of-wrong-theme.
-         Runs SYNCHRONOUSLY before React mounts (and before any styles paint),
-         so the `dark` class is on <html> before the first pixel renders.
-         Reads localStorage.theme; falls back to OS preference if unset.
-         Self-contained, swallows any error so it can never break the page. -->
+    <!-- 2026-12-07 (Tony): the site is LIGHT only — no dark mode, whatever the
+         computer/phone setting or an old saved choice. Clears any stored
+         "dark" so returning visitors get the light design too. -->
     <script>
       (function () {
         try {
-          var t = localStorage.getItem("theme");
-          var prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
-          if (t === "dark" || (!t && prefersDark)) {
-            document.documentElement.classList.add("dark");
-          } else {
-            document.documentElement.classList.remove("dark");
-          }
+          document.documentElement.classList.remove("dark");
+          if (localStorage.getItem("theme") === "dark") localStorage.setItem("theme", "light");
         } catch (e) { /* never break the page over theme */ }
       })();
     </script>
@@ -136,6 +129,8 @@
     <meta name="robots" content="index, follow" />
     <meta name="language" content="English" />
     <meta name="theme-color" content="#FAF5EC" />
+    <!-- 2026-12-07: light only — also stops browsers auto-darkening the page. -->
+    <meta name="color-scheme" content="only light" />
 
     <!-- Google Search Console Verification -->
     <!-- REPLACE the content value below with your actual Google Search Console verification code -->

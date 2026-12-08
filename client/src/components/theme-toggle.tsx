@@ -52,7 +52,15 @@ function applyThemeClass(theme: Theme): void {
   else                  document.documentElement.classList.remove("dark");
 }
 
+// 2026-12-07 (Tony): dark mode removed — the site is light only. The toggle
+// renders nothing and makes sure the dark class is never applied.
 export function ThemeToggle() {
+  useEffect(() => { applyThemeClass("light"); }, []);
+  return null;
+}
+
+// Previous toggle kept below (unused) in case dark mode is ever wanted again.
+export function ThemeToggleLegacy() {
   // Lazy initialiser — runs ONCE, synchronously, before the first render.
   // So the toggle's UI matches the actual <html> dark class from the very
   // first paint. No flash, no wrong state on navigation.
