@@ -62,6 +62,8 @@ describe("Nanjila price catalogue", () => {
     const ok = "Offer Letter Screening is KES 300 per check. Yearly Access is KES 4,500 — you save KES 7,500.";
     expect(await sanitizeReply(ok)).toBe(ok);
     expect(await sanitizeReply("The visa screening costs KES 100 per check.")).toContain("KES 300");
+    expect(await sanitizeReply("The ATS check is $50 per check.")).toContain("KES 50");
+    expect(await sanitizeReply("Salaries start at $2,000 a month.")).toContain("$2,000");
     const ats = "The ATS CV check is KES 50 per check.";
     expect(await sanitizeReply(ats)).toBe(ats);
     const retailor = "To tailor it for another job it's KES 100.";

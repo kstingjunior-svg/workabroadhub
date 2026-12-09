@@ -184,6 +184,12 @@ export async function sanitizeReply(reply: string): Promise<string> {
   const whitelist = await getPriceWhitelist();
   if (whitelist.length === 0) return reply;
   const validPrices = new Set(whitelist.map((r) => r.price));
+
+  // 2026-12-09 (Tony): our prices are Kenyan shillings, never dollars. If the
+  // model writes one of OUR prices with a $ / USD / "dollars", fix the currency.
+  reply = reply
+    .replace(/(?:US\$|\$|USD\s?)\s?(\d[\d,]*)(?![\d.,]*\s*(?:million|billion|k\b))/gi, (m, n) => (validPrices.has(parseInt(String(n).replace(/,/g, ""), 10)) ? `KES ${n}` : m))
+    .replace(/\b(\d[\d,]*)\s*(?:US\s)?dollars?\b/gi, (m, n) => (validPrices.has(parseInt(String(n).replace(/,/g, ""), 10)) ? `KES ${n}` : m));
   const slugToPrice = new Map(whitelist.map((r) => [r.slug, r.price]));
 
   // Pre-sanitize log: print first 300 chars of the raw AI reply so we can

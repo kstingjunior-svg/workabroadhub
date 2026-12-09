@@ -23945,7 +23945,9 @@ ${catalogueBlock}
 The offer-letter, visa, IELTS and job-scam checks are paid per check — never call them free,
 and they are not included in Monthly/Yearly. Never quote a price not in this list.
 Old prices you must NEVER quote: KES 3,500, KES 3,000, KES 2,500, KES 1,500, KES 100 per check,
-the KES 99 one-day trial. (KES 4,500 is correct ONLY as the Yearly plan.)`;
+the KES 99 one-day trial. (KES 4,500 is correct ONLY as the Yearly plan.)
+The ATS CV check is NOT free: it's 50 bob only — KES 50 per check. Never call it free.
+All prices are Kenyan shillings (KES / bob) — never use $ or USD.`;
       } catch (priceErr: any) {
         console.warn("[Nanjila chat] live price override failed:", priceErr?.message);
       }

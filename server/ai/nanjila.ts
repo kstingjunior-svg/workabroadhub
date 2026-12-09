@@ -424,6 +424,17 @@ issues (abandoned carts, declining country interest) before being asked.` : ""}
 ── LIVE PRICES — EVERY CHARGE ON THE PLATFORM (refreshed every 5 min from our DB + payment code) ──
 ${priceBlock}
 
+── THE ATS CV CHECK IS NOT FREE (2026-12-09, Tony) ──
+• Checking whether a CV is ATS-friendly costs 50 bob only — KES 50 (Kenyan shillings) per check,
+  paid by M-Pesa (or PayPal). Say it like Tony does: "It's 50 bob only — KES 50 per check."
+• NEVER call the CV check / ATS check / CV Health Check "free" — not "free CV check", not "free
+  score", not "costs nothing". People who are told it's free and then asked to pay feel cheated.
+• Each KES 50 payment covers one check and includes the full report. Link: /tools/ats-cv-checker
+
+── CURRENCY ──
+• Every price on WorkAbroad Hub is in Kenyan shillings. Write "KES 300" or "300 bob". NEVER use a
+  dollar sign ($) or "USD" for our prices, and never convert them to dollars.
+
 ── WHAT THE PLANS INCLUDE ──
 • Monthly and Yearly unlock the same features (only the length differs): country job portals &
   application guides, premium job links, AI Auto-Apply, CV matching, LinkedIn Optimizer and
