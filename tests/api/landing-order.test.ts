@@ -22,14 +22,14 @@ describe("landing page order + career services cards", () => {
     expect(c).toMatch(/title: "WRITE MY COVER LETTER", price: 300[\s\S]*?cta: "GET MY COVER LETTER", to: "\/tools\/write-from-scratch\?type=cover_letter"/);
     expect(c).not.toContain("sop_writing");
     // 2026-11-30 polish
-    expect(c).toContain("CHECK MY CV FREE");
+    expect(c).toContain("CHECK MY CV — KES 50");
     expect(c).toContain("Discover your CV score and find out what needs improvement.");
-    expect(c).toMatch(/href="\/tools\/ats-cv-checker"[\s\S]{0,400}CHECK MY CV FREE/);
+    expect(c).toMatch(/href="\/tools\/ats-cv-checker"[\s\S]{0,400}CHECK MY CV — KES 50/);
     expect(c).toContain("md:grid-cols-3");
     expect(c).toContain("Improve your CV's professional wording, ATS formatting, structure and presentation.");
     expect(c).toContain("Don't have a CV? We'll create one professionally using your education, skills and work experience.");
     expect(c).toContain("Get a professionally written cover letter tailored to your job application.");
-    expect(c.indexOf("CHECK MY CV FREE")).toBeLessThan(c.indexOf("Choose What You Need"));
+    expect(c.indexOf("CHECK MY CV — KES 50")).toBeLessThan(c.indexOf("Choose What You Need"));
     expect(read("server/routes/write-from-scratch.ts")).toMatch(/const PRICE_KES = 300;/);
   });
 });

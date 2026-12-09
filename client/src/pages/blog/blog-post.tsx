@@ -123,11 +123,11 @@ export default function BlogPost() {
         <div className="max-w-3xl mx-auto text-center space-y-3">
           <h2 className="text-xl sm:text-2xl font-bold">Found this useful?</h2>
           <p className="text-slate-200/80 text-sm">
-            Start with a free ATS CV Check, or explore our verified overseas job portals.
+            Start with an ATS CV Check, or explore our verified overseas job portals.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
             <Link href="/tools/ats-cv-checker">
-              <Button size="lg" className="bg-card text-blue-950 hover:bg-blue-50">Free ATS CV Check</Button>
+              <Button size="lg" className="bg-card text-blue-950 hover:bg-blue-50">ATS CV Check</Button>
             </Link>
             <Link href="/services">
               <Button size="lg" variant="outline" className="border-white/30 bg-transparent text-white hover:bg-white/10">

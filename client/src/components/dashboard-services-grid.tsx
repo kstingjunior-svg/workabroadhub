@@ -34,7 +34,7 @@ const SERVICES: ServiceCard[] = [
     emoji: "🩺",
     name: "CV Health Check",
     desc: "See what recruiters & ATS think of your CV. Instant score.",
-    price: 0,
+    price: 50,
     badge: "Fastest",
     bgColor: "bg-green-50 dark:bg-green-950/30 border-green-200 dark:border-green-800",
     textColor: "text-green-700 dark:text-green-300",

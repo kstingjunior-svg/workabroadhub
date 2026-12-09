@@ -3,7 +3,7 @@
  *
  * 2026-09 (Tony's monetisation directive): the four verification tools
  * (offer letter, visa, IELTS, job-scam) now cost KES 100 per check, paid by
- * M-Pesa STK push. The ATS CV checker stays free.
+ * M-Pesa STK push. 2026-12-09: the ATS CV check is paid too (KES 50).
  *
  * Usage inside a tool page:
  *
@@ -66,6 +66,12 @@ import { useToast } from "@/hooks/use-toast";
 
 // 2026-11 (Tony): KES 100 → KES 300 per check. Payable by M-Pesa or PayPal.
 export const TOOL_SCAN_PRICE_KES = 300;
+// 2026-12-09 (Tony): ATS CV check KES 50. Mirrors TOOL_PRICES_KES in
+// server/tools/tool-pay.ts (the server is the real gate and sets the charge).
+export const TOOL_PRICES_KES: Record<string, number> = { ats_check: 50 };
+export function toolPriceKes(tool: string): number {
+  return TOOL_PRICES_KES[tool] ?? TOOL_SCAN_PRICE_KES;
+}
 
 // ── Pending-payment persistence ─────────────────────────────────────────────
 // Survives a reload, a backgrounded/evicted tab, or the user just closing the
@@ -123,6 +129,7 @@ const TOOL_LABELS: Record<string, string> = {
   visa_check:     "Visa Screening",
   ielts_verify:   "IELTS Verification",
   job_scam_check: "Job Scam Check",
+  ats_check:      "ATS CV Check",
 };
 
 type PayPhase = "idle" | "sending" | "waiting" | "paid" | "failed";
@@ -194,6 +201,7 @@ export function useToolPayment(tool: string) {
   const pollAbortRef = useRef<boolean>(false);
 
   const label = TOOL_LABELS[tool] ?? "Verification";
+  const price = toolPriceKes(tool);
 
   // On every mount, silently check for a leftover paid-but-unconsumed credit
   // for this tool (e.g. the tab was backgrounded during M-Pesa PIN entry last
@@ -220,7 +228,7 @@ export function useToolPayment(tool: string) {
           if (!pending.paid) writePending(tool, pending.paymentId, true);
           toast({
             title: "Earlier payment found",
-            description: `Your KES ${TOOL_SCAN_PRICE_KES} payment for ${label} went through — you can run the check now without paying again.`,
+            description: `Your KES ${price} payment for ${label} went through — you can run the check now without paying again.`,
           });
         } else if (s.consumed || s.status === "failed") {
           clearPending(tool);
@@ -345,7 +353,7 @@ export function useToolPayment(tool: string) {
     setPayError(
       data?.code === "PAYMENT_PENDING"
         ? "Payment not confirmed yet — complete the M-Pesa prompt on your phone. We'll pick it up automatically; you don't need to pay again."
-        : data?.message || `This check costs KES ${TOOL_SCAN_PRICE_KES}.`,
+        : data?.message || `This check costs KES ${price}.`,
     );
     setPhase("idle");
     setOpen(true);
@@ -445,23 +453,23 @@ export function useToolPayment(tool: string) {
   // ref (refreshed on every render, before PayModal itself is rendered as a
   // child) keeps the component's output current without ever changing its
   // identity, so React just updates it in place and focus is preserved.
-  const liveRef = useRef({ open, phone, phase, payError, busy, label, setPhone, startPayment, closeModal, startPayPal, paypalBusy });
-  liveRef.current = { open, phone, phase, payError, busy, label, setPhone, startPayment, closeModal, startPayPal, paypalBusy };
+  const liveRef = useRef({ open, phone, phase, payError, busy, label, price, setPhone, startPayment, closeModal, startPayPal, paypalBusy });
+  liveRef.current = { open, phone, phase, payError, busy, label, price, setPhone, startPayment, closeModal, startPayPal, paypalBusy };
 
   const payModalRef = useRef<(() => JSX.Element) | null>(null);
   if (!payModalRef.current) {
     payModalRef.current = function PayModal() {
-      const { open, phone, phase, payError, busy, label, setPhone, startPayment, closeModal, startPayPal, paypalBusy } = liveRef.current;
+      const { open, phone, phase, payError, busy, label, price, setPhone, startPayment, closeModal, startPayPal, paypalBusy } = liveRef.current;
       return (
         <Dialog open={open} onOpenChange={(o) => { if (!o) closeModal(); }}>
           <DialogContent className="sm:max-w-md">
             <DialogHeader>
               <DialogTitle className="flex items-center gap-2">
                 <ShieldCheck className="h-5 w-5 text-teal-600" />
-                {label} — KES {TOOL_SCAN_PRICE_KES}
+                {label} — KES {price}
               </DialogTitle>
               <DialogDescription>
-                Each check costs KES {TOOL_SCAN_PRICE_KES}. Pay by M-Pesa (enter your Safaricom
+                Each check costs KES {price}. Pay by M-Pesa (enter your Safaricom
                 number and approve the prompt) or by PayPal / card from anywhere. One payment
                 covers one check.
               </DialogDescription>
@@ -504,7 +512,7 @@ export function useToolPayment(tool: string) {
                 ) : phase === "waiting" ? (
                   <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Waiting for M-Pesa PIN…</>
                 ) : (
-                  <>Pay KES {TOOL_SCAN_PRICE_KES} via M-Pesa</>
+                  <>Pay KES {price} via M-Pesa</>
                 )}
               </Button>
 
@@ -524,7 +532,7 @@ export function useToolPayment(tool: string) {
                 disabled={busy || paypalBusy}
                 data-testid="button-tool-pay-paypal"
               >
-                {paypalBusy ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Opening PayPal…</> : <>Pay with PayPal / card — USD {Math.max(1, Math.round((TOOL_SCAN_PRICE_KES / 130) * 100) / 100).toFixed(2)}</>}
+                {paypalBusy ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Opening PayPal…</> : <>Pay with PayPal / card — USD {Math.max(1, Math.round((price / 130) * 100) / 100).toFixed(2)}</>}
               </Button>
               <p className="text-[11px] text-center text-muted-foreground">
                 You'll go to PayPal, then come back here. Pick your document again and tap Check — no extra charge.
@@ -536,5 +544,5 @@ export function useToolPayment(tool: string) {
     };
   }
 
-  return { scanToken, requestScan, consumeToken, restoreToken, handle402, PayModal: payModalRef.current, payOpen: open };
+  return { scanToken, requestScan, consumeToken, restoreToken, handle402, PayModal: payModalRef.current, payOpen: open, price };
 }

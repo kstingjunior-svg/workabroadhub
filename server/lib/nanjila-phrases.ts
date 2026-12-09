@@ -14,7 +14,7 @@ export const NANJILA_PHRASES = {
   intro_jobs:
     "Let's find you a job abroad. 🌍\n\nTell me which country you're aiming for and what work you do, and I'll point you to verified job portals for it. You always apply directly to the employer, and never pay a recruitment fee before checking the agency's licence.",
   intro_cv:
-    "Let's get your CV ready. 📄\n\nStart with our free ATS CV check to see your score and exactly what to fix. If you'd like us to improve it, we can revamp your CV, or write a CV and cover letter from scratch. You can also upload your CV here with the paperclip and I'll review it.",
+    "Let's get your CV ready. 📄\n\nStart with our ATS CV check to see your score and exactly what to fix. If you'd like us to improve it, we can revamp your CV, or write a CV and cover letter from scratch. You can also upload your CV here with the paperclip and I'll review it.",
   intro_visa:
     "Let's check that visa. 🛂\n\nOur visa screening looks at the dates and details on the document and gives you the official link to confirm it with the issuing authority. Tell me which country issued it, or open the visa check tool.",
   intro_offer:

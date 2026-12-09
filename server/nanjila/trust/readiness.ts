@@ -65,7 +65,7 @@ async function scoreCvStrength(userId: string): Promise<ReadinessScore> {
     return {
       score:      0,
       factors:    [{ label: "No CV on file", contribution: 0, direction: "down" }],
-      nextAction: "Upload your CV to /tools/ats-cv-checker for a free score.",
+      nextAction: "Check your CV at /tools/ats-cv-checker to get your ATS score.",
     };
   }
   const score = clamp(Number(raw), 0, 100);

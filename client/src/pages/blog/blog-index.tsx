@@ -116,12 +116,12 @@ export default function BlogIndex() {
         <div className="max-w-3xl mx-auto text-center space-y-4">
           <h2 className="text-2xl sm:text-3xl font-bold">Ready to take the next step?</h2>
           <p className="text-slate-200/80">
-            Start with the free ATS CV Checker — most visa applications begin with a strong CV.
+            Start with the ATS CV Checker — most visa applications begin with a strong CV.
           </p>
           <div className="flex flex-col sm:flex-row gap-3 justify-center pt-2">
             <Link href="/tools/ats-cv-checker">
               <Button size="lg" className="bg-card text-blue-950 hover:bg-blue-50">
-                Free ATS CV Check
+                ATS CV Check
               </Button>
             </Link>
             <Link href="/services">

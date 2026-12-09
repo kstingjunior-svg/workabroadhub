@@ -53,7 +53,7 @@ export function LandingCareerServices() {
             <Link href="/tools/ats-cv-checker"
               className="inline-flex items-center justify-center gap-2 min-h-[48px] w-full sm:w-auto px-6 rounded-xl border-2 border-emerald-400 text-emerald-300 hover:bg-emerald-500 hover:text-white font-bold text-base transition"
               data-testid="link-free-cv-check">
-              <ScanSearch className="h-5 w-5" aria-hidden="true" /> CHECK MY CV FREE
+              <ScanSearch className="h-5 w-5" aria-hidden="true" /> CHECK MY CV — KES 50
             </Link>
             <p className="text-sm text-slate-300">Discover your CV score and find out what needs improvement.</p>
           </div>

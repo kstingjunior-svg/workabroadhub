@@ -55,8 +55,8 @@ const STATIC_META: Record<string, { title: string; description: string }> = {
     description: "How the US Diversity Visa lottery works, the official entry site, deadlines and the scams to avoid.",
   },
   "/tools/ats-cv-checker": {
-    title: "Free ATS CV Checker — See Your CV Score | WorkAbroad Hub",
-    description: "Upload your CV and get a free ATS score with the exact fixes it needs before you apply for jobs abroad.",
+    title: "ATS CV Checker — See Your CV Score | WorkAbroad Hub",
+    description: "Upload your CV and get your ATS score with the exact fixes it needs before you apply for jobs abroad — KES 50 per check.",
   },
   "/report-scam": {
     title: "Report a Fake Recruitment Agency or Job Scam | WorkAbroad Hub",

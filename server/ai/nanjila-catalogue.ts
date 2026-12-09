@@ -53,7 +53,6 @@ export async function getPriceCatalogue(): Promise<PriceCatalogue> {
   const items: CatalogueItem[] = [];
   const derived: PriceCatalogue["derived"] = [];
   const free: string[] = [
-    "ATS CV Health Check (score + what to fix) — /tools/ats-cv-checker",
     "Recruitment agency licence check (NEA register) — /nea-agencies, and the Bulk Agency Verifier",
     "Scam Wall and reporting a scam — /report-scam",
     "Browsing jobs (overseas listings, Kenyan jobs, Kazi Karibu) and employer contacts on local jobs",
@@ -135,13 +134,14 @@ export async function getPriceCatalogue(): Promise<PriceCatalogue> {
       visa_check: "/tools/visa-check",
       ielts_verify: "/tools/ielts-verify",
       job_scam_check: "/tools/job-scam-checker",
+      ats_check: "/tools/ats-cv-checker",
     };
     for (const [id, name] of Object.entries(tp.PAID_TOOLS)) {
       items.push({
         key: `tool_${id}`,
         group: "Document & scam checks (pay per check, M-Pesa or PayPal)",
-        name,
-        price: tp.TOOL_SCAN_PRICE_KES,
+        name: id === "ats_check" ? "ATS CV Check (score + full report of what to fix)" : name,
+        price: tp.toolPriceKes(id),
         unit: "per check",
         note: "one payment = one check; NOT included in Monthly/Yearly plans",
         link: links[id],

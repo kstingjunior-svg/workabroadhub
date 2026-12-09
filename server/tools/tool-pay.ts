@@ -41,11 +41,25 @@ export const TOOL_SCAN_PRICE_KES = 300;
 // Credits already bought at the old KES 100 price stay valid.
 const TOOL_SCAN_MIN_ACCEPTED_KES = 100;
 
+// 2026-12-09 (Tony): the ATS CV check is no longer free — KES 50 per check
+// (each check costs us roughly KES 4–8 in GPT-4o usage). Tools listed here
+// override the default per-check price above.
+export const TOOL_PRICES_KES: Record<string, number> = {
+  ats_check: 50,
+};
+export function toolPriceKes(tool: string): number {
+  return TOOL_PRICES_KES[tool] ?? TOOL_SCAN_PRICE_KES;
+}
+function minAcceptedKes(tool: string): number {
+  return tool in TOOL_PRICES_KES ? toolPriceKes(tool) : TOOL_SCAN_MIN_ACCEPTED_KES;
+}
+
 export const PAID_TOOLS: Record<string, string> = {
   offer_check:    "Offer Letter Screening",
   visa_check:     "Visa Screening",
   ielts_verify:   "IELTS Verification",
   job_scam_check: "Job Scam Check",
+  ats_check:      "ATS CV Check",
 };
 export type PaidTool = keyof typeof PAID_TOOLS;
 
@@ -87,7 +101,7 @@ export function registerToolPayRoutes(app: Express): void {
 
       const payment = await storage.createPayment({
         userId,
-        amount:      TOOL_SCAN_PRICE_KES,
+        amount:      toolPriceKes(tool),
         currency:    "KES",
         method:      "mpesa",
         phone,
@@ -99,7 +113,7 @@ export function registerToolPayRoutes(app: Express): void {
 
       const stk = await stkPush(
         phone,
-        TOOL_SCAN_PRICE_KES,
+        toolPriceKes(tool),
         `${PAID_TOOLS[tool]} — WorkAbroad Hub`,
         String(payment.id),
       );
@@ -126,8 +140,8 @@ export function registerToolPayRoutes(app: Express): void {
       );
       return res.json({
         paymentId: String(payment.id),
-        amount: TOOL_SCAN_PRICE_KES,
-        message: `Enter your M-Pesa PIN on your phone to complete the KES ${TOOL_SCAN_PRICE_KES} payment.`,
+        amount: toolPriceKes(tool),
+        message: `Enter your M-Pesa PIN on your phone to complete the KES ${toolPriceKes(tool)} payment.`,
       });
     } catch (err: any) {
       console.error("[ToolPay] initiation failed:", err?.message);
@@ -164,7 +178,7 @@ export function registerToolPayRoutes(app: Express): void {
 
   // ── 4. PayPal: pay for one check by card / PayPal balance (2026-11) ──────
   // Same credit model as M-Pesa: a payments row (service_id tool_<tool>,
-  // amount TOOL_SCAN_PRICE_KES) becomes the scan token once PayPal confirms.
+  // amount toolPriceKes(tool)) becomes the scan token once PayPal confirms.
   // Charged at the tool's own price (≈ USD 2.31), not the flat portal fee.
   app.post("/api/tools/pay/paypal", async (req: any, res: Response) => {
     try {
@@ -175,17 +189,17 @@ export function registerToolPayRoutes(app: Express): void {
       const userId: string = req.user?.claims?.sub ?? req.user?.id ?? "guest_tool_scan";
       const payment = await storage.createPayment({
         userId,
-        amount:      TOOL_SCAN_PRICE_KES,
+        amount:      toolPriceKes(tool),
         currency:    "KES",
         method:      "paypal",
         status:      "pending",
         serviceId:   `tool_${tool}`,
         serviceName: `${PAID_TOOLS[tool]} (per-scan)`,
-        metadata:    JSON.stringify({ isToolScan: true, tool, paypalFlatFee: false, chargedKes: TOOL_SCAN_PRICE_KES }),
+        metadata:    JSON.stringify({ isToolScan: true, tool, paypalFlatFee: false, chargedKes: toolPriceKes(tool) }),
       } as any);
       const pid = String(payment.id);
       const order = await createPayPalOrder(
-        TOOL_SCAN_PRICE_KES,
+        toolPriceKes(tool),
         `${PAID_TOOLS[tool]} (1 check)`,
         pid,
         {
@@ -196,7 +210,7 @@ export function registerToolPayRoutes(app: Express): void {
       );
       await storage.updatePayment(payment.id, { checkoutRequestId: order.id } as any);
       console.log(`[ToolPay] PayPal order: tool=${tool} paymentId=${pid} order=${order.id}`);
-      return res.json({ paymentId: pid, approvalUrl: order.approvalUrl, amountKes: TOOL_SCAN_PRICE_KES, amountUSD: kesToUsd(TOOL_SCAN_PRICE_KES).toFixed(2) });
+      return res.json({ paymentId: pid, approvalUrl: order.approvalUrl, amountKes: toolPriceKes(tool), amountUSD: kesToUsd(toolPriceKes(tool)).toFixed(2) });
     } catch (err: any) {
       console.error("[ToolPay] PayPal init failed:", err?.message);
       return res.status(500).json({ message: "Could not start PayPal. Please try again or use M-Pesa.", code: "PAY_INIT_FAILED" });
@@ -230,7 +244,7 @@ export function registerToolPayRoutes(app: Express): void {
     }
   });
 
-  console.log(`[ToolPay] ✓ /api/tools/pay (M-Pesa + PayPal) registered (KES ${TOOL_SCAN_PRICE_KES}/scan)`);
+  console.log(`[ToolPay] ✓ /api/tools/pay (M-Pesa + PayPal) registered (KES ${TOOL_SCAN_PRICE_KES}/scan; ATS KES ${toolPriceKes("ats_check")})`);
 }
 
 // ── 3. The gate: consume exactly one paid credit per scan ────────────────────
@@ -243,9 +257,9 @@ export function requireToolCredit(tool: PaidTool) {
 
       if (!token) {
         return res.status(402).json({
-          message: `This check costs KES ${TOOL_SCAN_PRICE_KES}. Pay by M-Pesa or PayPal to run it.`,
+          message: `This check costs KES ${toolPriceKes(tool)}. Pay by M-Pesa or PayPal to run it.`,
           code: "PAYMENT_REQUIRED",
-          priceKes: TOOL_SCAN_PRICE_KES,
+          priceKes: toolPriceKes(tool),
           tool,
         });
       }
@@ -262,7 +276,7 @@ export function requireToolCredit(tool: PaidTool) {
             AND status IN ('success', 'completed')
             AND delivery_status IS DISTINCT FROM 'consumed'
         RETURNING id`,
-        [token, `tool_${tool}`, TOOL_SCAN_MIN_ACCEPTED_KES],
+        [token, `tool_${tool}`, minAcceptedKes(tool)],
       );
       if (rows.length) {
         (req as any).toolPaymentId = token;
@@ -275,20 +289,20 @@ export function requireToolCredit(tool: PaidTool) {
         [token],
       );
       if (!existing.length) {
-        return res.status(402).json({ message: `Payment not found. Please pay KES ${TOOL_SCAN_PRICE_KES} to run this check.`, code: "PAYMENT_REQUIRED", priceKes: TOOL_SCAN_PRICE_KES, tool });
+        return res.status(402).json({ message: `Payment not found. Please pay KES ${toolPriceKes(tool)} to run this check.`, code: "PAYMENT_REQUIRED", priceKes: toolPriceKes(tool), tool });
       }
       const row = existing[0];
       if (row.delivery_status === "consumed") {
-        return res.status(402).json({ message: "That payment was already used for a scan. Each payment covers one check.", code: "CREDIT_ALREADY_USED", priceKes: TOOL_SCAN_PRICE_KES, tool });
+        return res.status(402).json({ message: "That payment was already used for a scan. Each payment covers one check.", code: "CREDIT_ALREADY_USED", priceKes: toolPriceKes(tool), tool });
       }
       if (row.service_id !== `tool_${tool}`) {
-        return res.status(402).json({ message: "That payment was for a different tool.", code: "WRONG_TOOL_CREDIT", priceKes: TOOL_SCAN_PRICE_KES, tool });
+        return res.status(402).json({ message: "That payment was for a different tool.", code: "WRONG_TOOL_CREDIT", priceKes: toolPriceKes(tool), tool });
       }
-      return res.status(402).json({ message: "Payment not confirmed yet. Complete the M-Pesa or PayPal payment, then try again.", code: "PAYMENT_PENDING", priceKes: TOOL_SCAN_PRICE_KES, tool });
+      return res.status(402).json({ message: "Payment not confirmed yet. Complete the M-Pesa or PayPal payment, then try again.", code: "PAYMENT_PENDING", priceKes: toolPriceKes(tool), tool });
     } catch (err: any) {
       console.error(`[ToolPay] credit check failed (tool=${tool}):`, err?.message);
       // Fail CLOSED — this gate exists to stop free scans.
-      return res.status(402).json({ message: "Could not verify your payment. Please try again.", code: "CREDIT_CHECK_FAILED", priceKes: TOOL_SCAN_PRICE_KES, tool });
+      return res.status(402).json({ message: "Could not verify your payment. Please try again.", code: "CREDIT_CHECK_FAILED", priceKes: toolPriceKes(tool), tool });
     }
   };
 }

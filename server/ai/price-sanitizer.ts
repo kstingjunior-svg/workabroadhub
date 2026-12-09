@@ -95,6 +95,7 @@ export function invalidatePriceWhitelist(): void {
 // quote when it hallucinates a price. Order matters — earlier matches win.
 // Specific patterns FIRST so they don't get swallowed by broader catch-alls.
 const SLUG_KEYWORDS: Array<{ slug: string; rx: RegExp }> = [
+  { slug: "tool_ats_check",       rx: /ATS (CV )?check|CV health check|check (your|my) CV/i },
   // ── Pay-per-check verification tools (2026-12-07) ──────────────────────
   { slug: "tool_offer_check",     rx: /offer[- ]letter|offer[- ]check|job offer/i },
   { slug: "tool_visa_check",      rx: /visa (screening|check|scan|verif)|visa document|screen (a|your|the) visa/i },
@@ -217,7 +218,9 @@ export async function sanitizeReply(reply: string): Promise<string> {
       const before = reply.slice(Math.max(0, hit.index - 80), hit.index);
       const toolNear = /offer[- ]letter|offer[- ]check|visa (screening|check|scan)|IELTS|TRF|scam check|job scam|per check|per scan/i.test(before);
       const otherNear = /tailor|kazi karibu|post(ing)? a job|listing/i.test(before);
-      if (toolNear && !otherNear && slugToPrice.has("tool_offer_check") && hit.amount < slugToPrice.get("tool_offer_check")!) isValid = false;
+      const atsNear = /\bATS\b|CV (health )?check/i.test(before);
+      // Only the OLD KES 100 per-check figure is stale (the ATS check is KES 50).
+      if (toolNear && !otherNear && !atsNear && hit.amount === 100) isValid = false;
     }
     if (isValid && !isForbidden) continue;
 

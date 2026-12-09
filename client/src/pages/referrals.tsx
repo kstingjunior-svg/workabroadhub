@@ -124,7 +124,7 @@ export default function Referrals() {
   //  - The KES 100 friend discount
   //  - 6 government doc assistants now included with Pro
   // Falls under 250 chars so it fits cleanly inside WhatsApp's preview.
-  const shareMessage = `Found a Kenyan platform that's actually legit for jobs abroad — verified visa-sponsorship jobs, free CV check, KRA + passport + good-conduct guides included. Use my link, save KES ${FRIEND_DISCOUNT} on your first month: ${referralLink}`;
+  const shareMessage = `Found a Kenyan platform that's actually legit for jobs abroad — verified visa-sponsorship jobs, ATS CV check, KRA + passport + good-conduct guides included. Use my link, save KES ${FRIEND_DISCOUNT} on your first month: ${referralLink}`;
 
   const shareViaWhatsApp = () => {
     window.open(`https://wa.me/?text=${encodeURIComponent(shareMessage)}`, "_blank");

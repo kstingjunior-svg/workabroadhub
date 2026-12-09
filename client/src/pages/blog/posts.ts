@@ -106,7 +106,7 @@ Don't take my word for it. Do these checks:
 
 5. **Real government links** — everything we link to for verification is a real .go.ke domain (eCitizen, NEA, DCI). Try any of them — you'll see they're real government portals.
 
-6. **Free tools that actually work** — try our [free ATS CV Checker](/tools/ats-cv-checker) or [Job Scam Detector](/tools/job-scam-checker) without paying anything. If they were fake we'd insist on payment or force account creation.
+6. **Free tools that actually work** — try our [ATS CV Checker](/tools/ats-cv-checker) (KES 50) or [Job Scam Detector](/tools/job-scam-checker). If they were fake we'd insist on payment or force account creation.
 
 ## Why the internet says confusing things about us
 
@@ -252,7 +252,7 @@ Why: the ATS scores your CV by keyword match against the job description. If the
 ## Rule 7 — Get feedback before you send
 
 Every CV you send without professional review is a lottery ticket. WorkAbroad Hub offers:
-- **[Free ATS CV Check](/tools/ats-cv-checker)** — instant score, keyword gaps, and formatting issues (no cost)
+- **[ATS CV Check](/tools/ats-cv-checker)** — instant score, keyword gaps, and formatting issues (KES 50)
 - **[CV Revamp (KES 200)](/services)** — professional rewrite with country-specific formatting, delivered in Word + PDF within 3 minutes
 - **[Cover Letter (KES 149)](/services)** — custom letter for any job you apply to
 
@@ -272,7 +272,7 @@ If you're applying to a specific job, do the free check first. If your score is 
 If you're serious about applying abroad in the next 90 days:
 
 1. Rewrite your CV using the rules above.
-2. Run it through the [free ATS checker](/tools/ats-cv-checker) — score it against 3 different jobs you want.
+2. Run it through the [ATS checker](/tools/ats-cv-checker) — score it against 3 different jobs you want.
 3. If you're getting below 70% consistently, invest in the [KES 200 CV Revamp](/services) — it pays for itself with one interview.
 4. Look for sponsoring employers on [verified job portals for your country](/dashboard#job-destinations) so you don't waste applications on employers who won't sponsor Kenyans.
 
@@ -533,7 +533,7 @@ Total realistic timeline: **4–6 months** from serious job-hunt start to arrivi
 
 The Skilled Worker Visa process is bureaucratic but well-documented. Most applicants can handle it themselves. Where WorkAbroad Hub adds value:
 
-- **[Free ATS CV Check](/tools/ats-cv-checker)** — before applying to any UK employer, score your CV
+- **[ATS CV Check](/tools/ats-cv-checker)** — before applying to any UK employer, score your CV
 - **[CV Revamp KES 200](/services)** — get your CV rewritten in UK format
 - **[Cover Letter KES 149](/services)** — custom letter for each UK role you apply to
 - **[Verify the employer's Sponsor Licence](/nea-agencies)** — although this is for NEA agencies, the same skepticism applies to UK "sponsors" contacting you via WhatsApp
@@ -1206,7 +1206,7 @@ If you're 22 with a fresh degree, focus first on getting 2-3 years of solid Keny
 
 ## Getting help
 
-- **[Free ATS CV Check](/tools/ats-cv-checker)** — see how your CV scores against real overseas job descriptions
+- **[ATS CV Check](/tools/ats-cv-checker)** — see how your CV scores against real overseas job descriptions
 - **[Job Destinations](/dashboard#job-destinations)** — verified, regularly-checked job portals for each destination country
 - **[Country hubs](/services)** — deep guides for USA, Canada, UK, Australia, UAE, Europe, and 9 other countries
 - **[Career services from KES 200](/services)** — CV rewrite, cover letter, LinkedIn optimisation
@@ -1808,7 +1808,7 @@ Consult a Kenyan advocate if you have a record you're trying to work around — 
 
 WorkAbroad Hub has a dedicated [Certificate of Good Conduct guide page](/good-conduct) with the latest fees, live eCitizen links, and DCI office directions. For your full overseas job application:
 
-- **[Free ATS CV Checker](/tools/ats-cv-checker)** — start with a strong CV
+- **[ATS CV Checker](/tools/ats-cv-checker)** — start with a strong CV
 - **[Visa Guides by country](/visa-guides)** — see what other documents your target country needs
 - **[Verified job portals](/dashboard#job-destinations)** — country-by-country portals where sponsoring employers advertise
 

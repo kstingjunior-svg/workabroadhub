@@ -4,6 +4,8 @@ import { Link } from "wouter";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
 import { fetchCsrfToken } from "@/lib/queryClient";
+import { useToolPayment } from "@/hooks/use-tool-payment";
+import { pinFileInMemory } from "@/lib/pin-file";
 import {
   Upload,
   FileText,
@@ -53,6 +55,8 @@ interface MatchResult {
 export default function UploadCVPage() {
   const { user } = useAuth();
   const { toast } = useToast();
+  // 2026-12-09 (Tony): the ATS check costs KES 50 (server: requireToolCredit("ats_check")).
+  const pay = useToolPayment("ats_check");
   const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [dragOver, setDragOver] = useState(false);
@@ -75,7 +79,7 @@ export default function UploadCVPage() {
   const isPro = isPaidUser(userPlan?.planId);
 
   const { mutate: analyseCV, isPending } = useMutation({
-    mutationFn: async (f: File) => {
+    mutationFn: async ({ file: f, token }: { file: File; token: string }) => {
       const form = new FormData();
       form.append("cv", f);
       const csrf = await fetchCsrfToken();
@@ -83,8 +87,16 @@ export default function UploadCVPage() {
         method: "POST",
         body: form,
         credentials: "include",
-        headers: { "X-CSRF-Token": csrf },
+        headers: { "X-CSRF-Token": csrf, "x-scan-token": token },
       });
+      if (res.status === 402) {
+        const data = await res.json().catch(() => ({}));
+        const payErr: any = new Error(data?.message ?? "Payment needed.");
+        payErr.payment402 = data;
+        throw payErr;
+      }
+      if (res.status !== 202) pay.restoreToken(token); // server gave the credit back
+      else pay.consumeToken();
 
       // 2026-09: the server now kicks off the (slow, 20-35s) analysis in
       // the background and responds 202 immediately with a job id instead
@@ -114,7 +126,8 @@ export default function UploadCVPage() {
           continue;
         }
         if (pollBody?.status === "error") {
-          throw new Error(pollBody.message ?? "Analysis failed");
+          pay.restoreToken(token); // the server returns the paid credit on failure
+          throw new Error((pollBody.message ?? "Analysis failed") + " Your payment is kept — upload again to retry at no charge.");
         }
         const { status: _status, ...result } = pollBody;
         return result as MatchResult;
@@ -124,8 +137,10 @@ export default function UploadCVPage() {
       setResult(data);
       trackFunnelEvent("viewed_jobs", { atsScore: data.score, atsGrade: data.grade });
     },
-    onError: (err: any) =>
-      toast({ title: "Upload failed", description: err.message, variant: "destructive" }),
+    onError: (err: any) => {
+      if (err?.payment402) { pay.handle402(err.payment402); return; }
+      toast({ title: "Upload failed", description: err.message, variant: "destructive" });
+    },
   });
 
   const handleFile = useCallback(
@@ -144,9 +159,11 @@ export default function UploadCVPage() {
       }
       setFile(f);
       setResult(null);
-      analyseCV(f);
+      const run = (file: File, token: string) => analyseCV({ file, token });
+      if (pay.scanToken) run(f, pay.scanToken);
+      else void pinFileInMemory(f).catch(() => f).then((pinned) => pay.requestScan((t) => run(pinned, t)));
     },
-    [analyseCV, toast]
+    [analyseCV, toast, pay]
   );
 
   const onDrop = useCallback(
@@ -168,6 +185,7 @@ export default function UploadCVPage() {
 
   return (
     <div className="min-h-screen bg-[hsl(var(--secondary))] dark:bg-gray-900">
+      <pay.PayModal />
       <div className="max-w-3xl mx-auto px-4 py-12">
 
         {/* ── Hero ── */}

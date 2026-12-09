@@ -121,7 +121,7 @@ export function LandingToolkit() {
         <div id="document-screening" className="scroll-mt-24 rounded-3xl bg-slate-50/80 dark:bg-slate-900/40 border border-slate-200/70 dark:border-slate-800 p-4 sm:p-6 lg:p-8">
           <div className="text-center mb-6 sm:mb-8">
             <h3 className="text-2xl sm:text-3xl font-extrabold text-foreground dark:text-white">Choose what to check</h3>
-            <p className="mt-1 text-sm sm:text-base text-muted-foreground dark:text-slate-400">Document screening from KES 300 · plus a free ATS CV check for your applications.</p>
+            <p className="mt-1 text-sm sm:text-base text-muted-foreground dark:text-slate-400">Document screening from KES 300 · plus an ATS CV check for KES 50.</p>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -132,8 +132,8 @@ export function LandingToolkit() {
                 <span className="h-16 w-16 rounded-full bg-emerald-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-emerald-600/30"><FileSearch className="h-8 w-8" /></span>
                 <div>
                   <h4 className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400 leading-tight">Check ATS CV</h4>
-                  <p className="text-base font-bold text-foreground/80 dark:text-slate-200">— Always Free</p>
-                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-700/80 dark:text-emerald-300/80">Separate free career service</p>
+                  <p className="text-base font-bold text-foreground/80 dark:text-slate-200">— KES 50 per check</p>
+                  <p className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-emerald-700/80 dark:text-emerald-300/80">Full report included</p>
                 </div>
               </div>
               <div className="my-4 h-px bg-emerald-200 dark:bg-emerald-900" />
@@ -223,7 +223,7 @@ export function LandingToolkit() {
         <div className="mt-10 flex flex-col items-center gap-3 text-center">
           <p className="flex items-center gap-2 font-bold text-foreground dark:text-white"><BadgeCheck className="h-5 w-5 text-emerald-600" /> Check smarter. Apply safer. Get hired faster.</p>
           <Link href="/tools/ats-cv-checker" className="inline-flex items-center justify-center gap-2 min-h-[52px] w-full sm:w-auto px-8 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold shadow-lg shadow-emerald-600/25 transition">
-            Check My CV Free — 30 seconds <ArrowRight className="h-4 w-4" />
+            Check My CV — KES 50 <ArrowRight className="h-4 w-4" />
           </Link>
           <Link href="/tools" data-testid="link-all-tools" className="text-sm font-semibold text-emerald-700 dark:text-emerald-400 hover:underline">See all tools →</Link>
           <p className="text-[11px] text-muted-foreground dark:text-slate-400 max-w-xl">Screening tools show what can be checked, with evidence, and where to confirm the rest with the official authority. We don't have access to government databases. Counts are live from our records.</p>

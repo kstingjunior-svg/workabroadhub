@@ -141,8 +141,8 @@ export function DashboardCareerDocuments() {
     {
       id: "health-check", title: "CV Health Check", theme: "green", icon: HeartPulse,
       desc: "Check your CV for ATS compatibility and recruiter-readiness. Get a detailed report with improvement tips.",
-      price: 0, cta: "Check My CV Now", href: "/tools/ats-cv-checker",
-      badge: { label: "FREE", cls: "bg-emerald-600 text-white" },
+      price: 50, cta: "Check My CV Now", href: "/tools/ats-cv-checker",
+      badge: { label: "KES 50", cls: "bg-emerald-600 text-white" },
     },
   ];
 

@@ -36,6 +36,7 @@ describe("Nanjila price catalogue", () => {
     const c = await getPriceCatalogue();
     const price = (k: string) => c.items.find((i) => i.key === k)?.price;
     expect(price("tool_offer_check")).toBe(300);
+    expect(price("tool_ats_check")).toBe(50);
     expect(price("tool_visa_check")).toBe(300);
     expect(price("tool_ielts_verify")).toBe(300);
     expect(price("tool_job_scam_check")).toBe(300);
@@ -61,6 +62,8 @@ describe("Nanjila price catalogue", () => {
     const ok = "Offer Letter Screening is KES 300 per check. Yearly Access is KES 4,500 — you save KES 7,500.";
     expect(await sanitizeReply(ok)).toBe(ok);
     expect(await sanitizeReply("The visa screening costs KES 100 per check.")).toContain("KES 300");
+    const ats = "The ATS CV check is KES 50 per check.";
+    expect(await sanitizeReply(ats)).toBe(ats);
     const retailor = "To tailor it for another job it's KES 100.";
     expect(await sanitizeReply(retailor)).toBe(retailor);
     expect(await sanitizeReply("CV help is KES 3,500")).not.toContain("3,500");

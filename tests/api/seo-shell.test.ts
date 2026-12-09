@@ -21,7 +21,7 @@ describe("per-URL SEO shell", () => {
     expect(out).toMatch(/<title>WorkAbroad Hub - Find Verified/);
   });
   it("2026-12-07: about/faq/contact/guides/ATS checker get their own titles", () => {
-    for (const [p, t] of [["/about", "About WorkAbroad Hub"], ["/faq", "Frequently Asked Questions"], ["/contact", "Contact WorkAbroad Hub"], ["/visa-guides", "Work Visa Guides"], ["/tools/ats-cv-checker", "Free ATS CV Checker"]] as const) {
+    for (const [p, t] of [["/about", "About WorkAbroad Hub"], ["/faq", "Frequently Asked Questions"], ["/contact", "Contact WorkAbroad Hub"], ["/visa-guides", "Work Visa Guides"], ["/tools/ats-cv-checker", "ATS CV Checker"]] as const) {
       const out = renderShell(html, p);
       expect(out).toContain(`<title>${t}`);
       expect(out).toContain(`href="https://workabroadhub.tech${p}"`);

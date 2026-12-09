@@ -34,6 +34,8 @@ import {
   type WrongDocumentPayload,
 } from "@/components/wrong-document-card";
 import { AskNanjilaButton } from "@/components/ask-nanjila-button";
+import { useToolPayment } from "@/hooks/use-tool-payment";
+import { pinFileInMemory } from "@/lib/pin-file";
 import { AiDisclaimer } from "@/components/ai-disclaimer";
 import { ATSFullReport } from "@/components/ats-full-report";
 
@@ -112,14 +114,17 @@ const ATS_CACHE_KEY = "ats_result_cache";
 
 export default function ATSCVChecker() {
   usePageSeo({
-    title:       "Free ATS CV Checker for Kenyans — Score Your CV Against Real Job Descriptions | WorkAbroad Hub",
-    description: "Free instant CV analysis. Upload your CV, paste a job description, and get a percentage match score, keyword gaps, formatting issues, and ATS-compatibility problems. No signup required.",
+    title:       "ATS CV Checker for Kenyans — Score Your CV Against Real Job Descriptions | WorkAbroad Hub",
+    description: "Instant CV analysis for KES 50. Upload your CV, paste a job description, and get a percentage match score, keyword gaps, formatting issues, and ATS-compatibility problems. No signup required.",
     path:        "/tools/ats-cv-checker",
     keywords:    ["ats cv checker kenya", "free cv score", "cv analyzer kenya", "resume checker kenya", "ats resume test"],
   });
 
   const { user } = useAuth();
   const { toast } = useToast();
+  // 2026-12-09 (Tony): KES 50 per check (M-Pesa or PayPal); a paid check
+  // returns the full report. The server gate is requireToolCredit("ats_check").
+  const pay = useToolPayment("ats_check");
   const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
 
@@ -169,9 +174,10 @@ export default function ATSCVChecker() {
   });
 
   const { mutate: checkCV, isPending } = useMutation({
-    mutationFn: async (arg: File | { file: File; forceAnalyze?: boolean }) => {
-      const file = arg instanceof File ? arg : arg.file;
-      const forceAnalyze = arg instanceof File ? false : !!arg.forceAnalyze;
+    mutationFn: async (arg: { file: File; forceAnalyze?: boolean; token: string }) => {
+      const file = arg.file;
+      const forceAnalyze = !!arg.forceAnalyze;
+      const token = arg.token;
       const form = new FormData();
       form.append("cv", file);
       if (forceAnalyze) form.append("forceAnalyze", "true");
@@ -185,8 +191,18 @@ export default function ATSCVChecker() {
         method: "POST",
         body: form,
         credentials: "include",
-        headers: { "X-CSRF-Token": csrfToken },
+        headers: { "X-CSRF-Token": csrfToken, "x-scan-token": token },
       });
+
+      if (res.status === 402) {
+        const data = await res.json().catch(() => ({}));
+        const payErr: any = new Error(data?.message ?? "Payment needed.");
+        payErr.payment402 = data;
+        throw payErr;
+      }
+      // Any other non-202 answer: the server gave the credit back — keep it.
+      if (res.status !== 202) pay.restoreToken(token);
+      else pay.consumeToken();
 
       // 2026-09: the server now kicks off the (slow, 20-35s) analysis in
       // the background and responds 202 immediately with a job id — see
@@ -243,7 +259,9 @@ export default function ATSCVChecker() {
           continue;
         }
         if (pollBody?.status === "error") {
-          throw new Error(pollBody.message ?? "ATS check failed. Please try again.");
+          // The server returns the paid credit when the analysis fails.
+          pay.restoreToken(token);
+          throw new Error((pollBody.message ?? "ATS check failed. Please try again.") + " Your payment is kept — tap Check My CV to retry at no charge.");
         }
         // status === "done"
         const { status: _status, ...result } = pollBody;
@@ -264,6 +282,10 @@ export default function ATSCVChecker() {
       if (!data.locked) generateReport(data);
     },
     onError: (err: any) => {
+      if (err?.payment402) {
+        pay.handle402(err.payment402);
+        return;
+      }
       if (err?.wrongDocument) {
         setWrongDoc(err.wrongDocument);
         setResult(null);
@@ -272,6 +294,18 @@ export default function ATSCVChecker() {
       toast({ title: "Error", description: err.message, variant: "destructive" });
     },
   });
+
+  // Pay (once) then run. If there's no paid credit yet, open the M-Pesa/PayPal
+  // pop-up and run the check automatically the moment payment confirms.
+  async function runCheck(f: File, forceAnalyze = false, freshToken?: string) {
+    const token = freshToken ?? pay.scanToken ?? "";
+    if (!token) {
+      const pinned = await pinFileInMemory(f).catch(() => f);
+      pay.requestScan((t) => { void runCheck(pinned, forceAnalyze, t); });
+      return;
+    }
+    checkCV({ file: f, forceAnalyze, token });
+  }
 
   const handleFile = (f: File) => {
     const allowed = ["application/pdf", "application/vnd.openxmlformats-officedocument.wordprocessingml.document"];
@@ -304,7 +338,7 @@ export default function ATSCVChecker() {
 
   const seoSchemas = [
     buildArticleSchema({
-      title: "Free ATS CV Checker for Overseas Jobs",
+      title: "ATS CV Checker for Overseas Jobs",
       description: "Check if your CV will pass ATS systems used by recruiters in Canada, UK, UAE, and Australia. Get instant score, missing keywords & AI suggestions.",
       url: "https://workabroadhub.tech/tools/ats-cv-checker",
     }),
@@ -313,9 +347,10 @@ export default function ATSCVChecker() {
 
   return (
     <div className="min-h-screen bg-background pb-24">
+      <pay.PayModal />
       <SeoHead
-        title="Free ATS CV Checker for Overseas Jobs | WorkAbroad Hub"
-        description="Check if your CV will pass ATS systems used by recruiters in Canada, UK, UAE, and Australia. Get instant score, missing keywords & AI suggestions. Free."
+        title="ATS CV Checker for Overseas Jobs — KES 50 | WorkAbroad Hub"
+        description="Check if your CV will pass ATS systems used by recruiters in Canada, UK, UAE, and Australia. Get your score, missing keywords & AI suggestions for KES 50 per check."
         keywords="ATS CV checker, ATS resume checker, overseas jobs CV, Kenya overseas jobs, international CV, UK jobs CV, Canada jobs CV, free ATS checker, ATS compatibility"
         canonicalPath="/tools/ats-cv-checker"
         schemas={seoSchemas}
@@ -337,7 +372,7 @@ export default function ATSCVChecker() {
             <p className="text-slate-200 text-xs">Is your CV getting ignored? Let's find out.</p>
           </div>
           <Badge className="ml-auto bg-white/20 text-white border-white/30 text-xs">
-            <Sparkles className="h-3 w-3 mr-1" /> Free
+            <Sparkles className="h-3 w-3 mr-1" /> KES {pay.price}
           </Badge>
         </div>
       </div>
@@ -479,7 +514,7 @@ export default function ATSCVChecker() {
             <Button
               className="w-full"
               disabled={!file || isPending}
-              onClick={() => file && checkCV(file)}
+              onClick={() => file && runCheck(file)}
               data-testid="button-check-cv"
             >
               {isPending ? (
@@ -490,13 +525,13 @@ export default function ATSCVChecker() {
               ) : (
                 <>
                   <Sparkles className="h-4 w-4 mr-2" />
-                  Check My CV
+                  Check My CV — KES {pay.price}
                 </>
               )}
             </Button>
 
             <p className="text-xs text-center text-muted-foreground">
-              Your CV is analysed by AI and kept privately for 7 days so you can revamp it without re-uploading — then deleted.
+              KES {pay.price} per check · M-Pesa or PayPal · full report included. Your CV is analysed by AI and kept privately for 7 days so you can revamp it without re-uploading — then deleted.
             </p>
           </CardContent>
         </Card>
@@ -507,7 +542,7 @@ export default function ATSCVChecker() {
             <WrongDocumentCard
               payload={wrongDoc}
               onTryAnother={() => { setWrongDoc(null); setFile(null); }}
-              onAnalyzeAnyway={file ? () => checkCV({ file, forceAnalyze: true }) : undefined}
+              onAnalyzeAnyway={file ? () => runCheck(file, true) : undefined}
             />
           </div>
         )}

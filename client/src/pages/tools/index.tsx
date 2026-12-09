@@ -34,9 +34,9 @@ const TOOLS = [
     iconBg: "bg-primary/10 dark:bg-blue-900/30",
     iconColor: "text-primary dark:text-blue-400",
     label: "CV Health Check",
-    badge: "Free",
+    badge: "KES 50 / check",
     badgeColor: "bg-primary/10 text-primary dark:bg-blue-900/30 dark:text-blue-300",
-    description: "Is your CV getting ignored? Upload it. We'll show you exactly what recruiters see — and what's missing. Takes 3 minutes. Costs nothing.",
+    description: "Is your CV getting ignored? Upload it. We'll show you exactly what recruiters see — and what's missing. Takes 3 minutes. KES 50 per check, full report included.",
     cta: "Check My CV",
     requiresAuth: false,
   },
@@ -183,7 +183,7 @@ const HOW_IT_WORKS = [
 
 export default function ToolsHub() {
   usePageSeo({
-    title:       "Career Tools for Kenyans — Free ATS CV Checker, Job Scam Detector, Visa Screening | WorkAbroad Hub",
+    title:       "Career Tools for Kenyans — ATS CV Checker, Job Scam Detector, Visa Screening | WorkAbroad Hub",
     description: "Tools for Kenyan job-seekers: a free ATS CV score, plus KES 300-per-check verification tools — job-scam detector, visa screening, offer letter verifier, IELTS test verifier. No signup needed for most tools.",
     path:        "/tools",
     keywords:    ["free career tools kenya", "cv checker kenya", "job scam checker", "visa sponsorship search", "offer letter verify kenya"],
@@ -247,7 +247,7 @@ export default function ToolsHub() {
             </div>
             <h1 className="text-2xl font-bold mb-2" data-testid="text-tools-title">Tools that work for you.</h1>
             <p className="text-slate-200 text-sm max-w-md mx-auto">
-              The things we wish we'd had — a free CV health check, sponsored job listings, ready-to-use CV templates, and professional screening tools at KES 300 per check (M-Pesa or PayPal), pay only when you use them.
+              The things we wish we'd had — a KES 50 CV health check, sponsored job listings, ready-to-use CV templates, and professional screening tools at KES 300 per check (M-Pesa or PayPal), pay only when you use them.
             </p>
           </div>
         </div>

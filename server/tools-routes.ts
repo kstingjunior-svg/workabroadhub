@@ -13,6 +13,7 @@ import { classifyDocument, checkDocumentType } from "./tools/document-classifier
 import { reportRejection } from "./lib/sentry";
 import { pool } from "./db";
 import { randomUUID } from "crypto";
+import { requireToolCredit, releaseToolCredit } from "./tools/tool-pay";
 
 // ── Multer config (memory storage, 5 MB limit, PDF/DOCX only) ─────────────────
 const upload = multer({
@@ -359,11 +360,18 @@ export function registerToolsRoutes(
   // ════════════════════════════════════════════════════════════════════════════
   app.post(
     "/api/tools/ats-check",
+    // 2026-12-09 (Tony): KES 50 per check — one paid credit per check,
+    // consumed atomically here (server/tools/tool-pay.ts). Any failure before
+    // a result is produced gives the credit back so the visitor can retry.
+    requireToolCredit("ats_check"),
     upload.single("cv"),
     maybeTrack("ats_cv_checker"),
     async (req: any, res: Response) => {
+      const toolPaymentId: string | undefined = (req as any).toolPaymentId;
+      const giveCreditBack = () => { if (toolPaymentId) void releaseToolCredit(toolPaymentId, "ats_check"); };
       try {
         if (!req.file) {
+          giveCreditBack();
           return res.status(400).json({ message: "No file uploaded. Please upload a PDF or DOCX." });
         }
 
@@ -388,6 +396,7 @@ export function registerToolsRoutes(
           const forceAnalyze = forceAnalyzeRaw === true || forceAnalyzeRaw === "true" || forceAnalyzeRaw === "1";
           if (wrongDoc && !forceAnalyze) {
             console.log(`[ATS Check] Rejected: detected=${classification.type} conf=${classification.confidence} for "${req.file.originalname}"`);
+            giveCreditBack();
             return res.status(422).json(wrongDoc);
           }
         }
@@ -397,6 +406,7 @@ export function registerToolsRoutes(
           // The base64-file GPT-4o path is not supported by all AI proxies and
           // causes "Internal Server Error" responses — use a clear 422 instead.
           console.warn(`[ATS Check] Text extraction failed (method=${extractMethod}) — returning 422`);
+          giveCreditBack();
           return res.status(422).json({
             message:
               "We couldn't extract text from your CV. " +
@@ -447,7 +457,8 @@ export function registerToolsRoutes(
 
         // Everything below runs AFTER the response has already been sent.
         // It writes its outcome to ats_check_jobs instead of to `res`.
-        runAtsAnalysis({ jobId, cvText, userId, isLoggedIn, req }).catch((err: any) => {
+        runAtsAnalysis({ jobId, cvText, userId, isLoggedIn, req, paidCheck: Boolean(toolPaymentId) }).catch((err: any) => {
+          giveCreditBack();
           import("./lib/cv-funnel").then((m) => m.markCheckError(jobId)).catch(() => {});
           const { message } = categorizeAtsError(err);
           pool.query(
@@ -456,6 +467,7 @@ export function registerToolsRoutes(
           ).catch(() => {});
         });
       } catch (err: any) {
+        giveCreditBack();
         const { status, message } = categorizeAtsError(err);
         res.status(status).json({
           message,
@@ -529,12 +541,14 @@ export function registerToolsRoutes(
   // logic that used to run inline inside the request — only the "where does
   // the result go" part changed (pool.query instead of res.json).
   // ════════════════════════════════════════════════════════════════════════════
-  async function runAtsAnalysis({ jobId, cvText, userId, isLoggedIn, req }: {
+  async function runAtsAnalysis({ jobId, cvText, userId, isLoggedIn, req, paidCheck = false }: {
     jobId: string;
     cvText: string;
     userId: string | undefined;
     isLoggedIn: boolean;
     req: any;
+    /** 2026-12-09: the visitor paid KES 50 for this check → full report, no gate. */
+    paidCheck?: boolean;
   }): Promise<void> {
     // 2026-08 v3.0 (Tony's ATS Career Intelligence Engine spec): replaced
     // the earlier 12-line recruiter prompt with a comprehensive 20-phase
@@ -628,6 +642,9 @@ export function registerToolsRoutes(
       console.log(`[ATS] GPT result: score=${aiResult.score} grade=${aiResult.grade} model=gpt-4o`);
     } catch (parseErr) {
       console.error("[ATS] JSON parse failed:", parseErr, "| raw:", completion.choices[0]?.message?.content?.slice(0, 300));
+      // A paid check must not end in an empty report — fail so the KES 50
+      // credit is given back and the visitor can retry for free.
+      if (paidCheck) throw new Error("ATS check failed: the analysis could not be read. Please try again — no charge has been kept.");
       aiResult = {
         score: 0,
         grade: "Average",
@@ -680,8 +697,24 @@ export function registerToolsRoutes(
 
     let finalResult: any;
 
+    // 2026-12-09: a paid (KES 50) check always gets the full report.
+    if (paidCheck) {
+      if (userId && cvText.trim().length >= MIN_CV_LENGTH) {
+        storage.upsertUserCareerProfile(userId, {
+          parsedCvText: cvText.slice(0, 12_000),
+          cvLastParsed: new Date(),
+          atsScore: aiResult.score ?? null,
+          atsGrade: aiResult.grade ?? null,
+          atsScoredAt: new Date(),
+        } as any).catch((err: any) => console.warn("[ATS] Failed to save parsed CV text:", err?.message));
+      }
+      finalResult = {
+        ...aiResult,
+        locked: false,
+        ...(deliveryMatch ? { deliveredCv: { score: deliveryMatch.deliveredScore, at: deliveryMatch.deliveredAt, slug: deliveryMatch.serviceSlug } } : {}),
+      };
     // Gate: unauthenticated users get score + summary only
-    if (!isLoggedIn) {
+    } else if (!isLoggedIn) {
       finalResult = {
         score: aiResult.score ?? 0,
         grade: aiResult.grade ?? "N/A",
