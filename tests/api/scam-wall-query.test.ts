@@ -140,3 +140,19 @@ describe("Scam Wall API — public data only", () => {
     expect(src.slice(i, i + 600)).toContain("rows.find((r) => r.id === id)");
   });
 });
+
+describe("Scam Wall admin actions stay admin-only", () => {
+  it("every /api/admin/scam-reports route checks admin on the server", () => {
+    for (const file of ["server/routes.ts", "server/routes/fraud-intelligence.ts"]) {
+      const src = readFileSync(file, "utf8");
+      const rx = /app\.(get|post|patch|put|delete)\("\/api\/admin\/scam-reports[^"]*"[^\n]*\n?([^\n]*\n){0,3}/g;
+      let m: RegExpExecArray | null; let n = 0;
+      while ((m = rx.exec(src))) { n++; expect(m[0]).toMatch(/isAdmin|ensureAdmin/); }
+      expect(n).toBeGreaterThan(0);
+    }
+  });
+  it("the new public endpoints are read-only (GET only)", () => {
+    const src = readFileSync("server/routes/fraud-intelligence.ts", "utf8");
+    expect(src).not.toMatch(/app\.(post|patch|put|delete)\("\/api\/scam-wall\/reports/);
+  });
+});
