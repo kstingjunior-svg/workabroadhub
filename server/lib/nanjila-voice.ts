@@ -290,7 +290,14 @@ export async function registerSpeech(rawText: string, kind = "reply", opts: { pi
        RETURNING (audio IS NOT NULL) AS ready`,
       [hash, text, kind.slice(0, 40), Boolean(opts.pinned), c.voiceId, c.modelId, text.length],
     );
-    if (!rows[0]?.ready) void generateAndStore(hash, text, kind);
+    if (!rows[0]?.ready) {
+      // 2026-12-14 audit: when the ElevenLabs credits are used up, don't hand
+      // the browser an audio link that can only fail (visitors' phones were
+      // getting 503s for every reply). The caption still shows; no voice.
+      const blocked = await withinLimits(text.length);
+      if (blocked) { void logUsage(kind, "limit", 0, null, blocked); return null; }
+      void generateAndStore(hash, text, kind);
+    }
   } catch (e: any) {
     console.warn(`[nanjila-voice] register failed: ${e?.message}`);
     return null;

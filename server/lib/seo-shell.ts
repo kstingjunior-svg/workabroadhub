@@ -10,6 +10,9 @@
  * The page still renders client-side exactly as before.
  */
 import fs from "fs";
+// 2026-12-14 audit: blog posts carry their own SEO title/description — reuse
+// them here so crawlers that don't run JavaScript (Bing/Edge) see them too.
+import { POSTS } from "../../client/src/pages/blog/posts";
 
 const ORIGIN = "https://workabroadhub.tech";
 
@@ -89,7 +92,12 @@ export function metaFor(path: string): { title: string; description: string } | 
       description: `How Kenyans get work in ${n}: verified job portals, the work visa route, CV tips and scam warnings — checked by our team.`,
     };
   }
-  return STATIC_META[path] ?? null;
+  const b = /^\/blog\/([a-z0-9-]+)$/.exec(path);
+  if (b) {
+    const post = POSTS.find((x) => x.slug === b[1]);
+    if (post) return { title: post.metaTitle || post.title, description: post.description };
+  }
+  return STATIC_META[path] ?? EXTRA_META[path] ?? null;
 }
 
 export function renderShell(html: string, rawPath: string): string {
@@ -124,3 +132,53 @@ export function sendShell(res: any, indexHtmlPath: string, reqPath: string): voi
     res.sendFile(indexHtmlPath); // never fail to serve the app
   }
 }
+
+// 2026-12-14 audit: 56 of 82 sitemap pages still shipped the homepage title
+// to crawlers. Titles below are the pages' own (as each page sets them in the
+// browser), plus plain titles for pages that never set one.
+const EXTRA_META: Record<string, { title: string; description: string }> = {
+  "/agencies": { title: "Kenya Recruitment Agency Directory — Verified NEA Licences | WorkAbroad Hub", description: "Browse Kenya's recruitment-agency directory. Filter by country served and licence status, and check complaints before you pay anyone." },
+  "/agencies-reported": { title: "Reported Fraudulent Recruitment Agencies in Kenya — Community Fraud Wall | WorkAbroad Hub", description: "Community-reported recruitment fraud incidents in Kenya. Search by agency name before you pay any agency." },
+  "/birth-certificate": { title: "Kenya Birth Certificate — 2026 Replacement, Late Registration & eCitizen Guide", description: "How to apply for or replace a Kenyan Birth Certificate via eCitizen: late registration, corrections and fees." },
+  "/blog": { title: "WorkAbroad Hub Blog — Career, Visa & Overseas Job Guides for Kenyans", description: "Practical guides for Kenyans working abroad: CV writing, visa applications, scam protection and country pathways." },
+  "/good-conduct": { title: "Certificate of Good Conduct Kenya — 2026 Application Guide, DCI Fees & eCitizen Portal", description: "Step-by-step guide to the Kenyan Police Clearance Certificate via DCI and eCitizen: fees, biometrics and processing time." },
+  "/helb-clearance": { title: "HELB Compliance Certificate Kenya — 2026 Application Steps, Fees & Portal Link", description: "How to get your HELB Compliance / Clearance Certificate, needed for overseas jobs and government employment." },
+  "/kazi-karibu": { title: "Kazi Karibu — Local Jobs Near You in Kenya | WorkAbroad Hub", description: "Local small-business, casual and skilled jobs across Kenya's 47 counties. Free to browse." },
+  "/passport-application": { title: "Kenya Passport Application 2026 — eCitizen Steps, Fees & Booklet Types", description: "Complete Kenya passport guide via eCitizen: fees, booklet sizes, biometrics, processing times, renewal and replacement." },
+  "/student-visas": { title: "Student Visas for Kenyans (2026) — Study in Canada, UK, USA, Australia & Europe", description: "Student-visa guide for Kenyans: requirements, tuition estimates, scholarships, IELTS/TOEFL scores and university choice by country." },
+  "/tools": { title: "Career Tools for Kenyans — ATS CV Checker, Job Scam Detector, Visa Screening | WorkAbroad Hub", description: "An ATS CV score for KES 50, plus KES 300-per-check verification tools: job-scam detector, visa screening, offer letter and IELTS checks." },
+  "/tools/cv-templates": { title: "Free CV Templates for Kenyans — ATS-Optimised Word & PDF | WorkAbroad Hub", description: "Download free ATS-optimised CV templates for overseas jobs: UK, Canada, USA, Australia and Gulf formats." },
+  "/tools/ielts-verify": { title: "IELTS Verification (KES 300/check) — Verify Any TRF Report | WorkAbroad Hub", description: "Upload your IELTS Test Report Form and screen it for forged certificates, wrong band formats and invalid centre codes." },
+  "/tools/job-application-assistant": { title: "AI Job Application Assistant — Cover Letter, CV & Answers | WorkAbroad Hub", description: "Generate tailored cover letters, ATS-optimised CVs and strong application answers for overseas jobs." },
+  "/tools/job-scam-checker": { title: "Job Scam Checker (KES 300/check) — Spot Fake Overseas Job Offers | WorkAbroad Hub", description: "Paste a suspicious job post or agency message and get the red flags: fake salaries, upfront-fee scams and phishing signs." },
+  "/tools/linkedin-optimize": { title: "LinkedIn Profile Optimiser for Kenyans | WorkAbroad Hub", description: "Rewrite your LinkedIn headline, About and Experience sections so overseas recruiters find you." },
+  "/tools/offer-check": { title: "Offer Letter Check (KES 300) — Employer & Offer Screening | WorkAbroad Hub", description: "Upload an overseas job offer for an evidence-based report: employer checks, sender-domain checks and fee warning signs." },
+  "/tools/visa-check": { title: "Visa & Work-Permit Check (KES 300) — Evidence-Based Screening | WorkAbroad Hub", description: "Upload a visa or work permit: date and machine-readable-zone checks plus the official service to confirm it yourself." },
+  "/tools/write-from-scratch": { title: "Write a CV or Cover Letter From Scratch (KES 300) | WorkAbroad Hub", description: "Generate a professional CV, cover letter, recruitment CV or reference letter from a short description. Word + PDF." },
+  "/tools/bulk-agency-verify": { title: "Bulk Agency Licence Verifier — Check Many NEA Licences at Once | WorkAbroad Hub", description: "Paste a list of recruitment-agency licence numbers and see which are valid, expired or not found." },
+  "/tools/interview-practice": { title: "Interview Practice for Overseas Jobs | WorkAbroad Hub", description: "Practise common overseas job interview questions and get feedback on your answers." },
+  "/trust": { title: "Is WorkAbroad Hub Legit? Trust, Verification & Founder Details | WorkAbroad Hub", description: "Founder identity, Nairobi office details, business registration, and what we are: a career service, not a recruitment agency." },
+  "/verify": { title: "Verify a Recruitment Agency or Document | WorkAbroad Hub", description: "Check a recruitment agency's NEA licence or screen a job offer before you pay anyone." },
+  "/visit-visas": { title: "Visit Visa Guide for Kenyans (2026) — Official Portals & Nairobi Centres", description: "Visit-visa costs, processing times and official portals for USA, UK, Canada, Australia, UAE, Schengen and more." },
+  "/visa/uk": { title: "UK Work Visa Guide for Kenyans — Skilled Worker Route | WorkAbroad Hub", description: "How Kenyans get a UK work visa: the Skilled Worker route, sponsorship, official links and scam warnings." },
+  "/visa/canada": { title: "Canada Work Visa Guide for Kenyans — Permits & Express Entry | WorkAbroad Hub", description: "How Kenyans get Canadian work permits and Express Entry: LMIA, official links and scam warnings." },
+  "/visa/uae": { title: "UAE Work Visa Guide for Kenyans — Employment Visa Steps | WorkAbroad Hub", description: "How the UAE employment visa works for Kenyans: employer work permit, entry permit, medical and Emirates ID." },
+  "/visa/usa": { title: "USA Work Visa Guide for Kenyans — H-1B, Green Card & More | WorkAbroad Hub", description: "US work visa options for Kenyans, the DV lottery and official links, with scam warnings." },
+  "/visa/germany": { title: "Germany Work Visa Guide for Kenyans — Job Seeker & Skilled Routes | WorkAbroad Hub", description: "Germany's work routes for Kenyans: Opportunity Card, skilled-worker visa and official links." },
+  "/scam-wall": { title: "Scam Wall — Reported Job Scams in Kenya | WorkAbroad Hub", description: "Recruitment scams reported by the community. Check before you pay any agency." },
+  "/scam-lookup": { title: "Scam Lookup — Search Reported Agencies & Numbers | WorkAbroad Hub", description: "Search reported recruitment agencies, phone numbers and websites before you pay anyone." },
+  "/report-fraud": { title: "Report Recruitment Fraud | WorkAbroad Hub", description: "Report a fake recruitment agency or job offer to protect other Kenyans." },
+  "/agency-map": { title: "Recruitment Agency Map — Licensed Agencies Near You | WorkAbroad Hub", description: "Find licensed Kenyan recruitment agencies on a map and check their NEA licence status." },
+  "/compliance-index": { title: "Recruitment Agency Compliance Index — Kenya | WorkAbroad Hub", description: "How Kenyan recruitment agencies rank on licence status and complaints." },
+  "/career-match": { title: "Career Match — Find Overseas Jobs That Fit You | WorkAbroad Hub", description: "Answer a few questions and see overseas roles and countries that fit your skills." },
+  "/autoapply": { title: "AI Auto-Apply for Overseas Jobs | WorkAbroad Hub", description: "Let AI prepare and track overseas job applications for you." },
+  "/community": { title: "Community — Kenyans Working Abroad | WorkAbroad Hub", description: "Questions, tips and experiences from Kenyans working or applying abroad." },
+  "/referrals": { title: "Refer a Friend & Earn — WorkAbroad Hub Referral Programme", description: "Share your link and earn commission when friends upgrade." },
+  "/referral-terms": { title: "Referral Programme Terms | WorkAbroad Hub", description: "Terms of the WorkAbroad Hub referral programme." },
+  "/tax-compliance-certificate": { title: "KRA Tax Compliance Certificate — How to Apply (2026) | WorkAbroad Hub", description: "How to get a KRA Tax Compliance Certificate on iTax, often needed for jobs and travel." },
+  "/privacy-policy": { title: "Privacy Policy | WorkAbroad Hub", description: "How WorkAbroad Hub collects, uses and protects your personal data." },
+  "/terms-of-service": { title: "Terms of Service | WorkAbroad Hub", description: "The terms for using WorkAbroad Hub's career consultation services." },
+  "/refund-policy": { title: "Refund Policy — 7-Day Refunds | WorkAbroad Hub", description: "When and how you can get a refund from WorkAbroad Hub." },
+  "/legal-disclaimer": { title: "Legal Disclaimer | WorkAbroad Hub", description: "WorkAbroad Hub is a career consultation service, not a recruitment agency." },
+  "/data-safety": { title: "Data Safety | WorkAbroad Hub", description: "How your documents and personal data are stored, protected and deleted." },
+};

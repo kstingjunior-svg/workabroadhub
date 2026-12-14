@@ -32,3 +32,15 @@ describe("per-URL SEO shell", () => {
     expect(canonicalPath("/")).toBe("/");
   });
 });
+
+describe("2026-12-14 audit: every sitemap page has its own title", () => {
+  it("blog posts and tool/visa/policy pages no longer ship the homepage title", async () => {
+    const { metaFor } = await import("../../server/lib/seo-shell");
+    for (const p of ["/blog/uk-care-worker-visa-kenya-guide", "/tools/offer-check", "/visa/uk", "/privacy-policy", "/scam-wall", "/tools"]) {
+      const m = metaFor(p);
+      expect(m, p).toBeTruthy();
+      expect(m!.title).not.toMatch(/^WorkAbroad Hub - Find Verified/);
+    }
+    expect(metaFor("/tools")!.description).not.toMatch(/free ATS/i);
+  });
+});

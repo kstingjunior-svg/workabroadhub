@@ -1224,7 +1224,7 @@ If you're at the start of your career: pick ONE of these 10, work backwards from
     slug:        "uk-care-worker-visa-kenya-guide",
     title:       "How to Apply for a UK Care Worker Visa from Kenya (2026)",
     metaTitle:   "UK Care Worker Visa from Kenya (2026) — Sponsorship, Salary, Application Steps | WorkAbroad Hub",
-    description: "Full guide to the UK Health & Care Worker Visa for Kenyans in 2026. Salary thresholds, licensed sponsors, application steps, and how to avoid the biggest scam patterns.",
+    description: "Update: since 22 July 2025 UK employers can no longer sponsor new care workers from abroad. What that means for Kenyans, what is still open, and the scams to avoid.",
     keywords:    [
       "uk care worker visa kenya",
       "care worker visa kenya",
@@ -1236,11 +1236,13 @@ If you're at the start of your career: pick ONE of these 10, work backwards from
     category:    "Visa Guides",
     author:      AUTHOR,
     publishedAt: "2026-08-28",
-    updatedAt:   "2026-08-28",
+    updatedAt:   "2026-12-14",
     readMinutes: 10,
     heroEmoji:   "🏥",
-    excerpt:     "The UK Health & Care Worker Visa is the biggest single visa route for Kenyans in 2026 — over 15,000 issued to Kenyans last year. Here's exactly how it works, plus the two scam patterns to watch for.",
+    excerpt:     "Important update: since 22 July 2025 the UK no longer lets employers sponsor new care workers or senior care workers from abroad. Anyone offering you a UK care job with visa sponsorship from Kenya now is a red flag.",
     body: `
+> **Important update (December 2026):** since **22 July 2025** UK employers can **no longer sponsor new care workers or senior care workers from outside the UK**. Workers already in the UK on this route can extend or change employer until 22 July 2028. If someone in Kenya offers you a UK care job "with visa sponsorship" now, treat it as a **scam red flag** and do not pay. Registered nurses and other health professionals can still apply through the Health and Care Worker visa. Check the official rules at [gov.uk/health-care-worker-visa](https://www.gov.uk/health-care-worker-visa) before paying anyone, and verify any agency at [/nea-agencies](/nea-agencies). The rest of this guide describes how the route worked before the change and is kept for reference.
+
 The UK Health & Care Worker Visa (a sub-route of the Skilled Worker Visa) has been the single fastest-growing overseas opportunity for Kenyans since 2022. In 2025 alone, over 15,000 care worker visas were issued to Kenyan nationals — a bigger single-year flow than any other UK visa category.
 
 The visa allows Kenyan care workers, senior care workers, and various health professionals to work legally in the UK for a licensed sponsor. It comes with fee waivers, an easier pathway than the general Skilled Worker route, and a clear path to Indefinite Leave to Remain after 5 years.

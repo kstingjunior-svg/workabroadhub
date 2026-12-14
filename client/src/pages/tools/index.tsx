@@ -184,7 +184,7 @@ const HOW_IT_WORKS = [
 export default function ToolsHub() {
   usePageSeo({
     title:       "Career Tools for Kenyans — ATS CV Checker, Job Scam Detector, Visa Screening | WorkAbroad Hub",
-    description: "Tools for Kenyan job-seekers: a free ATS CV score, plus KES 300-per-check verification tools — job-scam detector, visa screening, offer letter verifier, IELTS test verifier. No signup needed for most tools.",
+    description: "Tools for Kenyan job-seekers: an ATS CV score for KES 50, plus KES 300-per-check verification tools — job-scam detector, visa screening, offer letter verifier, IELTS test verifier. No signup needed for most tools.",
     path:        "/tools",
     keywords:    ["free career tools kenya", "cv checker kenya", "job scam checker", "visa sponsorship search", "offer letter verify kenya"],
   });

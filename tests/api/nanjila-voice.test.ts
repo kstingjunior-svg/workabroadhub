@@ -129,7 +129,8 @@ describe("caching + cost control", () => {
   it("stops when the ElevenLabs account is nearly used up", async () => {
     sub = { used: 99_700, limit: 100_000 };
     const v = await load({ ELEVENLABS_API_KEY: "k", NANJIRA_VOICE_ID: VOICE });
-    await v.registerSpeech("Hello there", "reply"); await flush();
+    const url = await v.registerSpeech("Hello there", "reply"); await flush();
+    expect(url).toBeNull(); // no dead audio link handed to the browser
     expect(ttsCalls).toHaveLength(0);
     expect(usage.some((u) => u.status === "limit")).toBe(true);
   }, 120_000);
