@@ -21,6 +21,9 @@ import tls from "node:tls";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+// Compiled copy of shared/scam-wall.ts (same search/filter/paging code as the
+// server) — lets staging preview the new Scam Wall API before production has it.
+import { queryScamWall, scamWallStats, scamWallCountries, toCard } from "./scam-wall.mjs";
 
 const UPSTREAM = new URL(process.env.UPSTREAM_ORIGIN || "https://workabroadhub.tech");
 const PORT = Number(process.env.PORT || 10000);
@@ -110,9 +113,66 @@ function serveStatic(req, res) {
   });
 }
 
+// ── 2026-12-15 Scam Wall redesign review: READ-ONLY staging ────────────────
+// Tony: "Do not connect staging to production write operations." Every
+// request that could change something on the live site (POST/PUT/PATCH/
+// DELETE) is refused here; reading still works so the preview shows real data.
+const READ_ONLY = process.env.STAGING_READ_ONLY !== "0";
+function json(res, status, body) {
+  res.writeHead(status, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", "x-robots-tag": "noindex" });
+  res.end(JSON.stringify(body));
+}
+function upstreamGetJson(pathname) {
+  return new Promise((resolve, reject) => {
+    const r = https.request({ protocol: UPSTREAM.protocol, hostname: UPSTREAM.hostname, port: UPSTREAM.port || 443, method: "GET", path: pathname, headers: { host: UPSTREAM.host, accept: "application/json", "user-agent": "workabroadhub-staging" }, servername: UPSTREAM.hostname }, (up) => {
+      let b = ""; up.setEncoding("utf8"); up.on("data", (c) => (b += c));
+      up.on("end", () => { try { resolve(JSON.parse(b)); } catch (e) { reject(e); } });
+    });
+    r.on("error", reject); r.setTimeout(15000, () => r.destroy(new Error("timeout"))); r.end();
+  });
+}
+// Published reports via the live PUBLIC read endpoint (public fields only).
+let previewCache = null;
+async function previewRows() {
+  if (previewCache && Date.now() - previewCache.at < 60000) return previewCache.rows;
+  const all = [];
+  for (let page = 1; page <= 40; page++) {
+    const j = await upstreamGetJson(`/api/scam-reports?limit=50&page=${page}`);
+    for (const r of j.reports || []) all.push({
+      id: String(r.id), agencyName: r.agencyName || "", description: r.description || "",
+      country: r.country ?? null, destinationCountry: r.destinationCountry ?? null, jobApplied: r.jobApplied ?? null,
+      employerName: null, amountLost: r.amountLost == null ? null : Number(r.amountLost), currency: r.currency ?? null,
+      incidentDate: r.incidentDate ?? null, createdAt: r.createdAt, viewsCount: Number(r.viewsCount) || 0,
+      status: "approved", hasOpenDispute: false, evidenceCount: 0,
+    });
+    if (!j.pages || page >= j.pages) break;
+  }
+  previewCache = { at: Date.now(), rows: all };
+  return all;
+}
+async function scamWallPreview(req, res, p) {
+  try {
+    const rows = await previewRows();
+    if (p === "/api/scam-wall/reports") {
+      const q = Object.fromEntries(new URL(req.url, "http://x").searchParams);
+      return json(res, 200, { ok: true, ...queryScamWall(rows, q), stats: scamWallStats(rows), countries: scamWallCountries(rows), _staging: true });
+    }
+    const id = decodeURIComponent(p.slice("/api/scam-wall/reports/".length));
+    const row = rows.find((r) => r.id === id);
+    if (!row) return json(res, 404, { ok: false, message: "Report not found." });
+    return json(res, 200, { ok: true, report: { ...toCard(row), description: row.description, jobApplied: row.jobApplied, employerName: row.employerName, evidenceCount: row.evidenceCount }, _staging: true });
+  } catch (e) {
+    return json(res, 502, { ok: false, message: "Staging preview could not read reports." });
+  }
+}
+
 const server = http.createServer((req, res) => {
   const p = (req.url || "/").split("?")[0];
   if (p === "/__staging/health") { res.writeHead(200, { "content-type": "text/plain" }); return res.end("ok"); }
+  if (req.method === "GET" && (p === "/api/scam-wall/reports" || p.startsWith("/api/scam-wall/reports/"))) return scamWallPreview(req, res, p);
+  if (shouldProxy(p) && READ_ONLY && !["GET", "HEAD", "OPTIONS"].includes(req.method || "GET")) {
+    return json(res, 403, { ok: false, message: "This is the staging preview — it is read-only, so nothing was sent to the live site." });
+  }
   if (shouldProxy(p)) return proxyHttp(req, res);
   if (req.method !== "GET" && req.method !== "HEAD") { res.writeHead(405); return res.end(); }
   return serveStatic(req, res);
