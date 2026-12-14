@@ -66,7 +66,7 @@ function Comments({ id }: { id: string }) {
           </li>
         ))}
       </ul>
-      <div className="mt-4 grid gap-2 sm:grid-cols-[180px_1fr_auto]">
+      <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-[180px_1fr_auto]">
         <input value={name} onChange={(e) => setName(e.target.value)} maxLength={50} placeholder="Your name (optional)" className="h-10 rounded-lg border border-white/10 bg-[#0d1016] px-3 text-sm text-white placeholder:text-slate-500" />
         <input value={text} onChange={(e) => setText(e.target.value)} maxLength={500} placeholder="Add a comment…" className="h-10 min-w-0 rounded-lg border border-white/10 bg-[#0d1016] px-3 text-sm text-white placeholder:text-slate-500" />
         <button onClick={() => add.mutate()} disabled={text.trim().length < 3 || add.isPending} className="inline-flex h-10 items-center justify-center gap-1 rounded-lg bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-40">
@@ -96,7 +96,7 @@ function DisputeForm({ report }: { report: Detail }) {
       ) : !open ? (
         <button onClick={() => setOpen(true)} className="mt-3 rounded-lg border border-amber-400/50 px-4 py-2 text-sm font-semibold text-amber-200 hover:bg-amber-400/10" data-testid="sw-dispute-open">Dispute this report</button>
       ) : (
-        <form className="mt-3 grid gap-2 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); send.mutate(); }}>
+        <form className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2" onSubmit={(e) => { e.preventDefault(); send.mutate(); }}>
           <input required value={form.claimantName} onChange={up("claimantName")} placeholder="Your full name" className={inputCls} />
           <input required type="email" value={form.claimantEmail} onChange={up("claimantEmail")} placeholder="Email" className={inputCls} />
           <input value={form.claimantPhone} onChange={up("claimantPhone")} placeholder="Phone (optional)" className={inputCls} />
@@ -173,7 +173,7 @@ export default function ScamWallReport() {
               <div className="mt-3"><LossBadge amount={r.amountLost} currency={r.currency} size="lg" /></div>
               <p className="mt-4 whitespace-pre-wrap break-words text-[15px] leading-relaxed text-slate-300">{r.description}</p>
 
-              <dl className="mt-5 grid gap-2 sm:grid-cols-2">
+              <dl className="mt-5 grid grid-cols-1 gap-2 sm:grid-cols-2">
                 <Fact label="Reported individual / agency" value={r.agencyName} />
                 <Fact label="Employer named" value={r.employerName} />
                 <Fact label="Job offered" value={r.jobApplied} />

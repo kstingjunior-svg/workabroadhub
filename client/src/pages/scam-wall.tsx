@@ -62,7 +62,7 @@ const selectCls = "h-10 w-full rounded-lg border border-white/10 bg-[#11141b] px
 function ReportCard({ r }: { r: PublicScamCard }) {
   const place = [r.destinationCountry, r.country].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" · ");
   return (
-    <article className="group flex h-full flex-col rounded-xl border border-white/10 bg-[#13161d] p-4 transition-colors hover:border-red-500/40 hover:bg-[#161a22]" data-testid="scam-card">
+    <article className="group flex h-full min-w-0 flex-col rounded-xl border border-white/10 bg-[#13161d] p-4 transition-colors hover:border-red-500/40 hover:bg-[#161a22]" data-testid="scam-card">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
           <h3 className="truncate text-[15px] font-bold uppercase tracking-wide text-white" title={r.agencyName}>{r.agencyName}</h3>
@@ -281,7 +281,7 @@ export default function ScamWall() {
             <button onClick={() => refetch()} className="mt-3 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">Try again</button>
           </div>
         ) : isLoading && !data ? (
-          <div className="grid gap-3 md:grid-cols-2">{Array.from({ length: 6 }, (_, i) => <CardSkeleton key={i} />)}</div>
+          <div className="grid grid-cols-1 gap-3 lg:grid-cols-2">{Array.from({ length: 6 }, (_, i) => <CardSkeleton key={i} />)}</div>
         ) : data && data.items.length === 0 ? (
           <div className="rounded-xl border border-white/10 bg-[#13161d] p-8 text-center" data-testid="scam-wall-empty">
             <p className="font-semibold text-white">No reports match your search.</p>
@@ -292,7 +292,7 @@ export default function ScamWall() {
             </div>
           </div>
         ) : (
-          <div className={`grid gap-3 md:grid-cols-2 ${isFetching ? "opacity-70 transition-opacity" : ""}`} data-testid="scam-wall-grid">
+          <div className={`grid grid-cols-1 gap-3 lg:grid-cols-2 ${isFetching ? "opacity-70 transition-opacity" : ""}`} data-testid="scam-wall-grid">
             {data!.items.map((r) => <ReportCard key={r.id} r={r} />)}
           </div>
         )}
