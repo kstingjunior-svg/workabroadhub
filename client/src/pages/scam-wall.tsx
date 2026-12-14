@@ -1,595 +1,331 @@
-import { useState, useEffect, useRef, useCallback } from "react";
-import { useQuery, useMutation } from "@tanstack/react-query";
-import { Link, useLocation } from "wouter";
-import { apiRequest, queryClient } from "@/lib/queryClient";
-import { useToast } from "@/hooks/use-toast";
-import type { ScamReport, ScamWallComment } from "@shared/schema";
+/**
+ * Scam Wall — 2026-12-15 redesign (Tony's brief: compact two-column cards +
+ * premium scam-intelligence look; reports must be visible on the first screen).
+ *
+ * Server-side search / filters / pagination: GET /api/scam-wall/reports
+ * (shared/scam-wall.ts). Only published reports, public fields only.
+ * Detail page: /scam-wall/:id.
+ */
+import { useEffect, useMemo, useRef, useState } from "react";
+import { useQuery, keepPreviousData } from "@tanstack/react-query";
+import { Link } from "wouter";
+import { Search, SlidersHorizontal, ArrowRight, Plus, ChevronLeft, ChevronRight, MapPin, CalendarDays, X } from "lucide-react";
+import { usePageSeo } from "@/hooks/use-page-seo";
 import {
-  Heart, MessageCircle, Share2, AlertTriangle, ChevronLeft,
-  ChevronRight, X, Send, Flag, Copy, ExternalLink, Eye,
-  Flame, ShieldAlert, ArrowLeft, Plus
-} from "lucide-react";
+  SCAM_CATEGORIES, AMOUNT_BANDS, SINCE_OPTIONS, SORT_OPTIONS,
+  type PublicScamCard,
+} from "@shared/scam-wall";
+import { ScamSubNav, VerificationPill, LossBadge, formatDate, compactKes } from "@/components/scam-wall-ui";
 
-const COUNTRY_FLAGS: Record<string, string> = {
-  Kenya: "🇰🇪", Uganda: "🇺🇬", Tanzania: "🇹🇿", Nigeria: "🇳🇬",
-  "South Africa": "🇿🇦", Ghana: "🇬🇭", Ethiopia: "🇪🇹", Rwanda: "🇷🇼",
-  UAE: "🇦🇪", Qatar: "🇶🇦", "Saudi Arabia": "🇸🇦", Kuwait: "🇰🇼",
-  Bahrain: "🇧🇭", Oman: "🇴🇲", Malaysia: "🇲🇾", Singapore: "🇸🇬",
-  UK: "🇬🇧", USA: "🇺🇸", Canada: "🇨🇦", Australia: "🇦🇺",
-  Germany: "🇩🇪", Dubai: "🇦🇪", China: "🇨🇳", India: "🇮🇳",
-  Japan: "🇯🇵", "South Korea": "🇰🇷", Egypt: "🇪🇬", Morocco: "🇲🇦",
-};
-
-function getFingerprint(): string {
-  const stored = localStorage.getItem("swf");
-  if (stored) return stored;
-  const fp = `${Date.now()}-${Math.random().toString(36).slice(2)}-${navigator.userAgent.length}`;
-  localStorage.setItem("swf", fp);
-  return fp;
+interface ListResponse {
+  ok: boolean;
+  items: PublicScamCard[];
+  total: number; page: number; pageSize: number; pages: number; from: number; to: number;
+  stats: { totalReports: number; reportedLossKes: number; reportsWithLoss: number; countries: number; verifiedReports: number };
+  countries: string[];
 }
 
-function formatCaption(report: ScamReport): string {
-  const agency = report.agencyName;
-  const country = report.country ? ` operating in ${report.country}` : "";
-  const amount = report.amountLost ? ` A victim lost KES ${report.amountLost.toLocaleString()}.` : "";
-  const desc = report.description.length > 120
-    ? report.description.substring(0, 120) + "…"
-    : report.description;
-  return `⚠️ SCAM ALERT: ${agency}${country}.${amount} ${desc}`;
+type Filters = { q: string; category: string; country: string; status: string; since: string; amount: string; sort: string; page: number };
+const EMPTY: Filters = { q: "", category: "all", country: "", status: "", since: "", amount: "", sort: "latest", page: 1 };
+
+function readUrl(): Filters {
+  try {
+    const p = new URLSearchParams(window.location.search);
+    return {
+      q: (p.get("q") ?? "").slice(0, 100),
+      category: p.get("category") ?? "all",
+      country: p.get("country") ?? "",
+      status: p.get("status") ?? "",
+      since: p.get("since") ?? "",
+      amount: p.get("amount") ?? "",
+      sort: p.get("sort") ?? "latest",
+      page: Math.max(1, Number(p.get("page")) || 1),
+    };
+  } catch { return EMPTY; }
 }
 
-function timeAgo(date: string | Date): string {
-  const d = new Date(date);
-  const now = Date.now();
-  const diff = Math.floor((now - d.getTime()) / 1000);
-  if (diff < 60) return `${diff}s ago`;
-  if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
-  return `${Math.floor(diff / 86400)}d ago`;
+function toParams(f: Filters): URLSearchParams {
+  const p = new URLSearchParams();
+  if (f.q) p.set("q", f.q);
+  if (f.category && f.category !== "all") p.set("category", f.category);
+  if (f.country) p.set("country", f.country);
+  if (f.status) p.set("status", f.status);
+  if (f.since) p.set("since", f.since);
+  if (f.amount) p.set("amount", f.amount);
+  if (f.sort && f.sort !== "latest") p.set("sort", f.sort);
+  if (f.page > 1) p.set("page", String(f.page));
+  return p;
 }
 
-interface CommentsPanelProps {
-  reportId: string;
-  onClose: () => void;
-}
+const selectCls = "h-10 w-full rounded-lg border border-white/10 bg-[#11141b] px-3 text-sm text-slate-200 focus:outline-none focus:ring-2 focus:ring-red-500/40";
 
-function CommentsPanel({ reportId, onClose }: CommentsPanelProps) {
-  const { toast } = useToast();
-  const [text, setText] = useState("");
-  const [name, setName] = useState("");
-
-  const { data, isLoading } = useQuery<{ comments: ScamWallComment[] }>({
-    queryKey: ["/api/scam-wall", reportId, "comments"],
-    queryFn: () => fetch(`/api/scam-wall/${reportId}/comments`).then(r => r.json()),
-  });
-
-  const addMutation = useMutation({
-    mutationFn: async () => {
-      const csrf = await fetch("/api/csrf-token").then(r => r.json()).then(d => d.token);
-      return fetch(`/api/scam-wall/${reportId}/comment`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
-        body: JSON.stringify({ content: text.trim(), authorName: name.trim() || "Anonymous" }),
-      }).then(r => r.json());
-    },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/scam-wall", reportId, "comments"] });
-      setText("");
-      toast({ title: "Comment posted!" });
-    },
-    onError: () => toast({ title: "Failed to post comment", variant: "destructive" }),
-  });
-
+function ReportCard({ r }: { r: PublicScamCard }) {
+  const place = [r.destinationCountry, r.country].filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" · ");
   return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-end" onClick={onClose}>
-      <div
-        className="bg-zinc-900 rounded-t-3xl max-h-[70vh] flex flex-col"
-        onClick={e => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between px-4 py-3 border-b border-zinc-700">
-          <span className="text-white font-semibold text-sm">Comments</span>
-          <button onClick={onClose} className="text-zinc-400 hover:text-white" data-testid="btn-close-comments">
-            <X className="h-5 w-5" />
-          </button>
+    <article className="group flex h-full flex-col rounded-xl border border-white/10 bg-[#13161d] p-4 transition-colors hover:border-red-500/40 hover:bg-[#161a22]" data-testid="scam-card">
+      <div className="flex items-start justify-between gap-3">
+        <div className="min-w-0">
+          <h3 className="truncate text-[15px] font-bold uppercase tracking-wide text-white" title={r.agencyName}>{r.agencyName}</h3>
+          <p className="mt-0.5 text-[11px] font-semibold uppercase tracking-wider text-red-400">{r.categoryLabel}</p>
         </div>
-        <div className="flex-1 overflow-y-auto p-4 space-y-3 min-h-0">
-          {isLoading && <p className="text-zinc-500 text-sm text-center">Loading…</p>}
-          {!isLoading && (!data?.comments || data.comments.length === 0) && (
-            <p className="text-zinc-500 text-sm text-center py-8">No comments yet. Be first!</p>
-          )}
-          {data?.comments?.map(c => (
-            <div key={c.id} className="flex gap-2">
-              <div className="w-7 h-7 rounded-full bg-zinc-700 flex items-center justify-center text-xs text-white flex-shrink-0">
-                {(c.authorName || "A")[0].toUpperCase()}
-              </div>
-              <div>
-                <p className="text-white text-xs font-semibold">{c.authorName || "Anonymous"}</p>
-                <p className="text-zinc-300 text-sm">{c.content}</p>
-                <p className="text-zinc-600 text-xs mt-0.5">{timeAgo(c.createdAt!)}</p>
-              </div>
-            </div>
-          ))}
-        </div>
-        <div className="px-4 pb-6 pt-3 border-t border-zinc-800">
-          <input
-            className="w-full bg-zinc-800 text-white text-sm rounded-xl px-3 py-2 mb-2 placeholder:text-zinc-500 outline-none"
-            placeholder="Your name (optional)"
-            value={name}
-            onChange={e => setName(e.target.value)}
-            maxLength={50}
-            data-testid="input-comment-name"
-          />
-          <div className="flex gap-2">
-            <input
-              className="flex-1 bg-zinc-800 text-white text-sm rounded-xl px-3 py-2 placeholder:text-zinc-500 outline-none"
-              placeholder="Add a comment…"
-              value={text}
-              onChange={e => setText(e.target.value)}
-              maxLength={500}
-              onKeyDown={e => e.key === "Enter" && text.trim().length >= 3 && addMutation.mutate()}
-              data-testid="input-comment-text"
-            />
-            <button
-              onClick={() => addMutation.mutate()}
-              disabled={text.trim().length < 3 || addMutation.isPending}
-              className="bg-red-500 text-white rounded-xl px-3 py-2 disabled:opacity-40 hover:bg-red-600 transition-colors"
-              data-testid="btn-post-comment"
-            >
-              <Send className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
+        <VerificationPill status={r.verification} className="shrink-0" />
       </div>
-    </div>
-  );
-}
-
-interface SharePanelProps {
-  report: ScamReport;
-  onClose: () => void;
-}
-
-function SharePanel({ report, onClose }: SharePanelProps) {
-  const { toast } = useToast();
-  const url = `${window.location.origin}/scam-wall`;
-  const text = `🚨 SCAM ALERT: ${report.agencyName}${report.country ? ` in ${report.country}` : ""}. Check the Scam Wall for details. Stay safe! ${url}`;
-
-  const copy = () => {
-    navigator.clipboard.writeText(url).then(() => toast({ title: "Link copied!" }));
-    onClose();
-  };
-
-  const whatsapp = () => {
-    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
-    onClose();
-  };
-
-  const twitter = () => {
-    window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`, "_blank");
-    onClose();
-  };
-
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-end" onClick={onClose}>
-      <div
-        className="bg-zinc-900 rounded-t-3xl p-6"
-        onClick={e => e.stopPropagation()}
-      >
-        <div className="flex items-center justify-between mb-4">
-          <span className="text-white font-semibold">Share this scam alert</span>
-          <button onClick={onClose} className="text-zinc-400 hover:text-white">
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-        <p className="text-zinc-400 text-sm mb-4 bg-zinc-800 rounded-xl p-3">
-          {text.substring(0, 120)}…
-        </p>
-        <div className="grid grid-cols-3 gap-3">
-          <button
-            onClick={copy}
-            className="flex flex-col items-center gap-2 bg-zinc-800 hover:bg-zinc-700 rounded-2xl p-4 transition-colors"
-            data-testid="btn-share-copy"
-          >
-            <Copy className="h-6 w-6 text-white" />
-            <span className="text-white text-xs">Copy link</span>
-          </button>
-          <button
-            onClick={whatsapp}
-            className="flex flex-col items-center gap-2 bg-green-900/60 hover:bg-green-900 rounded-2xl p-4 transition-colors"
-            data-testid="btn-share-whatsapp"
-          >
-            <span className="text-2xl">💬</span>
-            <span className="text-white text-xs">WhatsApp</span>
-          </button>
-          <button
-            onClick={twitter}
-            className="flex flex-col items-center gap-2 bg-zinc-800 hover:bg-zinc-700 rounded-2xl p-4 transition-colors"
-            data-testid="btn-share-twitter"
-          >
-            <ExternalLink className="h-6 w-6 text-white" />
-            <span className="text-white text-xs">Twitter/X</span>
-          </button>
-        </div>
-        <p className="text-zinc-600 text-xs text-center mt-4">
-          Sharing helps others avoid scams. Thank you!
-        </p>
-      </div>
-    </div>
-  );
-}
-
-interface ScamCardProps {
-  report: ScamReport;
-  isVisible: boolean;
-  likedIds: Set<string>;
-  onLike: (id: string) => void;
-  onComment: (report: ScamReport) => void;
-  onShare: (report: ScamReport) => void;
-  onReport: (report: ScamReport) => void;
-}
-
-function ScamCard({ report, isVisible, likedIds, onLike, onComment, onShare, onReport }: ScamCardProps) {
-  const flag = COUNTRY_FLAGS[report.country ?? ""] || "🌍";
-  const isLiked = likedIds.has(report.id);
-  const images = (report.evidenceImages ?? []).filter(Boolean);
-  const [imgIdx, setImgIdx] = useState(0);
-  const [zoomed, setZoomed] = useState(false);
-
-  const isTrending = (report.likesCount ?? 0) >= 5;
-  const isHighRisk = false;
-
-  useEffect(() => {
-    if (!isVisible) return;
-    fetch(`/api/scam-wall/${report.id}/view`, { method: "POST" }).catch(() => {});
-  }, [isVisible, report.id]);
-
-  return (
-    <div
-      className="relative w-full h-full flex flex-col bg-black snap-start snap-always overflow-hidden"
-      data-testid={`scam-card-${report.id}`}
-    >
-      {/* Background gradient */}
-      <div className="absolute inset-0 bg-gradient-to-b from-black/30 via-transparent to-black/80 pointer-events-none z-10" />
-
-      {/* Evidence image */}
-      {images.length > 0 && (
-        <div className="absolute inset-0">
-          <img
-            src={`/api/uploads/scam-evidence/${images[imgIdx]?.split("/").pop()}`}
-            alt="Evidence"
-            className="w-full h-full object-cover opacity-30"
-            loading="lazy"
-          />
-          {images.length > 1 && (
-            <>
-              <button
-                className="absolute left-2 top-1/2 -translate-y-1/2 z-20 bg-black/50 rounded-full p-1.5"
-                onClick={() => setImgIdx(i => Math.max(0, i - 1))}
-              >
-                <ChevronLeft className="h-4 w-4 text-white" />
-              </button>
-              <button
-                className="absolute right-14 top-1/2 -translate-y-1/2 z-20 bg-black/50 rounded-full p-1.5"
-                onClick={() => setImgIdx(i => Math.min(images.length - 1, i + 1))}
-              >
-                <ChevronRight className="h-4 w-4 text-white" />
-              </button>
-              <div className="absolute top-4 right-16 z-20 flex gap-1">
-                {images.map((_, i) => (
-                  <span key={i} className={`w-1.5 h-1.5 rounded-full ${i === imgIdx ? "bg-card" : "bg-white/40"}`} />
-                ))}
-              </div>
-            </>
-          )}
-        </div>
-      )}
-
-      {/* If no images, use a colored gradient bg */}
-      {images.length === 0 && (
-        <div className="absolute inset-0 bg-gradient-to-br from-zinc-900 via-red-950/30 to-zinc-900" />
-      )}
-
-      {/* TOP: badges */}
-      <div className="relative z-20 flex items-center gap-2 px-4 pt-14 pb-2">
-        <span className="bg-red-600 text-white text-xs font-black px-2.5 py-1 rounded-full tracking-wide animate-pulse flex items-center gap-1">
-          <AlertTriangle className="h-3 w-3" /> SCAM ALERT
+      <p className="mt-2 line-clamp-3 text-[13.5px] leading-snug text-slate-400">{r.summary}</p>
+      <div className="mt-auto flex flex-wrap items-center gap-x-3 gap-y-2 pt-3">
+        <LossBadge amount={r.amountLost} currency={r.currency} />
+        <span className="inline-flex items-center gap-1 text-[12px] text-slate-500">
+          {place && <><MapPin className="h-3.5 w-3.5" aria-hidden="true" />{place}<span aria-hidden="true">·</span></>}
+          <CalendarDays className="h-3.5 w-3.5" aria-hidden="true" />{formatDate(r.createdAt)}
         </span>
-        {isTrending && (
-          <span className="bg-orange-500/90 text-white text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1">
-            <Flame className="h-3 w-3" /> Trending
-          </span>
-        )}
-        {report.isFeatured && (
-          <span className="bg-yellow-500/90 text-black text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1">
-            ⭐ Featured
-          </span>
-        )}
+        <Link
+          href={`/scam-wall/${r.id}`}
+          className="ml-auto inline-flex items-center gap-1 text-[13px] font-semibold text-red-400 hover:text-red-300"
+          aria-label={`View full report on ${r.agencyName}`}
+          data-testid="scam-card-view"
+        >
+          View full report <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+        </Link>
       </div>
+    </article>
+  );
+}
 
-      {/* MAIN CONTENT */}
-      <div className="relative z-20 flex-1 flex flex-col justify-end px-4 pb-20">
-        {/* Agency name */}
-        <h1 className="text-white text-3xl font-black leading-tight tracking-tight drop-shadow-lg mb-1">
-          {report.agencyName}
-        </h1>
-
-        {/* Country + views */}
-        <div className="flex items-center gap-3 mb-3">
-          {report.country && (
-            <span className="text-white/80 text-sm font-medium">
-              {flag} {report.country}
-            </span>
-          )}
-          <span className="text-white/50 text-xs flex items-center gap-1">
-            <Eye className="h-3 w-3" /> {(report.viewsCount ?? 0).toLocaleString()} views
-          </span>
-        </div>
-
-        {/* Amount lost */}
-        {report.amountLost && (
-          <div className="mb-3">
-            <span className="bg-red-600/90 text-white text-sm font-bold px-3 py-1.5 rounded-xl">
-              💸 KES {report.amountLost.toLocaleString()} lost
-            </span>
-          </div>
-        )}
-
-        {/* Caption */}
-        <p className="text-white/90 text-sm leading-relaxed line-clamp-4 mb-3 drop-shadow">
-          {report.description}
-        </p>
-
-        {/* Report count label */}
-        <p className="text-zinc-400 text-xs mb-1">
-          ⚠️ User-submitted report · Not legally verified · {timeAgo(report.createdAt!)}
-        </p>
-      </div>
-
-      {/* RIGHT SIDEBAR: engagement buttons */}
-      <div className="absolute right-3 bottom-24 z-30 flex flex-col items-center gap-5">
-        {/* Like */}
-        <button
-          className="flex flex-col items-center gap-1"
-          onClick={() => onLike(report.id)}
-          data-testid={`btn-like-${report.id}`}
-        >
-          <div className={`w-11 h-11 rounded-full flex items-center justify-center transition-all duration-200 ${isLiked ? "bg-red-500 scale-110" : "bg-black/50"}`}>
-            <Heart className={`h-5 w-5 ${isLiked ? "text-white fill-white" : "text-white"}`} />
-          </div>
-          <span className="text-white text-xs font-semibold drop-shadow">{(report.likesCount ?? 0).toLocaleString()}</span>
-        </button>
-
-        {/* Comment */}
-        <button
-          className="flex flex-col items-center gap-1"
-          onClick={() => onComment(report)}
-          data-testid={`btn-comment-${report.id}`}
-        >
-          <div className="w-11 h-11 rounded-full bg-black/50 flex items-center justify-center">
-            <MessageCircle className="h-5 w-5 text-white" />
-          </div>
-          <span className="text-white text-xs font-semibold drop-shadow">Comment</span>
-        </button>
-
-        {/* Share */}
-        <button
-          className="flex flex-col items-center gap-1"
-          onClick={() => onShare(report)}
-          data-testid={`btn-share-${report.id}`}
-        >
-          <div className="w-11 h-11 rounded-full bg-black/50 flex items-center justify-center">
-            <Share2 className="h-5 w-5 text-white" />
-          </div>
-          <span className="text-white text-xs font-semibold drop-shadow">Share</span>
-        </button>
-
-        {/* Report */}
-        <button
-          className="flex flex-col items-center gap-1"
-          onClick={() => onReport(report)}
-          data-testid={`btn-flag-${report.id}`}
-        >
-          <div className="w-11 h-11 rounded-full bg-black/50 flex items-center justify-center">
-            <Flag className="h-5 w-5 text-white" />
-          </div>
-          <span className="text-white text-xs font-semibold drop-shadow">Report</span>
-        </button>
-      </div>
-
-      {/* IMAGE zoom lightbox */}
-      {zoomed && images.length > 0 && (
-        <div
-          className="absolute inset-0 z-50 bg-black flex items-center justify-center"
-          onClick={() => setZoomed(false)}
-        >
-          <img
-            src={`/api/uploads/scam-evidence/${images[imgIdx]?.split("/").pop()}`}
-            alt="Evidence zoomed"
-            className="max-w-full max-h-full object-contain"
-          />
-          <button className="absolute top-4 right-4 text-white bg-black/60 rounded-full p-2">
-            <X className="h-5 w-5" />
-          </button>
-        </div>
-      )}
-      {images.length > 0 && (
-        <button
-          className="absolute bottom-28 left-4 z-20 bg-black/50 text-white text-xs px-2 py-1 rounded-lg flex items-center gap-1"
-          onClick={() => setZoomed(true)}
-        >
-          📸 {images.length} photo{images.length > 1 ? "s" : ""}
-        </button>
-      )}
+function CardSkeleton() {
+  return (
+    <div className="h-[170px] animate-pulse rounded-xl border border-white/5 bg-[#13161d] p-4">
+      <div className="h-4 w-2/3 rounded bg-white/10" />
+      <div className="mt-2 h-3 w-1/4 rounded bg-white/5" />
+      <div className="mt-4 space-y-2"><div className="h-3 rounded bg-white/5" /><div className="h-3 w-5/6 rounded bg-white/5" /></div>
+      <div className="mt-5 h-5 w-40 rounded bg-white/5" />
     </div>
   );
+}
+
+function pageList(page: number, pages: number): (number | "…")[] {
+  const out: (number | "…")[] = [];
+  const add = (n: number) => { if (!out.includes(n)) out.push(n); };
+  add(1);
+  for (let n = page - 1; n <= page + 1; n++) if (n > 1 && n < pages) { if (n > 2 && !out.includes(n - 1)) out.push("…"); add(n); }
+  if (pages > 1) { if (pages - 1 > page + 1) out.push("…"); add(pages); }
+  return out;
 }
 
 export default function ScamWall() {
-  const { toast } = useToast();
-  const [, navigate] = useLocation();
-  const [page, setPage] = useState(1);
-  const [allReports, setAllReports] = useState<ScamReport[]>([]);
-  const [likedIds, setLikedIds] = useState<Set<string>>(new Set());
-  const [commentTarget, setCommentTarget] = useState<ScamReport | null>(null);
-  const [shareTarget, setShareTarget] = useState<ScamReport | null>(null);
-  const [visibleIdx, setVisibleIdx] = useState(0);
-  const containerRef = useRef<HTMLDivElement>(null);
-  const fingerprint = getFingerprint();
+  usePageSeo({
+    title: "Scam Wall — Reported Recruitment & Job Scams in Kenya | WorkAbroad Hub",
+    description: "Real reports from job seekers: agencies, recruiters and fake employers reported for job, visa and recruitment fraud. Search before you pay anyone.",
+    path: "/scam-wall",
+  });
 
-  const { data, isFetching } = useQuery<{ reports: ScamReport[]; total: number; pages: number }>({
-    queryKey: ["/api/scam-wall", page],
-    queryFn: () => fetch(`/api/scam-wall?page=${page}&limit=10`).then(r => r.json()),
+  const [f, setF] = useState<Filters>(() => readUrl());
+  const [qInput, setQInput] = useState(f.q);
+  const [showFilters, setShowFilters] = useState(false);
+  const topRef = useRef<HTMLDivElement>(null);
+
+  // Debounced search → resets to page 1.
+  useEffect(() => {
+    const t = setTimeout(() => setF((p) => (p.q === qInput.trim() ? p : { ...p, q: qInput.trim(), page: 1 })), 350);
+    return () => clearTimeout(t);
+  }, [qInput]);
+
+  // Keep the URL shareable.
+  useEffect(() => {
+    const qs = toParams(f).toString();
+    window.history.replaceState(null, "", `/scam-wall${qs ? `?${qs}` : ""}`);
+  }, [f]);
+
+  const params = useMemo(() => { const p = toParams(f); p.set("pageSize", "12"); return p.toString(); }, [f]);
+  const { data, isLoading, isError, isFetching, refetch } = useQuery<ListResponse>({
+    queryKey: ["/api/scam-wall/reports", params],
+    queryFn: async () => {
+      const r = await fetch(`/api/scam-wall/reports?${params}`, { credentials: "include" });
+      if (!r.ok) throw new Error("load failed");
+      return r.json();
+    },
+    placeholderData: keepPreviousData,
     staleTime: 30_000,
   });
 
-  useEffect(() => {
-    if (data?.reports) {
-      setAllReports(prev => {
-        const ids = new Set(prev.map(r => r.id));
-        const newOnes = data.reports.filter(r => !ids.has(r.id));
-        return [...prev, ...newOnes];
-      });
-    }
-  }, [data]);
-
-  const likeMutation = useMutation({
-    mutationFn: async (reportId: string) => {
-      const csrf = await fetch("/api/csrf-token").then(r => r.json()).then(d => d.token);
-      return fetch(`/api/scam-wall/${reportId}/like`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
-        body: JSON.stringify({ fingerprint }),
-      }).then(r => r.json()) as Promise<{ liked: boolean; likesCount: number }>;
-    },
-    onSuccess: (result, reportId) => {
-      setLikedIds(prev => {
-        const next = new Set(prev);
-        result.liked ? next.add(reportId) : next.delete(reportId);
-        return next;
-      });
-      setAllReports(prev => prev.map(r =>
-        r.id === reportId ? { ...r, likesCount: result.likesCount } : r
-      ));
-    },
-    onError: () => toast({ title: "Failed to update like", variant: "destructive" }),
-  });
-
-  const handleScroll = useCallback(() => {
-    if (!containerRef.current) return;
-    const el = containerRef.current;
-    const idx = Math.round(el.scrollTop / el.clientHeight);
-    setVisibleIdx(idx);
-    if (data && idx >= allReports.length - 3 && page < data.pages && !isFetching) {
-      setPage(p => p + 1);
-    }
-  }, [allReports.length, data, page, isFetching]);
-
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    el.addEventListener("scroll", handleScroll, { passive: true });
-    return () => el.removeEventListener("scroll", handleScroll);
-  }, [handleScroll]);
+  const set = (patch: Partial<Filters>) => setF((p) => ({ ...p, ...patch, page: patch.page ?? 1 }));
+  const goPage = (n: number) => { setF((p) => ({ ...p, page: n })); topRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); };
+  const activeCount = [f.country, f.status, f.since, f.amount].filter(Boolean).length + (f.sort !== "latest" ? 1 : 0);
+  const anyFilter = Boolean(f.q || (f.category && f.category !== "all") || activeCount);
+  const s = data?.stats;
 
   return (
-    <div className="fixed inset-0 bg-black flex flex-col" data-testid="scam-wall-page">
-      {/* TOP BAR */}
-      <div className="absolute top-0 left-0 right-0 z-40 flex items-center justify-between px-4 py-3 bg-gradient-to-b from-black/80 to-transparent">
-        <Link href="/dashboard">
-          <button className="text-white bg-black/40 rounded-full p-2" data-testid="btn-back-scam-wall">
-            <ArrowLeft className="h-5 w-5" />
-          </button>
-        </Link>
-        <div className="flex items-center gap-2">
-          <ShieldAlert className="h-5 w-5 text-red-500" />
-          <span className="text-white font-black text-lg tracking-tight">🔥 Scam Wall</span>
+    <div className="min-h-screen bg-[#0a0c10] text-slate-100" data-testid="scam-wall-page">
+      <ScamSubNav active="/scam-wall" />
+
+      {/* Compact header — reports stay on the first screen */}
+      <header className="mx-auto max-w-6xl px-3 pt-4 sm:px-6 sm:pt-6">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div className="min-w-0">
+            <h1 className="text-2xl font-extrabold tracking-[0.12em] text-white sm:text-3xl">SCAM WALL</h1>
+            <p className="mt-1 text-sm text-slate-400">Real reports from job seekers. Expose fraud, warn others and stay safe.</p>
+          </div>
+          <Link href="/report-scam" className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-red-600 px-4 text-sm font-semibold text-white hover:bg-red-700" data-testid="scam-wall-report-btn">
+            <Plus className="h-4 w-4" aria-hidden="true" /> Report a scam
+          </Link>
         </div>
-        <Link href="/report-scam">
-          <button className="text-white bg-red-600 rounded-full p-2" data-testid="btn-add-report">
-            <Plus className="h-5 w-5" />
+        {s && (
+          <dl className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-slate-400" data-testid="scam-wall-stats">
+            <div className="flex gap-1.5"><dt>Reports</dt><dd className="font-semibold text-white tabular-nums">{s.totalReports.toLocaleString("en-KE")}</dd></div>
+            {s.reportsWithLoss > 0 && (
+              <div className="flex gap-1.5"><dt>Reported lost</dt><dd className="font-semibold text-amber-200 tabular-nums" title={`Sum of KES amounts in ${s.reportsWithLoss} reports; other currencies not converted`}>{compactKes(s.reportedLossKes)}</dd></div>
+            )}
+            <div className="flex gap-1.5"><dt>Countries</dt><dd className="font-semibold text-white tabular-nums">{s.countries}</dd></div>
+            <div className="flex gap-1.5"><dt>Verified</dt><dd className="font-semibold text-white tabular-nums">{s.verifiedReports}</dd></div>
+          </dl>
+        )}
+      </header>
+
+      {/* Search + filters */}
+      <div ref={topRef} className="mx-auto max-w-6xl scroll-mt-20 px-3 pt-4 sm:px-6">
+        <div className="flex gap-2">
+          <label htmlFor="sw-q" className="sr-only">Search reports</label>
+          <div className="relative min-w-0 flex-1">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden="true" />
+            <input
+              id="sw-q"
+              type="search"
+              value={qInput}
+              onChange={(e) => setQInput(e.target.value)}
+              placeholder="Search a name, agency, company, country or SW- reference"
+              className="h-11 w-full rounded-lg border border-white/10 bg-[#11141b] pl-9 pr-9 text-sm text-white placeholder:text-slate-500 focus:outline-none focus:ring-2 focus:ring-red-500/40"
+              data-testid="scam-wall-search"
+            />
+            {qInput && (
+              <button type="button" onClick={() => setQInput("")} className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-slate-500 hover:text-white" aria-label="Clear search">
+                <X className="h-4 w-4" />
+              </button>
+            )}
+          </div>
+          <button
+            type="button"
+            onClick={() => setShowFilters((v) => !v)}
+            className={`inline-flex h-11 shrink-0 items-center gap-1.5 rounded-lg border px-3 text-sm font-medium md:hidden ${showFilters || activeCount ? "border-red-500/60 text-white" : "border-white/10 text-slate-300"}`}
+            aria-expanded={showFilters}
+            aria-controls="sw-filters"
+            data-testid="scam-wall-filters-toggle"
+          >
+            <SlidersHorizontal className="h-4 w-4" aria-hidden="true" /> Filters{activeCount ? ` (${activeCount})` : ""}
           </button>
-        </Link>
+        </div>
+
+        {/* Category chips */}
+        <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden" role="tablist" aria-label="Scam category">
+          {SCAM_CATEGORIES.map((c) => {
+            const on = (f.category || "all") === c.id;
+            return (
+              <button
+                key={c.id}
+                type="button"
+                role="tab"
+                aria-selected={on}
+                onClick={() => set({ category: c.id })}
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-[12.5px] font-medium transition-colors ${on ? "border-red-500 bg-red-600 text-white" : "border-white/10 text-slate-300 hover:border-white/25 hover:text-white"}`}
+                data-testid={`scam-cat-${c.id}`}
+              >
+                {c.label}
+              </button>
+            );
+          })}
+        </div>
+
+        <div id="sw-filters" className={`${showFilters ? "grid" : "hidden"} mt-2 grid-cols-2 gap-2 md:grid md:grid-cols-5`}>
+          <label className="sr-only" htmlFor="sw-country">Country</label>
+          <select id="sw-country" className={selectCls} value={f.country} onChange={(e) => set({ country: e.target.value })} data-testid="scam-filter-country">
+            <option value="">All countries</option>
+            {(data?.countries ?? []).map((c) => <option key={c} value={c}>{c}</option>)}
+          </select>
+          <label className="sr-only" htmlFor="sw-status">Report status</label>
+          <select id="sw-status" className={selectCls} value={f.status} onChange={(e) => set({ status: e.target.value })} data-testid="scam-filter-status">
+            <option value="">Any status</option>
+            <option value="verified">Verified reports</option>
+            <option value="user_submitted">User-submitted</option>
+            <option value="disputed">Disputed</option>
+          </select>
+          <label className="sr-only" htmlFor="sw-since">Date reported</label>
+          <select id="sw-since" className={selectCls} value={f.since} onChange={(e) => set({ since: e.target.value })} data-testid="scam-filter-since">
+            {SINCE_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+          </select>
+          <label className="sr-only" htmlFor="sw-amount">Amount lost</label>
+          <select id="sw-amount" className={selectCls} value={f.amount} onChange={(e) => set({ amount: e.target.value })} data-testid="scam-filter-amount">
+            {AMOUNT_BANDS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+          </select>
+          <label className="sr-only" htmlFor="sw-sort">Sort</label>
+          <select id="sw-sort" className={`${selectCls} col-span-2 md:col-span-1`} value={f.sort} onChange={(e) => set({ sort: e.target.value })} data-testid="scam-filter-sort">
+            {SORT_OPTIONS.map((o) => <option key={o.id} value={o.id}>{o.label}</option>)}
+          </select>
+        </div>
+
+        <div className="mt-3 flex items-center justify-between gap-3 text-[12.5px] text-slate-400">
+          <p aria-live="polite" data-testid="scam-wall-count">
+            {data ? (data.total ? <>Showing <span className="text-white">{data.from}–{data.to}</span> of <span className="text-white">{data.total}</span> reports</> : "No matching reports") : "Loading reports…"}
+            {isFetching && data ? <span className="ml-2 text-slate-500">updating…</span> : null}
+          </p>
+          {anyFilter && (
+            <button type="button" onClick={() => { setQInput(""); setF(EMPTY); }} className="shrink-0 text-red-400 hover:text-red-300" data-testid="scam-wall-clear">
+              Clear filters
+            </button>
+          )}
+        </div>
       </div>
 
-      {/* FEED */}
-      <div
-        ref={containerRef}
-        className="flex-1 overflow-y-scroll snap-y snap-mandatory"
-        style={{ scrollSnapType: "y mandatory", WebkitOverflowScrolling: "touch" }}
-        data-testid="scam-wall-feed"
-      >
-        {allReports.map((report, idx) => (
-          <div key={report.id} className="w-full flex-shrink-0" style={{ height: "100dvh" }}>
-            <ScamCard
-              report={report}
-              isVisible={visibleIdx === idx}
-              likedIds={likedIds}
-              onLike={id => likeMutation.mutate(id)}
-              onComment={r => setCommentTarget(r)}
-              onShare={r => setShareTarget(r)}
-              onReport={() => navigate("/report-scam")}
-            />
+      {/* Reports */}
+      <main className="mx-auto max-w-6xl px-3 pb-12 pt-3 sm:px-6">
+        {isError && !data ? (
+          <div className="rounded-xl border border-white/10 bg-[#13161d] p-8 text-center">
+            <p className="text-slate-300">We couldn't load the reports.</p>
+            <button onClick={() => refetch()} className="mt-3 rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">Try again</button>
           </div>
-        ))}
-
-        {/* Empty state */}
-        {!isFetching && allReports.length === 0 && (
-          <div className="w-full flex flex-col items-center justify-center text-center px-8" style={{ height: "100dvh" }}>
-            <ShieldAlert className="h-16 w-16 text-red-500 mb-4" />
-            <h2 className="text-white text-2xl font-black mb-2">No scam reports yet</h2>
-            <p className="text-zinc-400 text-sm mb-6">
-              Be the first to expose a scam agency and protect the community.
-            </p>
-            <Link href="/report-scam">
-              <button className="bg-red-600 text-white font-bold px-6 py-3 rounded-2xl text-sm" data-testid="btn-empty-report">
-                ⚠️ Report a Scam Agency
-              </button>
-            </Link>
-          </div>
-        )}
-
-        {/* Loading more */}
-        {isFetching && allReports.length > 0 && (
-          <div className="w-full flex items-center justify-center" style={{ height: "100dvh" }}>
-            <div className="flex flex-col items-center gap-3">
-              <div className="w-8 h-8 border-2 border-red-500 border-t-transparent rounded-full animate-spin" />
-              <p className="text-zinc-400 text-sm">Loading more reports…</p>
+        ) : isLoading && !data ? (
+          <div className="grid gap-3 md:grid-cols-2">{Array.from({ length: 6 }, (_, i) => <CardSkeleton key={i} />)}</div>
+        ) : data && data.items.length === 0 ? (
+          <div className="rounded-xl border border-white/10 bg-[#13161d] p-8 text-center" data-testid="scam-wall-empty">
+            <p className="font-semibold text-white">No reports match your search.</p>
+            <p className="mt-1 text-sm text-slate-400">That doesn't prove someone is safe — always check the agency's NEA licence before paying.</p>
+            <div className="mt-4 flex flex-wrap justify-center gap-2">
+              <Link href="/nea-agencies" className="rounded-lg border border-white/15 px-4 py-2 text-sm text-white hover:bg-white/5">Check an agency licence</Link>
+              <Link href="/report-scam" className="rounded-lg bg-red-600 px-4 py-2 text-sm font-semibold text-white hover:bg-red-700">Report a scam</Link>
             </div>
           </div>
-        )}
-
-        {/* End of feed */}
-        {!isFetching && allReports.length > 0 && data && page >= data.pages && (
-          <div className="w-full flex flex-col items-center justify-center text-center px-8" style={{ height: "100dvh" }}>
-            <span className="text-4xl mb-4">✅</span>
-            <h3 className="text-white font-bold text-lg mb-2">You've seen all reports</h3>
-            <p className="text-zinc-400 text-sm mb-6">Help others by reporting more scam agencies.</p>
-            <Link href="/report-scam">
-              <button className="bg-red-600 text-white font-bold px-6 py-3 rounded-2xl text-sm">
-                ⚠️ Report a Scam Agency
-              </button>
-            </Link>
+        ) : (
+          <div className={`grid gap-3 md:grid-cols-2 ${isFetching ? "opacity-70 transition-opacity" : ""}`} data-testid="scam-wall-grid">
+            {data!.items.map((r) => <ReportCard key={r.id} r={r} />)}
           </div>
         )}
-      </div>
 
-      {/* Scroll hint (only show on first load) */}
-      {allReports.length > 0 && visibleIdx === 0 && (
-        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 z-30 flex flex-col items-center animate-bounce pointer-events-none">
-          <span className="text-white/50 text-xs mb-1">Swipe up</span>
-          <ChevronRight className="h-4 w-4 text-white/50 rotate-90" />
-        </div>
-      )}
+        {data && data.pages > 1 && (
+          <nav className="mt-6 flex flex-wrap items-center justify-center gap-1.5" aria-label="Pagination" data-testid="scam-wall-pagination">
+            <button type="button" disabled={data.page <= 1} onClick={() => goPage(data.page - 1)} className="inline-flex h-9 items-center gap-1 rounded-lg border border-white/10 px-3 text-sm text-slate-200 hover:bg-white/5 disabled:opacity-40" data-testid="scam-page-prev">
+              <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Previous
+            </button>
+            {pageList(data.page, data.pages).map((n, i) =>
+              n === "…" ? <span key={`e${i}`} className="px-1 text-slate-500">…</span> : (
+                <button
+                  key={n}
+                  type="button"
+                  onClick={() => goPage(n)}
+                  aria-current={n === data.page ? "page" : undefined}
+                  className={`h-9 min-w-9 rounded-lg px-3 text-sm ${n === data.page ? "bg-red-600 font-semibold text-white" : "border border-white/10 text-slate-300 hover:bg-white/5"}`}
+                  data-testid={`scam-page-${n}`}
+                >
+                  {n}
+                </button>
+              ))}
+            <button type="button" disabled={data.page >= data.pages} onClick={() => goPage(data.page + 1)} className="inline-flex h-9 items-center gap-1 rounded-lg border border-white/10 px-3 text-sm text-slate-200 hover:bg-white/5 disabled:opacity-40" data-testid="scam-page-next">
+              Next <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </nav>
+        )}
 
-      {/* Comments panel */}
-      {commentTarget && (
-        <CommentsPanel reportId={commentTarget.id} onClose={() => setCommentTarget(null)} />
-      )}
-
-      {/* Share panel */}
-      {shareTarget && (
-        <SharePanel report={shareTarget} onClose={() => setShareTarget(null)} />
-      )}
+        <p className="mx-auto mt-8 max-w-3xl text-center text-[11.5px] leading-relaxed text-slate-500">
+          Reports are submitted by members of the public and reviewed by moderators before publishing. Unless marked
+          "Verified", they are allegations, not established facts. Categories are assigned automatically from each report's wording.
+          Think a report about you is wrong? Open it and use "Dispute this report".
+        </p>
+      </main>
     </div>
   );
 }
