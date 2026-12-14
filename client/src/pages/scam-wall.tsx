@@ -15,7 +15,7 @@ import {
   SCAM_CATEGORIES, AMOUNT_BANDS, SINCE_OPTIONS, SORT_OPTIONS,
   type PublicScamCard,
 } from "@shared/scam-wall";
-import { ScamSubNav, VerificationPill, LossBadge, formatDate, compactKes } from "@/components/scam-wall-ui";
+import { ScamSiteNav, ScamSubNav, VerificationPill, LossBadge, formatDate, compactKes } from "@/components/scam-wall-ui";
 
 interface ListResponse {
   ok: boolean;
@@ -154,6 +154,7 @@ export default function ScamWall() {
 
   return (
     <div className="min-h-screen bg-[#0a0c10] text-slate-100" data-testid="scam-wall-page">
+      <ScamSiteNav />
       <ScamSubNav active="/scam-wall" />
 
       {/* Compact header — reports stay on the first screen */}

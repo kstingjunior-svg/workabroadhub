@@ -39,6 +39,7 @@ import { ArrowLeft } from "lucide-react";
 // All other routes get it automatically.
 const HIDDEN_PREFIXES = [
   "/admin",          // admin pages have their own back nav inside AdminLayout
+  "/scam-wall",      // 2026-12-15: has its own site nav + "All reports" link (button covered the logo)
 ];
 const HIDDEN_EXACT = new Set([
   "/",               // Landing — no "back" makes sense
