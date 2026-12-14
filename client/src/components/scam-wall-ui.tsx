@@ -3,8 +3,10 @@
  * verification pill, loss badge, formatting. Page-scoped dark theme — the
  * rest of the site stays light.
  */
+import { useState } from "react";
 import { Link } from "wouter";
-import { ShieldCheck, ShieldAlert, Scale, Users } from "lucide-react";
+import { ShieldCheck, ShieldAlert, Scale, Users, Menu, X } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 import type { VerificationStatus } from "@shared/scam-wall";
 
 export function formatMoney(amount: number, currency: string): string {
@@ -52,6 +54,52 @@ export function LossBadge({ amount, currency, size = "sm" }: { amount: number | 
       <span className={`uppercase tracking-wide text-red-300 ${size === "lg" ? "text-xs" : "text-[10px]"}`}>Alleged loss</span>
       <span className="tabular-nums text-amber-200">{formatMoney(amount, currency)}</span>
     </span>
+  );
+}
+
+/** Site navigation for the dark scam-intelligence pages (Tony's brief). */
+export function ScamSiteNav() {
+  const { user } = useAuth() as any;
+  const [open, setOpen] = useState(false);
+  const links: { href: string; label: string; external?: boolean; active?: boolean }[] = [
+    { href: "/", label: "Home" },
+    { href: "/#countries", label: "Jobs", external: true },
+    { href: "/visa-guides", label: "Visa Guides" },
+    { href: "/agencies", label: "Verified Platforms" },
+    { href: "/scam-wall", label: "Scam Wall", active: true },
+    { href: "/tools/job-scam-checker", label: "Scam Checker" },
+    { href: "/blog", label: "Resources" },
+  ];
+  const account = user ? { href: "/dashboard", label: "My Account" } : { href: "/login", label: "Sign in" };
+  const linkCls = (on?: boolean) => `rounded-md px-2.5 py-1.5 text-[13px] font-medium transition-colors ${on ? "bg-red-600 text-white" : "text-slate-300 hover:bg-white/5 hover:text-white"}`;
+  const item = (l: (typeof links)[number], extra = "") =>
+    l.external
+      ? <a key={l.href} href={l.href} className={`${linkCls(l.active)} ${extra}`}>{l.label}</a>
+      : <Link key={l.href} href={l.href} aria-current={l.active ? "page" : undefined} className={`${linkCls(l.active)} ${extra}`}>{l.label}</Link>;
+  return (
+    <header className="sticky top-0 z-40 border-b border-white/10 bg-[#07090c]/95 backdrop-blur" data-testid="scam-site-nav">
+      <div className="mx-auto flex h-14 max-w-6xl items-center gap-3 px-3 sm:px-6">
+        <Link href="/" className="flex shrink-0 items-center gap-2" aria-label="WorkAbroad Hub — home">
+          <img src="/logo.png" alt="" width={30} height={30} className="h-7 w-7 rounded-lg object-cover" aria-hidden="true" />
+          <span className="text-[15px] font-bold text-white">WorkAbroad Hub</span>
+        </Link>
+        <nav aria-label="Main navigation" className="ml-auto hidden items-center gap-0.5 lg:flex">
+          {links.map((l) => item(l))}
+          <Link href={account.href} className="ml-2 rounded-md border border-white/15 px-3 py-1.5 text-[13px] font-semibold text-white hover:bg-white/5">{account.label}</Link>
+        </nav>
+        <button type="button" onClick={() => setOpen((v) => !v)} className="ml-auto inline-flex h-10 w-10 items-center justify-center rounded-lg text-slate-200 hover:bg-white/5 lg:hidden" aria-label={open ? "Close menu" : "Open menu"} aria-expanded={open} data-testid="scam-site-nav-toggle">
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+        </button>
+      </div>
+      {open && (
+        <nav aria-label="Main navigation" className="border-t border-white/10 px-3 pb-3 pt-2 lg:hidden">
+          <div className="grid grid-cols-2 gap-1">
+            {links.map((l) => item(l, "block"))}
+            <Link href={account.href} className="block rounded-md border border-white/15 px-2.5 py-1.5 text-[13px] font-semibold text-white">{account.label}</Link>
+          </div>
+        </nav>
+      )}
+    </header>
   );
 }
 

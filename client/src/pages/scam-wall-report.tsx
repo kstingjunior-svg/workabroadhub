@@ -13,7 +13,7 @@ import { usePageSeo } from "@/hooks/use-page-seo";
 import { fetchCsrfToken } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { VERIFICATION_LABELS, type PublicScamCard } from "@shared/scam-wall";
-import { ScamSubNav, VerificationPill, LossBadge, formatDate, SCAM_WALL_DISCLAIMER } from "@/components/scam-wall-ui";
+import { ScamSiteNav, ScamSubNav, VerificationPill, LossBadge, formatDate, SCAM_WALL_DISCLAIMER } from "@/components/scam-wall-ui";
 
 type Detail = PublicScamCard & { description: string; jobApplied: string | null; employerName: string | null; evidenceCount: number };
 
@@ -149,6 +149,7 @@ export default function ScamWallReport() {
 
   return (
     <div className="min-h-screen bg-[#0a0c10] text-slate-100" data-testid="scam-report-page">
+      <ScamSiteNav />
       <ScamSubNav active="/scam-wall" />
       <main className="mx-auto max-w-3xl px-3 pb-12 pt-4 sm:px-6">
         <Link href="/scam-wall" className="inline-flex items-center gap-1 text-sm text-slate-400 hover:text-white"><ArrowLeft className="h-4 w-4" /> All reports</Link>
