@@ -301,7 +301,7 @@ export function registerFraudIntelligenceRoutes(app: Express): void {
              FROM scam_reports WHERE status = 'approved'`,
         ),
         pool.query(
-          `SELECT id, agency_name, amount_lost, COALESCE(published_at, created_at) AS at
+          `SELECT id, agency_name, amount_lost, created_at AS at
              FROM scam_reports WHERE status = 'approved'
             ORDER BY created_at DESC LIMIT 3`,
         ),
