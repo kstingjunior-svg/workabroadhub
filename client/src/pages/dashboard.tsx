@@ -63,6 +63,7 @@ import {
   type CreditType,
 } from "@/lib/firebase-credits";
 import { isPaidUser } from "@/lib/plan";
+import { ScamWallCard } from "@/components/scam-wall-card";
 import {
   useUserData,
   totalCommissionKES,
@@ -1291,6 +1292,8 @@ export default function Dashboard() {
         </div>
         <VerificationBanner />
         <DashboardCareerDocuments />
+        {/* 2026-12-14 (Tony): Scam Wall gateway for signed-in members too. */}
+        <ScamWallCard className="mt-6" />
       </div>
 
       {/* ── MAIN CONTENT ───────────────────────────────────────────────── */}
