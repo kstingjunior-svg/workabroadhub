@@ -18,6 +18,7 @@
  */
 
 import type { Express, Request, Response, NextFunction } from "express";
+import { queryScamWall, scamWallStats, scamWallCountries, toCard, type PublicScamRow } from "../../shared/scam-wall";
 import rateLimit from "express-rate-limit";
 import crypto from "crypto";
 import multer from "multer";
@@ -289,6 +290,74 @@ export function registerFraudIntelligenceRoutes(app: Express): void {
   // ═══════════════════════════════════════════════════════════════════════
   // GET /api/agency-profiles — searchable index
   // ═══════════════════════════════════════════════════════════════════════
+  // ── 2026-12-15 Scam Wall redesign: searchable, filterable, paginated feed ──
+  // Published reports only (approved = user-submitted & moderated, blacklisted
+  // = confirmed). Public columns only — never reporter identity, contacts,
+  // payment numbers, evidence files or admin notes. Search/filter/sort/paging
+  // run on the server (shared/scam-wall.ts); the browser gets one page.
+  let scamRowsCache: { at: number; rows: PublicScamRow[] } | null = null;
+  async function loadPublicScamRows(): Promise<PublicScamRow[]> {
+    if (scamRowsCache && Date.now() - scamRowsCache.at < 60_000) return scamRowsCache.rows;
+    const { rows } = await pool.query(
+      `SELECT r.id, r.agency_name, r.description, r.country, r.destination_country, r.job_applied, r.employer_name,
+              r.amount_lost, r.currency, r.incident_date, r.created_at, r.views_count, r.status,
+              EXISTS (SELECT 1 FROM scam_report_appeals a WHERE a.report_id = r.id AND a.status = 'pending') AS has_dispute,
+              (COALESCE(cardinality(r.evidence_images), 0) + (SELECT count(*) FROM scam_report_evidence e WHERE e.report_id = r.id))::int AS evidence_count
+         FROM scam_reports r
+        WHERE r.status IN ('approved', 'blacklisted')
+        ORDER BY r.created_at DESC
+        LIMIT 5000`,
+    );
+    const mapped: PublicScamRow[] = rows.map((r: any) => ({
+      id: String(r.id),
+      agencyName: r.agency_name ?? "",
+      description: r.description ?? "",
+      country: r.country ?? null,
+      destinationCountry: r.destination_country ?? null,
+      jobApplied: r.job_applied ?? null,
+      employerName: r.employer_name ?? null,
+      amountLost: r.amount_lost == null ? null : Number(r.amount_lost),
+      currency: r.currency ?? null,
+      incidentDate: r.incident_date ? new Date(r.incident_date).toISOString().slice(0, 10) : null,
+      createdAt: new Date(r.created_at).toISOString(),
+      viewsCount: Number(r.views_count) || 0,
+      status: String(r.status),
+      hasOpenDispute: Boolean(r.has_dispute),
+      evidenceCount: Number(r.evidence_count) || 0,
+    }));
+    scamRowsCache = { at: Date.now(), rows: mapped };
+    return mapped;
+  }
+
+  app.get("/api/scam-wall/reports", publicReadLimiter, async (req: Request, res: Response) => {
+    try {
+      const rows = await loadPublicScamRows();
+      const result = queryScamWall(rows, req.query as any);
+      res.setHeader("Cache-Control", "public, max-age=30");
+      res.json({ ok: true, ...result, stats: scamWallStats(rows), countries: scamWallCountries(rows) });
+    } catch (err: any) {
+      console.error("[FraudIntel] scam-wall reports error:", err?.message);
+      res.status(500).json({ ok: false, message: "Could not load reports." });
+    }
+  });
+
+  app.get("/api/scam-wall/reports/:id", publicReadLimiter, async (req: Request, res: Response) => {
+    try {
+      const id = String(req.params.id ?? "").slice(0, 64);
+      const rows = await loadPublicScamRows();
+      const row = rows.find((r) => r.id === id);
+      if (!row) return res.status(404).json({ ok: false, message: "Report not found." });
+      res.setHeader("Cache-Control", "public, max-age=30");
+      res.json({
+        ok: true,
+        report: { ...toCard(row), description: row.description, jobApplied: row.jobApplied, employerName: row.employerName, evidenceCount: row.evidenceCount },
+      });
+    } catch (err: any) {
+      console.error("[FraudIntel] scam-wall report error:", err?.message);
+      res.status(500).json({ ok: false, message: "Could not load the report." });
+    }
+  });
+
   // 2026-12-14 (Tony): homepage / dashboard "Scam Wall" card — totals plus
   // the newest approved reports. Public, approved reports only, no personal data.
   app.get("/api/scam-wall/summary", publicReadLimiter, async (_req: Request, res: Response) => {

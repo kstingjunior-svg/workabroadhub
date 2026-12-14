@@ -121,6 +121,7 @@ const ScamLookup = lazyWithRetry(() => import("@/pages/scam-lookup"));
 const ReportFraud = lazyWithRetry(() => import("@/pages/report-fraud"));
 const ReportScam = lazyWithRetry(() => import("@/pages/report-scam"));
 const ScamWall = lazyWithRetry(() => import("@/pages/scam-wall"));
+const ScamWallReport = lazyWithRetry(() => import("@/pages/scam-wall-report"));
 // 2026-09 (Phase 1 of the "Direct Hire Exchange" concept): Employer
 // Reputation Layer — a public, worker-authored rating system for overseas
 // EMPLOYERS, distinct from /agencies (which rates NEA-licensed recruitment
@@ -516,6 +517,7 @@ const LazyScamLookup = withSuspense(ScamLookup);
 const LazyReportFraud = withSuspense(ReportFraud);
 const LazyReportScam = withSuspense(ReportScam);
 const LazyScamWall = withSuspense(ScamWall);
+const LazyScamWallReport = withSuspense(ScamWallReport);
 const LazyEmployersDirectory = withSuspense(EmployersDirectory);
 const LazyEmployerProfile = withSuspense(EmployerProfile);
 const LazyMyVerifiedProfile = withSuspense(MyVerifiedProfile);
@@ -868,6 +870,7 @@ function AuthenticatedRoutes() {
       <Route path="/scam-lookup" component={LazyScamLookup} />
       <Route path="/report-fraud" component={LazyReportFraud} />
       <Route path="/report-scam" component={LazyReportScam} />
+      <Route path="/scam-wall/:id" component={LazyScamWallReport} />
       <Route path="/scam-wall" component={LazyScamWall} />
       <Route path="/legal-disclaimer" component={LazyLegalDisclaimer} />
       <Route path="/data-safety" component={LazyDataSafety} />
@@ -1045,7 +1048,8 @@ function Router() {
         <Route path="/scam-lookup" component={LazyScamLookup} />
         <Route path="/report-fraud" component={LazyReportFraud} />
         <Route path="/report-scam" component={LazyReportScam} />
-        <Route path="/scam-wall" component={LazyScamWall} />
+        <Route path="/scam-wall/:id" component={LazyScamWallReport} />
+      <Route path="/scam-wall" component={LazyScamWall} />
         <Route path="/legal-disclaimer" component={LazyLegalDisclaimer} />
         <Route path="/data-safety" component={LazyDataSafety} />
         <Route path="/pricing" component={LazyPricing} />
@@ -1090,7 +1094,8 @@ function Router() {
         <Route path="/nea-agencies" component={LazyNeaAgencies} />
         <Route path="/agencies-reported" component={LazyAgenciesReportedIndex} />
         <Route path="/agencies-reported/:slug" component={LazyAgencyReported} />
-        <Route path="/scam-wall" component={LazyScamWall} />
+        <Route path="/scam-wall/:id" component={LazyScamWallReport} />
+      <Route path="/scam-wall" component={LazyScamWall} />
         <Route path="/report-fraud" component={LazyReportFraud} />
         <Route path="/report-scam" component={LazyReportScam} />
         <Route path="/report-abuse" component={LazyReportAbuse} />

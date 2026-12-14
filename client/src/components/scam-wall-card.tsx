@@ -96,7 +96,7 @@ export function ScamWallCard({ className = "" }: { className?: string }) {
         <ul className="border-t border-red-100 divide-y divide-red-100 bg-white" aria-label="Latest reports">
           {data.latest.map((r) => (
             <li key={r.id}>
-              <Link href="/scam-wall" className="flex items-center gap-3 px-5 py-3 hover:bg-red-50/60 transition-colors">
+              <Link href={`/scam-wall/${r.id}`} className="flex items-center gap-3 px-5 py-3 hover:bg-red-50/60 transition-colors">
                 <Flag className="h-4 w-4 text-red-500 shrink-0" aria-hidden="true" />
                 <span className="flex-1 min-w-0">
                   <span className="block text-sm font-semibold text-slate-800 truncate">{r.agencyName}</span>
