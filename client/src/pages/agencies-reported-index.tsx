@@ -88,8 +88,10 @@ export default function AgenciesReportedIndex() {
 
   const totalStats = useMemo(() => {
     if (!agencies) return null;
-    const reports = agencies.reduce((n, a) => n + (a.approvedReportCount || a.reportCount), 0);
-    const loss = agencies.reduce((n, a) => n + (a.totalReportedLossKes || 0), 0);
+    // 2026-12-14: the API returns these totals as strings (Postgres bigint) —
+    // adding strings showed "KES 1.00040000021e+257k". Convert to numbers.
+    const reports = agencies.reduce((n, a) => n + (Number(a.approvedReportCount || a.reportCount) || 0), 0);
+    const loss = agencies.reduce((n, a) => n + (Number(a.totalReportedLossKes) || 0), 0);
     return { agencies: agencies.length, reports, loss };
   }, [agencies]);
 
