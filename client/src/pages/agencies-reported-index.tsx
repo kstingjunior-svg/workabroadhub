@@ -51,7 +51,10 @@ export default function AgenciesReportedIndex() {
   });
 
   const [, navigate] = useLocation();
-  const [search, setSearch] = useState("");
+  // 2026-12-14: prefilled from ?q= (the Scam Wall card's search box).
+  const [search, setSearch] = useState(() => {
+    try { return new URLSearchParams(window.location.search).get("q")?.slice(0, 100) ?? ""; } catch { return ""; }
+  });
   const [countryFilter, setCountryFilter] = useState("");
   const [riskFilter, setRiskFilter] = useState<"" | "low" | "medium" | "high" | "critical">("");
   const [agencies, setAgencies] = useState<AgencyListItem[] | null>(null);

@@ -289,6 +289,37 @@ export function registerFraudIntelligenceRoutes(app: Express): void {
   // ═══════════════════════════════════════════════════════════════════════
   // GET /api/agency-profiles — searchable index
   // ═══════════════════════════════════════════════════════════════════════
+  // 2026-12-14 (Tony): homepage / dashboard "Scam Wall" card — totals plus
+  // the newest approved reports. Public, approved reports only, no personal data.
+  app.get("/api/scam-wall/summary", publicReadLimiter, async (_req: Request, res: Response) => {
+    try {
+      const [{ rows: [t] }, { rows: latest }] = await Promise.all([
+        pool.query(
+          `SELECT COUNT(*)::int AS reports,
+                  COUNT(DISTINCT COALESCE(agency_slug, LOWER(TRIM(agency_name))))::int AS agencies,
+                  COALESCE(SUM(amount_lost) FILTER (WHERE COALESCE(currency, 'KES') = 'KES'), 0)::bigint AS loss_kes
+             FROM scam_reports WHERE status = 'approved'`,
+        ),
+        pool.query(
+          `SELECT id, agency_name, amount_lost, COALESCE(published_at, created_at) AS at
+             FROM scam_reports WHERE status = 'approved'
+            ORDER BY created_at DESC LIMIT 3`,
+        ),
+      ]);
+      res.setHeader("Cache-Control", "public, max-age=60, s-maxage=180");
+      res.json({
+        ok: true,
+        reports: t?.reports ?? 0,
+        agencies: t?.agencies ?? 0,
+        lossKes: Number(t?.loss_kes ?? 0),
+        latest: latest.map((r: any) => ({ id: r.id, agencyName: r.agency_name, amountLost: r.amount_lost == null ? null : Number(r.amount_lost), at: r.at })),
+      });
+    } catch (err: any) {
+      console.error("[FraudIntel] scam-wall summary error:", err?.message);
+      res.status(500).json({ ok: false });
+    }
+  });
+
   app.get("/api/agency-profiles", publicReadLimiter, async (req: Request, res: Response) => {
     try {
       const q = String(req.query.q ?? "").trim().slice(0, 100);

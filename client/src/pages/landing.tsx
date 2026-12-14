@@ -33,6 +33,7 @@ import { PublicVisitorCounters } from "@/components/public-visitor-counters";
 import { useVerifiedSuccessStories } from "@/lib/firebase-success-stories";
 import SubmitForReviewModal from "@/components/submit-for-review-modal";
 import { useAuth } from "@/hooks/use-auth";
+import { ScamWallCard } from "@/components/scam-wall-card";
 
 
 // 2026-12-06: the illustrative "Sample Agency Verification" card had fixed
@@ -604,6 +605,10 @@ export default function Landing() {
                     See How It Works
                   </a>
                 </div>
+
+                {/* 2026-12-14 (Tony's sketch): the Scam Wall, right in the hero —
+                    public, so anyone can check an agency before paying. */}
+                <ScamWallCard className="mt-8" />
               </div>
 
               {/* RIGHT: agency licence database — `nea-verify` anchor used by the
