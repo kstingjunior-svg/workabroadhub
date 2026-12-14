@@ -1399,6 +1399,31 @@ export function bumpServicesVersion(rows?: Array<{ code: string; price: number }
   }
 }
 
+// 2026-12-14 audit: the public scam-report feeds returned EVERY column —
+// reporter email/name, IP hash, M-Pesa/bank numbers, evidence images, admin
+// notes. Only these fields are public.
+export function publicScamReport(r: any) {
+  return {
+    id: r.id,
+    agencyName: r.agencyName,
+    agencySlug: r.agencySlug ?? null,
+    country: r.country ?? null,
+    destinationCountry: r.destinationCountry ?? null,
+    jobApplied: r.jobApplied ?? null,
+    description: r.description,
+    amountLost: r.amountLost ?? null,
+    currency: r.currency ?? null,
+    paymentMethod: r.paymentMethod ?? null,
+    incidentDate: r.incidentDate ?? null,
+    riskBand: r.riskBand ?? null,
+    likesCount: r.likesCount ?? 0,
+    viewsCount: r.viewsCount ?? 0,
+    isFeatured: Boolean(r.isFeatured),
+    createdAt: r.createdAt,
+    publishedAt: r.publishedAt ?? null,
+  };
+}
+
 export async function registerRoutes(
   httpServer: Server,
   app: Express
@@ -22505,7 +22530,7 @@ Rules:
         });
         const total = await storage.countScamReports("approved");
 
-        res.json({ reports, total, page: pageNum, limit: limitNum, pages: Math.ceil(total / limitNum) });
+        res.json({ reports: reports.map(publicScamReport), total, page: pageNum, limit: limitNum, pages: Math.ceil(total / limitNum) });
       } catch (err: any) {
         console.error("[ScamReport] List error:", err.message);
         res.status(500).json({ message: "Failed to fetch reports" });
@@ -22567,7 +22592,7 @@ Rules:
       const page = Math.max(1, parseInt(String(req.query.page || "1")));
       const limit = Math.min(20, Math.max(1, parseInt(String(req.query.limit || "10"))));
       const { reports, total } = await storage.getScamWallFeed(page, limit);
-      res.json({ reports, total, page, limit, pages: Math.ceil(total / limit) });
+      res.json({ reports: reports.map(publicScamReport), total, page, limit, pages: Math.ceil(total / limit) });
     } catch (err: any) {
       res.status(500).json({ message: "Failed to load feed" });
     }
