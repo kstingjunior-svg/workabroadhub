@@ -64,9 +64,10 @@ function userIdOf(req: any): string | null {
 async function logEvent(type: string, source: string, data: Record<string, unknown>, req: Request, userId: string | null) {
   try {
     await pool.query(
-      `INSERT INTO analytics_events (user_id, event_type, event_name, event_category, event_data, page, referrer, user_agent, created_at)
-       VALUES ($1, $2, $3, 'campaign', $4::jsonb, $5, $6, $7, NOW())`,
-      [userId, type, source, JSON.stringify(data), String((data as any).path ?? req.path).slice(0, 255),
+      `INSERT INTO analytics_events (user_id, session_id, event_type, event_name, event_category, event_data, page, referrer, user_agent, created_at)
+       VALUES ($1, $2, $3, $4, 'campaign', $5::jsonb, $6, $7, $8, NOW())`,
+      [userId, String((req as any).sessionID ?? `campaign-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`).slice(0, 255),
+       type, source, JSON.stringify(data), String((data as any).path ?? req.path).slice(0, 255),
        String(req.headers.referer ?? "").slice(0, 500) || null, String(req.headers["user-agent"] ?? "").slice(0, 500) || null],
     );
   } catch (e: any) {
