@@ -436,7 +436,14 @@ export default function NanjilaChatWidget() {
         };
 
         setGreetingLoading(false);
-        setMessages([greetingMsg]);
+        // 2026-12-15: visitors from a campaign link (/go/tiktok…) get a
+        // matching one-line follow-up (text only, no extra voice cost).
+        const fromSrc = (() => { try { return (document.cookie.match(/(?:^|;\s*)wah_src=([^;|%]+)/) || [])[1] || ""; } catch { return ""; } })();
+        const SRC_NAMES: Record<string, string> = { tiktok: "TikTok", facebook: "Facebook", instagram: "Instagram", youtube: "YouTube", whatsapp: "WhatsApp" };
+        const welcomeNote = !returning && SRC_NAMES[fromSrc]
+          ? [{ id: "src_note", role: "nanjila" as const, text: `Came from ${SRC_NAMES[fromSrc]}? Send me any agency's name and I'll check its licence for you right now — free.`, timestamp: new Date() }]
+          : [];
+        setMessages([greetingMsg, ...welcomeNote]);
         // Her voice only — if unavailable or blocked, the caption stays.
         void speak(greetingMsg.audioUrl);
       } catch {
@@ -1103,7 +1110,7 @@ export default function NanjilaChatWidget() {
             )}
 
             {/* Quick actions — fixed phrases with cached audio */}
-            {!loading && !greetingLoading && messages.length === 1 && messages[0].id === "greeting" && (
+            {!loading && !greetingLoading && messages.length <= 2 && messages[0]?.id === "greeting" && messages.every((m) => m.role === "nanjila") && (
               <div className="mb-3 sm:ml-9" data-testid="nanjila-intro-chips">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-2">Quick actions</p>
                 <div className="grid grid-cols-2 gap-2">

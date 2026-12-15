@@ -1441,6 +1441,22 @@ export async function registerRoutes(
   await setupAuth(app);
   registerAuthRoutes(app);
 
+  // 2026-12-15 (Tony): campaign links /go/:source[/:dest] for TikTok, Facebook…
+  // + once-per-user attribution so the weekly report shows clicks → accounts → payments.
+  {
+    const { registerCampaignRoutes, campaignAttribution, campaignReport } = await import("./lib/campaign-links");
+    registerCampaignRoutes(app);
+    app.use(campaignAttribution());
+    app.get("/api/admin/campaign-report", isAuthenticated, isAdmin, async (req: any, res) => {
+      try {
+        const days = Math.min(90, Math.max(1, Number(req.query.days) || 7));
+        res.json({ ok: true, days, rows: await campaignReport(days) });
+      } catch (e: any) {
+        res.status(500).json({ ok: false, message: e?.message ?? "report failed" });
+      }
+    });
+  }
+
   // 2026-08 SECURITY (Tony's fake-email report): global wall — every /api/*
   // request from an authenticated but unverified user gets 403 with a
   // verificationRequired flag the client turns into a persistent banner.
@@ -1621,6 +1637,8 @@ Allow: /privacy-policy
 Allow: /terms-of-service
 Allow: /refund-policy
 Allow: /career-match
+
+Disallow: /go/
 
 Sitemap: https://workabroadhub.tech/sitemap.xml
 Crawl-delay: 1`);
