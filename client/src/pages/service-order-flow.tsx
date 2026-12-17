@@ -122,6 +122,20 @@ const SERVICE_META: Record<string, ServiceMeta> = {
     needsJobDescription: false,
     description: "Personal document checklist, cover-letter draft, trip budget, sample itinerary and interview practice. You apply yourself on the official site.",
   },
+  visit_visa_assessment: {
+    name: "Visit Visa Document Assessment",
+    needsCv: false,
+    needsCountry: true,
+    needsJobDescription: false,
+    description: "A team member reviews your trip and tells you which documents the official checklist needs from you, and what's missing. You apply yourself.",
+  },
+  visit_visa_document_review: {
+    name: "Visit Visa Supporting-Document Review",
+    needsCv: false,
+    needsCountry: true,
+    needsJobDescription: false,
+    description: "After payment, upload your documents privately on your case page. We check them against the official checklist and send written feedback.",
+  },
   visit_visa_done_for_you: {
     name: "Visit Visa Done-for-You",
     needsCv: false,
@@ -183,7 +197,7 @@ function ServiceOrderFlowInner() {
   const [targetCountry, setTargetCountry] = useState("");
   const [extraInput, setExtraInput] = useState("");
   // 2026-12-17: visit visa services — destination list from the directory (regulated countries excluded).
-  const isVisitVisa = slug === "visit_visa_kit" || slug === "visit_visa_done_for_you";
+  const isVisitVisa = ["visit_visa_kit", "visit_visa_done_for_you", "visit_visa_assessment", "visit_visa_document_review"].includes(slug);
   const [vvAgree, setVvAgree] = useState(false);
   const { data: vvDir } = useQuery<{ destinations: VVDestination[] }>({ queryKey: ["/api/visit-visas"], enabled: isVisitVisa });
   const vvOptions = (vvDir?.destinations ?? []).filter((d) => !REGULATED_CODES.has(d.code));
@@ -585,6 +599,10 @@ function ServiceOrderFlowInner() {
       else if (storedCv) form.append("cvRef", storedCv.ref);
       if (jobDescription) form.append("jobDescription", jobDescription);
       if (targetCountry)  form.append("targetCountry", targetCountry);
+      // 2026-12-18: answers from the eligibility checker (passport, residence, purpose, days) → the case.
+      if (isVisitVisa) {
+        try { const intake = sessionStorage.getItem("wah_vv_intake"); if (intake) form.append("vvIntake", intake); } catch { /* ignore */ }
+      }
       if (extraInput)     form.append("extraInput", extraInput);
       // Guest fields.
       //
@@ -1047,7 +1065,15 @@ function ServiceOrderFlowInner() {
             <CardDescription>{meta.description}</CardDescription>
           </CardHeader>
 
-          {stage === "upload" && (
+          {stage === "upload" && isVisitVisa && !user && (
+            <CardContent className="text-center py-10 space-y-3" data-testid="visit-visa-signin">
+              <h3 className="font-semibold text-lg">Sign in to continue</h3>
+              <p className="text-sm text-muted-foreground max-w-sm mx-auto">Visit visa help is tracked on a private case page with your messages and documents, so you need an account.</p>
+              <Button className="min-h-11" onClick={() => { window.location.href = `/login?redirect=${encodeURIComponent(window.location.pathname + window.location.search)}`; }}>Sign in or create an account</Button>
+            </CardContent>
+          )}
+
+          {stage === "upload" && !(isVisitVisa && !user) && (
             <CardContent className="space-y-4">
               {/* Auto-save indicator — reassures users on flaky Kenyan mobile
                   networks that their target country / job description survive
@@ -1437,10 +1463,17 @@ function ServiceOrderFlowInner() {
               <CheckCircle2 className="h-12 w-12 text-primary mx-auto" />
               <h3 className="font-semibold text-lg">Payment received — {serviceName || meta.name}</h3>
               <p className="text-sm text-muted-foreground max-w-sm mx-auto">
-                Our team will contact you on WhatsApp within 24 hours to start your application together.
+                {slug === "visit_visa_document_review"
+                  ? "Next: upload your documents on your private case page. Our team will review them and reply there within 24 hours."
+                  : slug === "visit_visa_assessment"
+                  ? "Our team will review your trip and post your personal document list on your case page within 24 hours."
+                  : "Our team will contact you on WhatsApp within 24 hours to start your application together."}
                 We will never ask you to pay a government fee to us — you pay it directly on the official site or at the visa centre.
               </p>
               <p className="text-xs text-muted-foreground">Order reference: {orderId}</p>
+              {isVisitVisa && (
+                <Button onClick={() => navigate("/visit-visas/my-cases")} className="min-h-11">Open my case page</Button>
+              )}
             </CardContent>
           )}
 

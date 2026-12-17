@@ -190,10 +190,10 @@ describe("11. regulated paid assistance cannot be checked out until approved", (
   });
   it("the kit gate runs before the order exists and again before payment", () => {
     const src = read("server/service-order-routes.ts");
-    const gate = src.indexOf('if (slug === "visit_visa_kit" || slug === "visit_visa_done_for_you") {');
+    const gate = src.indexOf('if (slug === "visit_visa_kit" || slug === "visit_visa_done_for_you" || slug === "visit_visa_assessment" || slug === "visit_visa_document_review") {');
     expect(gate).toBeGreaterThan(0);
     expect(gate).toBeLessThan(src.indexOf("const { id: orderId, downloadToken } = await createOrder({"));
-    expect(src).toContain('if (order.service_slug === "visit_visa_kit" || order.service_slug === "visit_visa_done_for_you") {');
+    expect(src).toContain('["visit_visa_kit", "visit_visa_done_for_you", "visit_visa_assessment", "visit_visa_document_review"].includes(order.service_slug)');
     expect(src).not.toMatch(/Your applications get approved|realistic approval odds/);
   });
   it("done-for-you: sold only for the 14 non-regulated destinations, never for unknown countries", () => {
@@ -212,7 +212,7 @@ describe("11. regulated paid assistance cannot be checked out until approved", (
     }
     expect(PAID_VISIT_VISA_SERVICES.visit_visa_done_for_you.description).toContain("no refund if the embassy refuses");
     const srv = read("server/routes/visit-visas.ts");
-    expect(srv).toContain("WHERE NOT EXISTS (SELECT 1 FROM services WHERE slug = $5 OR code = $5)"); // never overwrites an admin price
+    expect(srv).toContain("WHERE NOT EXISTS (SELECT 1 FROM services WHERE slug = $5::varchar OR code = $6::text)"); // never overwrites an admin price; explicit casts (prod: "inconsistent types deduced")
   });
   it("done-for-you is human-delivered and the order page knows both services", () => {
     const so = read("server/service-order-routes.ts");

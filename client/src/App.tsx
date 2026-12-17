@@ -148,6 +148,8 @@ const VisaGuides = lazyWithRetry(() => import("@/pages/visa-guides"));
 const VisitVisas = lazyWithRetry(() => import("@/pages/visit-visas"));
 const VisitVisaDetail = lazyWithRetry(() => import("@/pages/visit-visa-detail"));
 const VisitVisaRequest = lazyWithRetry(() => import("@/pages/visit-visa-request"));
+const VisitVisaCheck = lazyWithRetry(() => import("@/pages/visit-visa-check"));
+const VisitVisaCases = lazyWithRetry(() => import("@/pages/visit-visa-cases"));
 const AdminVisitVisas = lazyWithRetry(() => import("@/pages/admin/visit-visas"));
 // 2026-08 SEO push: blog for long-tail keyword targeting. Public routes.
 const BlogIndex = lazyWithRetry(() => import("@/pages/blog/blog-index"));
@@ -537,6 +539,8 @@ const LazyVisaGuides = withSuspense(VisaGuides);
 const LazyVisitVisas = withSuspense(VisitVisas);
 const LazyVisitVisaDetail = withSuspense(VisitVisaDetail);
 const LazyVisitVisaRequest = withSuspense(VisitVisaRequest);
+const LazyVisitVisaCheck = withSuspense(VisitVisaCheck);
+const LazyVisitVisaCases = withSuspense(VisitVisaCases);
 const LazyAdminVisitVisas = withSuspense(AdminVisitVisas);
 const LazyBlogIndex  = withSuspense(BlogIndex);
 
@@ -884,6 +888,9 @@ function AuthenticatedRoutes() {
       <Route path="/green-card" component={LazyGreenCard} />
       <Route path="/visa-guides" component={LazyVisaGuides} />
       <Route path="/visit-visas/request" component={LazyVisitVisaRequest} />
+      <Route path="/visit-visas/check" component={LazyVisitVisaCheck} />
+      <Route path="/visit-visas/my-cases/:id" component={LazyVisitVisaCases} />
+      <Route path="/visit-visas/my-cases" component={LazyVisitVisaCases} />
       <Route path="/visit-visas/:slug" component={LazyVisitVisaDetail} />
       <Route path="/visit-visas" component={LazyVisitVisas} />
       {/* 2026-08: Global Work Visa Hub — top-of-funnel, public. */}
@@ -1091,6 +1098,9 @@ function Router() {
             so anonymous visitors got 404s. */}
         <Route path="/trust" component={LazyTrustPage} />
         <Route path="/visit-visas/request" component={LazyVisitVisaRequest} />
+      <Route path="/visit-visas/check" component={LazyVisitVisaCheck} />
+      <Route path="/visit-visas/my-cases/:id" component={LazyVisitVisaCases} />
+      <Route path="/visit-visas/my-cases" component={LazyVisitVisaCases} />
       <Route path="/visit-visas/:slug" component={LazyVisitVisaDetail} />
       <Route path="/visit-visas" component={LazyVisitVisas} />
         {/* 2026-08: Global Work Visa Hub — also mounted in the auth block

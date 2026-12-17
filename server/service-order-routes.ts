@@ -1014,6 +1014,27 @@ CRITICAL: no service-name header at the top. Start directly with "## Application
     manualOnly: true,
   },
 
+  // ── Visit Visa document assessment / review (2026-12-18, KES 499 / 999) ────
+  // Human-delivered through the customer's case page (/visit-visas/my-cases).
+  visit_visa_assessment: {
+    name: "Visit Visa Document Assessment",
+    needsCv: false,
+    needsCountry: true,
+    filename: "Visit_Visa_Assessment",
+    estSeconds: 0,
+    systemPrompt: "",
+    manualOnly: true,
+  },
+  visit_visa_document_review: {
+    name: "Visit Visa Supporting-Document Review",
+    needsCv: false,
+    needsCountry: true,
+    filename: "Visit_Visa_Document_Review",
+    estSeconds: 0,
+    systemPrompt: "",
+    manualOnly: true,
+  },
+
   // ── Work Permit Assistance (5 countries × 3 tiers) ─────────────────────────
   // Light tier: AI-generated country-specific permit guide. Instant.
   // Mid tier:   AI guide + form pre-fill draft. Still AI-delivered.
@@ -2791,7 +2812,11 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
         // a licensed partner is approved in /admin/visit-visas. Checked BEFORE
         // the order exists, so no payment can be started. Fails closed for
         // regulated countries if the rules table can't be read.
-        if (slug === "visit_visa_kit" || slug === "visit_visa_done_for_you") {
+        if (slug === "visit_visa_kit" || slug === "visit_visa_done_for_you" || slug === "visit_visa_assessment" || slug === "visit_visa_document_review") {
+          // 2026-12-18: assistance is tracked in a private case (messages, uploads) → sign-in required.
+          if (!sessionUserId) {
+            return res.status(401).json({ code: "LOGIN_REQUIRED", message: "Please sign in to buy visit visa assistance — your case page and documents are private to your account." });
+          }
           const { checkVisitVisaService } = await import("./routes/visit-visas");
           const gate = await checkVisitVisaService(slug, targetCountry);
           if (!gate.allowed) {
@@ -2858,6 +2883,18 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
           cvRawFile,
         });
 
+        // 2026-12-18: visit visa assistance → open the customer's tracking case (idempotent per order).
+        let visitVisaCaseId: string | null = null;
+        if (sessionUserId && ["visit_visa_kit", "visit_visa_done_for_you", "visit_visa_assessment", "visit_visa_document_review"].includes(slug)) {
+          try {
+            let intake: Record<string, unknown> | null = null;
+            try { intake = JSON.parse(String(req.body?.vvIntake ?? "null")); } catch { intake = null; }
+            const { createCaseForOrder } = await import("./routes/visit-visa-cases");
+            visitVisaCaseId = await createCaseForOrder({ orderId: String(orderId), userId: sessionUserId, slug: slug as any, targetCountry, intake });
+          } catch (e: any) {
+            console.warn(`[ServiceOrder] visit-visa case creation failed for ${orderId}:`, e?.message);
+          }
+        }
         console.log(`[ServiceOrder] Created orderId=${orderId} slug=${slug} price=${price} mode=${isGuest ? "GUEST" : "USER"} cvLen=${cvText?.length ?? 0} deferred=${cvRawFile ? "yes" : "no"} in ${Date.now() - t0}ms`);
         if (funnelCheckId) {
           import("./lib/cv-funnel").then((m) => m.linkOrder(funnelCheckId!, String(orderId))).catch(() => {});
@@ -2873,6 +2910,7 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
           // for logged-in users (they auth via session cookie).
           downloadToken: downloadToken ?? undefined,
           isGuestOrder: isGuest,
+          visitVisaCaseId: visitVisaCaseId ?? undefined,
         });
       } catch (err: any) {
         const errMsg = err?.message ?? "Unknown error";
@@ -2969,7 +3007,7 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
       const amount = Number(order.amount ?? 0);
       if (!(amount > 0)) return res.status(400).json({ message: "This order has no amount to pay." });
       // 2026-12-17: same Visit Visa Kit compliance gate as order creation.
-      if (order.service_slug === "visit_visa_kit" || order.service_slug === "visit_visa_done_for_you") {
+      if (["visit_visa_kit", "visit_visa_done_for_you", "visit_visa_assessment", "visit_visa_document_review"].includes(order.service_slug)) {
         const { checkVisitVisaService } = await import("./routes/visit-visas");
         const gate = await checkVisitVisaService(order.service_slug, order.target_country);
         if (!gate.allowed) return res.status(403).json({ code: "VISIT_VISA_KIT_NOT_AVAILABLE", message: gate.reason });

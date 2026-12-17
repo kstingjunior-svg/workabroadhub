@@ -32,6 +32,7 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { z } from "zod";
+import { FACTS, FACTS_SEED_VERSION, OFFICIAL_CHECKLISTS, type RouteFacts } from "../../shared/visit-visa-facts";
 import { pool } from "../db";
 import {
   buildVisitVisaSeed, canCheckout, classifyLinkCheck, decideRoute, DEFAULT_PROFILE, DEFAULT_REVIEW_THRESHOLD_DAYS,
@@ -51,7 +52,8 @@ function mapRoute(r: any, admin = false): VVRoute & { [k: string]: unknown } {
     extraLinks: r.extra_links ?? [], applicantRoute: r.applicant_route, eligibilityNote: r.eligibility_note, extraCaveat: r.extra_caveat,
     steps: r.steps ?? [], actions: r.actions ?? [], status: r.status, lastVerifiedAt: iso(r.last_verified_at),
     verifiedBy: admin ? r.verified_by : null, sourceUrls: r.source_urls ?? [], checklist: [],
-  };
+    facts: r.facts ?? {},
+  } as VVRoute & { facts: RouteFacts };
   if (!admin) return base as VVRoute & { [k: string]: unknown };
   return {
     ...base, destinationId: r.destination_id, sponsorNotes: r.sponsor_notes, datasetStatus: r.dataset_status, reviewNote: r.review_note,
@@ -216,10 +218,42 @@ export async function ensureVisitVisaSeed(): Promise<{ inserted: number; skipped
   for (const svc of Object.values(PAID_VISIT_VISA_SERVICES)) {
     await pool.query(
       `INSERT INTO services (name, description, price, currency, is_active, "order", category, badge, features, slug, code)
-       SELECT $1, $2, $3, 'KES', true, 15, 'Visas', 'New', $4::jsonb, $5, $5
-        WHERE NOT EXISTS (SELECT 1 FROM services WHERE slug = $5 OR code = $5)`,
-      [svc.name, svc.description, svc.price, JSON.stringify(svc.features), svc.slug],
+       SELECT $1, $2, $3, 'KES', true, 15, 'Visas', 'New', $4::jsonb, $5::varchar, $6::text
+        WHERE NOT EXISTS (SELECT 1 FROM services WHERE slug = $5::varchar OR code = $6::text)`,
+      [svc.name, svc.description, svc.price, JSON.stringify(svc.features), svc.slug, svc.slug],
     );
+  }
+  // 2026-12-18: official facts (fees, biometrics, visa centre…) — only into routes whose facts are still empty.
+  // Official checklist items are added once each (seed_key), never duplicated or overwritten.
+  try {
+    for (const [code, facts] of Object.entries(FACTS)) {
+      const { rows: rs } = await pool.query(
+        `SELECT r.id FROM visit_visa_routes r JOIN visit_visa_destinations d ON d.id = r.destination_id
+          WHERE d.country_code = $1 AND r.nationality = 'KEN' AND r.passport_type = 'ordinary' AND r.residence_country = 'KEN'`,
+        [code],
+      );
+      for (const r of rs) {
+        const u = await pool.query(`UPDATE visit_visa_routes SET facts = $2::jsonb, updated_at = now() WHERE id = $1 AND facts = '{}'::jsonb RETURNING id`,
+          [r.id, JSON.stringify({ ...facts, seedVersion: FACTS_SEED_VERSION })]);
+        if (u.rows[0]) {
+          inserted++;
+          await pool.query(
+            `INSERT INTO visit_visa_audit_log (entity, entity_id, action, new_value, actor_id, reason) VALUES ('route',$1,'facts_seed',$2::jsonb,'seed','Official facts researched 18 Dec 2026')`,
+            [r.id, JSON.stringify({ code, version: FACTS_SEED_VERSION })],
+          );
+        }
+        for (const [i, c] of (OFFICIAL_CHECKLISTS[code] ?? []).entries()) {
+          const ins = await pool.query(
+            `INSERT INTO visit_visa_checklists (route_id, item, requirement, source_url, last_verified_at, display_order, seed_key)
+             VALUES ($1,$2,$3,$4,'2026-12-18T00:00:00+03:00',$5,$6) ON CONFLICT (seed_key) WHERE seed_key IS NOT NULL DO NOTHING RETURNING id`,
+            [r.id, c.item, c.requirement, c.sourceUrl, 50 + i, `official:${code}:${i}`],
+          );
+          if (ins.rows[0]) inserted++;
+        }
+      }
+    }
+  } catch (e: any) {
+    console.warn("[visit-visas] facts seed skipped (run migration 0079?):", e?.message);
   }
   if (inserted) invalidateVisitVisaCache();
   return { inserted, skipped: seed.length - inserted };
@@ -280,6 +314,27 @@ async function auditedUpdate(req: Request, table: string, entity: string, id: st
 const url = z.string().trim().url().refine((u) => isSafeHttpUrl(u), "Must be an http(s) URL").nullable();
 const reasonField = z.string().trim().min(3, "Give a short reason for the change.").max(500);
 const linkSchema = z.object({ label: z.string().trim().min(1).max(120), url: z.string().trim().url() });
+const factSchema = z.object({
+  text: z.string().trim().max(1000),
+  status: z.enum(["verified", "awaiting_verification"]),
+  sourceUrl: z.string().trim().url().nullable().optional(),
+  verifiedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+}).refine((f) => f.status !== "verified" || (!!f.sourceUrl && !!f.verifiedAt), "A verified fact needs an official source URL and a verified date.");
+const feeSchema = z.object({
+  label: z.string().trim().min(2).max(160),
+  text: z.string().trim().max(1000).default(""),
+  status: z.enum(["verified", "awaiting_verification"]),
+  amount: z.number().nonnegative().max(1_000_000).nullable().optional(),
+  currency: z.string().trim().regex(/^[A-Z]{3}$/).nullable().optional(),
+  payTo: z.enum(["government", "visa_centre", "sponsor"]),
+  sourceUrl: z.string().trim().url().nullable().optional(),
+  verifiedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+}).refine((f) => f.status !== "verified" || (f.amount != null && !!f.currency && !!f.sourceUrl && !!f.verifiedAt),
+  "A verified fee needs an amount, currency, official source URL and verified date.");
+const factsSchema = z.object({
+  kenyaRequirement: factSchema.optional(), fees: z.array(feeSchema).max(8).optional(), biometrics: factSchema.optional(),
+  visaCentre: factSchema.optional(), appointment: factSchema.optional(), maxStay: factSchema.optional(), seedVersion: z.number().int().optional(),
+});
 const actionSchema = z.object({
   kind: z.enum(["apply_online", "check_eligibility", "visa_centre", "sponsor", "embassy", "requirements", "submission"]),
   label: z.string().trim().min(3).max(120).refine((l) => !/^apply now$/i.test(l), "Use a label that names the real channel, not 'Apply now'."),
@@ -403,7 +458,9 @@ export function registerVisitVisaRoutes(app: Express, isAuthenticated: RequestHa
         const price = await servicePrice(slug);
         return price ? { allowed: true, price, reason: "" } : { allowed: false, price: null, reason: "Paid help is not on sale right now." };
       };
-      const [kit, dfy] = await Promise.all([offer("visit_visa_kit"), offer("visit_visa_done_for_you")]);
+      const [kit, dfy, assessment, review] = await Promise.all([
+        offer("visit_visa_kit"), offer("visit_visa_done_for_you"), offer("visit_visa_assessment"), offer("visit_visa_document_review"),
+      ]);
       const cb = ruleFor("checklist_callback");
       res.set("Cache-Control", "public, max-age=60");
       res.json({
@@ -411,6 +468,8 @@ export function registerVisitVisaRoutes(app: Express, isAuthenticated: RequestHa
         services: {
           visitVisaKit: kit,
           doneForYou: dfy,
+          assessment,
+          documentReview: review,
           checklistCallback: { allowed: !cb || cb.mode !== "directory_only" },
         },
       });
@@ -537,12 +596,13 @@ export function registerVisitVisaRoutes(app: Express, isAuthenticated: RequestHa
     applicantRoute: z.string().trim().min(10).max(4000), eligibilityNote: z.string().trim().max(4000).nullable(), extraCaveat: z.string().trim().max(2000).nullable(),
     sponsorNotes: z.string().trim().max(2000).nullable(), steps: z.array(z.string().trim().min(3).max(600)).max(12), actions: z.array(actionSchema).max(6),
     sourceUrls: z.array(z.string().trim().url()).max(20),
+    facts: factsSchema.optional(),
   };
   const routeCol: Record<string, string> = {
     nationality: "nationality", passportType: "passport_type", residence: "residence_country", routeType: "route_type", applicationUrl: "application_url",
     requirementsUrl: "requirements_url", appointmentUrl: "appointment_url", extraLinks: "extra_links", applicantRoute: "applicant_route",
     eligibilityNote: "eligibility_note", extraCaveat: "extra_caveat", sponsorNotes: "sponsor_notes", steps: "steps", actions: "actions",
-    sourceUrls: "source_urls", status: "status", lastVerifiedAt: "last_verified_at", verifiedBy: "verified_by", reviewNote: "review_note",
+    sourceUrls: "source_urls", status: "status", lastVerifiedAt: "last_verified_at", verifiedBy: "verified_by", reviewNote: "review_note", facts: "facts",
   };
 
   app.post("/api/admin/visit-visas/routes", isAuthenticated, isAdmin, async (req, res) => {
