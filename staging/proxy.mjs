@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 // the server uses — so staging can preview the Visit Visa module before
 // production has its API. Rebuild after changing shared/visit-visas.ts:
 //   npx esbuild shared/visit-visas.ts --bundle --platform=node --format=esm --outfile=staging/visit-visas.mjs
-import { buildVisitVisaSeed, canCheckout } from "./visit-visas.mjs";
+import { buildVisitVisaSeed, canCheckout, PAID_VISIT_VISA_SERVICES } from "./visit-visas.mjs";
 
 const UPSTREAM = new URL(process.env.UPSTREAM_ORIGIN || "https://workabroadhub.tech");
 const PORT = Number(process.env.PORT || 10000);
@@ -177,9 +177,11 @@ async function visitVisaPreview(req, res, p) {
       const slug = decodeURIComponent(p.slice("/api/visit-visas/".length));
       const destination = destinations.find((d) => d.slug === slug);
       if (!destination) return json(res, 404, { message: "Destination not found." });
-      const kitRule = rules.find((r) => r.destinationCode === destination.code && r.serviceType === "visit_visa_kit");
-      const g = canCheckout(kitRule);
-      return json(res, 200, { destination, services: { visitVisaKit: { allowed: false, reason: g.allowed ? "Paid help is not on sale right now." : g.reason }, checklistCallback: { allowed: true } }, _staging: true });
+      const offer = (type, slug) => {
+        const g = canCheckout(rules.find((r) => r.destinationCode === destination.code && r.serviceType === type));
+        return g.allowed ? { allowed: true, price: PAID_VISIT_VISA_SERVICES[slug].price, reason: "" } : { allowed: false, price: null, reason: g.reason };
+      };
+      return json(res, 200, { destination, services: { visitVisaKit: offer("visit_visa_kit", "visit_visa_kit"), doneForYou: offer("done_for_you", "visit_visa_done_for_you"), checklistCallback: { allowed: true } }, _staging: true });
     }
     // Admin preview
     const u = await upstreamUser(req);
