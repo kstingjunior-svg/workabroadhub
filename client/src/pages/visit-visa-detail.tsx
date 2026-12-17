@@ -16,6 +16,8 @@ import {
   CHANNEL_LABELS, channelOf, decideRoute, FEES_NOTE, lastCheckedLabel, NO_GUARANTEE_NOTE, NON_SCHENGEN_EUROPE, PURPOSES, REFUND_POLICY,
   type Purpose, type VVDestination,
 } from "@shared/visit-visas";
+import { OfficialFacts } from "@/components/visit-visa/official-facts";
+import type { RouteFacts } from "@shared/visit-visa-facts";
 import {
   ActionButtons, Caveat, Disclosure, NonSchengenNote, OfficialLink, ProfileSelector, SchengenExplainer, useApplicantProfile,
 } from "@/components/visit-visa/visit-visa-ui";
@@ -25,6 +27,8 @@ interface DetailResponse {
   services: {
     visitVisaKit: { allowed: boolean; price: number | null; reason: string };
     doneForYou?: { allowed: boolean; price: number | null; reason: string };
+    assessment?: { allowed: boolean; price: number | null; reason: string };
+    documentReview?: { allowed: boolean; price: number | null; reason: string };
     checklistCallback: { allowed: boolean };
   };
 }
@@ -132,6 +136,14 @@ export default function VisitVisaDetailPage() {
           <ActionButtons actions={decision.actions} />
         </section>
 
+        <OfficialFacts facts={(route ?? dest.routes[0]) ? ((route ?? dest.routes[0]) as unknown as { facts?: RouteFacts }).facts : null} />
+
+        <div className="flex flex-col sm:flex-row gap-2">
+          <Link href={`/visit-visas/check?country=${encodeURIComponent(dest.slug)}`}>
+            <Button variant="outline" className="w-full sm:w-auto min-h-11" data-testid="vv-check-link">Check my eligibility step by step</Button>
+          </Link>
+        </div>
+
         {(route?.eligibilityNote || route?.extraCaveat) && decision.outcome !== "no_route" && (
           <section aria-label="Important" className="space-y-2" data-testid="vv-caveats">
             {route?.extraCaveat && <Caveat tone="red">{route.extraCaveat}</Caveat>}
@@ -183,38 +195,35 @@ export default function VisitVisaDetailPage() {
             </div>
           )}
           {(() => {
-            const kit = data?.services.visitVisaKit;
-            const dfy = data?.services.doneForYou;
+            const sv = data?.services;
             const kes = (n: number | null) => `KES ${Number(n).toLocaleString("en-KE")}`;
-            if (!kit?.allowed && !dfy?.allowed) {
-              return <p className="text-sm text-muted-foreground border-t pt-3" data-testid="vv-kit-unavailable">{kit?.reason || dfy?.reason || "Paid help is not offered for this destination."}</p>;
+            const offers = [
+              { key: "assessment", o: sv?.assessment, slug: "visit_visa_assessment", title: "Document assessment", body: "We review your trip and tell you exactly which documents the official checklist needs from you — and what's missing.", cta: "Request an assessment" },
+              { key: "review", o: sv?.documentReview, slug: "visit_visa_document_review", title: "Supporting-document review", body: "Upload your documents privately; we check them against the official checklist and send written feedback.", cta: "Get my documents reviewed" },
+              { key: "guidance", o: sv?.visitVisaKit, slug: "visit_visa_kit", title: "Application guidance pack", body: "Personal checklist, cover-letter draft, trip budget, itinerary and interview practice. You apply yourself.", cta: "Get the guidance pack" },
+              { key: "dfy", o: sv?.doneForYou, slug: "visit_visa_done_for_you", title: "Application preparation (done-for-you)", body: "We fill in the official form with you, check every document, book your appointment and do a prep call. One fee per application.", cta: "Get it done for me", note: REFUND_POLICY },
+            ].filter((x) => x.o?.allowed);
+            if (offers.length === 0) {
+              return <p className="text-sm text-muted-foreground border-t pt-3" data-testid="vv-kit-unavailable">{sv?.visitVisaKit?.reason || sv?.doneForYou?.reason || "Paid help is not offered for this destination."}</p>;
             }
             return (
               <div className="border-t pt-3 space-y-3" data-testid="vv-paid-options">
                 <p className="text-xs text-muted-foreground">
-                  Prices below are WorkAbroad Hub's service fee only. The government / visa-centre fee is separate and you pay it directly to them.
+                  Prices are WorkAbroad Hub's service fee only. The government / visa-centre fee above is separate and you pay it directly to them. Sign-in required — your case, messages and documents stay private to your account.
                 </p>
                 <div className="grid gap-3 sm:grid-cols-2">
-                  {dfy?.allowed && (
-                    <div className="rounded-lg border-2 border-primary/40 p-3 space-y-2" data-testid="vv-done-for-you">
-                      <p className="font-semibold">Done-for-you — {kes(dfy.price)}</p>
-                      <p className="text-sm">We fill in the official form with you, check every document, book your appointment and do a WhatsApp prep call. One fee per application.</p>
-                      <p className="text-xs text-muted-foreground">{REFUND_POLICY}</p>
-                      <Link href={`/services/order/visit_visa_done_for_you?country=${encodeURIComponent(dest.slug)}`}>
-                        <Button className="w-full min-h-11">Get it done for me</Button>
+                  {offers.map((x) => (
+                    <div key={x.key} className={`rounded-lg p-3 space-y-2 ${x.key === "dfy" ? "border-2 border-primary/40" : "border"}`} data-testid={`vv-offer-${x.key}`}>
+                      <p className="font-semibold">{x.title} — {kes(x.o!.price)}</p>
+                      <p className="text-sm">{x.body}</p>
+                      {x.note && <p className="text-xs text-muted-foreground">{x.note}</p>}
+                      <Link href={`/services/order/${x.slug}?country=${encodeURIComponent(dest.slug)}`}>
+                        <Button variant={x.key === "dfy" ? "default" : "outline"} className="w-full min-h-11">{x.cta}</Button>
                       </Link>
                     </div>
-                  )}
-                  {kit?.allowed && (
-                    <div className="rounded-lg border p-3 space-y-2" data-testid="vv-kit">
-                      <p className="font-semibold">Document pack — {kes(kit.price)}</p>
-                      <p className="text-sm">Personal checklist, cover-letter draft, trip budget, itinerary and interview practice. You apply yourself.</p>
-                      <Link href={`/services/order/visit_visa_kit?country=${encodeURIComponent(dest.slug)}`}>
-                        <Button variant="outline" className="w-full min-h-11">Get the document pack</Button>
-                      </Link>
-                    </div>
-                  )}
+                  ))}
                 </div>
+                <p className="text-xs"><Link href="/visit-visas/my-cases" className="underline">Track my visa requests</Link></p>
               </div>
             );
           })()}

@@ -159,7 +159,7 @@ export type RouteStatus = (typeof ROUTE_STATUSES)[number];
 export const SERVICE_MODES = ["directory_only", "administrative_support_only", "regulated_partner_required", "paid_support_approved"] as const;
 export type ServiceMode = (typeof SERVICE_MODES)[number];
 
-export const SERVICE_TYPES = ["visit_visa_kit", "done_for_you", "application_preparation", "representation", "checklist_callback"] as const;
+export const SERVICE_TYPES = ["visit_visa_kit", "done_for_you", "document_assessment", "document_review", "application_preparation", "representation", "checklist_callback"] as const;
 export type ServiceType = (typeof SERVICE_TYPES)[number];
 
 // ─── Paid services (prices approved by Tony, 17 Dec 2026) ───────────────────
@@ -180,9 +180,27 @@ export const PAID_VISIT_VISA_SERVICES = {
     description: "Our team fills in the official visa form with you, checks every document, books your appointment and does a WhatsApp prep call. One fee per application (one Schengen visa covers the trip). Government fees are separate and paid to the embassy or visa centre. Full refund if we fail to submit; no refund if the embassy refuses — no one can guarantee a visa. Not available for the UK, Canada, Australia or the USA.",
     features: ["Official form filled in together with you", "Every document checked before you submit", "Appointment booked on the official system", "WhatsApp prep call before your appointment", "Full refund if we fail to submit", "Government fees paid by you directly to the official recipient"],
   },
+  // 2026-12-18 (Tony): document assessment KES 499, supporting-document review KES 999.
+  visit_visa_assessment: {
+    slug: "visit_visa_assessment",
+    name: "Visit Visa Document Assessment (not UK/Canada/Australia/USA)",
+    price: 499,
+    description: "A team member reviews your trip and situation and tells you exactly which documents the official checklist needs from you, and what is missing. General guidance only — you apply yourself on the official site. Government fees are separate and paid to the embassy or visa centre. Not available for the UK, Canada, Australia or the USA.",
+    features: ["Personal review of your trip and situation", "List of documents you need, based on the official checklist", "What's missing and how to get it", "Answers through your private case page", "Government fees paid separately to the official recipient"],
+  },
+  visit_visa_document_review: {
+    slug: "visit_visa_document_review",
+    name: "Visit Visa Supporting-Document Review (not UK/Canada/Australia/USA)",
+    price: 999,
+    description: "Upload your supporting documents to your private case page and a team member checks them against the official checklist and sends written feedback. We never alter documents and never accept false ones. Government fees are separate. Not available for the UK, Canada, Australia or the USA.",
+    features: ["Secure private upload (files deleted 90 days after your case closes)", "Every document checked against the official checklist", "Written feedback on gaps and weak points", "Re-check after you fix issues", "Government fees paid separately to the official recipient"],
+  },
 } as const;
 export type PaidVisitVisaSlug = keyof typeof PAID_VISIT_VISA_SERVICES;
-export const SLUG_TO_SERVICE_TYPE: Record<PaidVisitVisaSlug, ServiceType> = { visit_visa_kit: "visit_visa_kit", visit_visa_done_for_you: "done_for_you" };
+export const SLUG_TO_SERVICE_TYPE: Record<PaidVisitVisaSlug, ServiceType> = {
+  visit_visa_kit: "visit_visa_kit", visit_visa_done_for_you: "done_for_you",
+  visit_visa_assessment: "document_assessment", visit_visa_document_review: "document_review",
+};
 export const REFUND_POLICY =
   "Full refund if we fail to submit your application. No refund if the embassy refuses — no one can guarantee a visa.";
 
@@ -788,6 +806,9 @@ export function buildVisitVisaSeed(ds: VisitVisaDataset): SeedDestination[] {
         regulated
           ? { serviceType: "done_for_you" as const, mode: "regulated_partner_required" as const, legalBasis: flag?.rule ?? "Paid immigration assistance is regulated in this country.", sourceUrl: flag?.source_url ?? null, approvedBy: null, approvedAt: null, note: "Not offered until a licensed adviser/partner is named." }
           : { serviceType: "done_for_you" as const, mode: "paid_support_approved" as const, legalBasis: "Visit Visa Done-for-You, KES 3,500 per application: staff fill in the official form with the client, check documents, book the appointment and give a prep call. Government fees paid separately by the client. Full refund if we fail to submit; none if the embassy refuses.", sourceUrl: null, approvedBy: "Tony (owner) — chat decision 17 Dec 2026", approvedAt: "2026-12-17T00:00:00+03:00", note: "Owner to confirm with an advocate whether this needs any Kenyan licence beyond NEA." },
+        ...(["document_assessment", "document_review"] as const).map((t) => regulated
+          ? { serviceType: t, mode: "regulated_partner_required" as const, legalBasis: flag?.rule ?? "Paid immigration assistance is regulated in this country.", sourceUrl: flag?.source_url ?? null, approvedBy: null, approvedAt: null, note: "Not offered until a licensed adviser/partner is named." }
+          : { serviceType: t, mode: "paid_support_approved" as const, legalBasis: t === "document_assessment" ? "Document assessment, KES 499: general guidance on which official-checklist documents the customer needs." : "Supporting-document review, KES 999: staff check uploaded documents against the official checklist and give written feedback. No alteration of documents.", sourceUrl: null, approvedBy: "Tony (owner) — chat decision 18 Dec 2026", approvedAt: "2026-12-18T00:00:00+03:00", note: "Owner to confirm with an advocate whether paid help needs any Kenyan licence beyond NEA." }),
         { serviceType: "application_preparation", mode: regulated ? "regulated_partner_required" : "directory_only", legalBasis: flag?.rule ?? "Not offered — directory only until the business verifies scope and local rules.", sourceUrl: flag?.source_url ?? null, approvedBy: null, approvedAt: null, note: null },
         { serviceType: "representation", mode: regulated ? "regulated_partner_required" : "directory_only", legalBasis: flag?.rule ?? "Not offered.", sourceUrl: flag?.source_url ?? null, approvedBy: null, approvedAt: null, note: null },
         { serviceType: "checklist_callback", mode: "administrative_support_only", legalBasis: "Free general travel-document checklist / callback. No fee, no immigration advice, no application preparation.", sourceUrl: null, approvedBy: "Default (free service)", approvedAt: "2026-12-17T00:00:00+03:00", note: null },

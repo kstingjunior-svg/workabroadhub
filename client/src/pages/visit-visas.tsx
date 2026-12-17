@@ -88,6 +88,11 @@ export default function VisitVisasPage() {
             <Badge className="bg-white/10 text-white border-white/20 gap-1"><ShieldCheck className="h-3 w-3" aria-hidden /> Official links only</Badge>
             <Badge className="bg-white/10 text-white border-white/20 gap-1"><MapPin className="h-3 w-3" aria-hidden /> Nairobi submission channels</Badge>
           </div>
+          {/* 2026-12-18: entry points to the checker and the customer's case page (directory unchanged). */}
+          <div className="mt-5 flex flex-col sm:flex-row gap-2">
+            <Link href="/visit-visas/check" className="inline-flex min-h-11 items-center justify-center rounded-md bg-white px-4 text-sm font-semibold text-primary hover:bg-white/90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" data-testid="vv-hero-check">Check my eligibility</Link>
+            <Link href="/visit-visas/my-cases" className="inline-flex min-h-11 items-center justify-center rounded-md border border-white/40 px-4 text-sm font-semibold text-white hover:bg-white/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white" data-testid="vv-hero-cases">My visa requests</Link>
+          </div>
         </div>
       </section>
 

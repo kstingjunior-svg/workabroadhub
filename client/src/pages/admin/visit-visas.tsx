@@ -21,6 +21,9 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { AlertTriangle, ExternalLink, History, Link2, Loader2, RefreshCw, ShieldAlert } from "lucide-react";
+import { AdminCasesTab } from "@/components/visit-visa/admin-cases";
+import { FactsEditor } from "@/components/visit-visa/facts-editor";
+import type { Fact, RouteFacts } from "@shared/visit-visa-facts";
 import {
   PASSPORT_TYPES, PROFILE_COUNTRIES, PURPOSES, ROUTE_STATUSES, SERVICE_MODES, purposeLabel, type VVDestination, type VVRoute,
 } from "@shared/visit-visas";
@@ -82,6 +85,7 @@ export default function AdminVisitVisas() {
         <Tabs defaultValue="routes">
           <TabsList className="flex-wrap h-auto">
             <TabsTrigger value="routes">Destinations &amp; routes</TabsTrigger>
+            <TabsTrigger value="cases">Customer cases &amp; payments</TabsTrigger>
             <TabsTrigger value="rules">Paid service rules</TabsTrigger>
             <TabsTrigger value="links">Link check</TabsTrigger>
             <TabsTrigger value="requests">Help requests</TabsTrigger>
@@ -112,7 +116,15 @@ export default function AdminVisitVisas() {
                         <td className="p-2 text-xs">
                           {r && <>{fmt(r.lastVerifiedAt)}{r.overdue && <span className="ml-1 inline-flex items-center gap-1 text-amber-700"><AlertTriangle className="h-3 w-3" /> overdue</span>}<div className="text-muted-foreground">{r.verifiedBy}</div></>}
                         </td>
-                        <td className="p-2 text-xs">{r?.linkWarnings.map((w) => <div key={w.url} className="text-red-700">{w.result}: {w.warning}</div>)}</td>
+                        <td className="p-2 text-xs">
+                          {r?.linkWarnings.map((w) => <div key={w.url} className="text-red-700">{w.result}: {w.warning}</div>)}
+                          {r && (() => {
+                            const fx = ((r as any).facts ?? {}) as RouteFacts;
+                            const items: Fact[] = [...(fx.fees ?? []), ...([fx.kenyaRequirement, fx.biometrics, fx.visaCentre, fx.appointment, fx.maxStay].filter(Boolean) as Fact[])];
+                            const pending = items.filter((x) => x.status !== "verified").length;
+                            return !items.length ? <div className="text-amber-700">no official facts yet</div> : pending ? <div className="text-amber-700">{pending} fact(s) awaiting verification</div> : null;
+                          })()}
+                        </td>
                         <td className="p-2">{r && <Button size="sm" variant="outline" onClick={() => setEditRoute({ dest: d, route: r })}>Edit</Button>}</td>
                       </tr>
                     )))}
@@ -121,6 +133,8 @@ export default function AdminVisitVisas() {
               </div>
             )}
           </TabsContent>
+
+          <TabsContent value="cases"><AdminCasesTab /></TabsContent>
 
           <TabsContent value="rules">
             <Card>
@@ -259,6 +273,12 @@ function RouteDialog({ dest, route, onClose }: { dest: AdminDest; route: AdminRo
           <div><Label>Reason for this change (required, saved in audit log)</Label><Input value={f.reason} onChange={set("reason")} /></div>
         </div>
         <DialogFooter><Button variant="outline" onClick={onClose}>Cancel</Button><Button disabled={save.isPending || f.reason.trim().length < 3} onClick={submit}>{save.isPending && <Loader2 className="h-4 w-4 animate-spin mr-1" />}Save route</Button></DialogFooter>
+
+        <div className="border-t pt-3 space-y-2 text-sm">
+          <p className="font-semibold">Official facts: fees, biometrics, visa centre, appointment</p>
+          <FactsEditor value={((route as any).facts ?? {}) as RouteFacts} disabled={f.reason.trim().length < 3 || save.isPending}
+            onSave={(facts) => save.mutate({ method: "PATCH", url: `/api/admin/visit-visas/routes/${route.id}`, body: { facts, reason: f.reason } })} />
+        </div>
 
         <div className="border-t pt-3 space-y-2 text-sm">
           <p className="font-semibold">Visa category purposes</p>
