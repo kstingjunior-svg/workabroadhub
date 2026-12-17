@@ -986,7 +986,8 @@ function evaluateEligibility(dest, input) {
   const resName = PROFILE_COUNTRIES.find((c) => c.code === input.profile.residence)?.name ?? "your country";
   const summary = ok ? `The official route below applies to your answers (${purposeLabel(input.purpose).toLowerCase()}, ${days} days, applying from ${resName}). This is not a visa decision \u2014 only the official authority decides.` : "Your answers don't match the route we've checked. Use the official site for your situation before paying anyone.";
   notes.push({ level: "info", text: "No one can guarantee a visa. WorkAbroad Hub is not a government agency or visa decision-maker." });
-  return { decision, notes, routeApplies: ok, summary };
+  const shown = ok ? decision : { ...decision, actions: decision.actions.filter((x) => x.kind === "requirements") };
+  return { decision: shown, notes, routeApplies: ok, summary };
 }
 var CASE_STATUSES = ["awaiting_payment", "paid", "in_review", "action_needed", "in_progress", "completed", "closed", "cancelled"];
 var CASE_STATUS_LABEL = {
