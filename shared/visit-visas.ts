@@ -159,8 +159,32 @@ export type RouteStatus = (typeof ROUTE_STATUSES)[number];
 export const SERVICE_MODES = ["directory_only", "administrative_support_only", "regulated_partner_required", "paid_support_approved"] as const;
 export type ServiceMode = (typeof SERVICE_MODES)[number];
 
-export const SERVICE_TYPES = ["visit_visa_kit", "application_preparation", "representation", "checklist_callback"] as const;
+export const SERVICE_TYPES = ["visit_visa_kit", "done_for_you", "application_preparation", "representation", "checklist_callback"] as const;
 export type ServiceType = (typeof SERVICE_TYPES)[number];
+
+// ─── Paid services (prices approved by Tony, 17 Dec 2026) ───────────────────
+// Prices live in the `services` table (the order flow charges what is there);
+// these are only the values inserted when the row doesn't exist yet.
+export const PAID_VISIT_VISA_SERVICES = {
+  visit_visa_kit: {
+    slug: "visit_visa_kit",
+    name: "Visit Visa Document Pack (not UK/Canada/Australia/USA)",
+    price: 499,
+    description: "Personal document checklist, cover-letter draft, trip budget, sample itinerary and interview practice for your visit visa. You apply yourself on the official site. Government fees are separate and paid to the embassy or visa centre. Not available for the UK, Canada, Australia or the USA.",
+    features: ["Personal document checklist", "Cover letter draft to the consulate", "Trip budget and funds to show", "Sample day-by-day itinerary", "Interview questions to practise", "Official channels only — no approval promises"],
+  },
+  visit_visa_done_for_you: {
+    slug: "visit_visa_done_for_you",
+    name: "Visit Visa Done-for-You (not UK/Canada/Australia/USA)",
+    price: 3500,
+    description: "Our team fills in the official visa form with you, checks every document, books your appointment and does a WhatsApp prep call. One fee per application (one Schengen visa covers the trip). Government fees are separate and paid to the embassy or visa centre. Full refund if we fail to submit; no refund if the embassy refuses — no one can guarantee a visa. Not available for the UK, Canada, Australia or the USA.",
+    features: ["Official form filled in together with you", "Every document checked before you submit", "Appointment booked on the official system", "WhatsApp prep call before your appointment", "Full refund if we fail to submit", "Government fees paid by you directly to the official recipient"],
+  },
+} as const;
+export type PaidVisitVisaSlug = keyof typeof PAID_VISIT_VISA_SERVICES;
+export const SLUG_TO_SERVICE_TYPE: Record<PaidVisitVisaSlug, ServiceType> = { visit_visa_kit: "visit_visa_kit", visit_visa_done_for_you: "done_for_you" };
+export const REFUND_POLICY =
+  "Full refund if we fail to submit your application. No refund if the embassy refuses — no one can guarantee a visa.";
 
 /** Destinations where paid immigration assistance is regulated (brief §70 6-9). */
 export const REGULATED_CODES = new Set(["GBR", "CAN", "AUS", "USA"]);
@@ -400,9 +424,22 @@ export function normalizeCountry(text: string | null | undefined): string | null
  * Fail-closed for regulated destinations even if the rules table can't be read.
  */
 export function kitDecision(countryText: string | null | undefined, rules: VVServiceRule[] | null): { allowed: boolean; code: string | null; reason: string } {
+  return paidServiceDecision("visit_visa_kit", countryText, rules);
+}
+
+/**
+ * Gate for a paid visit-visa service. The kit keeps its old behaviour for
+ * countries outside the 18; done-for-you is only sold for destinations we
+ * have a checked route for (one of the 18) whose rule approves it.
+ */
+export function paidServiceDecision(serviceType: ServiceType, countryText: string | null | undefined, rules: VVServiceRule[] | null): { allowed: boolean; code: string | null; reason: string } {
   const code = normalizeCountry(countryText);
-  if (!code) return { allowed: true, code: null, reason: "" }; // not one of the 18 → unchanged behaviour
-  const rule = rules?.find((r) => r.destinationCode === code && r.serviceType === "visit_visa_kit") ?? null;
+  if (!code) {
+    return serviceType === "visit_visa_kit"
+      ? { allowed: true, code: null, reason: "" } // not one of the 18 → unchanged behaviour
+      : { allowed: false, code: null, reason: "Choose one of the destinations we cover." };
+  }
+  const rule = rules?.find((r) => r.destinationCode === code && r.serviceType === serviceType) ?? null;
   if (!rules) {
     return REGULATED_CODES.has(code)
       ? { allowed: false, code, reason: "Paid help for this country must come from a licensed immigration adviser. We don't offer it yet." }
@@ -747,7 +784,10 @@ export function buildVisitVisaSeed(ds: VisitVisaDataset): SeedDestination[] {
       serviceRules: [
         regulated
           ? { serviceType: "visit_visa_kit" as const, mode: "regulated_partner_required" as const, legalBasis: flag?.rule ?? "Paid immigration assistance is regulated in this country.", sourceUrl: flag?.source_url ?? null, approvedBy: null, approvedAt: null, note: "Blocked until a licensed adviser/partner is named (Tony, 17 Dec 2026)." }
-          : { serviceType: "visit_visa_kit" as const, mode: "paid_support_approved" as const, legalBasis: "Existing KES 999 Visit Visa Kit (document checklist, cover-letter draft, itinerary). Owner kept it on sale for non-regulated destinations.", sourceUrl: null, approvedBy: "Tony (owner) — chat decision 17 Dec 2026", approvedAt: "2026-12-17T00:00:00+03:00", note: "Confirm local licensing rules for paid help before scaling." },
+          : { serviceType: "visit_visa_kit" as const, mode: "paid_support_approved" as const, legalBasis: "Visit Visa Document Pack, KES 499 (checklist, cover-letter draft, itinerary). Owner kept it on sale for non-regulated destinations.", sourceUrl: null, approvedBy: "Tony (owner) — chat decision 17 Dec 2026", approvedAt: "2026-12-17T00:00:00+03:00", note: "Confirm local licensing rules for paid help before scaling." },
+        regulated
+          ? { serviceType: "done_for_you" as const, mode: "regulated_partner_required" as const, legalBasis: flag?.rule ?? "Paid immigration assistance is regulated in this country.", sourceUrl: flag?.source_url ?? null, approvedBy: null, approvedAt: null, note: "Not offered until a licensed adviser/partner is named." }
+          : { serviceType: "done_for_you" as const, mode: "paid_support_approved" as const, legalBasis: "Visit Visa Done-for-You, KES 3,500 per application: staff fill in the official form with the client, check documents, book the appointment and give a prep call. Government fees paid separately by the client. Full refund if we fail to submit; none if the embassy refuses.", sourceUrl: null, approvedBy: "Tony (owner) — chat decision 17 Dec 2026", approvedAt: "2026-12-17T00:00:00+03:00", note: "Owner to confirm with an advocate whether this needs any Kenyan licence beyond NEA." },
         { serviceType: "application_preparation", mode: regulated ? "regulated_partner_required" : "directory_only", legalBasis: flag?.rule ?? "Not offered — directory only until the business verifies scope and local rules.", sourceUrl: flag?.source_url ?? null, approvedBy: null, approvedAt: null, note: null },
         { serviceType: "representation", mode: regulated ? "regulated_partner_required" : "directory_only", legalBasis: flag?.rule ?? "Not offered.", sourceUrl: flag?.source_url ?? null, approvedBy: null, approvedAt: null, note: null },
         { serviceType: "checklist_callback", mode: "administrative_support_only", legalBasis: "Free general travel-document checklist / callback. No fee, no immigration advice, no application preparation.", sourceUrl: null, approvedBy: "Default (free service)", approvedAt: "2026-12-17T00:00:00+03:00", note: null },

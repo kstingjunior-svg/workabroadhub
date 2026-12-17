@@ -38,6 +38,8 @@ import { captureRefFromUrl, getStoredRef, clearStoredRef } from "@/lib/referral"
 import { PhotoUploadField } from "@/components/photo-upload-field";
 import { DeliveryBanner, triggerDownload, type DeliveryBannerStage } from "@/components/delivery-banner";
 import { isRetiredService } from "@shared/retired-services";
+import { useQuery } from "@tanstack/react-query";
+import { FEES_NOTE, NO_GUARANTEE_NOTE, REFUND_POLICY, REGULATED_CODES, normalizeCountry, type VVDestination } from "@shared/visit-visas";
 import { CV_REF_STORAGE_KEY, trackCvFunnel, CoverLetterCrossSell } from "@/components/cv-assessment-conversion";
 
 interface ServiceMeta {
@@ -112,9 +114,24 @@ const SERVICE_META: Record<string, ServiceMeta> = {
     needsJobDescription: true,
     description: "An ATS-optimized CV plus a matching cover letter — one package, best value deal.",
   },
+  // 2026-12-17 (Tony): visit visa services — not sold for UK / Canada / Australia / USA (server-enforced).
+  visit_visa_kit: {
+    name: "Visit Visa Document Pack",
+    needsCv: false,
+    needsCountry: true,
+    needsJobDescription: false,
+    description: "Personal document checklist, cover-letter draft, trip budget, sample itinerary and interview practice. You apply yourself on the official site.",
+  },
+  visit_visa_done_for_you: {
+    name: "Visit Visa Done-for-You",
+    needsCv: false,
+    needsCountry: true,
+    needsJobDescription: false,
+    description: "Our team fills in the official form with you, checks every document, books your appointment and does a WhatsApp prep call. One fee per application.",
+  },
 };
 
-type Stage = "upload" | "paying" | "processing" | "done" | "failed" | "awaiting_review";
+type Stage = "upload" | "paying" | "processing" | "done" | "failed" | "awaiting_review" | "manual";
 
 function ServiceOrderFlowInner() {
   const [match, params] = useRoute<{ slug: string }>("/services/order/:slug");
@@ -165,6 +182,20 @@ function ServiceOrderFlowInner() {
   const [jobDescription, setJobDescription] = useState("");
   const [targetCountry, setTargetCountry] = useState("");
   const [extraInput, setExtraInput] = useState("");
+  // 2026-12-17: visit visa services — destination list from the directory (regulated countries excluded).
+  const isVisitVisa = slug === "visit_visa_kit" || slug === "visit_visa_done_for_you";
+  const [vvAgree, setVvAgree] = useState(false);
+  const { data: vvDir } = useQuery<{ destinations: VVDestination[] }>({ queryKey: ["/api/visit-visas"], enabled: isVisitVisa });
+  const vvOptions = (vvDir?.destinations ?? []).filter((d) => !REGULATED_CODES.has(d.code));
+  useEffect(() => {
+    if (!isVisitVisa || targetCountry || vvOptions.length === 0) return;
+    try {
+      const code = normalizeCountry(new URLSearchParams(window.location.search).get("country"));
+      const hit = vvOptions.find((d) => d.code === code);
+      if (hit) setTargetCountry(hit.name);
+    } catch { /* ignore */ }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isVisitVisa, vvOptions.length]);
   // 2026-07 (Tony's founder ask): optional passport-style photo the user
   // wants embedded in the delivered CV. Blob (compressed JPEG), not File —
   // PhotoUploadField handles the compression. Null when skipped.
@@ -428,6 +459,13 @@ function ServiceOrderFlowInner() {
         const res = await fetch(statusUrl, { credentials: "include" });
         if (!res.ok) return;
         const data = await res.json();
+        // 2026-12-17: human-delivered services have nothing to download — once paid, show "our team will contact you".
+        if (data.manual && ["paid", "processing", "completed"].includes(data.status)) {
+          if (pollRef.current) window.clearInterval(pollRef.current);
+          setServiceName(data.serviceName || meta.name);
+          setStage("manual");
+          return;
+        }
         if (data.status === "completed") {
           if (pollRef.current) window.clearInterval(pollRef.current);
           setServiceName(data.serviceName || meta.name);
@@ -506,6 +544,10 @@ function ServiceOrderFlowInner() {
     // first so the user sees the error immediately, before a network round-trip.
     if (meta.needsCountry && !targetCountry.trim()) {
       toast({ title: "Target country needed", description: "Tell us which country this is for so we can tailor the document to it.", variant: "destructive" });
+      return;
+    }
+    if (isVisitVisa && !vvAgree) {
+      toast({ title: "Please confirm", description: "Tick the box to confirm you understand the fees and refund policy.", variant: "destructive" });
       return;
     }
     if (meta.needsJobDescription && !jobDescription.trim()) {
@@ -1211,7 +1253,27 @@ function ServiceOrderFlowInner() {
                 </div>
               )}
 
-              {meta.needsCountry && (
+              {meta.needsCountry && isVisitVisa && (
+                <div>
+                  <Label htmlFor="country">Destination (main country of your trip)</Label>
+                  <select
+                    id="country"
+                    value={targetCountry}
+                    onChange={(e) => setTargetCountry(e.target.value)}
+                    className="h-10 w-full rounded-md border border-input bg-background px-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                    data-testid="select-visit-visa-country"
+                  >
+                    <option value="">Choose…</option>
+                    {vvOptions.map((d) => <option key={d.code} value={d.name}>{d.name}</option>)}
+                  </select>
+                  <p className="text-[11px] text-muted-foreground mt-1">
+                    Not offered for the UK, Canada, Australia or the USA — paid help there must come from a licensed immigration adviser.
+                    For a Schengen trip, choose the country where you'll stay longest (one visa covers the trip).
+                  </p>
+                </div>
+              )}
+
+              {meta.needsCountry && !isVisitVisa && (
                 <div>
                   <Label htmlFor="country">Target country</Label>
                   <Input
@@ -1237,18 +1299,32 @@ function ServiceOrderFlowInner() {
               )}
 
               <div>
-                <Label htmlFor="extra">Anything else? (optional — all of this WILL be included in your final CV)</Label>
+                <Label htmlFor="extra">{isVisitVisa ? "Trip details (optional): travel month, purpose, who you'll visit, your job" : "Anything else? (optional — all of this WILL be included in your final CV)"}</Label>
                 <Textarea
                   id="extra"
-                  placeholder={`Add anything you want on the final CV, e.g.\n• Target salary: KES 250,000/month or USD 3,500/month\n• Availability: 30-day notice\n• Open to relocation to Canada, UAE, UK\n• Languages: English (fluent), Swahili (native), French (intermediate)\n• Must-mention: led the 2024 Nairobi expansion project`}
+                  placeholder={isVisitVisa ? "E.g. Tourism in Germany, 10 days in June. Employed as an accountant. First trip to Europe. Please don't type passport or bank numbers here." : `Add anything you want on the final CV, e.g.\n• Target salary: KES 250,000/month or USD 3,500/month\n• Availability: 30-day notice\n• Open to relocation to Canada, UAE, UK\n• Languages: English (fluent), Swahili (native), French (intermediate)\n• Must-mention: led the 2024 Nairobi expansion project`}
                   value={extraInput}
                   onChange={(e) => setExtraInput(e.target.value)}
                   rows={4}
                 />
+                {!isVisitVisa && (
                 <p className="text-[11px] text-muted-foreground mt-1">
                   Every item you list here is treated as authoritative and will appear in the final CV. If you type a target salary, it appears. If you mention certifications, they're added.
                 </p>
+                )}
               </div>
+
+              {isVisitVisa && (
+                <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 space-y-1.5" data-testid="visit-visa-terms">
+                  <p><strong>This is WorkAbroad Hub's service fee only.</strong> {FEES_NOTE}</p>
+                  {slug === "visit_visa_done_for_you" && <p>{REFUND_POLICY}</p>}
+                  <p>{NO_GUARANTEE_NOTE} WorkAbroad Hub is not a government agency, embassy or visa centre.</p>
+                  <label className="flex items-start gap-2 pt-1 text-sm">
+                    <input type="checkbox" checked={vvAgree} onChange={(e) => setVvAgree(e.target.checked)} className="mt-0.5 h-4 w-4" data-testid="checkbox-visit-visa-terms" />
+                    <span>I understand the government fee is separate, approval is decided only by the authorities{slug === "visit_visa_done_for_you" ? ", and the refund policy above" : ""}.</span>
+                  </label>
+                </div>
+              )}
 
               <Button onClick={handleSubmit} disabled={submitting} size="lg" className="w-full">
                 {submitting ? (
@@ -1257,9 +1333,11 @@ function ServiceOrderFlowInner() {
                   <>Continue to payment →</>
                 )}
               </Button>
+              {!isVisitVisa && (
               <p className="text-xs text-muted-foreground text-center">
                 We'll have your CV back to you in under {Math.ceil(estSeconds / 60) || 1} minute{estSeconds > 60 ? "s" : ""}. Your file stays private — we don't share it.
               </p>
+              )}
             </CardContent>
           )}
 
@@ -1351,6 +1429,18 @@ function ServiceOrderFlowInner() {
               <p className="text-[11px] text-center text-muted-foreground">
                 You'll be redirected to PayPal to complete payment, then brought back here automatically.
               </p>
+            </CardContent>
+          )}
+
+          {stage === "manual" && (
+            <CardContent className="text-center py-12 space-y-3" data-testid="stage-manual">
+              <CheckCircle2 className="h-12 w-12 text-primary mx-auto" />
+              <h3 className="font-semibold text-lg">Payment received — {serviceName || meta.name}</h3>
+              <p className="text-sm text-muted-foreground max-w-sm mx-auto">
+                Our team will contact you on WhatsApp within 24 hours to start your application together.
+                We will never ask you to pay a government fee to us — you pay it directly on the official site or at the visa centre.
+              </p>
+              <p className="text-xs text-muted-foreground">Order reference: {orderId}</p>
             </CardContent>
           )}
 
