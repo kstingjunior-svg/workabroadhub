@@ -52,7 +52,20 @@ const countryData = [
   { code: "uk", name: "UK", flagEmoji: "🇬🇧", color: "from-blue-700 to-red-700", accent: "bg-primary" },
   { code: "australia", name: "Australia", flagEmoji: "🇦🇺", color: "from-blue-600 to-yellow-500", accent: "bg-blue-500" },
   { code: "uae", name: "UAE", flagEmoji: "🇦🇪", color: "from-green-600 to-red-600", accent: "bg-green-500" },
-  { code: "europe", name: "Europe", flagEmoji: "🇪🇺", color: "from-blue-600 to-blue-800", accent: "bg-primary" },
+  // "europe" holds the German student visa guide — labelled Germany so it isn't mistaken for all of Europe.
+  { code: "europe", name: "Germany", flagEmoji: "🇩🇪", color: "from-neutral-800 to-red-600", accent: "bg-primary" },
+  // 2026-12: the rest of the Job Destinations countries (data in student_visas, see scripts/seed-student-visas-2026-12.sql).
+  { code: "ireland", name: "Ireland", flagEmoji: "🇮🇪", color: "from-green-600 to-orange-500", accent: "bg-green-500" },
+  { code: "netherlands", name: "Netherlands", flagEmoji: "🇳🇱", color: "from-red-600 to-blue-700", accent: "bg-orange-500" },
+  { code: "newzealand", name: "New Zealand", flagEmoji: "🇳🇿", color: "from-blue-800 to-red-600", accent: "bg-blue-500" },
+  { code: "malta", name: "Malta", flagEmoji: "🇲🇹", color: "from-red-600 to-red-800", accent: "bg-red-500" },
+  { code: "poland", name: "Poland", flagEmoji: "🇵🇱", color: "from-red-500 to-red-700", accent: "bg-red-500" },
+  { code: "turkey", name: "Turkey", flagEmoji: "🇹🇷", color: "from-red-600 to-red-800", accent: "bg-red-500" },
+  { code: "qatar", name: "Qatar", flagEmoji: "🇶🇦", color: "from-rose-800 to-rose-950", accent: "bg-rose-700" },
+  { code: "saudi", name: "Saudi Arabia", flagEmoji: "🇸🇦", color: "from-green-700 to-green-900", accent: "bg-green-600" },
+  { code: "bahrain", name: "Bahrain", flagEmoji: "🇧🇭", color: "from-red-600 to-red-800", accent: "bg-red-500" },
+  { code: "kuwait", name: "Kuwait", flagEmoji: "🇰🇼", color: "from-green-600 to-red-600", accent: "bg-green-500" },
+  { code: "oman", name: "Oman", flagEmoji: "🇴🇲", color: "from-red-600 to-green-600", accent: "bg-red-500" },
 ];
 
 const categoryIcons: Record<string, typeof FileText> = {
@@ -102,9 +115,9 @@ const countryHighlights: Record<string, { icon: typeof Star; title: string; valu
     { icon: Star, title: "Growing Education", value: "Hub", link: "https://u.ae/en/information-and-services/education/higher-education" },
   ],
   europe: [
-    { icon: Building2, title: "Universities", value: "5,000+", link: "https://www.topuniversities.com/university-rankings/world-university-rankings/2024?region=Europe" },
+    { icon: DollarSign, title: "Blocked Account", value: "€11,904/year", link: "https://www.auswaertiges-amt.de/en/sperrkonto/388600" },
     { icon: DollarSign, title: "Tuition (Public)", value: "Free-Low", link: "https://www.study.eu/article/free-education-in-europe-a-reality" },
-    { icon: Globe, title: "Schengen Access", value: "26 Countries", link: "https://home-affairs.ec.europa.eu/policies/schengen-borders-and-visa/schengen-area_en" },
+    { icon: Globe, title: "Schengen Access", value: "29 Countries", link: "https://home-affairs.ec.europa.eu/policies/schengen-borders-and-visa/schengen-area_en" },
     { icon: Briefcase, title: "Job Seeker Visa", value: "Available", link: "https://www.make-it-in-germany.com/en/visa-residence/types/job-search" },
   ],
   // 2026-07: Luxembourg (Tony's request).
@@ -113,6 +126,52 @@ const countryHighlights: Record<string, { icon: typeof Star; title: string; valu
     { icon: DollarSign, title: "Tuition (Uni Lux)",   value: "€400/semester",           link: "https://wwwen.uni.lu/students/registration_and_admission/fees_and_scholarships" },
     { icon: Users,      title: "Int'l Students",      value: "~57%",                    link: "https://wwwen.uni.lu/university/about/facts_and_figures" },
     { icon: Briefcase,  title: "Post-Study Work",     value: "9-month search visa",     link: "https://guichet.public.lu/en/citoyens/immigration/etudiant.html" },
+  ],
+  // 2026-12: facts checked 17 Dec 2026; each tile links to its source.
+  ireland: [
+    { icon: DollarSign, title: "Visa Fee", value: "€60 single entry", link: "https://www.ireland.ie/en/kenya/nairobi/services/visas/visas-for-ireland/" },
+    { icon: DollarSign, title: "Funds Needed", value: "€10,000/year", link: "https://www.irishimmigration.ie/coming-to-study-in-ireland/what-are-my-study-visa-options/how-to-apply-for-long-term-study-visa/" },
+    { icon: Building2, title: "Find a College", value: "Education in Ireland", link: "https://www.educationinireland.com/en/" },
+  ],
+  netherlands: [
+    { icon: DollarSign, title: "Permit Fee (2026)", value: "€254", link: "https://ind.nl/en" },
+    { icon: Globe, title: "Apply For Courses", value: "Studielink", link: "https://www.studielink.nl" },
+    { icon: Building2, title: "Find a Programme", value: "Study in NL", link: "https://www.studyinnl.org" },
+  ],
+  newzealand: [
+    { icon: DollarSign, title: "Visa Fee", value: "From NZD 750", link: "https://www.immigration.govt.nz/visas/fee-paying-student-visa/" },
+    { icon: Clock, title: "Visa Length", value: "Up to 4 years", link: "https://www.immigration.govt.nz/visas/fee-paying-student-visa/" },
+    { icon: Building2, title: "Find a Course", value: "Study with NZ", link: "https://www.studywithnewzealand.govt.nz/en" },
+  ],
+  malta: [
+    { icon: Landmark, title: "Permits", value: "Identità", link: "https://identita.gov.mt/expatriates-unit-main-page/noneu-nationals/non-employment-permits/study-research-trainees-volunteers-interns/" },
+    { icon: Building2, title: "University of Malta", value: "Visa guide", link: "https://www.um.edu.mt/international/students/visas/guidelines/" },
+  ],
+  poland: [
+    { icon: DollarSign, title: "Visa Fee (Nairobi)", value: "€135", link: "https://www.gov.pl/web/kenya/d-type-national-visa" },
+    { icon: Clock, title: "Book Appointment", value: "2+ months ahead", link: "https://secure.e-konsulat.gov.pl" },
+    { icon: Briefcase, title: "Student Work", value: "No permit needed", link: "https://www.gov.pl/web/kenya/d-type-national-visa" },
+  ],
+  turkey: [
+    { icon: Star, title: "Türkiye Scholarships", value: "Fully funded", link: "https://www.turkiyeburslari.gov.tr" },
+    { icon: Landmark, title: "Residence Permit", value: "e-ikamet", link: "https://e-ikamet.goc.gov.tr" },
+    { icon: MapPin, title: "Apply In Nairobi", value: "Turkish Embassy", link: "https://nairobi-emb.mfa.gov.tr" },
+  ],
+  qatar: [
+    { icon: Building2, title: "Sponsor", value: "Your university", link: "https://www.qu.edu.qa/students/international-students" },
+  ],
+  saudi: [
+    { icon: AlertTriangle, title: "Visas for Kenyans", value: "Suspended since 30 Oct 2026" },
+    { icon: Star, title: "Route", value: "Scholarships only", link: "https://moe.gov.sa/en/education/admission-and-registration/publicuniversitiesscholarships" },
+  ],
+  bahrain: [
+    { icon: Building2, title: "Sponsor", value: "Your university", link: "https://www.uob.edu.bh" },
+  ],
+  kuwait: [
+    { icon: Landmark, title: "Student Visa", value: "Official requirements", link: "https://e.gov.kw/sites/kgoEnglish/Pages/Services/MOI/StudentEntryVisa.aspx" },
+  ],
+  oman: [
+    { icon: Landmark, title: "Student Visa", value: "Study in Oman", link: "https://studyinoman.moheri.gov.om/en-us/Why-Oman/Study-Visa" },
   ],
 };
 
@@ -698,8 +757,8 @@ function StudentVisaPaywall() {
 
 export default function StudentVisas() {
   usePageSeo({
-    title:       "Student Visas for Kenyans (2026) — Study Abroad in Canada, UK, USA, Australia & Europe",
-    description: "Complete student-visa guide for Kenyans planning to study abroad. Requirements, tuition fee estimates, scholarship options, IELTS/TOEFL scores, and university choice guidance by country.",
+    title:       "Student Visas for Kenyans (2026) — Study Abroad in 18 Countries: Canada, UK, USA, Australia, Germany, Ireland, Turkey & More",
+    description: "Student-visa guide for Kenyans for 18 countries: requirements, fees, steps and official links to apply — Canada, UK, USA, Australia, Germany, Ireland, Netherlands, New Zealand, Poland, Malta, Turkey, the Gulf and more.",
     path:        "/student-visas",
     keywords:    ["student visa kenya", "study abroad kenya", "canada student visa kenya", "uk student visa kenya", "kenya scholarships abroad"],
   });
@@ -746,7 +805,7 @@ export default function StudentVisas() {
             </div>
             <Badge variant="outline" className="hidden sm:flex items-center gap-1">
               <Globe className="h-3 w-3" />
-              6 Countries
+              {countryData.length} Countries
             </Badge>
           </div>
         </div>
@@ -755,16 +814,16 @@ export default function StudentVisas() {
       <main className="container max-w-6xl mx-auto px-4 py-6 pb-20">
         <Tabs value={selectedCountry} onValueChange={setSelectedCountry}>
           <div className="sticky top-[57px] z-40 bg-background/95 backdrop-blur-md py-3 -mx-4 px-4 mb-6 border-b">
-            <TabsList className="flex w-full h-auto gap-1 p-1 bg-muted/50">
+            <TabsList className="flex flex-nowrap md:flex-wrap justify-start w-full h-auto gap-1 p-1 bg-muted/50 overflow-x-auto">
               {countryData.map((country) => (
                 <TabsTrigger
                   key={country.code}
                   value={country.code}
-                  className="flex-1 flex items-center justify-center gap-1.5 py-2.5 data-[state=active]:bg-background data-[state=active]:shadow-sm"
+                  className="shrink-0 flex items-center justify-center gap-1.5 px-3 py-2 data-[state=active]:bg-background data-[state=active]:shadow-sm"
                   data-testid={`tab-${country.code}`}
                 >
                   <span className="text-lg">{country.flagEmoji}</span>
-                  <span className="hidden sm:inline text-sm">{country.name}</span>
+                  <span className="text-sm">{country.name}</span>
                 </TabsTrigger>
               ))}
             </TabsList>

@@ -616,7 +616,7 @@ const BOTTOM_SERVICES = [
     badgeColor: "bg-amber-400 text-[hsl(var(--foreground))]",
     icon: "🎓",
     title: "Study Abroad",
-    desc: "Scholarships, student visas & university guides for 6 countries.",
+    desc: "Scholarships, student visas & university guides for 18 countries.",
     meta: ["📚 50+ university guides", "💰 Scholarship finder"],
     href: "/student-visas",
     cta: "Explore study options →",
@@ -1911,7 +1911,7 @@ export default function Dashboard() {
                   Student Visa Application
                 </h2>
                 <span className="inline-flex items-center gap-1 bg-white/20 text-[10px] font-bold uppercase tracking-wider px-2 py-1 rounded-full backdrop-blur-sm">
-                  ⚡ Step-by-step · 6 countries
+                  ⚡ Step-by-step · 18 countries
                 </span>
               </div>
               <p className="text-sm text-white/90 leading-snug mb-3">
@@ -2171,7 +2171,7 @@ export default function Dashboard() {
                   <span className="font-bold text-white">Study Abroad</span>
                   <span className="px-2 py-0.5 bg-yellow-400 text-yellow-900 text-[10px] font-bold rounded-full">NEW</span>
                 </div>
-                <p className="text-sm text-cyan-100">Scholarships, student visas &amp; university guides for 6 countries</p>
+                <p className="text-sm text-cyan-100">Scholarships, student visas &amp; university guides for 18 countries</p>
               </div>
               <ArrowRight className="h-5 w-5 text-white/70 flex-shrink-0" />
             </div>
