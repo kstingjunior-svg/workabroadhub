@@ -248,10 +248,11 @@ export async function seedDatabase() {
       // professional package instead of a blank form.
       slug: "visit_visa_kit",
       name: "Visit Visa Application Kit",
-      description: "AI-generated visit visa application package: draft form, documents checklist, cover letter to embassy, financial proof calc, sample itinerary, interview prep — tailored to your target country",
+      // 2026-12-17: wording aligned with Visit Visa compliance rules; not sold for UK/Canada/Australia/USA (regulated).
+      description: "Visit visa document pack: personalised checklist, cover letter draft, trip budget, sample itinerary and interview practice — you apply yourself on the official site. Not available for UK, Canada, Australia or USA.",
       price: 999, currency: "KES", isActive: true, order: 14,
       category: "Legal & Verification", badge: "New",
-      features: ["Full application form draft (US DS-160, UK, Canada, Schengen, UAE...)", "Personalized documents checklist per country", "Cover letter to consulate (300-350 words)", "Financial proof calculation for your trip", "Sample day-by-day itinerary", "8 likely interview questions + model answers", "Delivered as PDF via email"],
+      features: ["Facts to have ready for the official form", "Personalized documents checklist per country", "Cover letter draft to the consulate", "Trip budget and funds you should be able to show", "Sample day-by-day itinerary", "Likely interview questions to practise", "Official channels only — no approval promises", "Delivered as PDF via email"],
     },
     {
       slug: "employer_verification",

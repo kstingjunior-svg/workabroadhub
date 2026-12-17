@@ -1563,6 +1563,9 @@ export async function registerRoutes(
   // 2026-11-29: weekly portal link checker + admin view.
   const { registerPortalHealthRoutes } = await import("./routes/portal-health");
   registerPortalHealthRoutes(app, isAuthenticated, isAdmin);
+  // 2026-12-17: Visit Visa Assistance (directory, help requests, admin, kit compliance gate).
+  const { registerVisitVisaRoutes } = await import("./routes/visit-visas");
+  registerVisitVisaRoutes(app, isAuthenticated, isAdmin);
 
   // 2026-11-30: CV check → revenue funnel (stored CV reuse, events, reminders, admin analytics).
   const { registerCvFunnelRoutes } = await import("./routes/cv-funnel");

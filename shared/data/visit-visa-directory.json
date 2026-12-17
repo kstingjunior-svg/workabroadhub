@@ -1,0 +1,360 @@
+{
+  "dataset_name": "WorkAbroadHub Visit Visa Directory",
+  "version": 1,
+  "last_researched_at": "2026-12-17",
+  "default_applicant_profile": {
+    "passport_nationality": "Kenya",
+    "passport_type": "ordinary",
+    "country_of_residence": "Kenya",
+    "note": "This directory describes the route for an ordinary Kenyan passport holder residing in Kenya. Nationality and legal residence must be selectable because requirements and submission channels can change for other profiles."
+  },
+  "important_rules": [
+    "Germany, Netherlands, Luxembourg, Malta and Poland are Schengen destinations. A single Schengen short-stay Type C visa can cover travel to the Schengen area, but the application must be lodged with the country of the main destination; if the trip has equal-length stays, apply to the first Schengen country entered.",
+    "The United Kingdom and Ireland are not part of the Schengen visa system and require separate visitor permission where applicable.",
+    "An official portal link does not mean every nationality can use a self-service eVisa. The portal must re-check nationality, residence, purpose and sponsor requirements before presenting an application action.",
+    "Government visa charges and WorkAbroadHub service charges must be shown separately. Never imply that payment to WorkAbroadHub is a government visa fee or guarantees approval.",
+    "Paid immigration assistance may be regulated by the destination country. Do not offer paid application preparation, advice or representation where a licence/registration is required unless delivered by a properly authorised professional or partner."
+  ],
+  "destinations": [
+    {
+      "country_code": "GBR",
+      "country_name": "United Kingdom",
+      "region": "Europe",
+      "visa_category": "Standard Visitor visa",
+      "route_type": "online_application_then_visa_application_centre",
+      "application_url": "https://www.gov.uk/standard-visitor/apply-standard-visitor-visa",
+      "appointment_or_submission_url": "https://www.gov.uk/find-a-visa-application-centre",
+      "requirements_url": "https://www.gov.uk/standard-visitor",
+      "kenyan_applicant_route": "Apply online before travel, then attend the visa application centre selected through the GOV.UK process for identity checks, biometrics and supporting documents.",
+      "eligibility_note": "Check current visa requirement by nationality before beginning the application.",
+      "verification_status": "official_route_identified",
+      "source_urls": [
+        "https://www.gov.uk/standard-visitor/apply-standard-visitor-visa",
+        "https://www.gov.uk/find-a-visa-application-centre"
+      ]
+    },
+    {
+      "country_code": "ARE",
+      "country_name": "United Arab Emirates",
+      "region": "Middle East",
+      "visa_category": "Tourist / Visit visa",
+      "route_type": "sponsor_or_approved_channel",
+      "application_url": "https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/tourist-visa",
+      "alternative_authority_portals": [
+        "https://smartservices.icp.gov.ae/",
+        "https://www.gdrfad.gov.ae/en"
+      ],
+      "requirements_url": "https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/tourist-visa",
+      "kenyan_applicant_route": "The UAE government says tourist visas are generally arranged through UAE-based airlines, licensed travel agencies or hotels that act as sponsor/host. The UAE embassy does not issue tourist visas. Verify the provider and its sponsorship route before payment.",
+      "eligibility_note": "Do not present ICP or GDRFA as a guaranteed self-application path for every Kenyan applicant; the host/sponsor channel matters.",
+      "verification_status": "sponsor_channel_required_or_limited",
+      "source_urls": [
+        "https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/tourist-visa",
+        "https://u.ae/en/information-and-services/visa-and-emirates-id/Apply-and-track-visa/where-to-apply-for-entry-permits-or-visas"
+      ]
+    },
+    {
+      "country_code": "CAN",
+      "country_name": "Canada",
+      "region": "North America",
+      "visa_category": "Visitor visa / Temporary Resident Visa (TRV)",
+      "route_type": "online_application_then_biometrics_at_vac",
+      "application_url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/apply-visitor-visa.html",
+      "account_url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/application/online-account.html",
+      "appointment_or_submission_url": "https://visa.vfsglobal.com/ken/en/can/",
+      "requirements_url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/visitor-visa.html",
+      "kenyan_applicant_route": "Apply online through the IRCC account/portal. If IRCC issues a Biometric Instruction Letter, book biometrics at the Canada Visa Application Centre in Nairobi through VFS Global.",
+      "eligibility_note": "A paid representative must be authorised under Canadian rules. WorkAbroadHub must not sell paid representation or application assistance as a representative unless the person is properly licensed/authorised.",
+      "verification_status": "official_route_identified_with_regulated_advice_warning",
+      "source_urls": [
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/apply-visitor-visa.html",
+        "https://visa.vfsglobal.com/ken/en/can/",
+        "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigration-citizenship-representative/learn-about-representatives.html"
+      ]
+    },
+    {
+      "country_code": "AUS",
+      "country_name": "Australia",
+      "region": "Oceania",
+      "visa_category": "Visitor visa (subclass 600) – Tourist stream, apply outside Australia",
+      "route_type": "online_application_immiaccount",
+      "application_url": "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600/tourist-stream-overseas",
+      "account_url": "https://online.immi.gov.au/lusc/login",
+      "requirements_url": "https://immi.homeaffairs.gov.au/check-twice-submit-once/visitor-visa",
+      "kenyan_applicant_route": "Apply online through ImmiAccount using the offshore Tourist stream. The department may request biometrics or health examinations after lodgement.",
+      "eligibility_note": "Australian law restricts paid immigration assistance. Only a registered migration agent, Australian legal practitioner or exempt person may provide immigration assistance. Do not charge for application preparation/advice unless delivered lawfully by an authorised person.",
+      "verification_status": "official_route_identified_with_regulated_advice_warning",
+      "source_urls": [
+        "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600/tourist-stream-overseas",
+        "https://immi.homeaffairs.gov.au/help-support/who-can-help-with-your-application/using-a-migration-agent"
+      ]
+    },
+    {
+      "country_code": "SAU",
+      "country_name": "Saudi Arabia",
+      "region": "Middle East",
+      "visa_category": "Tourist visa",
+      "route_type": "embassy_route_for_kenyan_ordinary_passport",
+      "application_url": "https://visa.visitsaudi.com/Registration/Verify?lang=en",
+      "appointment_or_submission_url": "https://ke.saudiembassy.sa/en/Pages/default.aspx",
+      "requirements_url": "https://my.gov.sa/en/content/tourism",
+      "kenyan_applicant_route": "Kenya is not in the current standard tourist eVisa nationality list. The official eVisa flow directs unlisted nationalities to the nearest Saudi embassy. Contact the Royal Saudi Embassy in Nairobi for the current tourist-visa route and supporting documents.",
+      "eligibility_note": "Do not advertise the standard Saudi eVisa as directly available to ordinary Kenyan passport holders. Re-check the nationality selector and embassy instructions at time of application.",
+      "verification_status": "embassy_route_required_for_standard_kenyan_profile",
+      "source_urls": [
+        "https://visa.visitsaudi.com/Registration/Verify?lang=en",
+        "https://ke.saudiembassy.sa/en/Pages/default.aspx",
+        "https://my.gov.sa/en/content/tourism"
+      ]
+    },
+    {
+      "country_code": "DEU",
+      "country_name": "Germany",
+      "region": "Schengen Area",
+      "visa_category": "Schengen short-stay Type C – tourism / visiting family or friends",
+      "route_type": "online_form_then_tlscontact_nairobi",
+      "application_url": "https://nairobi.diplo.de/ke-en/service/visa-entry/2743146-2743146",
+      "form_url": "https://videx.diplo.de/",
+      "appointment_or_submission_url": "https://visas-de.tlscontact.com/",
+      "requirements_url": "https://nairobi.diplo.de/ke-en/service/visa-entry/2743146-2743146",
+      "kenyan_applicant_route": "For applicants residing in Kenya whose main Schengen destination is Germany: complete the VIDEX form and submit the application through TLScontact in Nairobi. The German Embassy says its Nairobi office is competent when Germany is the main destination.",
+      "eligibility_note": "A single Schengen Type C visa may cover the other Schengen destinations in this directory. Apply to the country of the main destination; equal-length multi-country trips use the first Schengen country of entry.",
+      "verification_status": "official_route_identified",
+      "source_urls": [
+        "https://nairobi.diplo.de/ke-en/service/visa-entry/2743146-2743146",
+        "https://home-affairs.ec.europa.eu/policies/schengen/schengen-visas/applying-schengen-visa_en"
+      ]
+    },
+    {
+      "country_code": "USA",
+      "country_name": "United States",
+      "region": "North America",
+      "visa_category": "B-1/B-2 visitor visa (business and tourism)",
+      "route_type": "ds160_then_embassy_interview_appointment",
+      "application_url": "https://ceac.state.gov/GenNIV/Default.aspx",
+      "requirements_url": "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html",
+      "kenyan_applicant_route": "Complete the DS-160 online, retain the confirmation barcode, pay the application fee and schedule an interview using the current U.S. Embassy Nairobi instructions. The embassy does not schedule the interview for the applicant.",
+      "eligibility_note": "The DS-160 is not the entire visa application; interview scheduling and consular assessment are separate steps.",
+      "verification_status": "official_route_identified",
+      "source_urls": [
+        "https://ceac.state.gov/GenNIV/Default.aspx",
+        "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/forms/ds-160-online-nonimmigrant-visa-application.html",
+        "https://www.justice.gov/eoir/can-someone-represent-you-eoir"
+      ]
+    },
+    {
+      "country_code": "QAT",
+      "country_name": "Qatar",
+      "region": "Middle East",
+      "visa_category": "Hayya Tourist Visa (A1)",
+      "route_type": "online_hayya_application_with_nationality_checks",
+      "application_url": "https://hayya.qa/",
+      "requirements_url": "https://hayya.qa/en/faq?affiliateId=sherpa&tab=a1",
+      "authority_information_url": "https://portal.moi.gov.qa/qatarvisas/",
+      "kenyan_applicant_route": "Use Hayya's nationality-led journey and select the Tourist Visa (A1) route where the portal offers it. The official Hayya FAQ lists passport validity of at least three months from arrival, accommodation evidence and a return ticket among A1 requirements.",
+      "eligibility_note": "The Ministry of Interior says visa-on-arrival eligibility is nationality-specific. Do not describe a Kenyan traveller as visa-on-arrival eligible without checking the current nationality route; use Hayya's live eligibility flow.",
+      "verification_status": "online_route_identified_live_nationality_check_required",
+      "source_urls": [
+        "https://hayya.qa/",
+        "https://hayya.qa/en/faq?affiliateId=sherpa&tab=a1",
+        "https://portal.moi.gov.qa/qatarvisas/"
+      ]
+    },
+    {
+      "country_code": "TUR",
+      "country_name": "Türkiye",
+      "region": "Europe / Asia",
+      "visa_category": "Tourist short-stay sticker visa",
+      "route_type": "online_preapplication_then_embassy_process",
+      "application_url": "https://www.visa.gov.tr/",
+      "appointment_or_submission_url": "https://nairobi-emb.mfa.gov.tr/Mission/Index",
+      "requirements_url": "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa",
+      "kenyan_applicant_route": "The Turkish MFA states that ordinary Kenyan passport holders require a visa. Use the Turkish sticker-visa pre-application/consular process and the Turkish Embassy Nairobi's current instructions. Do not send ordinary Kenyan passport holders directly to the eVisa payment flow unless the official nationality check explicitly allows it.",
+      "eligibility_note": "The Turkish MFA states that ordinary Kenyan passport holders require a visa. Do not present eVisa as the default route; ordinary Kenyan passport holders should follow the current Turkish Embassy Nairobi pre-application/consular process. Diplomatic, official, service and special Kenyan passport holders have a different exemption rule.",
+      "verification_status": "embassy_sticker_visa_route_for_ordinary_kenyan_passport",
+      "source_urls": [
+        "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa",
+        "https://nairobi-emb.mfa.gov.tr/Mission/Index",
+        "https://www.visa.gov.tr/"
+      ]
+    },
+    {
+      "country_code": "IRL",
+      "country_name": "Ireland",
+      "region": "Europe (non-Schengen)",
+      "visa_category": "Short Stay 'C' – Visit Tourist",
+      "route_type": "avats_online_application_then_document_submission",
+      "application_url": "https://www.visas.inis.gov.ie/avats/onlinehome.aspx",
+      "requirements_url": "https://www.irishimmigration.ie/coming-to-visit-ireland/how-to-apply-for-a-short-stay-c-visit-tourist-visa/",
+      "local_instructions_url": "https://www.ireland.ie/en/kenya/nairobi/services/visas/visas-for-ireland/",
+      "kenyan_applicant_route": "Create the application in AVATS, choose Short Stay (C) and Visit Tourist, then follow the application summary sheet and Embassy of Ireland Kenya instructions for document/passport submission.",
+      "eligibility_note": "Ireland is not in the Schengen Area. A Schengen visa does not by itself authorise travel to Ireland.",
+      "verification_status": "official_route_identified",
+      "source_urls": [
+        "https://www.visas.inis.gov.ie/avats/onlinehome.aspx",
+        "https://www.irishimmigration.ie/coming-to-visit-ireland/how-to-apply-for-a-short-stay-c-visit-tourist-visa/",
+        "https://www.ireland.ie/en/kenya/nairobi/services/visas/visas-for-ireland/"
+      ]
+    },
+    {
+      "country_code": "NLD",
+      "country_name": "Netherlands",
+      "region": "Schengen Area",
+      "visa_category": "Schengen short-stay Type C – tourism / visiting family or friends",
+      "route_type": "vfs_global_nairobi",
+      "application_url": "https://www.netherlandsworldwide.nl/visa-the-netherlands/schengen-visa/apply-kenya",
+      "appointment_or_submission_url": "https://visa.vfsglobal.com/ken/en/nld/",
+      "requirements_url": "https://www.netherlandsworldwide.nl/visa-the-netherlands/schengen-visa/apply-kenya",
+      "kenyan_applicant_route": "For applicants living in Kenya, follow the NetherlandsWorldwide Kenya steps and lodge the Schengen application at the VFS Global application centre in Nairobi when the Netherlands is the main destination.",
+      "eligibility_note": "One Schengen Type C visa can cover eligible short visits to the other Schengen countries in this directory, subject to the itinerary and visa conditions.",
+      "verification_status": "official_route_identified",
+      "source_urls": [
+        "https://www.netherlandsworldwide.nl/visa-the-netherlands/schengen-visa/apply-kenya",
+        "https://home-affairs.ec.europa.eu/policies/schengen/schengen-visas/applying-schengen-visa_en",
+        "https://visa.vfsglobal.com/ken/en/nld/"
+      ]
+    },
+    {
+      "country_code": "NZL",
+      "country_name": "New Zealand",
+      "region": "Oceania",
+      "visa_category": "Visitor Visa",
+      "route_type": "online_immigration_new_zealand_application",
+      "application_url": "https://www.immigration.govt.nz/visas/visitor-visa/",
+      "requirements_url": "https://www.immigration.govt.nz/visas/visitor-visa/",
+      "kenyan_applicant_route": "Check the passport nationality requirement on the official Visitor Visa page and apply online where the Kenyan passport profile requires a Visitor Visa. Upload identity, travel purpose, funds, accommodation and onward-travel evidence as requested.",
+      "eligibility_note": "Do not confuse a Visitor Visa with an NZeTA; the correct route depends on passport nationality and travel circumstances.",
+      "verification_status": "official_route_identified",
+      "source_urls": [
+        "https://www.immigration.govt.nz/visas/visitor-visa/"
+      ]
+    },
+    {
+      "country_code": "LUX",
+      "country_name": "Luxembourg",
+      "region": "Schengen Area",
+      "visa_category": "Schengen short-stay Type C – tourism / visiting family or friends",
+      "route_type": "belgium_representation_tlscontact_nairobi",
+      "application_url": "https://visas-be.tlscontact.com/en-us/country/ke/vac/keNBO2be",
+      "appointment_or_submission_url": "https://visas-be.tlscontact.com/en-us/country/ke/vac/keNBO2be",
+      "requirements_url": "https://mae.gouvernement.lu/en/missions-diplomatiques/missions-diplomatiques-et-consulaires-luxembourgeoises/kenya.html",
+      "kenyan_applicant_route": "Luxembourg identifies the Embassy of Belgium in Nairobi as the competent authority for consular matters and says short-stay visa applications should be sent there. The Belgian Embassy's Kenya process uses TLScontact; verify the Luxembourg option and current checklist in the TLS flow.",
+      "eligibility_note": "The applicant should apply through the correct Schengen state based on the main destination, not simply the first country on the holiday list.",
+      "verification_status": "official_representation_route_identified",
+      "source_urls": [
+        "https://mae.gouvernement.lu/en/missions-diplomatiques/missions-diplomatiques-et-consulaires-luxembourgeoises/kenya.html",
+        "https://kenia.diplomatie.belgium.be/en/travel-belgium/visa-belgium/submitting-your-visa-application-kenya",
+        "https://visas-be.tlscontact.com/en-us/country/ke/vac/keNBO2be"
+      ]
+    },
+    {
+      "country_code": "BHR",
+      "country_name": "Bahrain",
+      "region": "Middle East",
+      "visa_category": "Visit / tourist eVisa",
+      "route_type": "official_online_eligibility_check_and_application",
+      "application_url": "https://www.evisa.gov.bh/",
+      "eligibility_url": "https://www.evisa.gov.bh/list-of-online-visa-country.html",
+      "requirements_url": "https://www.evisa.gov.bh/",
+      "kenyan_applicant_route": "Kenya appears on Bahrain's official list of countries eligible to apply for a visa online. Applicants must still complete the nationality-specific eligibility check, review available visa types and meet the stated conditions.",
+      "eligibility_note": "The Bahrain NPRA says this is the only official Bahrain visa application website and warns that payment does not guarantee approval.",
+      "verification_status": "kenya_listed_for_online_visa_terms_apply",
+      "source_urls": [
+        "https://www.evisa.gov.bh/",
+        "https://www.evisa.gov.bh/list-of-online-visa-country.html"
+      ]
+    },
+    {
+      "country_code": "KWT",
+      "country_name": "Kuwait",
+      "region": "Middle East",
+      "visa_category": "Tourist Visit Visa",
+      "route_type": "sponsor_or_hotel_route_for_nonlisted_nationalities",
+      "application_url": "https://www.e.gov.kw/sites/kgoEnglish/Pages/Services/MOI/TouristVisitVisa.aspx",
+      "alternative_eligibility_url": "https://kuwaitvisa.moi.gov.kw/tourist-visa-instructions",
+      "requirements_url": "https://www.e.gov.kw/sites/kgoEnglish/Pages/Services/MOI/TouristVisitVisa.aspx",
+      "kenyan_applicant_route": "The published Kuwait MOI instructions list nationalities eligible for direct tourist eVisa/visa on arrival and do not include Kenya. The official Tourist Visit service describes a sponsor-based or hotel-issued route with passport and sponsor/hotel documentation. Confirm the applicant's current route with the MOI or the hotel/sponsor before selling assistance.",
+      "eligibility_note": "Do not advertise a direct self-service eVisa to ordinary Kenyan passport holders based solely on the Kuwait tourist eVisa page.",
+      "verification_status": "sponsor_route_or_moi_confirmation_required",
+      "source_urls": [
+        "https://kuwaitvisa.moi.gov.kw/tourist-visa-instructions",
+        "https://www.e.gov.kw/sites/kgoEnglish/Pages/Services/MOI/TouristVisitVisa.aspx"
+      ]
+    },
+    {
+      "country_code": "OMN",
+      "country_name": "Oman",
+      "region": "Middle East",
+      "visa_category": "Tourist Visit Visa (unsponsored or sponsored, subject to eligibility)",
+      "route_type": "rop_live_eligibility_wizard",
+      "application_url": "https://evisa.rop.gov.om/visa-eligibility",
+      "requirements_url": "https://www.fm.gov.om/en/visitors/entry-visas/",
+      "kenyan_applicant_route": "Kenya is not listed in Oman's two groups of nationalities eligible for the 14-day visa-exemption facility. Use the Royal Oman Police eligibility wizard with the applicant's nationality and GCC-residency details; it determines which unsponsored or sponsored visa types are available.",
+      "eligibility_note": "Do not claim an unsponsored tourist visa is available to every Kenyan applicant until the live ROP wizard confirms it.",
+      "verification_status": "visa_required_live_rop_eligibility_check_required",
+      "source_urls": [
+        "https://www.fm.gov.om/en/visitors/entry-visas/",
+        "https://evisa.rop.gov.om/visa-eligibility",
+        "https://evisa.rop.gov.om/en/frequently-asked-questions"
+      ]
+    },
+    {
+      "country_code": "MLT",
+      "country_name": "Malta",
+      "region": "Schengen Area",
+      "visa_category": "Schengen short-stay Type C – tourism / visiting family or friends",
+      "route_type": "austria_representation_vfs_nairobi",
+      "application_url": "https://visa.vfsglobal.com/ken/en/aut/",
+      "appointment_or_submission_url": "https://visa.vfsglobal.com/ken/en/aut/",
+      "requirements_url": "https://www.bmeia.gv.at/en/austrian-embassy-nairobi/travelling-to-austria/entrance-and-residence/how-to-apply",
+      "kenyan_applicant_route": "Austria's official VFS Kenya page states that the Austrian Embassy in Kenya also represents Malta for C visas. Use the Austria VFS Kenya flow and explicitly select Malta as the destination/represented country where offered.",
+      "eligibility_note": "This route is for Schengen short-stay Type C only; do not use it for Malta long-stay D visas.",
+      "verification_status": "official_representation_route_identified",
+      "source_urls": [
+        "https://visa.vfsglobal.com/ken/en/aut/",
+        "https://www.bmeia.gv.at/en/austrian-embassy-nairobi/travelling-to-austria/entrance-and-residence/how-to-apply",
+        "https://identita.gov.mt/frequently-asked-questions/visa/"
+      ]
+    },
+    {
+      "country_code": "POL",
+      "country_name": "Poland",
+      "region": "Schengen Area",
+      "visa_category": "Schengen short-stay Type C – tourism / visiting family or friends",
+      "route_type": "polish_embassy_nairobi_e_konsulat",
+      "application_url": "https://www.gov.pl/web/kenya/c-type-schengen-visa",
+      "appointment_or_submission_url": "https://secure.e-konsulat.gov.pl/",
+      "requirements_url": "https://www.gov.pl/web/kenya/c-type-schengen-visa",
+      "kenyan_applicant_route": "The Polish Embassy in Nairobi accepts C-type Schengen visa applications at its consular office. Complete the e-Konsulat appointment registration and follow the Embassy's in-person submission requirements.",
+      "eligibility_note": "A Polish Schengen visa is appropriate when Poland is the main destination under the Schengen main-destination rule.",
+      "verification_status": "official_route_identified",
+      "source_urls": [
+        "https://www.gov.pl/web/kenya/c-type-schengen-visa",
+        "https://home-affairs.ec.europa.eu/policies/schengen/schengen-visas/applying-schengen-visa_en",
+        "https://secure.e-konsulat.gov.pl/"
+      ]
+    }
+  ],
+  "service_compliance_flags": [
+    {
+      "destination": "Canada",
+      "rule": "A paid representative must be authorised under Canadian immigration rules. Verify the representative's licence before offering paid representation or application assistance.",
+      "source_url": "https://www.canada.ca/en/immigration-refugees-citizenship/services/immigration-citizenship-representative/learn-about-representatives.html"
+    },
+    {
+      "destination": "Australia",
+      "rule": "Only a registered migration agent, legal practitioner or exempt person may provide immigration assistance. Australian rules define immigration assistance to include preparing or helping prepare an application and advising about it.",
+      "source_url": "https://immi.homeaffairs.gov.au/help-support/who-can-help-with-your-application/using-a-migration-agent"
+    },
+    {
+      "destination": "United Kingdom",
+      "rule": "Immigration advice/services must be provided by an Immigration Advice Authority-registered adviser, a legally approved professional, or someone working under supervision as allowed by law.",
+      "source_url": "https://www.gov.uk/find-an-immigration-adviser"
+    },
+    {
+      "destination": "United States",
+      "rule": "Do not provide paid immigration legal advice or legal representation unless the person is legally authorised to do so. Immigration court representation is restricted to qualifying attorneys and accredited representatives; general factual or clerical support must not cross into legal advice.",
+      "source_url": "https://www.justice.gov/eoir/can-someone-represent-you-eoir"
+    }
+  ]
+}
