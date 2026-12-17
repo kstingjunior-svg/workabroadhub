@@ -3,7 +3,7 @@ import { useLocation } from "wouter";
 import nanjilaAvatarUrl from "@assets/generated_images/nanjila_avatar_288.webp";
 import { fetchCsrfToken } from "@/lib/queryClient";
 import { AiDisclaimer } from "@/components/ai-disclaimer";
-import { useNanjilaIdleNudge, CHATTED_KEY } from "@/hooks/use-nanjila-idle-nudge";
+import { CHATTED_KEY } from "@/hooks/use-nanjila-idle-nudge";
 import { playVoice, stopVoice, setMuted, subscribeVoice, voiceState, waitVoiceEnd } from "@/lib/nanjila-voice-player";
 import {
   MAX_TURN_MS, type TurnHandle, browserRecognizer, canRecord, isIOS, micErrorMessage,
@@ -256,8 +256,8 @@ function SpeakingWaves({ active, dark = false }: { active: boolean; dark?: boole
 // ── Main Widget ───────────────────────────────────────────────────────────────
 export default function NanjilaChatWidget() {
   const [open, setOpen] = useState(false);
-  // 2026-12-07: offers help once per visit when a visitor seems stuck (on-device only).
-  useNanjilaIdleNudge();
+  // 2026-12-17 (Tony): she no longer opens on her own — no idle/struggle nudge.
+  // Every open costs AI credits, so she opens only when a visitor taps her.
   const [bouncing, setBouncing] = useState(false);
   const [expanded, setExpanded] = useState(false);
   // Lift the closed pill above the mobile bottom nav when that nav is shown.
@@ -319,19 +319,8 @@ export default function NanjilaChatWidget() {
     };
   }, []);
 
-  // Auto-open once per visit (browser tab session), not on admin pages and
-  // not if the visitor already closed her during this visit.
-  useEffect(() => {
-    let already = false;
-    try { already = sessionStorage.getItem("nanjila_autoopened") === "1"; } catch {}
-    if (already) return;
-    if (/^\/(admin|login|signup|auth|checkout|pay)/.test(window.location.pathname)) return;
-    const t = setTimeout(() => {
-      try { sessionStorage.setItem("nanjila_autoopened", "1"); } catch {}
-      setOpen(true);
-    }, 1500);
-    return () => clearTimeout(t);
-  }, []);
+  // 2026-12-17 (Tony): NO auto-open. She stays closed until the visitor taps
+  // her button (or an "Ask Nanjila" button), because each open calls the AI.
 
   // Closing her stops any pending wake-up greeting too.
   useEffect(() => { if (!open) wakeUrlRef.current = null; }, [open]);
@@ -436,7 +425,14 @@ export default function NanjilaChatWidget() {
         };
 
         setGreetingLoading(false);
-        setMessages([greetingMsg]);
+        // 2026-12-15: visitors from a campaign link (/go/tiktok…) get a
+        // matching one-line follow-up (text only, no extra voice cost).
+        const fromSrc = (() => { try { return (document.cookie.match(/(?:^|;\s*)wah_src=([^;|%]+)/) || [])[1] || ""; } catch { return ""; } })();
+        const SRC_NAMES: Record<string, string> = { tiktok: "TikTok", facebook: "Facebook", instagram: "Instagram", youtube: "YouTube", whatsapp: "WhatsApp" };
+        const welcomeNote = !returning && SRC_NAMES[fromSrc]
+          ? [{ id: "src_note", role: "nanjila" as const, text: `Came from ${SRC_NAMES[fromSrc]}? Send me any agency's name and I'll check its licence for you right now — free.`, timestamp: new Date() }]
+          : [];
+        setMessages([greetingMsg, ...welcomeNote]);
         // Her voice only — if unavailable or blocked, the caption stays.
         void speak(greetingMsg.audioUrl);
       } catch {
@@ -1103,7 +1099,7 @@ export default function NanjilaChatWidget() {
             )}
 
             {/* Quick actions — fixed phrases with cached audio */}
-            {!loading && !greetingLoading && messages.length === 1 && messages[0].id === "greeting" && (
+            {!loading && !greetingLoading && messages.length <= 2 && messages[0]?.id === "greeting" && messages.every((m) => m.role === "nanjila") && (
               <div className="mb-3 sm:ml-9" data-testid="nanjila-intro-chips">
                 <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-500 mb-2">Quick actions</p>
                 <div className="grid grid-cols-2 gap-2">
