@@ -32,7 +32,10 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { z } from "zod";
-import { FACTS, FACTS_SEED_VERSION, OFFICIAL_CHECKLISTS, type RouteFacts } from "../../shared/visit-visa-facts";
+import {
+  activeActionsOnly, effectiveLinkStatus, FACTS, FACTS_SEED_VERSION, LINK_STATUSES, LINK_TYPES, OFFICIAL_CHECKLISTS, seedOfficialLinks,
+  type OfficialLinkRec, type RouteFacts,
+} from "../../shared/visit-visa-facts";
 import { pool } from "../db";
 import {
   buildVisitVisaSeed, canCheckout, classifyLinkCheck, decideRoute, DEFAULT_PROFILE, DEFAULT_REVIEW_THRESHOLD_DAYS,
@@ -90,9 +93,34 @@ async function loadDirectory(admin: boolean): Promise<VVDestination[]> {
 }
 
 let publicCache: { at: number; data: VVDestination[] } | null = null;
+/** Public view: effective link status (stale/broken), inactive links removed from action buttons, staff names hidden. */
+async function withLinkStatuses(dests: VVDestination[]): Promise<VVDestination[]> {
+  const threshold = await reviewThresholdDays();
+  let broken = new Set<string>();
+  try {
+    const { rows } = await pool.query(
+      `SELECT DISTINCT ON (route_id, url) route_id, url, result FROM visit_visa_link_checks ORDER BY route_id, url, checked_at DESC`);
+    broken = new Set(rows.filter((r: any) => r.result === "broken").map((r: any) => `${r.route_id} ${r.url}`));
+  } catch { /* no checks yet */ }
+  const hide = (x: any) => (x && typeof x === "object" ? { ...x, reviewedBy: x.reviewedBy ? "staff" : null } : x);
+  return dests.map((d) => ({
+    ...d,
+    routes: d.routes.map((r: any) => {
+      const facts: RouteFacts = r.facts ?? {};
+      const links = (facts.links ?? []).map((l) => ({ ...hide(l), effective: effectiveLinkStatus(l, { thresholdDays: threshold, broken: broken.has(`${r.id} ${l.url}`) }) }));
+      const publicFacts: RouteFacts = {
+        ...facts, links,
+        fees: facts.fees?.map(hide), kenyaRequirement: hide(facts.kenyaRequirement), biometrics: hide(facts.biometrics),
+        visaCentre: hide(facts.visaCentre), appointment: hide(facts.appointment), maxStay: hide(facts.maxStay),
+      };
+      return { ...r, actions: activeActionsOnly(r.actions, links), facts: publicFacts };
+    }),
+  }));
+}
+
 async function publicDirectory(): Promise<VVDestination[]> {
   if (publicCache && Date.now() - publicCache.at < 60_000) return publicCache.data;
-  const data = await loadDirectory(false);
+  const data = await withLinkStatuses(await loadDirectory(false));
   publicCache = { at: Date.now(), data };
   return data;
 }
@@ -227,6 +255,8 @@ export async function ensureVisitVisaSeed(): Promise<{ inserted: number; skipped
   // Official checklist items are added once each (seed_key), never duplicated or overwritten.
   try {
     for (const [code, facts] of Object.entries(FACTS)) {
+      const raw = ds.destinations.find((x) => x.country_code === code) ?? {};
+      const links = seedOfficialLinks(code, raw, "2026-12-18");
       const { rows: rs } = await pool.query(
         `SELECT r.id FROM visit_visa_routes r JOIN visit_visa_destinations d ON d.id = r.destination_id
           WHERE d.country_code = $1 AND r.nationality = 'KEN' AND r.passport_type = 'ordinary' AND r.residence_country = 'KEN'`,
@@ -234,7 +264,10 @@ export async function ensureVisitVisaSeed(): Promise<{ inserted: number; skipped
       );
       for (const r of rs) {
         const u = await pool.query(`UPDATE visit_visa_routes SET facts = $2::jsonb, updated_at = now() WHERE id = $1 AND facts = '{}'::jsonb RETURNING id`,
-          [r.id, JSON.stringify({ ...facts, seedVersion: FACTS_SEED_VERSION })]);
+          [r.id, JSON.stringify({ ...facts, links, seedVersion: FACTS_SEED_VERSION })]);
+        // Routes seeded before links existed get their link records once (never overwritten).
+        await pool.query(`UPDATE visit_visa_routes SET facts = facts || jsonb_build_object('links', $2::jsonb), updated_at = now() WHERE id = $1 AND NOT (facts ? 'links')`,
+          [r.id, JSON.stringify(links)]);
         if (u.rows[0]) {
           inserted++;
           await pool.query(
@@ -314,13 +347,20 @@ async function auditedUpdate(req: Request, table: string, entity: string, id: st
 const url = z.string().trim().url().refine((u) => isSafeHttpUrl(u), "Must be an http(s) URL").nullable();
 const reasonField = z.string().trim().min(3, "Give a short reason for the change.").max(500);
 const linkSchema = z.object({ label: z.string().trim().min(1).max(120), url: z.string().trim().url() });
+const reviewFields = {
+  reviewedBy: z.string().nullable().optional(), reviewedAt: z.string().nullable().optional(),
+  /** Admin ticks "I reviewed this against the official source" → server records who and when. */
+  markReviewed: z.boolean().optional(),
+};
 const factSchema = z.object({
+  ...reviewFields,
   text: z.string().trim().max(1000),
   status: z.enum(["verified", "awaiting_verification"]),
   sourceUrl: z.string().trim().url().nullable().optional(),
   verifiedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
 }).refine((f) => f.status !== "verified" || (!!f.sourceUrl && !!f.verifiedAt), "A verified fact needs an official source URL and a verified date.");
 const feeSchema = z.object({
+  ...reviewFields,
   label: z.string().trim().min(2).max(160),
   text: z.string().trim().max(1000).default(""),
   status: z.enum(["verified", "awaiting_verification"]),
@@ -331,10 +371,42 @@ const feeSchema = z.object({
   verifiedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
 }).refine((f) => f.status !== "verified" || (f.amount != null && !!f.currency && !!f.sourceUrl && !!f.verifiedAt),
   "A verified fee needs an amount, currency, official source URL and verified date.");
+const linkSchema2 = z.object({
+  type: z.enum(LINK_TYPES), label: z.string().trim().min(2).max(160), url: z.string().trim().url().refine((u) => u.startsWith("https://"), "Official links must use https."),
+  provider: z.enum(["government", "visa_centre", "sponsor"]), status: z.enum(LINK_STATUSES),
+  checkedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(), notes: z.string().trim().max(1000).nullable().optional(),
+  ...reviewFields,
+});
 const factsSchema = z.object({
   kenyaRequirement: factSchema.optional(), fees: z.array(feeSchema).max(8).optional(), biometrics: factSchema.optional(),
   visaCentre: factSchema.optional(), appointment: factSchema.optional(), maxStay: factSchema.optional(), seedVersion: z.number().int().optional(),
+  links: z.array(linkSchema2).max(20).optional(),
 });
+
+/**
+ * Staff review bookkeeping for a facts save. An item keeps its previous
+ * reviewer only if its content is unchanged; "markReviewed" records the
+ * current admin as reviewer today (and makes a link "verified"). Clients can
+ * never set a reviewer name directly.
+ */
+export function applyStaffReview(oldF: any, newF: any, actor: string, today = new Date().toISOString().slice(0, 10)): any {
+  const strip = (x: any) => { if (!x) return x; const { reviewedBy, reviewedAt, markReviewed, ...rest } = x; return JSON.stringify(rest); };
+  const one = (o: any, n: any, isLink = false) => {
+    if (!n) return n;
+    const { markReviewed, ...clean } = n;
+    if (markReviewed) {
+      return { ...clean, reviewedBy: actor, reviewedAt: today, ...(isLink ? { status: "verified", checkedAt: today } : { status: "verified", verifiedAt: clean.verifiedAt || today }) };
+    }
+    const same = o && strip(o) === strip(n);
+    return { ...clean, reviewedBy: same ? o.reviewedBy ?? null : null, reviewedAt: same ? o.reviewedAt ?? null : null,
+      ...(isLink && !same && clean.status === "verified" ? { status: "pending_verification" } : {}) };
+  };
+  const out: any = { ...newF };
+  for (const k of ["kenyaRequirement", "biometrics", "visaCentre", "appointment", "maxStay"]) if (newF[k]) out[k] = one(oldF?.[k], newF[k]);
+  if (newF.fees) out.fees = newF.fees.map((f: any, i: number) => one(oldF?.fees?.[i], f));
+  if (newF.links) out.links = newF.links.map((l: any) => one((oldF?.links ?? []).find((x: any) => x.url === l.url && x.type === l.type), l, true));
+  return out;
+}
 const actionSchema = z.object({
   kind: z.enum(["apply_online", "check_eligibility", "visa_centre", "sponsor", "embassy", "requirements", "submission"]),
   label: z.string().trim().min(3).max(120).refine((l) => !/^apply now$/i.test(l), "Use a label that names the real channel, not 'Apply now'."),
@@ -654,6 +726,7 @@ export function registerVisitVisaRoutes(app: Express, isAuthenticated: RequestHa
         patch.approved_by = actorOf(req).email ?? actorOf(req).id;
         patch.published_at = new Date().toISOString();
       }
+      if (patch.facts) patch.facts = applyStaffReview(cur.facts ?? {}, patch.facts, actorOf(req).email ?? actorOf(req).id ?? "admin");
       const out = await auditedUpdate(req, "visit_visa_routes", "route", req.params.id, patch, b.reason);
       res.json(mapRoute(out, true));
     } catch (e) { sendErr(res, e); }

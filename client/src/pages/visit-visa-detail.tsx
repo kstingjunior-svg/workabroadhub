@@ -16,7 +16,7 @@ import {
   CHANNEL_LABELS, channelOf, decideRoute, FEES_NOTE, lastCheckedLabel, NO_GUARANTEE_NOTE, NON_SCHENGEN_EUROPE, PURPOSES, REFUND_POLICY,
   type Purpose, type VVDestination,
 } from "@shared/visit-visas";
-import { OfficialFacts } from "@/components/visit-visa/official-facts";
+import { Glossary, OfficialFacts, OfficialLinksPanel } from "@/components/visit-visa/official-facts";
 import type { RouteFacts } from "@shared/visit-visa-facts";
 import {
   ActionButtons, Caveat, Disclosure, NonSchengenNote, OfficialLink, ProfileSelector, SchengenExplainer, useApplicantProfile,
@@ -154,7 +154,13 @@ export default function VisitVisaDetailPage() {
         {dest.isSchengen && <SchengenExplainer highlight={`Use the ${dest.name} route only when ${dest.name} is your main destination.`} />}
         {NON_SCHENGEN_EUROPE.has(dest.code) && <NonSchengenNote />}
 
-        {links.length > 0 && (
+        {(() => {
+          const r0 = (route ?? dest.routes[0]) as unknown as { facts?: RouteFacts } | undefined;
+          const recs = r0?.facts?.links ?? [];
+          return recs.length > 0 ? <OfficialLinksPanel links={recs as any} /> : null;
+        })()}
+
+        {links.length > 0 && !((route ?? dest.routes[0]) as unknown as { facts?: RouteFacts })?.facts?.links?.length && (
           <section aria-labelledby="vv-links-h" className="rounded-xl border bg-card p-4 sm:p-5">
             <h2 id="vv-links-h" className="font-semibold mb-3">Official links</h2>
             <ul className="space-y-2">{links.map((l) => <OfficialLink key={l.url} label={l.label} url={l.url} />)}</ul>
@@ -185,7 +191,29 @@ export default function VisitVisaDetailPage() {
         </section>
 
         <section aria-labelledby="vv-help-h" className="rounded-xl border bg-card p-4 sm:p-5 space-y-3" data-testid="vv-help">
-          <h2 id="vv-help-h" className="font-semibold flex items-center gap-2"><HelpCircle className="h-4 w-4" aria-hidden /> Need help understanding the steps?</h2>
+          <h2 id="vv-help-h" className="font-semibold flex items-center gap-2"><HelpCircle className="h-4 w-4" aria-hidden /> Get professional application assistance</h2>
+          <div className="grid gap-3 sm:grid-cols-2 text-sm" data-testid="vv-scope">
+            <div className="rounded-lg bg-emerald-50 border border-emerald-200 p-3">
+              <p className="font-semibold text-emerald-900 mb-1">What WorkAbroad Hub does</p>
+              <ul className="list-disc pl-5 space-y-0.5 text-emerald-950">
+                <li>Explains the official route and checklist for your case</li>
+                <li>Reviews documents you choose to share, and points out gaps</li>
+                <li>Helps you organise information for the official form — you check and approve everything</li>
+              </ul>
+            </div>
+            <div className="rounded-lg bg-slate-50 border p-3">
+              <p className="font-semibold mb-1">What we don't do</p>
+              <ul className="list-disc pl-5 space-y-0.5">
+                <li>Issue visas or influence the decision — only the immigration authority decides</li>
+                <li>Guarantee approval or a faster decision</li>
+                <li>Sign or submit applications for you, or give regulated legal advice</li>
+                <li>Collect government or visa-centre fees — you pay those to them directly</li>
+              </ul>
+            </div>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Read the <Link href="/visit-visas/terms" className="underline">Visit Visa Assistance terms</Link>, <Link href="/privacy-policy" className="underline">privacy notice</Link> and <Link href="/refund-policy" className="underline">refund policy</Link> before you buy.
+          </p>
           {data?.services.checklistCallback.allowed !== false && (
             <div className="flex flex-col sm:flex-row sm:items-center gap-3">
               <p className="text-sm flex-1">Ask for a free general checklist or a callback. This is general information, not immigration advice.</p>
@@ -228,6 +256,14 @@ export default function VisitVisaDetailPage() {
             );
           })()}
         </section>
+        <Glossary />
+
+        <nav aria-label="More" className="flex flex-col sm:flex-row gap-2 text-sm" data-testid="vv-crossnav">
+          <Link href="/visit-visas" className="underline">← All visit visa destinations</Link>
+          <span className="hidden sm:inline text-muted-foreground">·</span>
+          <Link href="/dashboard" className="underline">Looking for work instead? Job Destinations</Link>
+          <span className="text-xs text-muted-foreground sm:ml-auto">A visitor visa does not allow you to work.</span>
+        </nav>
       </main>
     </div>
   );

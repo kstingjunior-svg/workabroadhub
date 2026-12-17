@@ -5,7 +5,10 @@
  * came from and when it was verified, or a clear "Awaiting verification".
  */
 import { BadgeCheck, CalendarClock, ExternalLink, Fingerprint, Hourglass, Landmark, MapPin, Wallet } from "lucide-react";
-import { factBadge, formatFee, PAY_TO_LABEL, type Fact, type FeeLine, type RouteFacts } from "@shared/visit-visa-facts";
+import {
+  factBadge, formatFee, GLOSSARY, isActiveLinkStatus, LINK_STATUS_LABEL, LINK_TYPE_LABEL, LINK_TYPES, PAY_TO_LABEL, PROVIDER_LABEL,
+  type Fact, type FeeLine, type LinkProvider, type LinkStatus, type OfficialLinkRec, type RouteFacts,
+} from "@shared/visit-visa-facts";
 import { isSafeHttpUrl } from "@shared/visit-visas";
 
 export function FactStatusBadge({ f }: { f: Pick<Fact, "status" | "verifiedAt" | "reviewedBy" | "reviewedAt"> }) {
@@ -103,6 +106,76 @@ export function OfficialFacts({ facts }: { facts?: RouteFacts | null }) {
           <FactRow icon={Hourglass} title="How long you can stay" f={f.maxStay} testId="vv-fact-stay" />
         </div>
       )}
+    </section>
+  );
+}
+
+// ─── Official links panel + glossary (2026-12-18 next phase) ───────────────
+const STATUS_TONE: Record<LinkStatus, string> = {
+  verified: "border-emerald-200 bg-emerald-50 text-emerald-800",
+  pending_verification: "border-sky-200 bg-sky-50 text-sky-900",
+  stale: "border-amber-300 bg-amber-50 text-amber-900",
+  broken: "border-red-300 bg-red-50 text-red-800",
+  disabled: "border-slate-300 bg-slate-100 text-slate-700",
+  draft: "border-slate-300 bg-slate-100 text-slate-700",
+};
+const PROVIDER_TONE: Record<LinkProvider, string> = {
+  government: "bg-primary/10 text-primary",
+  visa_centre: "bg-violet-100 text-violet-900",
+  sponsor: "bg-orange-100 text-orange-900",
+};
+
+export function OfficialLinksPanel({ links }: { links: (OfficialLinkRec & { effective?: LinkStatus })[] }) {
+  if (!links.length) return null;
+  return (
+    <section aria-labelledby="vv-links2-h" className="rounded-xl border bg-card p-4 sm:p-5" data-testid="vv-official-links">
+      <h2 id="vv-links2-h" className="font-semibold mb-1">Official links</h2>
+      <p className="text-xs text-muted-foreground mb-3">Each link shows who runs the site and when it was last checked. Dates show when a source was checked — not a guarantee the rules haven't changed since.</p>
+      <div className="space-y-4">
+        {LINK_TYPES.filter((t) => links.some((l) => l.type === t)).map((t) => (
+          <div key={t}>
+            <h3 className="text-sm font-semibold mb-1.5">{LINK_TYPE_LABEL[t]}</h3>
+            <ul className="space-y-2">
+              {links.filter((l) => l.type === t).map((l) => {
+                const st = l.effective ?? l.status;
+                const active = isActiveLinkStatus(st);
+                return (
+                  <li key={l.url + t} className="rounded-lg border p-2.5 text-sm" data-testid={`vv-link-${t}`}>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {active ? (
+                        <a href={l.url} target="_blank" rel="noopener noreferrer" className="font-medium text-primary underline underline-offset-2 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                          {l.label} <ExternalLink className="inline h-3 w-3" aria-hidden /><span className="sr-only"> (opens in a new tab)</span>
+                        </a>
+                      ) : (
+                        <span className="font-medium text-muted-foreground line-through decoration-1" data-testid="vv-link-inactive">{l.label}</span>
+                      )}
+                      <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${PROVIDER_TONE[l.provider]}`} data-testid={`vv-provider-${l.provider}`}>{PROVIDER_LABEL[l.provider]}</span>
+                    </div>
+                    <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+                      <span className={`rounded-full border px-2 py-0.5 ${STATUS_TONE[st]}`}>{st === "verified" && l.reviewedAt ? `Verified by WorkAbroad Hub staff ${new Date(`${l.reviewedAt}T12:00:00+03:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : LINK_STATUS_LABEL[st]}</span>
+                      {l.checkedAt && <span className="text-muted-foreground">Checked {new Date(`${l.checkedAt}T12:00:00+03:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</span>}
+                    </div>
+                    {l.notes && <p className="mt-1 text-xs">{l.notes}</p>}
+                  </li>
+                );
+              })}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function Glossary() {
+  return (
+    <section aria-labelledby="vv-gloss-h" className="rounded-xl border bg-card p-4 sm:p-5" data-testid="vv-glossary">
+      <h2 id="vv-gloss-h" className="font-semibold mb-2">Terms explained</h2>
+      <dl className="space-y-2 text-sm">
+        {GLOSSARY.map((g) => (
+          <div key={g.term}><dt className="font-medium">{g.term}</dt><dd className="text-muted-foreground">{g.meaning}</dd></div>
+        ))}
+      </dl>
     </section>
   );
 }

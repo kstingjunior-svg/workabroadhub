@@ -51,6 +51,8 @@ export interface RouteFacts {
   visaCentre?: Fact;
   appointment?: Fact;
   maxStay?: Fact;
+  /** Official links, each with its own type, provider, status and review (seeded once, then admin-managed). */
+  links?: OfficialLinkRec[];
   /** Bumped when the seed's content changes; lets the boot seed add new official items once. */
   seedVersion?: number;
 }
@@ -443,4 +445,119 @@ export function sniffFileType(buf: Uint8Array): (typeof UPLOAD_MIME)[number] | n
 
 export function safeDocLabel(raw: unknown): string {
   return String(raw ?? "").replace(/[^\p{L}\p{N} ,.()'&/-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 80) || "Document";
+}
+
+// ─── Official links (2026-12-18 next-phase brief §3D, §7, §11) ──────────────
+// Each official link is its own record: type, provider kind, status, checked
+// date, staff review and notes. Government sites are kept visually distinct
+// from private visa-application centres and commercial sponsors.
+
+export const LINK_TYPES = ["requirements", "application", "appointment", "fees", "contact"] as const;
+export type LinkType = (typeof LINK_TYPES)[number];
+export const LINK_TYPE_LABEL: Record<LinkType, string> = {
+  requirements: "Official requirements",
+  application: "Official application / form",
+  appointment: "Appointment, biometrics or submission",
+  fees: "Official fees",
+  contact: "Embassy / consular contact",
+};
+export type LinkProvider = "government" | "visa_centre" | "sponsor";
+export const PROVIDER_LABEL: Record<LinkProvider, string> = {
+  government: "Government website",
+  visa_centre: "Official visa centre (private company appointed by the government)",
+  sponsor: "Sponsor / intermediary",
+};
+export const LINK_STATUSES = ["draft", "pending_verification", "verified", "stale", "broken", "disabled"] as const;
+export type LinkStatus = (typeof LINK_STATUSES)[number];
+
+export interface OfficialLinkRec {
+  type: LinkType;
+  label: string;
+  url: string;
+  provider: LinkProvider;
+  status: LinkStatus;
+  checkedAt?: string | null;   // YYYY-MM-DD the source was last checked
+  reviewedBy?: string | null;  // staff member who reviewed it
+  reviewedAt?: string | null;
+  notes?: string | null;
+}
+
+export function providerOf(url: string): LinkProvider {
+  try {
+    const h = new URL(url).hostname.toLowerCase();
+    if (/vfsglobal\.com$|tlscontact\.com$/.test(h)) return "visa_centre";
+  } catch { /* fall through */ }
+  return "government";
+}
+
+/**
+ * Status shown to the public: a stored status, downgraded to "stale" when the
+ * check is older than the review threshold, or "broken" when the latest link
+ * check failed. Only "verified" and "pending_verification" (source checked,
+ * awaiting staff review) links may be shown as active official actions.
+ */
+export function effectiveLinkStatus(l: Pick<OfficialLinkRec, "status" | "checkedAt" | "reviewedAt">, opts: { now?: Date; thresholdDays?: number; broken?: boolean } = {}): LinkStatus {
+  if (l.status === "disabled" || l.status === "draft") return l.status;
+  if (opts.broken || l.status === "broken") return "broken";
+  const last = l.reviewedAt || l.checkedAt;
+  const t = last ? Date.parse(`${last}T12:00:00+03:00`) : NaN;
+  const days = Number.isNaN(t) ? Infinity : ((opts.now ?? new Date()).getTime() - t) / 86_400_000;
+  if (days > (opts.thresholdDays ?? 30) || l.status === "stale") return "stale";
+  return l.status;
+}
+export const isActiveLinkStatus = (s: LinkStatus) => s === "verified" || s === "pending_verification";
+
+export const LINK_STATUS_LABEL: Record<LinkStatus, string> = {
+  draft: "Draft",
+  pending_verification: "Official source checked — awaiting staff review",
+  verified: "Verified by WorkAbroad Hub staff",
+  stale: "Needs re-checking — use with care",
+  broken: "Link not working — check the official requirements page",
+  disabled: "Not for this applicant profile",
+};
+
+/** Builds the initial link records for a destination from the research dataset (status: pending staff review). */
+export function seedOfficialLinks(code: string, d: Record<string, any>, checkedAt: string): OfficialLinkRec[] {
+  const out: OfficialLinkRec[] = [];
+  const add = (type: LinkType, label: string, url: unknown, extra: Partial<OfficialLinkRec> = {}) => {
+    if (typeof url !== "string" || !/^https:\/\//.test(url) || out.some((x) => x.url === url && x.type === type)) return;
+    out.push({ type, label, url, provider: providerOf(url), status: "pending_verification", checkedAt, reviewedBy: null, reviewedAt: null, notes: null, ...extra });
+  };
+  add("requirements", "Official visitor visa requirements", d.requirements_url);
+  if (code === "TUR") add("application", "Turkish eVisa site", d.application_url, { status: "disabled", notes: "The Turkish MFA says ordinary Kenyan passport holders need a sticker visa through the embassy — not the eVisa." });
+  else if (code === "SAU") add("application", "Saudi tourist eVisa", d.application_url, { status: "disabled", notes: "Kenya is not on the standard tourist eVisa nationality list." });
+  else if (code === "DEU") add("application", "VIDEX application form", d.form_url);
+  else if (code === "AUS") add("application", "ImmiAccount (apply online)", d.account_url);
+  else if (code !== "LUX" && code !== "MLT") add("application", "Official application portal", d.application_url);
+  if (code === "CAN") add("application", "IRCC online account", d.account_url);
+  if (code === "SAU" || code === "TUR") add("contact", code === "SAU" ? "Royal Saudi Embassy, Nairobi" : "Turkish Embassy, Nairobi", d.appointment_or_submission_url);
+  else add("appointment", code === "POL" ? "e-Konsulat appointment booking" : "Appointment / submission", d.appointment_or_submission_url);
+  if (code === "IRL") add("contact", "Embassy of Ireland, Kenya — submission instructions", d.local_instructions_url);
+  if (code === "BHR") add("requirements", "Countries that can apply online", d.eligibility_url);
+  if (code === "KWT") add("requirements", "MOI tourist visa instructions", d.alternative_eligibility_url);
+  if (code === "QAT") add("contact", "Ministry of Interior — visa information", d.authority_information_url);
+  if (code === "LUX") add("contact", "Luxembourg MFA — Kenya representation", d.requirements_url);
+  const fee = FACTS[code]?.fees?.find((f) => f.sourceUrl)?.sourceUrl;
+  if (fee) add("fees", "Official fee information", fee);
+  return out;
+}
+
+/** Plain-language definitions (brief §11). */
+export const GLOSSARY: { term: string; meaning: string }[] = [
+  { term: "Schengen Type C visa", meaning: "A short-stay visa for the Schengen area (incl. Germany, Netherlands, Luxembourg, Malta, Poland): up to 90 days in any 180 days. One visa covers the whole area; apply to your main destination." },
+  { term: "TRV", meaning: "Temporary Resident Visa — Canada's visitor visa." },
+  { term: "B-1/B-2", meaning: "US visitor visas: B-1 for short business visits, B-2 for tourism, family visits or medical treatment." },
+  { term: "Standard Visitor visa", meaning: "The UK's main visitor visa, usually up to 6 months per visit." },
+  { term: "Subclass 600", meaning: "Australia's Visitor visa. The Tourist stream covers holidays and visiting family or friends." },
+  { term: "eVisa", meaning: "A visa you apply for and receive online. Only some nationalities can use each country's eVisa." },
+  { term: "NZeTA / ETA", meaning: "An electronic travel authority for visa-free nationalities — not a visa, and not available to every passport." },
+  { term: "Visa application centre (VFS Global, TLScontact)", meaning: "Private companies appointed by governments to take documents and biometrics. They do not decide visas." },
+  { term: "Biometrics", meaning: "Fingerprints and a photo taken for your application." },
+  { term: "Sponsor", meaning: "A person, hotel, airline or licensed agency that applies for or supports your visa (common in the Gulf)." },
+];
+
+/** Removes action buttons whose link is not active (stale, broken, disabled, draft). */
+export function activeActionsOnly<T extends { url: string }>(actions: T[], links: (OfficialLinkRec & { effective?: LinkStatus })[]): T[] {
+  const inactive = new Set(links.filter((l) => !isActiveLinkStatus(l.effective ?? l.status)).map((l) => l.url));
+  return actions.filter((a) => !inactive.has(a.url));
 }
