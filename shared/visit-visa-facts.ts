@@ -372,7 +372,9 @@ export function evaluateEligibility(dest: Pick<VVDestination, "code" | "name" | 
     ? `The official route below applies to your answers (${purposeLabel(input.purpose).toLowerCase()}, ${days} days, applying from ${resName}). This is not a visa decision — only the official authority decides.`
     : "Your answers don't match the route we've checked. Use the official site for your situation before paying anyone.";
   notes.push({ level: "info", text: "No one can guarantee a visa. WorkAbroad Hub is not a government agency or visa decision-maker." });
-  return { decision, notes, routeApplies: ok, summary };
+  // When our checked route doesn't fit the answers, never show apply / book buttons — only the official requirements.
+  const shown = ok ? decision : { ...decision, actions: decision.actions.filter((x) => x.kind === "requirements") };
+  return { decision: shown, notes, routeApplies: ok, summary };
 }
 
 // ─── Cases (paid assistance) ────────────────────────────────────────────────

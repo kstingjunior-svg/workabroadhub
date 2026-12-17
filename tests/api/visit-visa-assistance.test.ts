@@ -107,6 +107,13 @@ describe("Phase 2 — eligibility checker", () => {
     expect(run("NLD", { durationDays: 120 }).routeApplies).toBe(false);
     expect(run("POL", { answers: { schengenMain: "no" } }).notes.some((n) => n.level === "stop")).toBe(true);
   });
+  it("when the route doesn't fit, only 'Read official requirements' is offered — never apply/book buttons", () => {
+    for (const r of [run("DEU", { durationDays: 120, answers: { schengenMain: "yes" } }), run("POL", { answers: { schengenMain: "no" } }), run("GBR", { durationDays: 400 })]) {
+      expect(r.routeApplies).toBe(false);
+      expect(r.decision.actions.every((a) => a.kind === "requirements")).toBe(true);
+    }
+    expect(run("DEU", { answers: { schengenMain: "yes" } }).decision.actions.some((a) => a.kind === "apply_online")).toBe(true);
+  });
   it("UK: more than 6 months → stop; NZ: more than 9 months → stop", () => {
     expect(run("GBR", { durationDays: 200 }).routeApplies).toBe(false);
     expect(run("NZL", { durationDays: 300 }).routeApplies).toBe(false);
