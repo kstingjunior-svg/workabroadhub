@@ -37,6 +37,7 @@ import {
   buildVisitVisaSeed, canCheckout, classifyLinkCheck, decideRoute, DEFAULT_PROFILE, DEFAULT_REVIEW_THRESHOLD_DAYS,
   isOverdue, isSafeHttpUrl, kitDecision, REQUEST_CONSENT_TEXT, ROUTE_STATUSES, SERVICE_MODES, validateAssistanceRequest,
   type VVDestination, type VVRoute, type VVServiceRule, type VisitVisaDataset, type ServiceType, PURPOSES,
+  PAID_VISIT_VISA_SERVICES, SLUG_TO_SERVICE_TYPE, paidServiceDecision, type PaidVisitVisaSlug,
 } from "../../shared/visit-visas";
 
 // ─── Row mapping ────────────────────────────────────────────────────────────
@@ -111,6 +112,19 @@ export async function loadServiceRules(): Promise<VVServiceRule[]> {
 }
 
 /** Used by the service-order flow before creating / paying a visit_visa_kit order. */
+/** Gate for either paid visit-visa service (kit or done-for-you), by order slug. */
+export async function checkVisitVisaService(slug: PaidVisitVisaSlug, countryText: string | null | undefined) {
+  let rules: VVServiceRule[] | null = null;
+  try { rules = await loadServiceRules(); } catch (e: any) { console.warn("[visit-visas] rules unavailable, failing closed for regulated:", e?.message); }
+  return paidServiceDecision(SLUG_TO_SERVICE_TYPE[slug], countryText, rules);
+}
+
+/** Price + on-sale state of a paid service, from the services table (the order flow charges this). */
+export async function servicePrice(slug: PaidVisitVisaSlug): Promise<number | null> {
+  const { rows } = await pool.query(`SELECT price, is_active FROM services WHERE slug = $1 OR code = $1 LIMIT 1`, [slug]).catch(() => ({ rows: [] as any[] }));
+  return rows[0] && rows[0].is_active !== false && Number(rows[0].price) > 0 ? Number(rows[0].price) : null;
+}
+
 export async function checkVisitVisaKit(countryText: string | null | undefined) {
   let rules: VVServiceRule[] | null = null;
   try { rules = await loadServiceRules(); } catch (e: any) { console.warn("[visit-visas] rules unavailable, failing closed for regulated:", e?.message); }
@@ -183,6 +197,29 @@ export async function ensureVisitVisaSeed(): Promise<{ inserted: number; skipped
     } finally {
       client.release();
     }
+  }
+  // Service rules added after a destination was first seeded (e.g. done_for_you) — insert if missing, never overwrite.
+  const { rows: dests } = await pool.query(`SELECT id, country_code FROM visit_visa_destinations`);
+  for (const d of seed) {
+    const destId = dests.find((x: any) => x.country_code === d.code)?.id;
+    if (!destId) continue;
+    for (const s of d.serviceRules) {
+      const r = await pool.query(
+        `INSERT INTO visit_visa_service_rules (destination_id, service_type, mode, legal_basis, source_url, approved_by, approved_at, note)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8) ON CONFLICT (destination_id, service_type) DO NOTHING RETURNING id`,
+        [destId, s.serviceType, s.mode, s.legalBasis, s.sourceUrl, s.approvedBy, s.approvedAt, s.note],
+      );
+      if (r.rows[0]) inserted++;
+    }
+  }
+  // Paid services (prices approved 17 Dec 2026). Inserted only when missing — an admin price change is never overwritten.
+  for (const svc of Object.values(PAID_VISIT_VISA_SERVICES)) {
+    await pool.query(
+      `INSERT INTO services (name, description, price, currency, is_active, "order", category, badge, features, slug, code)
+       SELECT $1, $2, $3, 'KES', true, 15, 'Visas', 'New', $4::jsonb, $5, $5
+        WHERE NOT EXISTS (SELECT 1 FROM services WHERE slug = $5 OR code = $5)`,
+      [svc.name, svc.description, svc.price, JSON.stringify(svc.features), svc.slug],
+    );
   }
   if (inserted) invalidateVisitVisaCache();
   return { inserted, skipped: seed.length - inserted };
@@ -360,18 +397,20 @@ export function registerVisitVisaRoutes(app: Express, isAuthenticated: RequestHa
       let rules: VVServiceRule[] | null = null;
       try { rules = await loadServiceRules(); } catch { /* fail closed below */ }
       const ruleFor = (t: ServiceType) => rules?.find((r) => r.destinationCode === dest.code && r.serviceType === t) ?? null;
-      let kit = rules ? canCheckout(ruleFor("visit_visa_kit")) : kitDecision(dest.name, null);
-      // Only offer the kit when it is actually on sale (active services row with a price).
-      if (kit.allowed) {
-        const { rows: svc } = await pool.query(`SELECT price, is_active FROM services WHERE slug = 'visit_visa_kit' OR code = 'visit_visa_kit' LIMIT 1`).catch(() => ({ rows: [] as any[] }));
-        if (!svc[0] || svc[0].is_active === false || !(Number(svc[0].price) > 0)) kit = { allowed: false, reason: "Paid help is not on sale right now." };
-      }
+      const offer = async (slug: PaidVisitVisaSlug) => {
+        const g = rules ? canCheckout(ruleFor(SLUG_TO_SERVICE_TYPE[slug])) : paidServiceDecision(SLUG_TO_SERVICE_TYPE[slug], dest.name, null);
+        if (!g.allowed) return { allowed: false, price: null, reason: g.reason };
+        const price = await servicePrice(slug);
+        return price ? { allowed: true, price, reason: "" } : { allowed: false, price: null, reason: "Paid help is not on sale right now." };
+      };
+      const [kit, dfy] = await Promise.all([offer("visit_visa_kit"), offer("visit_visa_done_for_you")]);
       const cb = ruleFor("checklist_callback");
       res.set("Cache-Control", "public, max-age=60");
       res.json({
         destination: dest,
         services: {
-          visitVisaKit: { allowed: kit.allowed, reason: kit.allowed ? "" : kit.reason },
+          visitVisaKit: kit,
+          doneForYou: dfy,
           checklistCallback: { allowed: !cb || cb.mode !== "directory_only" },
         },
       });
@@ -453,7 +492,7 @@ export function registerVisitVisaRoutes(app: Express, isAuthenticated: RequestHa
           `INSERT INTO visit_visa_categories (destination_id, name, purposes, schengen_group) VALUES ($1,$2,$3,$4) RETURNING *`,
           [d.rows[0].id, b.categoryName, b.purposes, b.isSchengen ? "schengen_c" : null],
         );
-        for (const t of ["visit_visa_kit", "application_preparation", "representation", "checklist_callback"]) {
+        for (const t of ["visit_visa_kit", "done_for_you", "application_preparation", "representation", "checklist_callback"]) {
           await client.query(`INSERT INTO visit_visa_service_rules (destination_id, service_type, mode) VALUES ($1,$2,'directory_only')`, [d.rows[0].id, t]);
         }
         await audit(client, req, "destination", d.rows[0].id, "create", null, { destination: d.rows[0], category: c.rows[0] }, b.reason);

@@ -6,7 +6,7 @@ import path from "path";
 vi.mock("../../server/db", () => ({ pool: { query: vi.fn(), connect: vi.fn() }, db: {} }));
 
 import {
-  buildVisitVisaSeed, canCheckout, classifyLinkCheck, decideRoute, DEFAULT_PROFILE, kitDecision, lastCheckedLabel, normalizeCountry,
+  buildVisitVisaSeed, canCheckout, paidServiceDecision, PAID_VISIT_VISA_SERVICES, classifyLinkCheck, decideRoute, DEFAULT_PROFILE, kitDecision, lastCheckedLabel, normalizeCountry,
   SCHENGEN_CODES, SCHENGEN_EXPLAINER, validateAssistanceRequest, channelOf, isOverdue,
   type VisitVisaDataset, type VVDestination, type VVServiceRule,
 } from "../../shared/visit-visas";
@@ -184,17 +184,48 @@ describe("11. regulated paid assistance cannot be checked out until approved", (
     expect(canCheckout({ destinationCode: "DEU", serviceType: "application_preparation", mode: "directory_only", authorisedProvider: null, approvedBy: null, approvedAt: null }).allowed).toBe(false);
   });
   it("every destination defaults application preparation / representation to non-sale modes", () => {
-    for (const d of seed) for (const s of d.serviceRules.filter((x) => x.serviceType !== "visit_visa_kit" && x.serviceType !== "checklist_callback")) {
+    for (const d of seed) for (const s of d.serviceRules.filter((x) => ["application_preparation", "representation"].includes(x.serviceType))) {
       expect(["directory_only", "regulated_partner_required"]).toContain(s.mode);
     }
   });
   it("the kit gate runs before the order exists and again before payment", () => {
     const src = read("server/service-order-routes.ts");
-    const gate = src.indexOf('if (slug === "visit_visa_kit") {');
+    const gate = src.indexOf('if (slug === "visit_visa_kit" || slug === "visit_visa_done_for_you") {');
     expect(gate).toBeGreaterThan(0);
     expect(gate).toBeLessThan(src.indexOf("const { id: orderId, downloadToken } = await createOrder({"));
-    expect(src).toContain('if (order.service_slug === "visit_visa_kit") {');
+    expect(src).toContain('if (order.service_slug === "visit_visa_kit" || order.service_slug === "visit_visa_done_for_you") {');
     expect(src).not.toMatch(/Your applications get approved|realistic approval odds/);
+  });
+  it("done-for-you: sold only for the 14 non-regulated destinations, never for unknown countries", () => {
+    for (const t of ["UK", "Canada", "Australia", "USA"]) expect(paidServiceDecision("done_for_you", t, rules).allowed).toBe(false);
+    for (const t of ["Germany", "Dubai", "Türkiye", "Malta", "Poland", "Qatar"]) expect(paidServiceDecision("done_for_you", t, rules).allowed).toBe(true);
+    expect(paidServiceDecision("done_for_you", "France", rules).allowed).toBe(false);
+    expect(paidServiceDecision("done_for_you", "UK", null).allowed).toBe(false);
+    expect(seed.filter((d) => d.serviceRules.find((r) => r.serviceType === "done_for_you")!.mode === "paid_support_approved")).toHaveLength(14);
+  });
+  it("approved prices: document pack KES 499, done-for-you KES 3,500; names say which countries are excluded", () => {
+    expect(PAID_VISIT_VISA_SERVICES.visit_visa_kit.price).toBe(499);
+    expect(PAID_VISIT_VISA_SERVICES.visit_visa_done_for_you.price).toBe(3500);
+    for (const v of Object.values(PAID_VISIT_VISA_SERVICES)) {
+      expect(v.name).toMatch(/not UK\/Canada\/Australia\/USA/);
+      expect(v.description).toMatch(/Government fees are separate/);
+    }
+    expect(PAID_VISIT_VISA_SERVICES.visit_visa_done_for_you.description).toContain("no refund if the embassy refuses");
+    const srv = read("server/routes/visit-visas.ts");
+    expect(srv).toContain("WHERE NOT EXISTS (SELECT 1 FROM services WHERE slug = $5 OR code = $5)"); // never overwrites an admin price
+  });
+  it("done-for-you is human-delivered and the order page knows both services", () => {
+    const so = read("server/service-order-routes.ts");
+    const cfg = so.slice(so.indexOf("visit_visa_done_for_you: {"), so.indexOf("visit_visa_done_for_you: {") + 300);
+    expect(cfg).toContain("manualOnly: true");
+    expect(cfg).toContain("needsCountry: true");
+    expect(so).toContain("manual: !!(SERVICE_CONFIGS as any)[order.service_slug]?.manualOnly");
+    const flow = read("client/src/pages/service-order-flow.tsx");
+    expect(flow).toContain("visit_visa_kit: {");
+    expect(flow).toContain("visit_visa_done_for_you: {");
+    expect(flow).toContain("!REGULATED_CODES.has(d.code)");
+    expect(flow).toContain('data-testid="checkbox-visit-visa-terms"');
+    expect(flow).toContain('setStage("manual")');
   });
   it("normalises common country spellings", () => {
     expect(normalizeCountry("U.K.")).toBe("GBR");

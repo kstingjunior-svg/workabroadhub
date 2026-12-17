@@ -247,10 +247,11 @@ export async function seedDatabase() {
       // Delivered as PDF. User submits at VFS themselves — arrives with a
       // professional package instead of a blank form.
       slug: "visit_visa_kit",
-      name: "Visit Visa Application Kit",
+      name: "Visit Visa Document Pack (not UK/Canada/Australia/USA)",
       // 2026-12-17: wording aligned with Visit Visa compliance rules; not sold for UK/Canada/Australia/USA (regulated).
       description: "Visit visa document pack: personalised checklist, cover letter draft, trip budget, sample itinerary and interview practice — you apply yourself on the official site. Not available for UK, Canada, Australia or USA.",
-      price: 999, currency: "KES", isActive: true, order: 14,
+      // 2026-12-17 (Tony): KES 499. Live price is in the services table (inserted by server/routes/visit-visas.ts).
+      price: 499, currency: "KES", isActive: true, order: 14,
       category: "Legal & Verification", badge: "New",
       features: ["Facts to have ready for the official form", "Personalized documents checklist per country", "Cover letter draft to the consulate", "Trip budget and funds you should be able to show", "Sample day-by-day itinerary", "Likely interview questions to practise", "Official channels only — no approval promises", "Delivered as PDF via email"],
     },

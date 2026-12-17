@@ -908,8 +908,9 @@ TONE: warm, reassuring, professional, protective. 800-1200 words.`,
   // + email. User still submits at VFS/embassy themselves — but they arrive
   // with a professional package instead of a blank form. Massive value.
   visit_visa_kit: {
-    name: "Visit Visa Application Kit",
+    name: "Visit Visa Document Pack",
     needsCv: false,
+    needsCountry: true,
     filename: "Visit_Visa_Application_Kit",
     estSeconds: 120,
     // 2026-12-17 (Tony): wording aligned with the Visit Visa Assistance
@@ -995,6 +996,22 @@ TONE: warm, protective, specific to THIS applicant. Anti-AI-tells rule (no em-da
 LENGTH: 2500-4000 words. End with one line: "WorkAbroad Hub is an independent information service, not a government agency or visa decision-maker. Only the official authority can approve a visa."
 IF THE USER'S PROFILE HAS OBVIOUS WEAK POINTS (no employment, no travel history, low bank balance): say so honestly and list genuine documents that could support their application — never suggest anything false, and never give odds.
 CRITICAL: no service-name header at the top. Start directly with "## Application Snapshot".`,
+  },
+
+  // ── Visit Visa Done-for-You (KES 3,500, approved by Tony 17 Dec 2026) ─────
+  // Human-delivered: staff fill in the official form WITH the client, check
+  // documents, book the appointment and give a WhatsApp prep call. Only for
+  // destinations whose visit_visa_service_rules row approves done_for_you
+  // (never UK / Canada / Australia / USA). Paid orders land in the admin
+  // queue as needs_human_review.
+  visit_visa_done_for_you: {
+    name: "Visit Visa Done-for-You",
+    needsCv: false,
+    needsCountry: true,
+    filename: "Visit_Visa_Done_For_You",
+    estSeconds: 0,
+    systemPrompt: "",
+    manualOnly: true,
   },
 
   // ── Work Permit Assistance (5 countries × 3 tiers) ─────────────────────────
@@ -2774,9 +2791,9 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
         // a licensed partner is approved in /admin/visit-visas. Checked BEFORE
         // the order exists, so no payment can be started. Fails closed for
         // regulated countries if the rules table can't be read.
-        if (slug === "visit_visa_kit") {
-          const { checkVisitVisaKit } = await import("./routes/visit-visas");
-          const gate = await checkVisitVisaKit(targetCountry ?? extraInput);
+        if (slug === "visit_visa_kit" || slug === "visit_visa_done_for_you") {
+          const { checkVisitVisaService } = await import("./routes/visit-visas");
+          const gate = await checkVisitVisaService(slug, targetCountry);
           if (!gate.allowed) {
             return res.status(403).json({ code: "VISIT_VISA_KIT_NOT_AVAILABLE", message: gate.reason });
           }
@@ -2952,9 +2969,9 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
       const amount = Number(order.amount ?? 0);
       if (!(amount > 0)) return res.status(400).json({ message: "This order has no amount to pay." });
       // 2026-12-17: same Visit Visa Kit compliance gate as order creation.
-      if (order.service_slug === "visit_visa_kit") {
-        const { checkVisitVisaKit } = await import("./routes/visit-visas");
-        const gate = await checkVisitVisaKit(order.target_country);
+      if (order.service_slug === "visit_visa_kit" || order.service_slug === "visit_visa_done_for_you") {
+        const { checkVisitVisaService } = await import("./routes/visit-visas");
+        const gate = await checkVisitVisaService(order.service_slug, order.target_country);
         if (!gate.allowed) return res.status(403).json({ code: "VISIT_VISA_KIT_NOT_AVAILABLE", message: gate.reason });
       }
 
@@ -3242,6 +3259,9 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
       createdAt: order.created_at,
       completedAt: order.completed_at,
       downloadAvailable: order.status === "completed",
+      // 2026-12-17: human-delivered services (e.g. Visit Visa Done-for-You) have
+      // no document to download — the client shows "our team will contact you".
+      manual: !!(SERVICE_CONFIGS as any)[order.service_slug]?.manualOnly,
     });
   });
 
