@@ -11,7 +11,7 @@
  * fills facts that are still empty, so admin edits are never overwritten.
  */
 import {
-  decideRoute, GCC_CODES, PROFILE_COUNTRIES, purposeLabel, SCHENGEN_CODES,
+  channelOf, decideRoute, GCC_CODES, PROFILE_COUNTRIES, purposeLabel, SCHENGEN_CODES,
   type ApplicantProfile, type Purpose, type RouteDecision, type VVDestination,
 } from "./visit-visas";
 
@@ -291,7 +291,8 @@ export const PAY_TO_LABEL: Record<FeeLine["payTo"], string> = {
 export interface EligibilityInput {
   profile: ApplicantProfile;
   destinationCode: string;
-  purpose: Purpose;
+  /** "other" = a purpose not listed → always manual review. */
+  purpose: Purpose | "other";
   durationDays: number;
   /** Answers to destination-specific questions (keys from QUESTIONS). */
   answers: Record<string, string>;
@@ -343,8 +344,23 @@ const MAX_DAYS: Record<string, { days: number; text: string }> = {
 export type CheckLevel = "info" | "warning" | "stop";
 export interface CheckNote { level: CheckLevel; text: string }
 
+/** The six transparent result states (brief §4). Route guidance only — never a visa decision. */
+export type CheckOutcome = "direct_online" | "embassy_or_centre" | "sponsor" | "more_info" | "manual_review" | "official_confirmation";
+export const CHECK_OUTCOME_LABEL: Record<CheckOutcome, string> = {
+  direct_online: "Direct online route appears to apply",
+  embassy_or_centre: "Embassy or visa-centre route required",
+  sponsor: "Sponsor, host or approved-channel route required",
+  more_info: "More information needed",
+  manual_review: "Manual review required",
+  official_confirmation: "Official authority confirmation required",
+};
+
 export interface EligibilityResult {
   decision: RouteDecision;
+  outcome: CheckOutcome;
+  /** Date and official sources of the route rules used for this result. */
+  rulesCheckedAt: string | null;
+  sources: string[];
   notes: CheckNote[];
   /** True only when our checked route applies (profile + purpose + duration + answers). Never means "approved". */
   routeApplies: boolean;
@@ -352,7 +368,8 @@ export interface EligibilityResult {
 }
 
 export function evaluateEligibility(dest: Pick<VVDestination, "code" | "name" | "category" | "routes">, input: EligibilityInput): EligibilityResult {
-  const decision = decideRoute(dest, input.profile, input.purpose);
+  const isOther = input.purpose === "other";
+  const decision = decideRoute(dest, input.profile, isOther ? null : (input.purpose as Purpose));
   const notes: CheckNote[] = [];
   let ok = decision.outcome === "route";
   if (decision.outcome !== "route") notes.push({ level: "warning", text: decision.message });
@@ -377,17 +394,34 @@ export function evaluateEligibility(dest: Pick<VVDestination, "code" | "name" | 
   if (ans.gccResident === "yes" && (dest.code === "OMN" || dest.code === "QAT" || dest.code === "BHR")) {
     notes.push({ level: "info", text: "GCC residents may have different options — answer the official eligibility check with your residence details." });
   }
+  if (isOther) {
+    ok = false;
+    notes.push({ level: "warning", text: "Your purpose isn't one of the listed visitor purposes. A team member or the official authority needs to look at it — visitor visas never allow work." });
+  }
   if (ans.refusedBefore === "yes") {
     notes.push({ level: "info", text: "Declare any previous refusal honestly on the official form. Hiding it is a common reason for refusal or bans." });
   }
   const resName = PROFILE_COUNTRIES.find((c) => c.code === input.profile.residence)?.name ?? "your country";
+  const needsInfo = days <= 0 || (SCHENGEN_CODES.has(dest.code) && ans.schengenMain === "unsure");
+  const channel = decision.route ? channelOf(decision.route.routeType) : null;
+  const outcome: CheckOutcome = isOther ? "manual_review"
+    : needsInfo ? "more_info"
+    : !ok ? "official_confirmation"
+    : channel === "online" ? "direct_online"
+    : channel === "visa_centre" || channel === "embassy" ? "embassy_or_centre"
+    : channel === "sponsor" ? "sponsor"
+    : "official_confirmation"; // live eligibility checks: the official site decides
+  if (ok && needsInfo) ok = false;
   const summary = ok
     ? `The official route below applies to your answers (${purposeLabel(input.purpose).toLowerCase()}, ${days} days, applying from ${resName}). This is not a visa decision — only the official authority decides.`
     : "Your answers don't match the route we've checked. Use the official site for your situation before paying anyone.";
   notes.push({ level: "info", text: "No one can guarantee a visa. WorkAbroad Hub is not a government agency or visa decision-maker." });
   // When our checked route doesn't fit the answers, never show apply / book buttons — only the official requirements.
   const shown = ok ? decision : { ...decision, actions: decision.actions.filter((x) => x.kind === "requirements") };
-  return { decision: shown, notes, routeApplies: ok, summary };
+  return {
+    decision: shown, outcome, notes, routeApplies: ok, summary,
+    rulesCheckedAt: decision.route?.lastVerifiedAt ?? null, sources: decision.route?.sourceUrls ?? [],
+  };
 }
 
 // ─── Cases (paid assistance) ────────────────────────────────────────────────

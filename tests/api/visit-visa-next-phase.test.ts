@@ -188,3 +188,41 @@ describe("C4 — upload consent and delete-all", () => {
     for (const id of ["vv-upload-consent", "checkbox-vv-upload-consent", "vv-delete-all", "vv-receipt"]) expect(p).toContain(id);
   });
 });
+
+// ── C5: checker result states ────────────────────────────────────────────────
+import { CHECK_OUTCOME_LABEL, evaluateEligibility } from "../../shared/visit-visa-facts";
+import { buildVisitVisaSeed, DEFAULT_PROFILE } from "../../shared/visit-visas";
+
+describe("C5 — eligibility checker: six transparent result states", () => {
+  const seed = buildVisitVisaSeed(ds);
+  const dest = (code: string): any => {
+    const d = seed.find((x) => x.code === code)!;
+    return {
+      id: code, code, name: d.name, slug: d.slug, region: d.region, flag: d.flag, isSchengen: d.isSchengen, active: true, displayOrder: 1,
+      category: { id: "c", ...d.category, staySummary: null },
+      routes: [{ id: "r", categoryId: "c", nationality: "KEN", passportType: "ordinary", residence: "KEN", ...d.route, status: "published", verifiedBy: null }],
+    };
+  };
+  const run = (code: string, o: any = {}) => evaluateEligibility(dest(code), { profile: DEFAULT_PROFILE, destinationCode: code, purpose: "tourism", durationDays: 14, answers: {}, ...o });
+  it("labels exist for all six states and none promises approval", () => {
+    expect(Object.keys(CHECK_OUTCOME_LABEL)).toHaveLength(6);
+    for (const l of Object.values(CHECK_OUTCOME_LABEL)) expect(l).not.toMatch(/approval|you are eligible|guarantee/i);
+  });
+  it("route type drives the state; other purpose → manual review; missing info → more info", () => {
+    expect(run("NZL").outcome).toBe("direct_online");
+    expect(run("GBR").outcome).toBe("embassy_or_centre"); // online form + biometrics at the visa centre
+    expect(run("DEU", { answers: { schengenMain: "yes" } }).outcome).toBe("embassy_or_centre");
+    expect(run("DEU", { answers: { schengenMain: "unsure" } }).outcome).toBe("more_info");
+    expect(run("DEU", { answers: { schengenMain: "no" } }).outcome).toBe("official_confirmation");
+    expect(run("GBR", { durationDays: 0 }).outcome).toBe("more_info");
+    expect(run("GBR", { durationDays: 400 }).outcome).toBe("official_confirmation");
+    const other = run("GBR", { purpose: "other" });
+    expect(other.outcome).toBe("manual_review");
+    expect(other.decision.actions.every((a: any) => a.kind === "requirements")).toBe(true);
+  });
+  it("result carries the rules' source; page offers correction and human review", () => {
+    expect(run("GBR").sources.length).toBeGreaterThan(0);
+    const p = read("client/src/pages/visit-visa-check.tsx");
+    for (const id of ["vv-check-outcome", "vv-check-rules", "vv-check-edit", "vv-check-human-review", 'value="other"']) expect(p).toContain(id);
+  });
+});

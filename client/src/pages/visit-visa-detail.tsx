@@ -177,7 +177,7 @@ export default function VisitVisaDetailPage() {
               {checklist.map((c) => (
                 <li key={c.id} className="flex gap-2 text-sm">
                   {c.requirement === "required" ? <CheckCircle2 className="h-4 w-4 mt-0.5 text-teal-600 shrink-0" aria-label="Required" /> : <CircleDashed className="h-4 w-4 mt-0.5 text-amber-600 shrink-0" aria-label="Only if asked" />}
-                  <span>{c.item}{c.requirement === "conditional" && <span className="text-muted-foreground"> (only if asked)</span>}</span>
+                  <span>{c.item}{" "}<span className="text-xs text-muted-foreground">— {c.requirement === "required" ? "Required by official guidance" : c.requirement === "conditional" ? "Conditional (only if asked)" : "WorkAbroad Hub preparation suggestion"}</span></span>
                 </li>
               ))}
             </ul>
