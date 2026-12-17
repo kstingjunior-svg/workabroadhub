@@ -1329,6 +1329,18 @@ export default function Dashboard() {
           3-column country grid fits; the narrow column resumes below. ── */}
       <div className="px-4 max-w-6xl mx-auto">
         <DashboardJobDestinations />
+        {/* 2026-12-17: separate entry point — Job Destinations itself is unchanged. */}
+        <Link
+          href="/visit-visas"
+          className="mt-3 flex items-center justify-between gap-3 rounded-2xl border border-teal-200 bg-teal-50 px-4 py-3 text-teal-950 hover:bg-teal-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-600"
+          data-testid="link-visit-visa-assistance"
+        >
+          <span>
+            <span className="block font-semibold">Visit Visa Assistance</span>
+            <span className="block text-xs text-teal-900/80">Official routes for tourist & family visits to 18 countries — free</span>
+          </span>
+          <span aria-hidden className="text-lg">→</span>
+        </Link>
       </div>
 
       <div className="px-4 py-5 space-y-5 pb-28 max-w-2xl mx-auto">

@@ -146,6 +146,9 @@ const VisaGuides = lazyWithRetry(() => import("@/pages/visa-guides"));
 // each. Top-of-funnel SEO play — anonymous visitors welcome, no auth
 // required.
 const VisitVisas = lazyWithRetry(() => import("@/pages/visit-visas"));
+const VisitVisaDetail = lazyWithRetry(() => import("@/pages/visit-visa-detail"));
+const VisitVisaRequest = lazyWithRetry(() => import("@/pages/visit-visa-request"));
+const AdminVisitVisas = lazyWithRetry(() => import("@/pages/admin/visit-visas"));
 // 2026-08 SEO push: blog for long-tail keyword targeting. Public routes.
 const BlogIndex = lazyWithRetry(() => import("@/pages/blog/blog-index"));
 const BlogPost  = lazyWithRetry(() => import("@/pages/blog/blog-post"));
@@ -532,6 +535,9 @@ const LazyDirectHireAdmin = withSuspense(DirectHireAdmin);
 const LazyGreenCard = withSuspense(GreenCard);
 const LazyVisaGuides = withSuspense(VisaGuides);
 const LazyVisitVisas = withSuspense(VisitVisas);
+const LazyVisitVisaDetail = withSuspense(VisitVisaDetail);
+const LazyVisitVisaRequest = withSuspense(VisitVisaRequest);
+const LazyAdminVisitVisas = withSuspense(AdminVisitVisas);
 const LazyBlogIndex  = withSuspense(BlogIndex);
 
 // 2026-08 (Tony's spec: Global Work Visa Hub). Self-contained module —
@@ -832,6 +838,7 @@ function AuthenticatedRoutes() {
       <Route path="/admin/agency-scores" component={LazyAdminAgencyScores} />
       <Route path="/admin/fraud-detection" component={LazyAdminFraudDetection} />
       <Route path="/admin/scam-reports" component={LazyAdminScamReports} />
+      <Route path="/admin/visit-visas" component={LazyAdminVisitVisas} />
       <Route path="/admin/compliance-monitor" component={LazyAdminComplianceMonitor} />
       <Route path="/admin/security" component={LazyAdminSecurity} />
       <Route path="/admin/refunds" component={LazyAdminRefunds} />
@@ -876,6 +883,8 @@ function AuthenticatedRoutes() {
       <Route path="/data-safety" component={LazyDataSafety} />
       <Route path="/green-card" component={LazyGreenCard} />
       <Route path="/visa-guides" component={LazyVisaGuides} />
+      <Route path="/visit-visas/request" component={LazyVisitVisaRequest} />
+      <Route path="/visit-visas/:slug" component={LazyVisitVisaDetail} />
       <Route path="/visit-visas" component={LazyVisitVisas} />
       {/* 2026-08: Global Work Visa Hub — top-of-funnel, public. */}
       <Route path="/hub" component={LazyHubHomepage} />
@@ -1081,7 +1090,9 @@ function Router() {
             community browse. All were only registered in AuthenticatedRoutes
             so anonymous visitors got 404s. */}
         <Route path="/trust" component={LazyTrustPage} />
-        <Route path="/visit-visas" component={LazyVisitVisas} />
+        <Route path="/visit-visas/request" component={LazyVisitVisaRequest} />
+      <Route path="/visit-visas/:slug" component={LazyVisitVisaDetail} />
+      <Route path="/visit-visas" component={LazyVisitVisas} />
         {/* 2026-08: Global Work Visa Hub — also mounted in the auth block
             so signed-in traffic hits the same URLs without a redirect. */}
         <Route path="/hub" component={LazyHubHomepage} />

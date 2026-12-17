@@ -334,6 +334,7 @@ export default function VisaGuidesPage() {
               {[
                 { href: "/green-card", label: "🇺🇸 USA Green Card (DV Lottery) Guide", sub: "55,000 permanent residency visas yearly" },
                 { href: "/student-visas", label: "🎓 Student Visa — Educational Guide", sub: "Study at top universities in 18 countries" },
+                { href: "/visit-visas", label: "✈️ Visit Visa Assistance", sub: "Official tourist & family-visit routes for 18 countries" },
                 { href: "/nea-agencies", label: "🔍 Agency Licence Checker", sub: "Check any recruitment agency before you travel" },
                 { href: "/tools/job-scam-checker", label: "🛡️ Job Scam Checker", sub: "Detect fraudulent overseas job offers" },
               ].map((link) => (

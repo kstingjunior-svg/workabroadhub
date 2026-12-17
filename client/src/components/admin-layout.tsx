@@ -108,6 +108,7 @@ const navItems = [
   { href: "/admin/agency-scores", label: "Agency Scores", icon: ShieldCheck },
   { href: "/admin/fraud-detection", label: "Fraud Detection", icon: ShieldCheck },
   { href: "/admin/scam-reports", label: "Scam Reports", icon: ShieldCheck },
+  { href: "/admin/visit-visas", label: "Visit Visas", icon: Globe },
   { href: "/admin/compliance-monitor", label: "Compliance Monitor", icon: Scan },
   { href: "/admin/security", label: "Security Monitor", icon: ShieldCheck },
   { href: "/admin/refunds", label: "Refund Dashboard", icon: RotateCcw },

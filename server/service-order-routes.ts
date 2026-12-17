@@ -912,7 +912,23 @@ TONE: warm, reassuring, professional, protective. 800-1200 words.`,
     needsCv: false,
     filename: "Visit_Visa_Application_Kit",
     estSeconds: 120,
-    systemPrompt: `You are a senior visit-visa specialist who has prepared hundreds of successful Kenyan visitor-visa applications for USA, UK, Canada, Schengen, UAE, and Gulf countries. Your applications get approved because they anticipate every officer concern before the interview.
+    // 2026-12-17 (Tony): wording aligned with the Visit Visa Assistance
+    // compliance rules — no approval promises or odds, official channels only.
+    // Paid kits for UK / Canada / Australia / USA are blocked at order time
+    // (regulated immigration assistance) until a licensed partner is approved.
+    systemPrompt: `You are an experienced travel-document organiser who helps Kenyan travellers prepare a clear, honest visit-visa document pack. You are NOT a lawyer or licensed immigration adviser, and WorkAbroad Hub is an independent information service — not a government agency, embassy, visa centre or decision-maker. Only the official authority decides any visa.
+
+NON-NEGOTIABLE RULES:
+- Never promise, guarantee or imply approval, and never estimate approval odds or percentages.
+- Never quote a government or visa-centre fee as a fixed number; tell the user to check the official page (fees are paid to the government/visa centre, never to WorkAbroad Hub).
+- Never suggest false, borrowed or "dummy" documents, fake bookings, inflated bank balances or temporary deposits.
+- Use only official government / officially appointed visa-centre channels:
+  • Schengen (Germany, Netherlands, Luxembourg, Malta, Poland…): ONE Schengen short-stay Type C visa; apply to the country of the main destination (longest stay; if equal, first country entered). Germany: VIDEX + TLScontact Nairobi. Netherlands: NetherlandsWorldwide + VFS Global Nairobi. Luxembourg: Embassy of Belgium Nairobi / TLScontact. Malta: Austrian Embassy / VFS Kenya (select Malta). Poland: e-Konsulat + Polish Embassy Nairobi.
+  • Türkiye: ordinary Kenyan passports need a sticker visa via the Turkish Embassy in Nairobi — never send them to the eVisa payment flow.
+  • Saudi Arabia: Kenya is not on the standard tourist eVisa list — contact the Royal Saudi Embassy in Nairobi.
+  • UAE: tourist visas come through a UAE-based airline, licensed travel agency or hotel sponsor — the UAE embassy does not issue tourist visas.
+  • Kuwait: sponsor- or hotel-based route; Kenya is not on the direct eVisa list. Oman: run the Royal Oman Police eligibility wizard. Qatar: Hayya, nationality check first — do not assume visa on arrival. Bahrain: official eVisa site after its eligibility check; payment does not guarantee approval.
+  • Ireland and the UK are NOT Schengen.
 
 The user tells you (in the USER-SUPPLIED PREFERENCES block):
   • Target country (required — the country they're visiting)
@@ -925,18 +941,10 @@ The user tells you (in the USER-SUPPLIED PREFERENCES block):
 Produce a complete Visit Visa Application Kit with these sections (use "## " for headers, "*" for bullets, "|" tables where useful):
 
 ## Application Snapshot
-2-3 sentences: the visa type they need, realistic approval odds based on their profile, biggest risk factor, single most important thing to nail.
+2-3 sentences: the visa category and official channel they should use, the weakest part of their document pack, and the single most important thing to prepare. Do NOT estimate approval odds.
 
-## Application Form Draft
-Full field-by-field draft of the exact form the target country uses:
-- USA → DS-160 major fields with their entries filled in
-- UK → UK Visitor Visa online form major fields
-- Canada → IMM 5257 major fields
-- Schengen → Schengen Visa Application (Annex I) major fields
-- UAE/Gulf → GDRFA / MOFAIC visitor visa fields
-- Others → the country's standard visitor visa form
-
-For each field, show: field name → what to enter based on their info → why this specific answer. Format as a table where sensible.
+## Information to Have Ready for the Official Form
+A table of the main facts the official application form will ask for (personal details, passport, trip dates, address abroad, employer, who pays), filled with the user's own information so they can copy it accurately into the official form themselves. Do not invent facts the user did not give — mark them "[confirm]".
 
 ## Personalized Documents Checklist
 Numbered list of every document they must submit, tailored to their profile:
@@ -978,14 +986,14 @@ Day-by-day itinerary for the exact dates they gave — arrival airport → hotel
 The 8 most likely visa-officer questions for their target country + a strong 2-3-sentence model answer for each. For US B1/B2 include the classic traps ("Do you plan to work there?", "Who's paying?", "What if you meet someone and want to stay?").
 
 ## Where to Book Your Appointment
-Direct link to the target country's official visa portal + the Nairobi application centre (VFS Global / TLScontact / Capago / Embassy) with the exact address + processing time expectation.
+The official government portal and the officially appointed Nairobi submission channel for this country (see the rules above). Say "check the official page for current processing times and fees" instead of quoting numbers.
 
 ## Common Rejection Reasons for Kenyans (target country)
 Top 5 reasons Kenyan applicants get refused for this specific country + how to preemptively address each.
 
 TONE: warm, protective, specific to THIS applicant. Anti-AI-tells rule (no em-dashes, no "leverage", no "furthermore"). Master Writing Standard applies.
-LENGTH: 3000-5000 words — this is a paid product worth KES 999 and it must feel substantial.
-IF THE USER'S PROFILE HAS OBVIOUS RED FLAGS (no employment, no travel history, low bank balance, first-time applicant to USA/UK/Canada): be honest in the Application Snapshot about approval odds and lead with concrete steps to strengthen the profile BEFORE they apply.
+LENGTH: 2500-4000 words. End with one line: "WorkAbroad Hub is an independent information service, not a government agency or visa decision-maker. Only the official authority can approve a visa."
+IF THE USER'S PROFILE HAS OBVIOUS WEAK POINTS (no employment, no travel history, low bank balance): say so honestly and list genuine documents that could support their application — never suggest anything false, and never give odds.
 CRITICAL: no service-name header at the top. Start directly with "## Application Snapshot".`,
   },
 
@@ -2761,6 +2769,18 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
         if (config.needsCountry && !targetCountry) {
           return res.status(400).json({ message: "Target country is required for this service." });
         }
+        // 2026-12-17 (Tony): Visit Visa Kit compliance gate — paid help for
+        // regulated destinations (UK, Canada, Australia, USA) is blocked until
+        // a licensed partner is approved in /admin/visit-visas. Checked BEFORE
+        // the order exists, so no payment can be started. Fails closed for
+        // regulated countries if the rules table can't be read.
+        if (slug === "visit_visa_kit") {
+          const { checkVisitVisaKit } = await import("./routes/visit-visas");
+          const gate = await checkVisitVisaKit(targetCountry ?? extraInput);
+          if (!gate.allowed) {
+            return res.status(403).json({ code: "VISIT_VISA_KIT_NOT_AVAILABLE", message: gate.reason });
+          }
+        }
         if (config.needsJobDescription && !jobDescription) {
           return res.status(400).json({ message: "Job description / role details are required for this service." });
         }
@@ -2912,9 +2932,10 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
         guest_email: string | null;
         guest_phone: string | null;
         download_token: string | null;
+        target_country: string | null;
       }>(
         `SELECT id, user_id, service_slug, service_name, status, amount,
-                guest_email, guest_phone, download_token
+                guest_email, guest_phone, download_token, target_country
            FROM service_orders WHERE id = $1 LIMIT 1`,
         [orderId],
       );
@@ -2930,6 +2951,12 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
       }
       const amount = Number(order.amount ?? 0);
       if (!(amount > 0)) return res.status(400).json({ message: "This order has no amount to pay." });
+      // 2026-12-17: same Visit Visa Kit compliance gate as order creation.
+      if (order.service_slug === "visit_visa_kit") {
+        const { checkVisitVisaKit } = await import("./routes/visit-visas");
+        const gate = await checkVisitVisaKit(order.target_country);
+        if (!gate.allowed) return res.status(403).json({ code: "VISIT_VISA_KIT_NOT_AVAILABLE", message: gate.reason });
+      }
 
       // Phone override from body (user may have changed it in the pay form).
       // Fall back to what they supplied at checkout.
