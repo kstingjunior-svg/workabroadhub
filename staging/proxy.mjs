@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 // the server uses — so staging can preview the Visit Visa module before
 // production has its API. Rebuild after changing shared/visit-visas.ts:
 //   npx esbuild shared/visit-visas.ts --bundle --platform=node --format=esm --outfile=staging/visit-visas.mjs
-import { buildVisitVisaSeed, canCheckout, PAID_VISIT_VISA_SERVICES, FACTS, FACTS_SEED_VERSION, OFFICIAL_CHECKLISTS } from "./visit-visas.mjs";
+import { buildVisitVisaSeed, canCheckout, PAID_VISIT_VISA_SERVICES, FACTS, FACTS_SEED_VERSION, OFFICIAL_CHECKLISTS, classifyLinkCheck } from "./visit-visas.mjs";
 
 const UPSTREAM = new URL(process.env.UPSTREAM_ORIGIN || "https://workabroadhub.tech");
 const PORT = Number(process.env.PORT || 10000);
@@ -172,6 +172,28 @@ function upstreamUser(req) {
     r.on("error", () => resolve(null)); r.setTimeout(10000, () => r.destroy()); r.end();
   });
 }
+// Staging-only official link check (read-only GET/HEAD to the official sites; no secrets, no writes).
+let linkCheckCache = null;
+async function stagingLinkCheck(res) {
+  if (linkCheckCache && Date.now() - linkCheckCache.at < 10 * 60_000) return json(res, 200, linkCheckCache.body);
+  const { seed } = vvData();
+  const urls = new Set();
+  for (const d of seed) { const r = d.route; [r.applicationUrl, r.requirementsUrl, r.appointmentUrl, ...r.extraLinks.map((l) => l.url), ...r.actions.map((a) => a.url), ...r.sourceUrls].forEach((u) => u && urls.add(u)); }
+  for (const f of Object.values(FACTS)) [...(f.fees || []), f.kenyaRequirement, f.biometrics, f.visaCentre, f.appointment, f.maxStay].forEach((x) => x && x.sourceUrl && urls.add(x.sourceUrl));
+  for (const l of Object.values(OFFICIAL_CHECKLISTS)) l.forEach((i) => urls.add(i.sourceUrl));
+  const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36 WorkAbroadHub-LinkCheck/1.0";
+  const probe = async (u) => {
+    const go = async (method) => { const r = await fetch(u, { method, redirect: "follow", signal: AbortSignal.timeout(15000), headers: { "User-Agent": UA, Accept: "text/html,*/*;q=0.8" } }); try { await r.body?.cancel(); } catch {} return { http: r.status, finalUrl: r.url || u }; };
+    try { let x = await go("HEAD"); if (x.http >= 400) x = await go("GET"); return x; } catch { return { http: null, finalUrl: null }; }
+  };
+  const list = [...urls].sort(); const results = []; let i = 0;
+  await Promise.all(Array.from({ length: 6 }, async () => { while (i < list.length) { const u = list[i++]; const p = await probe(u); const c = classifyLinkCheck(u, p.http, p.finalUrl); results.push({ url: u, http: p.http, result: c.result, warning: c.warning, finalUrl: p.finalUrl !== u ? p.finalUrl : undefined }); } }));
+  results.sort((a, b) => (a.warning ? 0 : 1) - (b.warning ? 0 : 1) || a.url.localeCompare(b.url));
+  const body = { checkedAt: new Date().toISOString(), total: results.length, warnings: results.filter((r) => r.warning).length, results };
+  linkCheckCache = { at: Date.now(), body };
+  return json(res, 200, body);
+}
+
 // Read-only demo case so the customer dashboard and admin queue can be reviewed on staging.
 function demoCase(admin) {
   const now = new Date().toISOString();
@@ -243,6 +265,7 @@ async function visitVisaPreview(req, res, p) {
 const server = http.createServer((req, res) => {
   const p = (req.url || "/").split("?")[0];
   if (p === "/__staging/health") { res.writeHead(200, { "content-type": "text/plain" }); return res.end("ok"); }
+  if (p === "/__staging/linkcheck" && req.method === "GET") return stagingLinkCheck(res);
   if (req.method === "GET" && (p === "/api/visit-visas" || p.startsWith("/api/visit-visas/") || p === "/api/admin/visit-visas" || p.startsWith("/api/admin/visit-visas/")
       || p === "/api/visit-visa-cases" || p.startsWith("/api/visit-visa-cases/") || p === "/api/admin/visit-visa-cases" || p.startsWith("/api/admin/visit-visa-cases/"))) return visitVisaPreview(req, res, p);
   if (shouldProxy(p) && READ_ONLY && !["GET", "HEAD", "OPTIONS"].includes(req.method || "GET")) {
