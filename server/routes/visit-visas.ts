@@ -216,9 +216,9 @@ export async function ensureVisitVisaSeed(): Promise<{ inserted: number; skipped
   for (const svc of Object.values(PAID_VISIT_VISA_SERVICES)) {
     await pool.query(
       `INSERT INTO services (name, description, price, currency, is_active, "order", category, badge, features, slug, code)
-       SELECT $1, $2, $3, 'KES', true, 15, 'Visas', 'New', $4::jsonb, $5, $5
-        WHERE NOT EXISTS (SELECT 1 FROM services WHERE slug = $5 OR code = $5)`,
-      [svc.name, svc.description, svc.price, JSON.stringify(svc.features), svc.slug],
+       SELECT $1, $2, $3, 'KES', true, 15, 'Visas', 'New', $4::jsonb, $5::varchar, $6::text
+        WHERE NOT EXISTS (SELECT 1 FROM services WHERE slug = $5::varchar OR code = $6::text)`,
+      [svc.name, svc.description, svc.price, JSON.stringify(svc.features), svc.slug, svc.slug],
     );
   }
   if (inserted) invalidateVisitVisaCache();

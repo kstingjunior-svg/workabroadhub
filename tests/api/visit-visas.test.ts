@@ -212,7 +212,7 @@ describe("11. regulated paid assistance cannot be checked out until approved", (
     }
     expect(PAID_VISIT_VISA_SERVICES.visit_visa_done_for_you.description).toContain("no refund if the embassy refuses");
     const srv = read("server/routes/visit-visas.ts");
-    expect(srv).toContain("WHERE NOT EXISTS (SELECT 1 FROM services WHERE slug = $5 OR code = $5)"); // never overwrites an admin price
+    expect(srv).toContain("WHERE NOT EXISTS (SELECT 1 FROM services WHERE slug = $5::varchar OR code = $6::text)"); // never overwrites an admin price; explicit casts (prod: "inconsistent types deduced")
   });
   it("done-for-you is human-delivered and the order page knows both services", () => {
     const so = read("server/service-order-routes.ts");
