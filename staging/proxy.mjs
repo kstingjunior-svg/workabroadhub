@@ -21,9 +21,11 @@ import tls from "node:tls";
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-// Compiled copy of shared/scam-wall.ts (same search/filter/paging code as the
-// server) — lets staging preview the new Scam Wall API before production has it.
-import { queryScamWall, scamWallStats, scamWallCountries, toCard } from "./scam-wall.mjs";
+// Compiled copy of shared/visit-visas.ts (esbuild) — the same seed + rules code
+// the server uses — so staging can preview the Visit Visa module before
+// production has its API. Rebuild after changing shared/visit-visas.ts:
+//   npx esbuild shared/visit-visas.ts --bundle --platform=node --format=esm --outfile=staging/visit-visas.mjs
+import { buildVisitVisaSeed, canCheckout } from "./visit-visas.mjs";
 
 const UPSTREAM = new URL(process.env.UPSTREAM_ORIGIN || "https://workabroadhub.tech");
 const PORT = Number(process.env.PORT || 10000);
@@ -131,45 +133,79 @@ function upstreamGetJson(pathname) {
     r.on("error", reject); r.setTimeout(15000, () => r.destroy(new Error("timeout"))); r.end();
   });
 }
-// Published reports via the live PUBLIC read endpoint (public fields only).
-let previewCache = null;
-async function previewRows() {
-  if (previewCache && Date.now() - previewCache.at < 60000) return previewCache.rows;
-  const all = [];
-  for (let page = 1; page <= 40; page++) {
-    const j = await upstreamGetJson(`/api/scam-reports?limit=50&page=${page}`);
-    for (const r of j.reports || []) all.push({
-      id: String(r.id), agencyName: r.agencyName || "", description: r.description || "",
-      country: r.country ?? null, destinationCountry: r.destinationCountry ?? null, jobApplied: r.jobApplied ?? null,
-      employerName: null, amountLost: r.amountLost == null ? null : Number(r.amountLost), currency: r.currency ?? null,
-      incidentDate: r.incidentDate ?? null, createdAt: r.createdAt, viewsCount: Number(r.viewsCount) || 0,
-      status: "approved", hasOpenDispute: false, evidenceCount: 0,
-    });
-    if (!j.pages || page >= j.pages) break;
-  }
-  previewCache = { at: Date.now(), rows: all };
-  return all;
+// ── 2026-12-17 Visit Visa preview (read-only, from the seed dataset) ───────
+// Production doesn't have /api/visit-visas yet, so staging answers those GETs
+// itself from shared/data/visit-visa-directory.json via the same seed code the
+// server runs on first boot. Admin GETs are answered only for a signed-in
+// admin (checked against the live /api/auth/user with the visitor's cookie).
+const DATASET = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../shared/data/visit-visa-directory.json");
+let vvCache = null;
+function vvData() {
+  if (vvCache) return vvCache;
+  const ds = JSON.parse(fs.readFileSync(DATASET, "utf8"));
+  const seed = buildVisitVisaSeed(ds);
+  const destinations = seed.map((d) => ({
+    id: d.code, code: d.code, name: d.name, slug: d.slug, region: d.region, flag: d.flag, isSchengen: d.isSchengen, active: true, displayOrder: d.displayOrder,
+    category: { id: d.code + "-c", name: d.category.name, purposes: d.category.purposes, staySummary: null, conditionsSummary: d.category.conditionsSummary, schengenGroup: d.category.schengenGroup },
+    routes: [{
+      id: d.code + "-r", categoryId: d.code + "-c", nationality: d.route.nationality, passportType: d.route.passportType, residence: d.route.residence,
+      routeType: d.route.routeType, applicationUrl: d.route.applicationUrl, requirementsUrl: d.route.requirementsUrl, appointmentUrl: d.route.appointmentUrl,
+      extraLinks: d.route.extraLinks, applicantRoute: d.route.applicantRoute, eligibilityNote: d.route.eligibilityNote, extraCaveat: d.route.extraCaveat,
+      steps: d.route.steps, actions: d.route.actions, status: "published", lastVerifiedAt: d.route.lastVerifiedAt, verifiedBy: null, sourceUrls: d.route.sourceUrls,
+      checklist: d.checklist.map((c, i) => ({ id: d.code + "-k" + i, item: c.item, requirement: c.requirement, notes: null, sourceUrl: c.sourceUrl, lastVerifiedAt: d.route.lastVerifiedAt })),
+    }],
+  }));
+  const rules = seed.flatMap((d) => d.serviceRules.map((s) => ({ id: d.code + "-" + s.serviceType, destinationId: d.code, destinationCode: d.code, serviceType: s.serviceType, mode: s.mode, legalBasis: s.legalBasis, sourceUrl: s.sourceUrl, authorisedProvider: null, approvedBy: s.approvedBy, approvedAt: s.approvedAt, note: s.note })));
+  vvCache = { seed, destinations, rules };
+  return vvCache;
 }
-async function scamWallPreview(req, res, p) {
+function upstreamUser(req) {
+  return new Promise((resolve) => {
+    const r = https.request({ protocol: UPSTREAM.protocol, hostname: UPSTREAM.hostname, port: UPSTREAM.port || 443, method: "GET", path: "/api/auth/user", headers: { host: UPSTREAM.host, accept: "application/json", cookie: req.headers.cookie || "", "user-agent": "workabroadhub-staging" }, servername: UPSTREAM.hostname }, (up) => {
+      let b = ""; up.setEncoding("utf8"); up.on("data", (c) => (b += c));
+      up.on("end", () => { try { resolve(up.statusCode === 200 ? JSON.parse(b) : null); } catch { resolve(null); } });
+    });
+    r.on("error", () => resolve(null)); r.setTimeout(10000, () => r.destroy()); r.end();
+  });
+}
+async function visitVisaPreview(req, res, p) {
   try {
-    const rows = await previewRows();
-    if (p === "/api/scam-wall/reports") {
-      const q = Object.fromEntries(new URL(req.url, "http://x").searchParams);
-      return json(res, 200, { ok: true, ...queryScamWall(rows, q), stats: scamWallStats(rows), countries: scamWallCountries(rows), _staging: true });
+    const { destinations, rules } = vvData();
+    if (p === "/api/visit-visas") return json(res, 200, { destinations, _staging: true });
+    if (p === "/api/visit-visas/kit-check") return json(res, 200, { allowed: false, code: null, reason: "Paid help is not on sale right now." });
+    if (p.startsWith("/api/visit-visas/")) {
+      const slug = decodeURIComponent(p.slice("/api/visit-visas/".length));
+      const destination = destinations.find((d) => d.slug === slug);
+      if (!destination) return json(res, 404, { message: "Destination not found." });
+      const kitRule = rules.find((r) => r.destinationCode === destination.code && r.serviceType === "visit_visa_kit");
+      const g = canCheckout(kitRule);
+      return json(res, 200, { destination, services: { visitVisaKit: { allowed: false, reason: g.allowed ? "Paid help is not on sale right now." : g.reason }, checklistCallback: { allowed: true } }, _staging: true });
     }
-    const id = decodeURIComponent(p.slice("/api/scam-wall/reports/".length));
-    const row = rows.find((r) => r.id === id);
-    if (!row) return json(res, 404, { ok: false, message: "Report not found." });
-    return json(res, 200, { ok: true, report: { ...toCard(row), description: row.description, jobApplied: row.jobApplied, employerName: row.employerName, evidenceCount: row.evidenceCount }, _staging: true });
+    // Admin preview
+    const u = await upstreamUser(req);
+    const isAdmin = !!u && (u.isAdminBypass === true || u.isAdmin === true || u.role === "ADMIN" || u.role === "SUPER_ADMIN");
+    if (!u) return json(res, 401, { message: "Unauthorized" });
+    if (!isAdmin) return json(res, 403, { message: "Admin access required" });
+    if (p === "/api/admin/visit-visas") {
+      const now = Date.now();
+      return json(res, 200, {
+        thresholdDays: 30,
+        destinations: destinations.map((d) => ({ ...d, categories: [{ ...d.category, active: true }], routes: d.routes.map((r) => ({ ...r, verifiedBy: "WorkAbroadHub research dataset v1", reviewNote: "Imported from the research dataset.", approvedBy: "Seed import", datasetStatus: "seed", overdue: now - Date.parse(r.lastVerifiedAt) > 30 * 86400000, linkWarnings: [] })) })),
+        serviceRules: rules.map((r) => ({ ...r, checkoutAllowed: canCheckout(r).allowed })),
+        linkChecks: [], linkCheckRunning: false, requestCounts: {}, _staging: true,
+      });
+    }
+    if (p === "/api/admin/visit-visas/audit" || p === "/api/admin/visit-visas/requests") return json(res, 200, []);
+    return json(res, 404, { message: "Not found." });
   } catch (e) {
-    return json(res, 502, { ok: false, message: "Staging preview could not read reports." });
+    return json(res, 502, { message: "Staging preview could not build the visit visa data." });
   }
 }
 
 const server = http.createServer((req, res) => {
   const p = (req.url || "/").split("?")[0];
   if (p === "/__staging/health") { res.writeHead(200, { "content-type": "text/plain" }); return res.end("ok"); }
-  if (req.method === "GET" && (p === "/api/scam-wall/reports" || p.startsWith("/api/scam-wall/reports/"))) return scamWallPreview(req, res, p);
+  if (req.method === "GET" && (p === "/api/visit-visas" || p.startsWith("/api/visit-visas/") || p === "/api/admin/visit-visas" || p.startsWith("/api/admin/visit-visas/"))) return visitVisaPreview(req, res, p);
   if (shouldProxy(p) && READ_ONLY && !["GET", "HEAD", "OPTIONS"].includes(req.method || "GET")) {
     return json(res, 403, { ok: false, message: "This is the staging preview — it is read-only, so nothing was sent to the live site." });
   }
