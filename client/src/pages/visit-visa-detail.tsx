@@ -117,7 +117,10 @@ export default function VisitVisaDetailPage() {
                   </li>
                 ))}
               </ol>
-              <p className="text-sm text-muted-foreground">{route.applicantRoute}</p>
+              <details className="text-sm text-muted-foreground">
+                <summary className="cursor-pointer rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">Summary from our research</summary>
+                <p className="mt-2">{route.applicantRoute}</p>
+              </details>
             </>
           ) : (
             <Caveat>{decision.message}</Caveat>
