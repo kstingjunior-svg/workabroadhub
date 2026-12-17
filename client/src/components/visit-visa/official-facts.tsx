@@ -5,20 +5,28 @@
  * came from and when it was verified, or a clear "Awaiting verification".
  */
 import { BadgeCheck, CalendarClock, ExternalLink, Fingerprint, Hourglass, Landmark, MapPin, Wallet } from "lucide-react";
-import { formatFee, PAY_TO_LABEL, type Fact, type FeeLine, type RouteFacts } from "@shared/visit-visa-facts";
+import { factBadge, formatFee, PAY_TO_LABEL, type Fact, type FeeLine, type RouteFacts } from "@shared/visit-visa-facts";
 import { isSafeHttpUrl } from "@shared/visit-visas";
 
-const fmtDate = (d?: string | null) =>
-  d ? new Date(`${d}T12:00:00+03:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "";
-
-export function FactStatusBadge({ f }: { f: Pick<Fact, "status" | "verifiedAt"> }) {
-  return f.status === "verified" ? (
-    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800 border border-emerald-200">
-      <BadgeCheck className="h-3 w-3" aria-hidden /> Verified {fmtDate(f.verifiedAt)}
-    </span>
-  ) : (
+export function FactStatusBadge({ f }: { f: Pick<Fact, "status" | "verifiedAt" | "reviewedBy" | "reviewedAt"> }) {
+  const b = factBadge(f);
+  if (b.kind === "staff_verified") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-emerald-800 border border-emerald-200" data-testid="vv-staff-verified">
+        <BadgeCheck className="h-3 w-3" aria-hidden /> {b.text}
+      </span>
+    );
+  }
+  if (b.kind === "source_checked") {
+    return (
+      <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2 py-0.5 text-[11px] font-medium text-sky-900 border border-sky-200" data-testid="vv-source-checked">
+        <Hourglass className="h-3 w-3" aria-hidden /> {b.text}
+      </span>
+    );
+  }
+  return (
     <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-medium text-amber-900 border border-amber-300" data-testid="vv-awaiting">
-      <Hourglass className="h-3 w-3" aria-hidden /> Awaiting verification
+      <Hourglass className="h-3 w-3" aria-hidden /> {b.text}
     </span>
   );
 }

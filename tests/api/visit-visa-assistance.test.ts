@@ -6,7 +6,7 @@ import path from "path";
 vi.mock("../../server/db", () => ({ pool: { query: vi.fn(), connect: vi.fn() }, db: {} }));
 
 import {
-  effectiveCaseStatus, evaluateEligibility, FACTS, formatFee, OFFICIAL_CHECKLISTS, questionsFor, safeDocLabel, sniffFileType,
+  effectiveCaseStatus, evaluateEligibility, factBadge, FACTS, formatFee, OFFICIAL_CHECKLISTS, questionsFor, safeDocLabel, sniffFileType,
   ASSISTANCE_SLUGS, FILE_RETENTION_DAYS_AFTER_CLOSE, type FeeLine,
 } from "../../shared/visit-visa-facts";
 import { buildVisitVisaSeed, DEFAULT_PROFILE, PAID_VISIT_VISA_SERVICES, paidServiceDecision, type VisitVisaDataset, type VVDestination, type VVServiceRule } from "../../shared/visit-visas";
@@ -69,6 +69,18 @@ describe("Phase 1 — official facts for all 18 destinations", () => {
     expect([fee("NZL").amount, fee("NZL").currency]).toEqual([441, "NZD"]);
     expect([fee("IRL").amount, fee("IRL", 1).amount]).toEqual([60, 100]);
     for (const c of ["AUS", "ARE", "SAU", "TUR", "QAT", "BHR", "KWT", "OMN"]) expect(fee(c).status, c).toBe("awaiting_verification");
+  });
+  it("'Verified' is shown only after a named staff review; imported facts say 'source checked — awaiting staff review'", () => {
+    const imported = FACTS.GBR.fees![0];
+    expect(imported.reviewedBy ?? null).toBeNull();
+    expect(factBadge(imported)).toMatchObject({ kind: "source_checked" });
+    expect(factBadge(imported).text).toMatch(/^Official source checked 18 Dec 2026 — awaiting staff review$/);
+    expect(factBadge({ ...imported, reviewedBy: "Jane (admin)", reviewedAt: "2026-12-19" }).text).toMatch(/^Verified by WorkAbroad Hub staff 19 Dec 2026$/);
+    expect(factBadge({ ...imported, status: "awaiting_verification" }).kind).toBe("awaiting");
+    for (const f of Object.values(FACTS)) for (const x of [...(f.fees ?? []), f.kenyaRequirement, f.biometrics, f.visaCentre, f.appointment, f.maxStay]) if (x) expect(x.reviewedBy ?? null).toBeNull();
+    const ui = read("client/src/components/visit-visa/official-facts.tsx");
+    expect(ui).toContain("factBadge(f)");
+    expect(ui).not.toMatch(/> Verified \{fmtDate/);
   });
   it("formats fees and never shows an unverified amount", () => {
     const l = FACTS.GBR.fees![0];

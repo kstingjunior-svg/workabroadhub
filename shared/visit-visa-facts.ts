@@ -23,7 +23,18 @@ export interface Fact {
   text: string;
   status: FactStatus;
   sourceUrl?: string | null;
-  verifiedAt?: string | null; // YYYY-MM-DD
+  verifiedAt?: string | null; // YYYY-MM-DD — date the official source was checked
+  /** Staff member who reviewed the official source. Only then may the UI say "Verified". */
+  reviewedBy?: string | null;
+  reviewedAt?: string | null; // YYYY-MM-DD
+}
+
+/** Public verification label. "Verified" only after a named staff review (2026-12-18 brief §11). */
+export function factBadge(f: Pick<Fact, "status" | "verifiedAt" | "reviewedBy" | "reviewedAt">): { kind: "staff_verified" | "source_checked" | "awaiting"; text: string } {
+  const d = (x?: string | null) => (x ? new Date(`${x}T12:00:00+03:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
+  if (f.status !== "verified") return { kind: "awaiting", text: "Awaiting verification" };
+  if (f.reviewedBy && f.reviewedAt) return { kind: "staff_verified", text: `Verified by WorkAbroad Hub staff ${d(f.reviewedAt)}` };
+  return { kind: "source_checked", text: `Official source checked ${d(f.verifiedAt)} — awaiting staff review` };
 }
 
 export interface FeeLine extends Fact {
