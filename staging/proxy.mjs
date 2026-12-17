@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 // the server uses — so staging can preview the Visit Visa module before
 // production has its API. Rebuild after changing shared/visit-visas.ts:
 //   npx esbuild shared/visit-visas.ts --bundle --platform=node --format=esm --outfile=staging/visit-visas.mjs
-import { buildVisitVisaSeed, canCheckout, PAID_VISIT_VISA_SERVICES } from "./visit-visas.mjs";
+import { buildVisitVisaSeed, canCheckout, PAID_VISIT_VISA_SERVICES, FACTS, FACTS_SEED_VERSION, OFFICIAL_CHECKLISTS } from "./visit-visas.mjs";
 
 const UPSTREAM = new URL(process.env.UPSTREAM_ORIGIN || "https://workabroadhub.tech");
 const PORT = Number(process.env.PORT || 10000);
@@ -152,7 +152,11 @@ function vvData() {
       routeType: d.route.routeType, applicationUrl: d.route.applicationUrl, requirementsUrl: d.route.requirementsUrl, appointmentUrl: d.route.appointmentUrl,
       extraLinks: d.route.extraLinks, applicantRoute: d.route.applicantRoute, eligibilityNote: d.route.eligibilityNote, extraCaveat: d.route.extraCaveat,
       steps: d.route.steps, actions: d.route.actions, status: "published", lastVerifiedAt: d.route.lastVerifiedAt, verifiedBy: null, sourceUrls: d.route.sourceUrls,
-      checklist: d.checklist.map((c, i) => ({ id: d.code + "-k" + i, item: c.item, requirement: c.requirement, notes: null, sourceUrl: c.sourceUrl, lastVerifiedAt: d.route.lastVerifiedAt })),
+      checklist: [
+        ...d.checklist.map((c, i) => ({ id: d.code + "-k" + i, item: c.item, requirement: c.requirement, notes: null, sourceUrl: c.sourceUrl, lastVerifiedAt: d.route.lastVerifiedAt })),
+        ...(OFFICIAL_CHECKLISTS[d.code] || []).map((c, i) => ({ id: d.code + "-o" + i, item: c.item, requirement: c.requirement, notes: null, sourceUrl: c.sourceUrl, lastVerifiedAt: "2026-12-18T00:00:00+03:00" })),
+      ],
+      facts: FACTS[d.code] ? { ...FACTS[d.code], seedVersion: FACTS_SEED_VERSION } : {},
     }],
   }));
   const rules = seed.flatMap((d) => d.serviceRules.map((s) => ({ id: d.code + "-" + s.serviceType, destinationId: d.code, destinationCode: d.code, serviceType: s.serviceType, mode: s.mode, legalBasis: s.legalBasis, sourceUrl: s.sourceUrl, authorisedProvider: null, approvedBy: s.approvedBy, approvedAt: s.approvedAt, note: s.note })));
@@ -168,6 +172,25 @@ function upstreamUser(req) {
     r.on("error", () => resolve(null)); r.setTimeout(10000, () => r.destroy()); r.end();
   });
 }
+// Read-only demo case so the customer dashboard and admin queue can be reviewed on staging.
+function demoCase(admin) {
+  const now = new Date().toISOString();
+  return {
+    id: "staging-demo", reference: "VC-DEMO0001", serviceSlug: "visit_visa_document_review", serviceName: "Visit Visa Supporting-Document Review",
+    destination: { name: "Germany", slug: "germany", flag: "🇩🇪" }, status: "in_review", purpose: "tourism", durationDays: 14,
+    profile: { nationality: "KEN", passportType: "ordinary", residence: "KEN" },
+    payment: { orderId: "demo-order", amount: 999, currency: "KES", status: "paid", method: "mpesa", paidAt: now, paid: true },
+    guidanceReady: false, assignedTo: admin ? "Staff member" : undefined, answers: admin ? { schengenMain: "yes", refusedBefore: "no" } : undefined,
+    createdAt: now, updatedAt: now, closedAt: null, filesPurgedAt: null, unreadMessages: 1,
+    messages: [
+      { id: "1", author: "system", body: "Your request is open. Once payment is confirmed, our team will start and post updates here.", createdAt: now, read: true },
+      { id: "2", author: "staff", body: "STAGING DEMO — Thanks! Please upload your last 3 months of bank statements stamped by the bank.", createdAt: now, read: false },
+    ],
+    documents: [{ id: "d1", kind: "supporting", uploadedBy: "customer", label: "Passport data page (demo)", mimeType: "application/pdf", sizeBytes: 182000, createdAt: now }],
+    _staging: true,
+  };
+}
+
 async function visitVisaPreview(req, res, p) {
   try {
     const { destinations, rules } = vvData();
@@ -181,7 +204,17 @@ async function visitVisaPreview(req, res, p) {
         const g = canCheckout(rules.find((r) => r.destinationCode === destination.code && r.serviceType === type));
         return g.allowed ? { allowed: true, price: PAID_VISIT_VISA_SERVICES[slug].price, reason: "" } : { allowed: false, price: null, reason: g.reason };
       };
-      return json(res, 200, { destination, services: { visitVisaKit: offer("visit_visa_kit", "visit_visa_kit"), doneForYou: offer("done_for_you", "visit_visa_done_for_you"), checklistCallback: { allowed: true } }, _staging: true });
+      return json(res, 200, { destination, services: {
+        visitVisaKit: offer("visit_visa_kit", "visit_visa_kit"), doneForYou: offer("done_for_you", "visit_visa_done_for_you"),
+        assessment: offer("document_assessment", "visit_visa_assessment"), documentReview: offer("document_review", "visit_visa_document_review"),
+        checklistCallback: { allowed: true } }, _staging: true });
+    }
+    if (p === "/api/visit-visa-cases" || p.startsWith("/api/visit-visa-cases/")) {
+      const cu = await upstreamUser(req);
+      if (!cu) return json(res, 401, { message: "Unauthorized" });
+      if (p === "/api/visit-visa-cases") return json(res, 200, [demoCase(false)]);
+      if (p.endsWith("/link")) return json(res, 404, { message: "Staging demo has no real files." });
+      return json(res, 200, demoCase(false));
     }
     // Admin preview
     const u = await upstreamUser(req);
@@ -198,6 +231,9 @@ async function visitVisaPreview(req, res, p) {
       });
     }
     if (p === "/api/admin/visit-visas/audit" || p === "/api/admin/visit-visas/requests") return json(res, 200, []);
+    if (p === "/api/admin/visit-visa-cases/payments/summary") return json(res, 200, [{ service_slug: "visit_visa_document_review", cases: 1, paid: 1, kes: 999 }]);
+    if (p === "/api/admin/visit-visa-cases") return json(res, 200, [{ ...demoCase(true), customer: { name: "Staging demo customer", email: "demo@example.com", phone: null } }]);
+    if (p.startsWith("/api/admin/visit-visa-cases/")) return json(res, 200, demoCase(true));
     return json(res, 404, { message: "Not found." });
   } catch (e) {
     return json(res, 502, { message: "Staging preview could not build the visit visa data." });
@@ -207,7 +243,8 @@ async function visitVisaPreview(req, res, p) {
 const server = http.createServer((req, res) => {
   const p = (req.url || "/").split("?")[0];
   if (p === "/__staging/health") { res.writeHead(200, { "content-type": "text/plain" }); return res.end("ok"); }
-  if (req.method === "GET" && (p === "/api/visit-visas" || p.startsWith("/api/visit-visas/") || p === "/api/admin/visit-visas" || p.startsWith("/api/admin/visit-visas/"))) return visitVisaPreview(req, res, p);
+  if (req.method === "GET" && (p === "/api/visit-visas" || p.startsWith("/api/visit-visas/") || p === "/api/admin/visit-visas" || p.startsWith("/api/admin/visit-visas/")
+      || p === "/api/visit-visa-cases" || p.startsWith("/api/visit-visa-cases/") || p === "/api/admin/visit-visa-cases" || p.startsWith("/api/admin/visit-visa-cases/"))) return visitVisaPreview(req, res, p);
   if (shouldProxy(p) && READ_ONLY && !["GET", "HEAD", "OPTIONS"].includes(req.method || "GET")) {
     return json(res, 403, { ok: false, message: "This is the staging preview — it is read-only, so nothing was sent to the live site." });
   }

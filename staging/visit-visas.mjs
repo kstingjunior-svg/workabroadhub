@@ -37,8 +37,8 @@ function profileLabel(p) {
   return `${n} ${t}, living in ${r}`;
 }
 function sanitizeProfile(raw) {
-  const code = (v, d) => {
-    const s = String(v ?? "").toUpperCase();
+  const code = (v2, d) => {
+    const s = String(v2 ?? "").toUpperCase();
     return PROFILE_COUNTRIES.some((c) => c.code === s) ? s : d;
   };
   const pt = String(raw?.passportType ?? "");
@@ -97,7 +97,7 @@ var ACTION_LABELS = {
 };
 var ROUTE_STATUSES = ["draft", "verified", "published", "needs_review", "disabled"];
 var SERVICE_MODES = ["directory_only", "administrative_support_only", "regulated_partner_required", "paid_support_approved"];
-var SERVICE_TYPES = ["visit_visa_kit", "done_for_you", "application_preparation", "representation", "checklist_callback"];
+var SERVICE_TYPES = ["visit_visa_kit", "done_for_you", "document_assessment", "document_review", "application_preparation", "representation", "checklist_callback"];
 var PAID_VISIT_VISA_SERVICES = {
   visit_visa_kit: {
     slug: "visit_visa_kit",
@@ -112,9 +112,29 @@ var PAID_VISIT_VISA_SERVICES = {
     price: 3500,
     description: "Our team fills in the official visa form with you, checks every document, books your appointment and does a WhatsApp prep call. One fee per application (one Schengen visa covers the trip). Government fees are separate and paid to the embassy or visa centre. Full refund if we fail to submit; no refund if the embassy refuses \u2014 no one can guarantee a visa. Not available for the UK, Canada, Australia or the USA.",
     features: ["Official form filled in together with you", "Every document checked before you submit", "Appointment booked on the official system", "WhatsApp prep call before your appointment", "Full refund if we fail to submit", "Government fees paid by you directly to the official recipient"]
+  },
+  // 2026-12-18 (Tony): document assessment KES 499, supporting-document review KES 999.
+  visit_visa_assessment: {
+    slug: "visit_visa_assessment",
+    name: "Visit Visa Document Assessment (not UK/Canada/Australia/USA)",
+    price: 499,
+    description: "A team member reviews your trip and situation and tells you exactly which documents the official checklist needs from you, and what is missing. General guidance only \u2014 you apply yourself on the official site. Government fees are separate and paid to the embassy or visa centre. Not available for the UK, Canada, Australia or the USA.",
+    features: ["Personal review of your trip and situation", "List of documents you need, based on the official checklist", "What's missing and how to get it", "Answers through your private case page", "Government fees paid separately to the official recipient"]
+  },
+  visit_visa_document_review: {
+    slug: "visit_visa_document_review",
+    name: "Visit Visa Supporting-Document Review (not UK/Canada/Australia/USA)",
+    price: 999,
+    description: "Upload your supporting documents to your private case page and a team member checks them against the official checklist and sends written feedback. We never alter documents and never accept false ones. Government fees are separate. Not available for the UK, Canada, Australia or the USA.",
+    features: ["Secure private upload (files deleted 90 days after your case closes)", "Every document checked against the official checklist", "Written feedback on gaps and weak points", "Re-check after you fix issues", "Government fees paid separately to the official recipient"]
   }
 };
-var SLUG_TO_SERVICE_TYPE = { visit_visa_kit: "visit_visa_kit", visit_visa_done_for_you: "done_for_you" };
+var SLUG_TO_SERVICE_TYPE = {
+  visit_visa_kit: "visit_visa_kit",
+  visit_visa_done_for_you: "done_for_you",
+  visit_visa_assessment: "document_assessment",
+  visit_visa_document_review: "document_review"
+};
 var REFUND_POLICY = "Full refund if we fail to submit your application. No refund if the embassy refuses \u2014 no one can guarantee a visa.";
 var REGULATED_CODES = /* @__PURE__ */ new Set(["GBR", "CAN", "AUS", "USA"]);
 var SCHENGEN_CODES = /* @__PURE__ */ new Set(["DEU", "NLD", "LUX", "MLT", "POL"]);
@@ -165,7 +185,7 @@ function decideRoute(dest, profile, purpose) {
   return {
     outcome: "route",
     route,
-    actions: route.actions.filter((a) => isSafeHttpUrl(a.url)),
+    actions: route.actions.filter((a2) => isSafeHttpUrl(a2.url)),
     headline: `How to apply from ${PROFILE_COUNTRIES.find((c) => c.code === profile.residence)?.name ?? "your country"}`,
     message: route.applicantRoute
   };
@@ -333,9 +353,9 @@ function classifyLinkCheck(originalUrl, http, finalUrl) {
   if (http === 404 || http === 410) return { result: "broken", warning: `Page not found (HTTP ${http}).` };
   if ([401, 403, 405, 406, 429, 999].includes(http)) return { result: "blocked", warning: null };
   if (http >= 500) return { result: "error", warning: `Server error (HTTP ${http}).` };
-  const a = hostOf(originalUrl), b = finalUrl ? hostOf(finalUrl) : a;
-  if (a && b && a !== b) {
-    return siteOf(a) === siteOf(b) ? { result: "redirect_same_site", warning: null } : { result: "redirect_off_site", warning: `Redirects to a different site (${b}). Check it is still the official page before changing anything.` };
+  const a2 = hostOf(originalUrl), b = finalUrl ? hostOf(finalUrl) : a2;
+  if (a2 && b && a2 !== b) {
+    return siteOf(a2) === siteOf(b) ? { result: "redirect_same_site", warning: null } : { result: "redirect_off_site", warning: `Redirects to a different site (${b}). Check it is still the official page before changing anything.` };
   }
   return { result: "ok", warning: null };
 }
@@ -349,7 +369,7 @@ var SUPPORT_TYPES = [
 ];
 var REQUEST_CONSENT_TEXT = "I agree that WorkAbroad Hub may contact me by the channel I chose about this request. I understand this is general information, not immigration advice, and that WorkAbroad Hub cannot guarantee a visa.";
 function validateAssistanceRequest(raw) {
-  const str = (v, max) => String(v ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
+  const str = (v2, max) => String(v2 ?? "").replace(/[\u0000-\u001f]/g, " ").trim().slice(0, max);
   const destinationSlug = str(raw?.destinationSlug, 80);
   const purpose = str(raw?.purpose, 20);
   const supportType = str(raw?.supportType, 20);
@@ -619,7 +639,7 @@ function buildVisitVisaSeed(ds) {
     const cur = CURATED[d.country_code];
     if (!cur) throw new Error(`No curated steps for ${d.country_code}`);
     const field = (f) => typeof d[f] === "string" && d[f] ? d[f] : null;
-    const actions = cur.actions.map(([kind, f, label]) => ({ kind, label: label ?? ACTION_LABELS[kind], url: field(f) ?? "" })).filter((a) => isSafeHttpUrl(a.url));
+    const actions = cur.actions.map(([kind, f, label]) => ({ kind, label: label ?? ACTION_LABELS[kind], url: field(f) ?? "" })).filter((a2) => isSafeHttpUrl(a2.url));
     const extraLinks = EXTRA_LINK_FIELDS.filter(([f]) => field(f)).map(([f, label]) => ({ label, url: field(f) }));
     for (const u of d.alternative_authority_portals ?? []) extraLinks.push({ label: "Official authority portal", url: u });
     const flag = ds.service_compliance_flags.find((f) => f.destination === d.country_name);
@@ -657,6 +677,7 @@ function buildVisitVisaSeed(ds) {
       serviceRules: [
         regulated ? { serviceType: "visit_visa_kit", mode: "regulated_partner_required", legalBasis: flag?.rule ?? "Paid immigration assistance is regulated in this country.", sourceUrl: flag?.source_url ?? null, approvedBy: null, approvedAt: null, note: "Blocked until a licensed adviser/partner is named (Tony, 17 Dec 2026)." } : { serviceType: "visit_visa_kit", mode: "paid_support_approved", legalBasis: "Visit Visa Document Pack, KES 499 (checklist, cover-letter draft, itinerary). Owner kept it on sale for non-regulated destinations.", sourceUrl: null, approvedBy: "Tony (owner) \u2014 chat decision 17 Dec 2026", approvedAt: "2026-12-17T00:00:00+03:00", note: "Confirm local licensing rules for paid help before scaling." },
         regulated ? { serviceType: "done_for_you", mode: "regulated_partner_required", legalBasis: flag?.rule ?? "Paid immigration assistance is regulated in this country.", sourceUrl: flag?.source_url ?? null, approvedBy: null, approvedAt: null, note: "Not offered until a licensed adviser/partner is named." } : { serviceType: "done_for_you", mode: "paid_support_approved", legalBasis: "Visit Visa Done-for-You, KES 3,500 per application: staff fill in the official form with the client, check documents, book the appointment and give a prep call. Government fees paid separately by the client. Full refund if we fail to submit; none if the embassy refuses.", sourceUrl: null, approvedBy: "Tony (owner) \u2014 chat decision 17 Dec 2026", approvedAt: "2026-12-17T00:00:00+03:00", note: "Owner to confirm with an advocate whether this needs any Kenyan licence beyond NEA." },
+        ...["document_assessment", "document_review"].map((t) => regulated ? { serviceType: t, mode: "regulated_partner_required", legalBasis: flag?.rule ?? "Paid immigration assistance is regulated in this country.", sourceUrl: flag?.source_url ?? null, approvedBy: null, approvedAt: null, note: "Not offered until a licensed adviser/partner is named." } : { serviceType: t, mode: "paid_support_approved", legalBasis: t === "document_assessment" ? "Document assessment, KES 499: general guidance on which official-checklist documents the customer needs." : "Supporting-document review, KES 999: staff check uploaded documents against the official checklist and give written feedback. No alteration of documents.", sourceUrl: null, approvedBy: "Tony (owner) \u2014 chat decision 18 Dec 2026", approvedAt: "2026-12-18T00:00:00+03:00", note: "Owner to confirm with an advocate whether paid help needs any Kenyan licence beyond NEA." }),
         { serviceType: "application_preparation", mode: regulated ? "regulated_partner_required" : "directory_only", legalBasis: flag?.rule ?? "Not offered \u2014 directory only until the business verifies scope and local rules.", sourceUrl: flag?.source_url ?? null, approvedBy: null, approvedAt: null, note: null },
         { serviceType: "representation", mode: regulated ? "regulated_partner_required" : "directory_only", legalBasis: flag?.rule ?? "Not offered.", sourceUrl: flag?.source_url ?? null, approvedBy: null, approvedAt: null, note: null },
         { serviceType: "checklist_callback", mode: "administrative_support_only", legalBasis: "Free general travel-document checklist / callback. No fee, no immigration advice, no application preparation.", sourceUrl: null, approvedBy: "Default (free service)", approvedAt: "2026-12-17T00:00:00+03:00", note: null }
@@ -664,20 +685,373 @@ function buildVisitVisaSeed(ds) {
     };
   });
 }
+
+// shared/visit-visa-facts.ts
+var FACTS_SEED_VERSION = 1;
+var D = "2026-12-18";
+var v = (text, sourceUrl) => ({ text, status: "verified", sourceUrl, verifiedAt: D });
+var a = (text, sourceUrl) => ({ text, status: "awaiting_verification", sourceUrl, verifiedAt: null });
+var fee = (label, amount, currency, payTo, sourceUrl, text = "") => ({ label, amount, currency, payTo, text, status: "verified", sourceUrl, verifiedAt: D });
+var feeAwaiting = (label, payTo, sourceUrl, text) => ({ label, amount: null, currency: null, payTo, text, status: "awaiting_verification", sourceUrl, verifiedAt: null });
+var SCHENGEN_STAY = (src) => v("Up to 90 days in any 180-day period across the Schengen area.", src);
+var SCHENGEN_BIOMETRICS = (src) => v("Fingerprints are taken when you apply, unless yours were taken for a Schengen visa in the last 59 months (and in a few other exceptions).", src);
+var EU_FEE = "https://home-affairs.ec.europa.eu/news/schengen-visa-fee-increased-11-june-2024-2024-06-13_en";
+var FACTS = {
+  GBR: {
+    kenyaRequirement: v("Ordinary Kenyan passport holders need a Standard Visitor visa. Confirm with the official GOV.UK visa checker.", "https://www.gov.uk/check-uk-visa"),
+    fees: [fee(
+      "Standard Visitor visa (up to 6 months)",
+      135,
+      "GBP",
+      "government",
+      "https://www.gov.uk/standard-visitor/apply-standard-visitor-visa",
+      "Longer visas cost more (2, 5 or 10 years). Not refunded if refused."
+    )],
+    biometrics: v("At your appointment you prove your identity and have your fingerprints and photo taken.", "https://www.gov.uk/standard-visitor/apply-standard-visitor-visa"),
+    visaCentre: v("You choose and book the visa application centre as part of the online GOV.UK application.", "https://www.gov.uk/find-a-visa-application-centre"),
+    appointment: v("Apply online no earlier than 3 months before you travel, then book the centre appointment during the application. Decisions usually take about 3 weeks.", "https://www.gov.uk/standard-visitor/apply-standard-visitor-visa"),
+    maxStay: v("Up to 6 months per visit.", "https://www.gov.uk/standard-visitor/apply-standard-visitor-visa")
+  },
+  ARE: {
+    kenyaRequirement: v("Tourist visas are arranged by a UAE-based airline, licensed travel agency or hotel acting as sponsor. The UAE embassy does not issue tourist visas.", "https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/tourist-visa"),
+    fees: [feeAwaiting("Tourist visa", "sponsor", "https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/tourist-visa", "Set by the sponsoring airline, agency or hotel. Get the price in writing from the sponsor before paying.")],
+    biometrics: a("Not confirmed on an official page.", null),
+    visaCentre: v("No visa centre \u2014 the sponsor applies for you.", "https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/tourist-visa"),
+    appointment: v("No appointment \u2014 contact a licensed sponsor (airline, agency or hotel).", "https://u.ae/en/information-and-services/visa-and-emirates-id/residence-visas/tourist-visa")
+  },
+  CAN: {
+    kenyaRequirement: v("Ordinary Kenyan passport holders need a visitor visa (temporary resident visa).", "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/about-visitor-visa.html"),
+    fees: [
+      fee("Visitor visa processing fee", 100, "CAD", "government", "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/apply-visitor-visa.html", "Family of 5 or more: CAD 500."),
+      fee("Biometrics fee", 85, "CAD", "government", "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/apply-visitor-visa.html", "First-time applicants pay it when they submit the application (unless exempt).")
+    ],
+    biometrics: v("Wait for your biometrics instruction letter, then book biometrics as soon as possible.", "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/apply-visitor-visa.html"),
+    visaCentre: v("Biometrics are given at the Canada Visa Application Centre in Nairobi (VFS Global) after IRCC instructs you. VFS does not decide visas.", "https://visa.vfsglobal.com/ken/en/can/"),
+    appointment: v("Apply online in the IRCC Portal and pay by card. Book a biometrics appointment only after you receive the instruction letter.", "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/apply-visitor-visa.html")
+  },
+  AUS: {
+    kenyaRequirement: v("Apply for the Visitor visa (subclass 600) Tourist stream from outside Australia.", "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600/tourist-stream-overseas"),
+    fees: [feeAwaiting("Visitor visa (subclass 600) \u2014 Tourist stream", "government", "https://immi.homeaffairs.gov.au/visas/getting-a-visa/fees-and-charges", "Not yet confirmed on the official page. Check the current charge on Home Affairs before applying.")],
+    biometrics: v("The department may ask for biometrics or health examinations after you lodge.", "https://immi.homeaffairs.gov.au/visas/getting-a-visa/visa-listing/visitor-600/tourist-stream-overseas"),
+    visaCentre: a("Only if the department asks you to give biometrics.", null),
+    appointment: v("Apply online through ImmiAccount. No appointment unless the department asks.", "https://online.immi.gov.au/lusc/login")
+  },
+  SAU: {
+    kenyaRequirement: v("Kenya is not on the standard tourist eVisa nationality list. Contact the Royal Saudi Embassy in Nairobi.", "https://visa.visitsaudi.com/Registration/Verify?lang=en"),
+    fees: [feeAwaiting("Tourist visa (embassy route)", "government", "https://ke.saudiembassy.sa/en/Pages/default.aspx", "Ask the Royal Saudi Embassy in Nairobi for the current fee.")],
+    biometrics: a("Not confirmed on an official page.", null),
+    visaCentre: a("Ask the Royal Saudi Embassy in Nairobi.", "https://ke.saudiembassy.sa/en/Pages/default.aspx"),
+    appointment: a("Ask the Royal Saudi Embassy in Nairobi.", "https://ke.saudiembassy.sa/en/Pages/default.aspx")
+  },
+  DEU: {
+    kenyaRequirement: v("Kenyan residents need a Schengen visa. The German Embassy Nairobi handles it only if Germany is your main destination.", "https://nairobi.diplo.de/ke-en/service/visa-entry/2743146-2743146"),
+    fees: [
+      fee("Schengen visa fee", 90, "EUR", "government", "https://nairobi.diplo.de/ke-en/service/visa-entry/2743146-2743146", "Children 6\u201312: \u20AC45; under 6: free. Paid in Kenyan shillings at the embassy's exchange rate."),
+      fee("TLScontact service fee", 28.5, "EUR", "visa_centre", "https://nairobi.diplo.de/ke-en/service/visa-entry/2743146-2743146", "Paid in Kenyan shillings.")
+    ],
+    biometrics: SCHENGEN_BIOMETRICS("https://www.netherlandsworldwide.nl/visa-the-netherlands/schengen-visa/apply-kenya"),
+    visaCentre: v("Submit at TLScontact in Nairobi. Documents in original with 1 copy, in the order listed by the embassy.", "https://visas-de.tlscontact.com/visa/ke/keNBO2de/home"),
+    appointment: v("Apply no more than 6 months and, as a rule, no later than 15 days before travel. Processing is about 2 weeks for complete applications (up to 45 days if incomplete).", "https://nairobi.diplo.de/ke-en/service/visa-entry/2743146-2743146"),
+    maxStay: SCHENGEN_STAY("https://nairobi.diplo.de/ke-en/service/visa-entry/2743146-2743146")
+  },
+  USA: {
+    kenyaRequirement: v("Ordinary Kenyan passport holders need a B-1/B-2 visitor visa.", "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html"),
+    fees: [fee(
+      "Visa application (MRV) fee",
+      185,
+      "USD",
+      "government",
+      "https://travel.state.gov/content/travel/en/us-visas/visa-information-resources/fees/fees-visa-services.html",
+      "Non-refundable. A separate US 'visa integrity fee' has been legislated; check the official fee page for whether it is being charged."
+    )],
+    biometrics: a("Not confirmed on an official page \u2014 follow the embassy's interview instructions.", "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html"),
+    visaCentre: v("No visa centre: you attend an interview at the U.S. Embassy in Nairobi.", "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html"),
+    appointment: v("Complete the DS-160, pay the fee, then schedule your interview yourself using the U.S. Embassy Nairobi instructions.", "https://travel.state.gov/content/travel/en/us-visas/tourism-visit/visitor.html")
+  },
+  QAT: {
+    kenyaRequirement: v("Use Hayya's nationality check. Do not assume visa on arrival.", "https://hayya.qa/"),
+    fees: [feeAwaiting("Hayya Tourist Visa (A1)", "government", "https://hayya.qa/en/faq?affiliateId=sherpa&tab=a1", "Not yet confirmed on the official page. Hayya shows the fee during the application.")],
+    biometrics: a("Not confirmed on an official page.", null),
+    visaCentre: v("No visa centre \u2014 apply online on Hayya.", "https://hayya.qa/"),
+    appointment: v("No appointment \u2014 online application.", "https://hayya.qa/")
+  },
+  TUR: {
+    kenyaRequirement: v("Ordinary Kenyan passport holders need a visa (sticker visa through the embassy, not the eVisa).", "https://www.mfa.gov.tr/visa-information-for-foreigners.en.mfa"),
+    fees: [feeAwaiting("Sticker visa", "government", "https://nairobi-emb.mfa.gov.tr/Mission/Index", "Ask the Turkish Embassy in Nairobi for the current fee.")],
+    biometrics: a("Not confirmed on an official page.", null),
+    visaCentre: a("Turkish Embassy in Nairobi \u2014 confirm the current submission process with the embassy.", "https://nairobi-emb.mfa.gov.tr/Mission/Index"),
+    appointment: a("Online pre-application and appointment \u2014 confirm with the embassy.", "https://nairobi-emb.mfa.gov.tr/Mission/Index")
+  },
+  IRL: {
+    kenyaRequirement: v("Ordinary Kenyan passport holders need a Short Stay (C) visa. Ireland is not in the Schengen area.", "https://www.irishimmigration.ie/coming-to-visit-ireland/how-to-apply-for-a-short-stay-c-visit-tourist-visa/"),
+    fees: [
+      fee("Single-entry visa", 60, "EUR", "government", "https://www.ireland.ie/en/kenya/nairobi/services/visas/visas-for-ireland/", "Some applicants are exempt. Not refunded if refused or withdrawn."),
+      fee("Multiple-entry visa", 100, "EUR", "government", "https://www.ireland.ie/en/kenya/nairobi/services/visas/visas-for-ireland/")
+    ],
+    biometrics: a("Not confirmed on an official page.", null),
+    visaCentre: v("Send documents to the Embassy of Ireland in Nairobi as your AVATS summary sheet instructs.", "https://www.ireland.ie/en/kenya/nairobi/services/visas/visas-for-ireland/"),
+    appointment: v("Apply online in AVATS no more than 3 months before travel, then follow the summary sheet.", "https://www.irishimmigration.ie/coming-to-visit-ireland/how-to-apply-for-a-short-stay-c-visit-tourist-visa/")
+  },
+  NLD: {
+    kenyaRequirement: v("Kenyan residents apply for a Schengen visa at VFS Global Nairobi when the Netherlands is the main destination.", "https://www.netherlandsworldwide.nl/visa-the-netherlands/schengen-visa/apply-kenya"),
+    fees: [
+      fee("Schengen visa fee", 90, "EUR", "government", "https://www.netherlandsworldwide.nl/consular-fees/kenya", "Children 6\u201311: \u20AC45; under 6: free. Paid in Kenyan shillings at the current exchange rate."),
+      feeAwaiting("VFS Global service charge", "visa_centre", "https://visa.vfsglobal.com/ken/en/nld/", "Always payable to VFS Global; see VFS for the amount.")
+    ],
+    biometrics: SCHENGEN_BIOMETRICS("https://www.netherlandsworldwide.nl/visa-the-netherlands/schengen-visa/apply-kenya"),
+    visaCentre: v("VFS Global application centre, Nairobi. Book the appointment yourself \u2014 not through an intermediary.", "https://visa.vfsglobal.com/ken/en/nld/"),
+    appointment: v("Apply up to 6 months and at least 15 days before travel. Each person needs their own appointment.", "https://www.netherlandsworldwide.nl/visa-the-netherlands/schengen-visa/apply-kenya"),
+    maxStay: SCHENGEN_STAY("https://www.netherlandsworldwide.nl/visa-the-netherlands/schengen-visa/apply-kenya")
+  },
+  NZL: {
+    kenyaRequirement: v("Check on the official page whether your passport needs a Visitor Visa or an NZeTA.", "https://www.immigration.govt.nz/visas/visitor-visa/"),
+    fees: [fee("Visitor Visa", 441, "NZD", "government", "https://www.immigration.govt.nz/visas/visitor-visa/", "Shown as 'from NZD 441' \u2014 the exact charge depends on your circumstances.")],
+    biometrics: a("Not confirmed on an official page.", null),
+    visaCentre: v("No visa centre \u2014 apply online.", "https://www.immigration.govt.nz/visas/visitor-visa/"),
+    appointment: v("Apply online. 80% of applications are decided within 2.5 weeks. Medicals or police certificates only if asked.", "https://www.immigration.govt.nz/visas/visitor-visa/"),
+    maxStay: v("Up to 6 or 9 months.", "https://www.immigration.govt.nz/visas/visitor-visa/")
+  },
+  LUX: {
+    kenyaRequirement: v("Kenyan residents need a Schengen visa. Luxembourg is represented by the Embassy of Belgium in Nairobi.", "https://mae.gouvernement.lu/en/missions-diplomatiques/missions-diplomatiques-et-consulaires-luxembourgeoises/kenya.html"),
+    fees: [
+      fee("Schengen visa fee (set EU-wide)", 90, "EUR", "government", EU_FEE, "Children 6\u201312: \u20AC45."),
+      feeAwaiting("TLScontact (Belgium) service fee", "visa_centre", "https://visas-be.tlscontact.com/en-us/country/ke/vac/keNBO2be", "See TLScontact for the amount.")
+    ],
+    biometrics: SCHENGEN_BIOMETRICS("https://www.netherlandsworldwide.nl/visa-the-netherlands/schengen-visa/apply-kenya"),
+    visaCentre: v("TLScontact (Belgium) in Nairobi \u2014 confirm Luxembourg can be selected.", "https://visas-be.tlscontact.com/en-us/country/ke/vac/keNBO2be"),
+    appointment: a("Book through TLScontact (Belgium) \u2014 confirm the current steps there.", "https://visas-be.tlscontact.com/en-us/country/ke/vac/keNBO2be"),
+    maxStay: SCHENGEN_STAY(EU_FEE)
+  },
+  BHR: {
+    kenyaRequirement: v("Kenya is on Bahrain's official list of countries that can apply online. Run the eligibility check first.", "https://www.evisa.gov.bh/list-of-online-visa-country.html"),
+    fees: [feeAwaiting("eVisa", "government", "https://www.evisa.gov.bh/", "Shown on the official eVisa site for the visa type you choose. Payment does not guarantee approval.")],
+    biometrics: a("Not confirmed on an official page.", null),
+    visaCentre: v("No visa centre \u2014 apply on the official eVisa site.", "https://www.evisa.gov.bh/"),
+    appointment: v("No appointment \u2014 online application after the eligibility check.", "https://www.evisa.gov.bh/")
+  },
+  KWT: {
+    kenyaRequirement: v("Kenya is not on the list for the direct tourist eVisa / visa on arrival. Use the sponsor or hotel route.", "https://kuwaitvisa.moi.gov.kw/tourist-visa-instructions"),
+    fees: [feeAwaiting("Tourist visit visa", "government", "https://www.e.gov.kw/sites/kgoEnglish/Pages/Services/MOI/TouristVisitVisa.aspx", "Confirm with the Ministry of Interior or your sponsor/hotel.")],
+    biometrics: a("Not confirmed on an official page.", null),
+    visaCentre: v("No visa centre \u2014 the sponsor or hotel applies.", "https://www.e.gov.kw/sites/kgoEnglish/Pages/Services/MOI/TouristVisitVisa.aspx"),
+    appointment: v("No appointment \u2014 through your sponsor or hotel.", "https://www.e.gov.kw/sites/kgoEnglish/Pages/Services/MOI/TouristVisitVisa.aspx")
+  },
+  OMN: {
+    kenyaRequirement: v("Kenya is not on Oman's 14-day visa-exemption lists. Use the Royal Oman Police eligibility wizard.", "https://evisa.rop.gov.om/visa-eligibility"),
+    fees: [feeAwaiting("eVisa", "government", "https://evisa.rop.gov.om/visa-eligibility", "Shown by the ROP eVisa system for the visa type it offers you.")],
+    biometrics: a("Not confirmed on an official page.", null),
+    visaCentre: v("No visa centre \u2014 apply on the Royal Oman Police eVisa site if eligible.", "https://evisa.rop.gov.om/visa-eligibility"),
+    appointment: v("No appointment \u2014 online, after the eligibility wizard.", "https://evisa.rop.gov.om/visa-eligibility")
+  },
+  MLT: {
+    kenyaRequirement: v("Kenyan residents need a Schengen visa. Austria's Embassy in Kenya represents Malta for Schengen C visas.", "https://visa.vfsglobal.com/ken/en/aut/"),
+    fees: [
+      fee("Schengen visa fee (set EU-wide)", 90, "EUR", "government", EU_FEE, "Children 6\u201312: \u20AC45."),
+      feeAwaiting("VFS Global (Austria) service fee", "visa_centre", "https://visa.vfsglobal.com/ken/en/aut/", "See VFS Global for the amount.")
+    ],
+    biometrics: SCHENGEN_BIOMETRICS("https://www.netherlandsworldwide.nl/visa-the-netherlands/schengen-visa/apply-kenya"),
+    visaCentre: v("VFS Global (Austria) in Nairobi \u2014 select Malta as the destination.", "https://visa.vfsglobal.com/ken/en/aut/"),
+    appointment: a("Book through VFS Global (Austria) \u2014 confirm the current steps there.", "https://visa.vfsglobal.com/ken/en/aut/"),
+    maxStay: SCHENGEN_STAY(EU_FEE)
+  },
+  POL: {
+    kenyaRequirement: v("Kenyan residents need a Schengen visa from the Polish Embassy in Nairobi when Poland is the main destination.", "https://www.gov.pl/web/kenya/c-type-schengen-visa"),
+    fees: [fee("Schengen visa fee", 90, "EUR", "government", "https://www.gov.pl/web/kenya/c-type-schengen-visa", "Children 6\u201312: \u20AC45; 6 and under: free. Cash only, paid at the counter. Not returned if refused.")],
+    biometrics: SCHENGEN_BIOMETRICS("https://www.netherlandsworldwide.nl/visa-the-netherlands/schengen-visa/apply-kenya"),
+    visaCentre: v("No visa centre: submit in person at the Polish Embassy consular section, Red Hill Road 58 (off Limuru Road), Nairobi \u2014 Tue\u2013Thu, 9:30\u201312:30.", "https://www.gov.pl/web/kenya/c-type-schengen-visa"),
+    appointment: v("Book on e-Konsulat at least 2 months ahead (new slots are released in batches and go quickly). Apply no earlier than 3 months before travel. Decision usually within 15 days.", "https://www.gov.pl/web/kenya/c-type-schengen-visa"),
+    maxStay: SCHENGEN_STAY("https://www.gov.pl/web/kenya/c-type-schengen-visa")
+  }
+};
+var OFFICIAL_CHECKLISTS = {
+  DEU: [
+    "Completed and signed application form (VIDEX)",
+    "One recent biometric colour photo (white background)",
+    "Passport + 1 copy of the data page (2 blank pages; valid 3+ months after you leave the Schengen area)",
+    "Detailed travel programme / itinerary",
+    "Proof of accommodation for the whole stay (no cancelled bookings)",
+    "Employer letter with position and approved leave + last 3 months' salary slips certified by the employer (employees)",
+    "Last 3 months' bank statements (incl. M-Pesa) stamped by the bank or Safaricom \u2014 M-Pesa alone is not enough",
+    "Travel health insurance, minimum \u20AC30,000, valid in all Schengen countries (Kenyan insurers only if on the approved list)",
+    "Proof of family ties and other ties to Kenya (e.g. children's birth certificates, title deeds)"
+  ].map((item) => ({ item, requirement: "required", sourceUrl: "https://nairobi.diplo.de/ke-en/service/visa-entry/2743146-2743146" })),
+  POL: [
+    "Visa application form filled in e-Konsulat, printed and signed",
+    "One 3.5 x 4.5 cm colour photo, white background, under 6 months old",
+    "Passport issued within 10 years, valid 3+ months after return, 2 blank pages + copy of the data page",
+    "Travel medical insurance, minimum \u20AC30,000 (approved insurers list)",
+    "Copy of ID confirming you live in the consular district",
+    "Proof of funds: bank statement, or credit card with certificate, or 3 months' income certificate",
+    "Proof of accommodation (invitation or hotel booking)",
+    "Document confirming the purpose of your stay",
+    "Return flight reservation"
+  ].map((item) => ({ item, requirement: "required", sourceUrl: "https://www.gov.pl/web/kenya/c-type-schengen-visa" })),
+  NLD: [
+    { item: "Schengen application form completed online (with its unique code), printed and signed", requirement: "required", sourceUrl: "https://consular.mfaservices.nl/schengen-visa/short-stay?lang=en" },
+    { item: "All documents on the VFS Global checklist for your travel purpose", requirement: "required", sourceUrl: "https://visa.vfsglobal.com/one-pager/netherlands/kenya/english/#short-stay-schengen-visa" }
+  ],
+  CAN: [
+    { item: "Digital copy of your passport (valid at least 6 months from travel), incl. pages with stamps or visas", requirement: "required", sourceUrl: "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/apply-visitor-visa.html" },
+    { item: "Documents on your personalised checklist in the IRCC Portal", requirement: "required", sourceUrl: "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/apply-visitor-visa.html" },
+    { item: "Recommended: travel history, itinerary, 6 months of bank statements, employer letter", requirement: "conditional", sourceUrl: "https://www.canada.ca/en/immigration-refugees-citizenship/services/visit-canada/apply-visitor-visa.html" }
+  ],
+  NZL: [
+    { item: "Proof of funds: at least NZD 1,000 a month (NZD 400 if accommodation is prepaid) or an acceptable sponsor", requirement: "required", sourceUrl: "https://www.immigration.govt.nz/visas/visitor-visa/" },
+    { item: "Passport valid 3+ months after you leave New Zealand; one acceptable photo", requirement: "required", sourceUrl: "https://www.immigration.govt.nz/visas/visitor-visa/" }
+  ],
+  GBR: [
+    { item: "Passport valid for your whole stay", requirement: "required", sourceUrl: "https://www.gov.uk/standard-visitor/apply-standard-visitor-visa" },
+    { item: "Travel dates, where you'll stay, trip cost, annual income and address details for the online form", requirement: "required", sourceUrl: "https://www.gov.uk/standard-visitor/apply-standard-visitor-visa" },
+    { item: "Certified English translations of documents not in English or Welsh", requirement: "conditional", sourceUrl: "https://www.gov.uk/standard-visitor/apply-standard-visitor-visa" }
+  ]
+};
+function formatFee(l) {
+  if (l.status !== "verified" || l.amount == null || !l.currency) return "Awaiting verification";
+  const n = Number.isInteger(l.amount) ? l.amount.toLocaleString("en-GB") : l.amount.toFixed(2);
+  const sym = { GBP: "\xA3", EUR: "\u20AC", USD: "US$", CAD: "CAD ", NZD: "NZD ", AUD: "AUD " };
+  return `${sym[l.currency] ?? `${l.currency} `}${n}`;
+}
+var PAY_TO_LABEL = {
+  government: "Paid to the government / embassy",
+  visa_centre: "Paid to the official visa centre",
+  sponsor: "Paid to the sponsor"
+};
+function defaultAnswer(key, profile) {
+  if (key === "gccResident") return GCC_CODES.has(profile.residence) ? "yes" : "no";
+  return "";
+}
+function questionsFor(destinationCode, _profile) {
+  const q = [];
+  if (SCHENGEN_CODES.has(destinationCode)) {
+    q.push({
+      key: "schengenMain",
+      text: "Will you spend the most nights of your Schengen trip in this country (or enter the Schengen area here first, if your stays are equal)?",
+      options: [{ value: "yes", label: "Yes" }, { value: "no", label: "No \u2014 another Schengen country" }, { value: "unsure", label: "Not sure yet" }]
+    });
+  }
+  if (destinationCode === "ARE" || destinationCode === "KWT") {
+    q.push({
+      key: "sponsor",
+      text: "Do you have a sponsor (licensed agency, airline, hotel or a host who can sponsor you)?",
+      options: [{ value: "yes", label: "Yes" }, { value: "no", label: "Not yet" }]
+    });
+  }
+  if (destinationCode === "OMN" || destinationCode === "QAT" || destinationCode === "BHR") {
+    q.push({
+      key: "gccResident",
+      text: "Do you hold a residence permit in a Gulf (GCC) country?",
+      options: [{ value: "yes", label: "Yes" }, { value: "no", label: "No" }]
+    });
+  }
+  q.push({
+    key: "refusedBefore",
+    text: "Have you ever been refused a visa or entry to any country?",
+    options: [{ value: "no", label: "No" }, { value: "yes", label: "Yes" }]
+  });
+  return q;
+}
+var MAX_DAYS = {
+  GBR: { days: 183, text: "The Standard Visitor visa allows up to 6 months per visit." },
+  NZL: { days: 274, text: "The Visitor Visa allows up to 6 or 9 months." },
+  ...Object.fromEntries([...SCHENGEN_CODES].map((c) => [c, { days: 90, text: "A Schengen short-stay visa allows up to 90 days in any 180-day period." }]))
+};
+function evaluateEligibility(dest, input) {
+  const decision = decideRoute(dest, input.profile, input.purpose);
+  const notes = [];
+  let ok = decision.outcome === "route";
+  if (decision.outcome !== "route") notes.push({ level: "warning", text: decision.message });
+  const days = Math.max(0, Math.floor(Number(input.durationDays) || 0));
+  const max = MAX_DAYS[dest.code];
+  if (days <= 0) notes.push({ level: "warning", text: "Enter how many days you plan to stay." });
+  else if (max && days > max.days) {
+    ok = false;
+    notes.push({ level: "stop", text: `${max.text} A ${days}-day stay needs a different (long-stay) visa \u2014 check the official site.` });
+  }
+  const ans = input.answers ?? {};
+  if (SCHENGEN_CODES.has(dest.code) && ans.schengenMain === "no") {
+    ok = false;
+    notes.push({ level: "stop", text: `Apply to the Schengen country where you'll spend the most time \u2014 not ${dest.name}. Open that country's page instead.` });
+  } else if (SCHENGEN_CODES.has(dest.code) && ans.schengenMain === "unsure") {
+    notes.push({ level: "warning", text: "Decide your main Schengen country first: the one with the most nights (or the first you enter, if equal)." });
+  }
+  if ((dest.code === "ARE" || dest.code === "KWT") && ans.sponsor === "no") {
+    notes.push({ level: "warning", text: "You need a sponsor first. Only use licensed agencies, airlines or hotels, and get the price in writing." });
+  }
+  if (ans.gccResident === "yes" && (dest.code === "OMN" || dest.code === "QAT" || dest.code === "BHR")) {
+    notes.push({ level: "info", text: "GCC residents may have different options \u2014 answer the official eligibility check with your residence details." });
+  }
+  if (ans.refusedBefore === "yes") {
+    notes.push({ level: "info", text: "Declare any previous refusal honestly on the official form. Hiding it is a common reason for refusal or bans." });
+  }
+  const resName = PROFILE_COUNTRIES.find((c) => c.code === input.profile.residence)?.name ?? "your country";
+  const summary = ok ? `The official route below applies to your answers (${purposeLabel(input.purpose).toLowerCase()}, ${days} days, applying from ${resName}). This is not a visa decision \u2014 only the official authority decides.` : "Your answers don't match the route we've checked. Use the official site for your situation before paying anyone.";
+  notes.push({ level: "info", text: "No one can guarantee a visa. WorkAbroad Hub is not a government agency or visa decision-maker." });
+  return { decision, notes, routeApplies: ok, summary };
+}
+var CASE_STATUSES = ["awaiting_payment", "paid", "in_review", "action_needed", "in_progress", "completed", "closed", "cancelled"];
+var CASE_STATUS_LABEL = {
+  awaiting_payment: "Awaiting payment",
+  paid: "Paid \u2014 waiting for our team",
+  in_review: "Our team is reviewing",
+  action_needed: "Action needed from you",
+  in_progress: "In progress",
+  completed: "Completed",
+  closed: "Closed",
+  cancelled: "Cancelled"
+};
+var CASE_STEPS = ["awaiting_payment", "paid", "in_review", "in_progress", "completed"];
+function effectiveCaseStatus(caseStatus, orderStatus) {
+  const paid = ["paid", "processing", "completed", "awaiting_review"].includes(String(orderStatus));
+  if (caseStatus === "awaiting_payment" && paid) return "paid";
+  return caseStatus;
+}
+var ASSISTANCE_SERVICES = {
+  visit_visa_kit: { title: "Application guidance pack", short: "Guidance" },
+  visit_visa_assessment: { title: "Document assessment", short: "Assessment" },
+  visit_visa_document_review: { title: "Supporting-document review", short: "Document review" },
+  visit_visa_done_for_you: { title: "Application preparation (done-for-you)", short: "Preparation" }
+};
+var ASSISTANCE_SLUGS = Object.keys(ASSISTANCE_SERVICES);
+var UPLOAD_MAX_BYTES = 10 * 1024 * 1024;
+var UPLOAD_MAX_PER_CASE = 25;
+var UPLOAD_MIME = ["application/pdf", "image/jpeg", "image/png", "image/webp"];
+var FILE_RETENTION_DAYS_AFTER_CLOSE = 90;
+function sniffFileType(buf) {
+  if (buf.length < 12) return null;
+  const s = (i, n) => String.fromCharCode(...buf.slice(i, i + n));
+  if (s(0, 5) === "%PDF-") return "application/pdf";
+  if (buf[0] === 255 && buf[1] === 216 && buf[2] === 255) return "image/jpeg";
+  if (buf[0] === 137 && s(1, 3) === "PNG") return "image/png";
+  if (s(0, 4) === "RIFF" && s(8, 4) === "WEBP") return "image/webp";
+  return null;
+}
+function safeDocLabel(raw) {
+  return String(raw ?? "").replace(/[^\p{L}\p{N} ,.()'&/-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 80) || "Document";
+}
 export {
   ACTION_LABELS,
+  ASSISTANCE_SERVICES,
+  ASSISTANCE_SLUGS,
+  CASE_STATUSES,
+  CASE_STATUS_LABEL,
+  CASE_STEPS,
   CHANNEL_LABELS,
   CURATED,
   DEFAULT_PROFILE,
   DEFAULT_REVIEW_THRESHOLD_DAYS,
   DISCLOSURE,
+  FACTS,
+  FACTS_SEED_VERSION,
   FEES_NOTE,
+  FILE_RETENTION_DAYS_AFTER_CLOSE,
   GCC_CODES,
   NON_SCHENGEN_EUROPE,
   NON_SCHENGEN_NOTE,
   NO_GUARANTEE_NOTE,
+  OFFICIAL_CHECKLISTS,
   PAID_VISIT_VISA_SERVICES,
   PASSPORT_TYPES,
+  PAY_TO_LABEL,
   PROFILE_COUNTRIES,
   PURPOSES,
   REFUND_POLICY,
@@ -692,12 +1066,19 @@ export {
   SERVICE_TYPES,
   SLUG_TO_SERVICE_TYPE,
   SUPPORT_TYPES,
+  UPLOAD_MAX_BYTES,
+  UPLOAD_MAX_PER_CASE,
+  UPLOAD_MIME,
   buildVisitVisaSeed,
   canCheckout,
   channelOf,
   classifyLinkCheck,
   daysSince,
   decideRoute,
+  defaultAnswer,
+  effectiveCaseStatus,
+  evaluateEligibility,
+  formatFee,
   hostOf,
   isOverdue,
   isSafeHttpUrl,
@@ -708,7 +1089,10 @@ export {
   profileLabel,
   profileMatches,
   purposeLabel,
+  questionsFor,
+  safeDocLabel,
   sanitizeProfile,
   siteOf,
+  sniffFileType,
   validateAssistanceRequest
 };
