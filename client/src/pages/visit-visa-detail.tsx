@@ -22,13 +22,16 @@ import {
   ActionButtons, Caveat, Disclosure, NonSchengenNote, OfficialLink, ProfileSelector, SchengenExplainer, useApplicantProfile,
 } from "@/components/visit-visa/visit-visa-ui";
 
+interface PackageInfo { title: string; summary: string; inclusions: string[]; exclusions: string[]; regulatedNote: string | null; turnaround: string | null; termsVersion: string }
+interface Offer { allowed: boolean; price: number | null; currency?: string; reason: string; package?: PackageInfo | null }
+
 interface DetailResponse {
   destination: VVDestination;
   services: {
-    visitVisaKit: { allowed: boolean; price: number | null; reason: string };
-    doneForYou?: { allowed: boolean; price: number | null; reason: string };
-    assessment?: { allowed: boolean; price: number | null; reason: string };
-    documentReview?: { allowed: boolean; price: number | null; reason: string };
+    visitVisaKit: Offer;
+    doneForYou?: Offer;
+    assessment?: Offer;
+    documentReview?: Offer;
     checklistCallback: { allowed: boolean };
   };
 }
@@ -242,8 +245,19 @@ export default function VisitVisaDetailPage() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   {offers.map((x) => (
                     <div key={x.key} className={`rounded-lg p-3 space-y-2 ${x.key === "dfy" ? "border-2 border-primary/40" : "border"}`} data-testid={`vv-offer-${x.key}`}>
-                      <p className="font-semibold">{x.title} — {kes(x.o!.price)}</p>
-                      <p className="text-sm">{x.body}</p>
+                      <p className="font-semibold">{x.o!.package?.title ?? x.title} — {kes(x.o!.price)}</p>
+                      <p className="text-sm">{x.o!.package?.summary ?? x.body}</p>
+                      {x.o!.package && (
+                        <details className="text-xs" data-testid={`vv-offer-scope-${x.key}`}>
+                          <summary className="cursor-pointer font-medium">What's included and what's not</summary>
+                          <p className="mt-1 font-medium">Included</p>
+                          <ul className="list-disc pl-5">{x.o!.package.inclusions.map((i) => <li key={i}>{i}</li>)}</ul>
+                          <p className="mt-1 font-medium">Not included</p>
+                          <ul className="list-disc pl-5">{x.o!.package.exclusions.map((i) => <li key={i}>{i}</li>)}</ul>
+                          {x.o!.package.regulatedNote && <p className="mt-1 text-muted-foreground">{x.o!.package.regulatedNote}</p>}
+                          {x.o!.package.turnaround && <p className="mt-1">Usual turnaround: {x.o!.package.turnaround}</p>}
+                        </details>
+                      )}
                       {x.note && <p className="text-xs text-muted-foreground">{x.note}</p>}
                       <Link href={`/services/order/${x.slug}?country=${encodeURIComponent(dest.slug)}`}>
                         <Button variant={x.key === "dfy" ? "default" : "outline"} className="w-full min-h-11">{x.cta}</Button>

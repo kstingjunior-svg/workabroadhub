@@ -22,6 +22,7 @@ import { useToast } from "@/hooks/use-toast";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { AlertTriangle, ExternalLink, History, Link2, Loader2, RefreshCw, ShieldAlert } from "lucide-react";
 import { AdminCasesTab } from "@/components/visit-visa/admin-cases";
+import { AdminPackagesTab } from "@/components/visit-visa/admin-packages";
 import { FactsEditor } from "@/components/visit-visa/facts-editor";
 import type { Fact, RouteFacts } from "@shared/visit-visa-facts";
 import {
@@ -86,6 +87,7 @@ export default function AdminVisitVisas() {
           <TabsList className="flex-wrap h-auto">
             <TabsTrigger value="routes">Destinations &amp; routes</TabsTrigger>
             <TabsTrigger value="cases">Customer cases &amp; payments</TabsTrigger>
+            <TabsTrigger value="packages">Assistance packages</TabsTrigger>
             <TabsTrigger value="rules">Paid service rules</TabsTrigger>
             <TabsTrigger value="links">Link check</TabsTrigger>
             <TabsTrigger value="requests">Help requests</TabsTrigger>
@@ -135,6 +137,7 @@ export default function AdminVisitVisas() {
           </TabsContent>
 
           <TabsContent value="cases"><AdminCasesTab /></TabsContent>
+          <TabsContent value="packages"><AdminPackagesTab /></TabsContent>
 
           <TabsContent value="rules">
             <Card>

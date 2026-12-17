@@ -33,7 +33,7 @@ import path from "node:path";
 import crypto from "node:crypto";
 import { z } from "zod";
 import {
-  activeActionsOnly, effectiveLinkStatus, FACTS, FACTS_SEED_VERSION, LINK_STATUSES, LINK_TYPES, OFFICIAL_CHECKLISTS, seedOfficialLinks,
+  activeActionsOnly, DEFAULT_PACKAGES, effectiveLinkStatus, FACTS, VV_TERMS_VERSION, FACTS_SEED_VERSION, LINK_STATUSES, LINK_TYPES, OFFICIAL_CHECKLISTS, seedOfficialLinks,
   type OfficialLinkRec, type RouteFacts,
 } from "../../shared/visit-visa-facts";
 import { pool } from "../db";
@@ -142,6 +142,30 @@ export async function loadServiceRules(): Promise<VVServiceRule[]> {
 }
 
 /** Used by the service-order flow before creating / paying a visit_visa_kit order. */
+// ─── Packages (content in visit_visa_packages, price in services) ──────────
+export interface PackageRow {
+  slug: string; title: string; summary: string; inclusions: string[]; exclusions: string[]; regulatedNote: string | null;
+  turnaround: string | null; termsVersion: string; sortOrder: number; active: boolean; price: number | null; currency: string; onSale: boolean;
+}
+export async function loadPackages(includeInactive = false): Promise<PackageRow[]> {
+  const { rows } = await pool.query(
+    `SELECT p.*, s.price, s.currency, s.is_active AS on_sale FROM visit_visa_packages p
+       LEFT JOIN services s ON (s.slug = p.slug OR s.code = p.slug)
+      ${includeInactive ? "" : "WHERE p.active"} ORDER BY p.sort_order, p.slug`);
+  return rows.map((r: any) => ({
+    slug: r.slug, title: r.title, summary: r.summary, inclusions: r.inclusions ?? [], exclusions: r.exclusions ?? [], regulatedNote: r.regulated_note,
+    turnaround: r.turnaround, termsVersion: r.terms_version, sortOrder: r.sort_order, active: r.active,
+    price: r.price == null ? null : Number(r.price), currency: r.currency || "KES", onSale: r.on_sale !== false && Number(r.price) > 0,
+  }));
+}
+/** Terms version a customer must accept for a package (falls back to the code constant). */
+export async function packageTermsVersion(slug: string): Promise<string> {
+  try {
+    const { rows } = await pool.query(`SELECT terms_version FROM visit_visa_packages WHERE slug = $1`, [slug]);
+    return rows[0]?.terms_version ?? VV_TERMS_VERSION;
+  } catch { return VV_TERMS_VERSION; }
+}
+
 /** Gate for either paid visit-visa service (kit or done-for-you), by order slug. */
 export async function checkVisitVisaService(slug: PaidVisitVisaSlug, countryText: string | null | undefined) {
   let rules: VVServiceRule[] | null = null;
@@ -251,6 +275,18 @@ export async function ensureVisitVisaSeed(): Promise<{ inserted: number; skipped
       [svc.name, svc.description, svc.price, JSON.stringify(svc.features), svc.slug, svc.slug],
     );
   }
+  // 2026-12-18 next phase: package content (inserted once; admin-edited afterwards).
+  try {
+    for (const pk of DEFAULT_PACKAGES) {
+      const r = await pool.query(
+        `INSERT INTO visit_visa_packages (slug, title, summary, inclusions, exclusions, regulated_note, turnaround, terms_version, sort_order, active, updated_by)
+         VALUES ($1,$2,$3,$4::jsonb,$5::jsonb,$6,$7,$8,$9,$10,'seed') ON CONFLICT (slug) DO NOTHING RETURNING slug`,
+        [pk.slug, pk.title, pk.summary, JSON.stringify(pk.inclusions), JSON.stringify(pk.exclusions), pk.regulatedNote, pk.turnaround, pk.termsVersion, pk.sortOrder, pk.active],
+      );
+      if (r.rows[0]) inserted++;
+    }
+  } catch (e: any) { console.warn("[visit-visas] packages seed skipped (run migration 0080?):", e?.message); }
+
   // 2026-12-18: official facts (fees, biometrics, visa centre…) — only into routes whose facts are still empty.
   // Official checklist items are added once each (seed_key), never duplicated or overwritten.
   try {
@@ -511,6 +547,53 @@ export function registerVisitVisaRoutes(app: Express, isAuthenticated: RequestHa
     } catch (e) { sendErr(res, e); }
   });
 
+  app.get("/api/visit-visas/packages", async (_req, res) => {
+    try {
+      const pk = await loadPackages();
+      res.set("Cache-Control", "public, max-age=60");
+      res.json(pk.filter((p) => p.onSale));
+    } catch (e) { sendErr(res, e); }
+  });
+
+  app.get("/api/admin/visit-visas/packages", isAuthenticated, isAdmin, async (_req, res) => {
+    try { res.json(await loadPackages(true)); } catch (e) { sendErr(res, e); }
+  });
+
+  app.patch("/api/admin/visit-visas/packages/:slug", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const b = z.object({
+        title: z.string().trim().min(3).max(120).optional(), summary: z.string().trim().min(10).max(600).optional(),
+        inclusions: z.array(z.string().trim().min(3).max(240)).min(1).max(12).optional(), exclusions: z.array(z.string().trim().min(3).max(240)).min(1).max(12).optional(),
+        regulatedNote: z.string().trim().max(600).nullable().optional(), turnaround: z.string().trim().max(120).nullable().optional(),
+        termsVersion: z.string().trim().regex(/^[a-z0-9-]{6,60}$/).optional(), sortOrder: z.number().int().min(0).max(1000).optional(),
+        active: z.boolean().optional(), price: z.number().int().min(1).max(1_000_000).optional(), reason: reasonField,
+      }).parse(req.body);
+      const slug = req.params.slug;
+      const out = await tx(async (client) => {
+        const old = await client.query(`SELECT * FROM visit_visa_packages WHERE slug = $1 FOR UPDATE`, [slug]);
+        if (!old.rows[0]) throw new HttpError(404, "Package not found.");
+        const map: Record<string, string> = { title: "title", summary: "summary", inclusions: "inclusions", exclusions: "exclusions", regulatedNote: "regulated_note", turnaround: "turnaround", termsVersion: "terms_version", sortOrder: "sort_order", active: "active" };
+        const cols = Object.entries(b).filter(([k, v]) => k in map && v !== undefined);
+        if (cols.length) {
+          const sets = cols.map(([k], i) => `${map[k]} = $${i + 2}${k === "inclusions" || k === "exclusions" ? "::jsonb" : ""}`).join(", ");
+          await client.query(`UPDATE visit_visa_packages SET ${sets}, updated_by = $${cols.length + 2}, updated_at = now() WHERE slug = $1`,
+            [slug, ...cols.map(([k, v]) => (k === "inclusions" || k === "exclusions" ? JSON.stringify(v) : v)), actorOf(req).email ?? actorOf(req).id]);
+        }
+        let oldPrice: number | null = null;
+        if (b.price !== undefined) {
+          const sp = await client.query(`SELECT price FROM services WHERE slug = $1 OR code = $1 LIMIT 1 FOR UPDATE`, [slug]);
+          if (!sp.rows[0]) throw new HttpError(404, "No services row for this package — it isn't on sale.");
+          oldPrice = Number(sp.rows[0].price);
+          await client.query(`UPDATE services SET price = $2 WHERE slug = $1 OR code = $1`, [slug, b.price]);
+        }
+        const { reason, ...newVals } = b;
+        await audit(client, req, "package", slug, "update", { ...old.rows[0], price: oldPrice }, newVals, reason);
+        return (await client.query(`SELECT * FROM visit_visa_packages WHERE slug = $1`, [slug])).rows[0];
+      });
+      res.json(out);
+    } catch (e) { sendErr(res, e); }
+  });
+
   app.get("/api/visit-visas/kit-check", async (req, res) => {
     const d = await checkVisitVisaKit(String(req.query.country ?? ""));
     res.json(d);
@@ -524,11 +607,15 @@ export function registerVisitVisaRoutes(app: Express, isAuthenticated: RequestHa
       let rules: VVServiceRule[] | null = null;
       try { rules = await loadServiceRules(); } catch { /* fail closed below */ }
       const ruleFor = (t: ServiceType) => rules?.find((r) => r.destinationCode === dest.code && r.serviceType === t) ?? null;
+      let pkgs: PackageRow[] = [];
+      try { pkgs = await loadPackages(); } catch { /* table not migrated yet */ }
       const offer = async (slug: PaidVisitVisaSlug) => {
         const g = rules ? canCheckout(ruleFor(SLUG_TO_SERVICE_TYPE[slug])) : paidServiceDecision(SLUG_TO_SERVICE_TYPE[slug], dest.name, null);
-        if (!g.allowed) return { allowed: false, price: null, reason: g.reason };
+        const pkg = pkgs.find((p) => p.slug === slug) ?? null;
+        if (!g.allowed) return { allowed: false, price: null, reason: g.reason, package: pkg };
+        if (pkgs.length && !pkg) return { allowed: false, price: null, reason: "This package is not offered right now.", package: null };
         const price = await servicePrice(slug);
-        return price ? { allowed: true, price, reason: "" } : { allowed: false, price: null, reason: "Paid help is not on sale right now." };
+        return price ? { allowed: true, price, currency: "KES", reason: "", package: pkg } : { allowed: false, price: null, reason: "Paid help is not on sale right now.", package: pkg };
       };
       const [kit, dfy, assessment, review] = await Promise.all([
         offer("visit_visa_kit"), offer("visit_visa_done_for_you"), offer("visit_visa_assessment"), offer("visit_visa_document_review"),

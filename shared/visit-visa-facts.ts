@@ -392,29 +392,95 @@ export function evaluateEligibility(dest: Pick<VVDestination, "code" | "name" | 
 
 // ─── Cases (paid assistance) ────────────────────────────────────────────────
 
-export const CASE_STATUSES = ["awaiting_payment", "paid", "in_review", "action_needed", "in_progress", "completed", "closed", "cancelled"] as const;
+export const CASE_STATUSES = ["awaiting_payment", "paid", "in_review", "action_needed", "in_progress", "guidance_delivered", "completed", "closed", "cancelled", "refunded"] as const;
 export type CaseStatus = (typeof CASE_STATUSES)[number];
 
 export const CASE_STATUS_LABEL: Record<CaseStatus, string> = {
   awaiting_payment: "Awaiting payment",
-  paid: "Paid — waiting for our team",
-  in_review: "Our team is reviewing",
-  action_needed: "Action needed from you",
+  paid: "Received",
+  in_review: "Under review",
+  action_needed: "Awaiting your information",
   in_progress: "In progress",
+  guidance_delivered: "Guidance delivered",
   completed: "Completed",
   closed: "Closed",
   cancelled: "Cancelled",
+  refunded: "Refunded",
 };
 
 /** The customer-visible progress steps. */
-export const CASE_STEPS: CaseStatus[] = ["awaiting_payment", "paid", "in_review", "in_progress", "completed"];
+export const CASE_STEPS: CaseStatus[] = ["awaiting_payment", "paid", "in_review", "guidance_delivered", "completed"];
+/** These statuses track only WorkAbroad Hub's assistance — never the embassy application. */
+export const CASE_STATUS_DISCLAIMER = "This tracks WorkAbroad Hub's assistance only — not your visa application. Only the embassy or immigration authority can tell you the status of your visa application.";
 
 /** Case status as the customer should see it, given the server-side payment status of its order. */
 export function effectiveCaseStatus(caseStatus: CaseStatus, orderStatus: string | null | undefined): CaseStatus {
-  const paid = ["paid", "processing", "completed", "awaiting_review"].includes(String(orderStatus));
-  if (caseStatus === "awaiting_payment" && paid) return "paid";
+  const ps = paymentState(orderStatus);
+  if (ps === "refunded") return "refunded";
+  if (caseStatus === "awaiting_payment" && ps === "successful") return "paid";
   return caseStatus;
 }
+
+export type PaymentState = "pending" | "successful" | "failed" | "cancelled" | "expired" | "refunded";
+/** Payment state from the server-side order record only (set by the verified M-Pesa / PayPal pipeline). */
+export function paymentState(orderStatus: string | null | undefined): PaymentState {
+  const s = String(orderStatus ?? "").toLowerCase();
+  if (["paid", "processing", "completed", "awaiting_review", "success"].includes(s)) return "successful";
+  if (["refunded", "refund_processed"].includes(s)) return "refunded";
+  if (["failed", "payment_failed"].includes(s)) return "failed";
+  if (["cancelled", "canceled"].includes(s)) return "cancelled";
+  if (["expired", "abandoned"].includes(s)) return "expired";
+  return "pending";
+}
+export const PAYMENT_STATE_LABEL: Record<PaymentState, string> = {
+  pending: "Payment pending", successful: "Paid", failed: "Payment failed", cancelled: "Payment cancelled", expired: "Payment expired", refunded: "Refunded",
+};
+
+// ─── Packages, terms and consent (2026-12-18 next phase §5) ────────────────
+
+/** Version customers accept before paying. Bump when the terms page text changes. */
+export const VV_TERMS_VERSION = "vv-assistance-terms-2026-12-18-v1";
+
+export interface PackageContent {
+  slug: AssistanceSlug; title: string; summary: string; inclusions: string[]; exclusions: string[];
+  regulatedNote: string; turnaround: string | null; termsVersion: string; sortOrder: number; active: boolean;
+}
+const COMMON_EXCLUSIONS = [
+  "Government and visa-centre fees (you pay these directly to the official recipient)",
+  "Any guarantee of visa approval, processing time or outcome",
+  "Signing or submitting the application on your behalf",
+];
+const REGULATED_NOTE = "Not regulated immigration or legal advice. For the UK, Canada, Australia and the USA, paid help must come from a licensed adviser — we don't sell it there.";
+
+/** Initial package content (inserted once; then edited in admin). Prices live in the services table. */
+export const DEFAULT_PACKAGES: PackageContent[] = [
+  { slug: "visit_visa_kit", title: "Application Guidance", summary: "Your official checklist, route walkthrough and general process guidance as a personal document pack.",
+    inclusions: ["Personal checklist based on the official requirements", "Walkthrough of the official route for your destination", "Cover-letter draft and sample itinerary for you to adapt", "Common interview questions to practise"],
+    exclusions: [...COMMON_EXCLUSIONS, "Review of your actual documents"], regulatedNote: REGULATED_NOTE, turnaround: null, termsVersion: VV_TERMS_VERSION, sortOrder: 10, active: true },
+  { slug: "visit_visa_assessment", title: "Document Assessment", summary: "A team member reviews your trip and tells you which documents the official checklist needs from you, and what's missing.",
+    inclusions: ["Review of your trip details and situation", "Personal list of documents required by the official checklist", "What's missing and how to get it", "Answers through your private request page"],
+    exclusions: [...COMMON_EXCLUSIONS, "Checking the documents themselves (see Document Review)"], regulatedNote: REGULATED_NOTE, turnaround: null, termsVersion: VV_TERMS_VERSION, sortOrder: 20, active: true },
+  { slug: "visit_visa_document_review", title: "Document Review", summary: "Upload your supporting documents privately; we check them against the published checklist and point out missing or inconsistent items.",
+    inclusions: ["Private, secure upload", "Each document checked against the published checklist", "Written feedback on missing or inconsistent items", "One re-check after you fix issues"],
+    exclusions: [...COMMON_EXCLUSIONS, "An official assessment — only the authority assesses your application", "Creating or altering documents"], regulatedNote: REGULATED_NOTE, turnaround: null, termsVersion: VV_TERMS_VERSION, sortOrder: 30, active: true },
+  { slug: "visit_visa_done_for_you", title: "Application Preparation Assistance", summary: "Guided help completing the official form and organising your information and documents. You review and approve everything before you submit.",
+    inclusions: ["Guided session to complete the official form with you", "Document organisation and a final check", "Help booking the official appointment", "WhatsApp prep call before your appointment"],
+    exclusions: [...COMMON_EXCLUSIONS], regulatedNote: REGULATED_NOTE, turnaround: null, termsVersion: VV_TERMS_VERSION, sortOrder: 40, active: true },
+];
+
+export interface ConsentInput { scope: boolean; terms: boolean; privacy: boolean; refund: boolean; termsVersion: string }
+/** All four acceptances are required, for the current terms version. */
+export function validateConsent(raw: unknown, expectedVersion: string): { ok: true; value: ConsentInput } | { ok: false; error: string } {
+  const r = (raw ?? {}) as Record<string, unknown>;
+  if (r.scope !== true || r.terms !== true || r.privacy !== true || r.refund !== true) {
+    return { ok: false, error: "Please accept the service scope, terms, privacy notice and refund policy before paying." };
+  }
+  if (r.termsVersion !== expectedVersion) return { ok: false, error: "The terms were updated — please review and accept them again." };
+  return { ok: true, value: { scope: true, terms: true, privacy: true, refund: true, termsVersion: expectedVersion } };
+}
+
+export const UPLOAD_CONSENT_TEXT =
+  "I agree that WorkAbroad Hub staff may view the documents I upload, only to provide the service I bought. They are stored privately, never shared or used to train AI, and deleted 90 days after my request closes (or sooner if I delete them).";
 
 export const ASSISTANCE_SERVICES = {
   visit_visa_kit: { title: "Application guidance pack", short: "Guidance" },

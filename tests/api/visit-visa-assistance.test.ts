@@ -173,7 +173,7 @@ describe("Phase 3 — paid assistance services and payments", () => {
     const so = read("server/service-order-routes.ts");
     expect(so).toContain('code: "LOGIN_REQUIRED"');
     expect(so).toContain('slug === "visit_visa_assessment" || slug === "visit_visa_document_review"');
-    expect(so).toContain("createCaseForOrder({ orderId: String(orderId), userId: sessionUserId");
+    expect(so).toContain("orderId: String(orderId), userId: sessionUserId, slug: slug as any, targetCountry, intake,");
     for (const s of ["visit_visa_assessment", "visit_visa_document_review"]) {
       const cfg = so.slice(so.indexOf(`${s}: {`), so.indexOf(`${s}: {`) + 260);
       expect(cfg).toContain("manualOnly: true");
@@ -221,7 +221,7 @@ describe("Phase 4 — customer dashboard and document security", () => {
   it("customers can only reach their own cases (404 otherwise) and cannot change status or payment", () => {
     expect(src).toContain("SELECT * FROM visit_visa_cases WHERE id = $1 AND user_id = $2");
     const customer = [...src.matchAll(/app\.(get|post|patch|delete)\("(\/api\/visit-visa-cases[^"]*)",\s*([^,]+),/g)];
-    expect(customer.length).toBe(6);
+    expect(customer.length).toBe(8); // + upload-consent, delete-all (2026-12-18)
     for (const m of customer) expect(m[3].trim()).toBe("isAuthenticated");
     expect(customer.some((m) => m[1] === "patch")).toBe(false);
   });

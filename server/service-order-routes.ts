@@ -2817,11 +2817,21 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
           if (!sessionUserId) {
             return res.status(401).json({ code: "LOGIN_REQUIRED", message: "Please sign in to buy visit visa assistance — your case page and documents are private to your account." });
           }
-          const { checkVisitVisaService } = await import("./routes/visit-visas");
+          const { checkVisitVisaService, packageTermsVersion } = await import("./routes/visit-visas");
           const gate = await checkVisitVisaService(slug, targetCountry);
           if (!gate.allowed) {
             return res.status(403).json({ code: "VISIT_VISA_KIT_NOT_AVAILABLE", message: gate.reason });
           }
+          // 2026-12-18: explicit acceptance of scope, terms, privacy and refund policy
+          // (current terms version) is required BEFORE an order/payment exists; recorded on the case.
+          const { validateConsent } = await import("../shared/visit-visa-facts");
+          let rawConsent: unknown = null;
+          try { rawConsent = JSON.parse(String(req.body?.vvConsent ?? "null")); } catch { rawConsent = null; }
+          const consentCheck = validateConsent(rawConsent, await packageTermsVersion(slug));
+          if ("error" in consentCheck) {
+            return res.status(400).json({ code: "CONSENT_REQUIRED", message: consentCheck.error });
+          }
+          (req as any).vvConsent = consentCheck.value;
         }
         if (config.needsJobDescription && !jobDescription) {
           return res.status(400).json({ message: "Job description / role details are required for this service." });
@@ -2890,7 +2900,10 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
             let intake: Record<string, unknown> | null = null;
             try { intake = JSON.parse(String(req.body?.vvIntake ?? "null")); } catch { intake = null; }
             const { createCaseForOrder } = await import("./routes/visit-visa-cases");
-            visitVisaCaseId = await createCaseForOrder({ orderId: String(orderId), userId: sessionUserId, slug: slug as any, targetCountry, intake });
+            visitVisaCaseId = await createCaseForOrder({
+              orderId: String(orderId), userId: sessionUserId, slug: slug as any, targetCountry, intake,
+              consent: { ...(req as any).vvConsent, acceptedAt: new Date().toISOString(), price, currency: "KES" },
+            });
           } catch (e: any) {
             console.warn(`[ServiceOrder] visit-visa case creation failed for ${orderId}:`, e?.message);
           }

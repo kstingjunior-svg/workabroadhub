@@ -224,7 +224,7 @@ describe("11. regulated paid assistance cannot be checked out until approved", (
     expect(flow).toContain("visit_visa_kit: {");
     expect(flow).toContain("visit_visa_done_for_you: {");
     expect(flow).toContain("!REGULATED_CODES.has(d.code)");
-    expect(flow).toContain('data-testid="checkbox-visit-visa-terms"');
+    expect(flow).toContain("data-testid={`checkbox-visit-visa-${k}`}");
     expect(flow).toContain('setStage("manual")');
   });
   it("normalises common country spellings", () => {

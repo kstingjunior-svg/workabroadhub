@@ -80,3 +80,111 @@ describe("C1 — official links: separate records, provider, status, staff revie
     expect(ui).toContain("PROVIDER_LABEL[l.provider]");
   });
 });
+
+// ── C2–C4: packages, terms + consent, payment states, upload consent ─────────
+import {
+  CASE_STATUSES, CASE_STEPS, DEFAULT_PACKAGES, effectiveCaseStatus, paymentState, UPLOAD_CONSENT_TEXT, validateConsent, VV_TERMS_VERSION,
+} from "../../shared/visit-visa-facts";
+
+describe("C2 — admin-managed packages", () => {
+  const routes = read("server/routes/visit-visas.ts");
+  it("four packages with inclusions, exclusions and the regulated note; no invented turnaround", () => {
+    expect(DEFAULT_PACKAGES.map((p) => p.slug).sort()).toEqual(["visit_visa_assessment", "visit_visa_document_review", "visit_visa_done_for_you", "visit_visa_kit"]);
+    for (const p of DEFAULT_PACKAGES) {
+      expect(p.inclusions.length).toBeGreaterThan(0);
+      expect(p.exclusions.some((x) => /government/i.test(x))).toBe(true);
+      expect(p.exclusions.some((x) => /guarantee/i.test(x))).toBe(true);
+      expect(p.regulatedNote).toMatch(/licensed adviser/);
+      expect(p.turnaround).toBeNull();
+      expect(p.termsVersion).toBe(VV_TERMS_VERSION);
+      expect(JSON.stringify(p)).not.toMatch(/KES|\d{3,} ?bob/); // price lives in services, not content
+    }
+  });
+  it("public list shows only packages on sale; admin edit is admin-only, audited and needs a reason", () => {
+    expect(routes).toContain('app.get("/api/visit-visas/packages", async');
+    expect(routes).toContain('app.get("/api/admin/visit-visas/packages", isAuthenticated, isAdmin');
+    expect(routes).toContain('app.patch("/api/admin/visit-visas/packages/:slug", isAuthenticated, isAdmin');
+    expect(routes).toContain('await audit(client, req, "package", slug, "update"');
+    expect(read("client/src/components/visit-visa/admin-packages.tsx")).toContain("Reason (required)");
+    expect(read("client/src/pages/admin/visit-visas.tsx")).toContain("<AdminPackagesTab />");
+  });
+  it("a package price alone never enables checkout — the destination service rule still decides", () => {
+    expect(routes).toContain('reason: "This package is not offered right now."');
+    expect(read("client/src/components/visit-visa/admin-packages.tsx")).toContain("a price alone never enables checkout");
+  });
+});
+
+describe("C3 — terms v1 and recorded consent before payment", () => {
+  const ok = { scope: true, terms: true, privacy: true, refund: true, termsVersion: VV_TERMS_VERSION };
+  it("all four boxes and the current terms version are required", () => {
+    expect(validateConsent(ok, VV_TERMS_VERSION).ok).toBe(true);
+    for (const k of ["scope", "terms", "privacy", "refund"]) expect(validateConsent({ ...ok, [k]: false }, VV_TERMS_VERSION).ok, k).toBe(false);
+    expect(validateConsent({ ...ok, scope: "true" }, VV_TERMS_VERSION).ok).toBe(false);
+    expect(validateConsent({ ...ok, termsVersion: "old" }, VV_TERMS_VERSION).ok).toBe(false);
+    expect(validateConsent(null, VV_TERMS_VERSION).ok).toBe(false);
+  });
+  it("order endpoint rejects without consent and stores it on the case", () => {
+    const so = read("server/service-order-routes.ts");
+    expect(so).toContain('code: "CONSENT_REQUIRED"');
+    expect(so).toContain("consent: { ...(req as any).vvConsent, acceptedAt: new Date().toISOString(), price, currency: \"KES\" }");
+    const flow = read("client/src/pages/service-order-flow.tsx");
+    expect(flow).toContain("data-testid={`checkbox-visit-visa-${k}`}");
+    expect(flow).toContain('data-testid="visit-visa-package-scope"');
+  });
+  it("terms page exists, is versioned and routed before /:slug", () => {
+    const t = read("client/src/pages/visit-visa-terms.tsx");
+    expect(t).toContain('data-testid="vv-terms-version"');
+    expect(t).not.toMatch(/guarantee(d|s)? (your )?approval/i);
+    const app = read("client/src/App.tsx");
+    expect(app.indexOf('"/visit-visas/terms"')).toBeGreaterThan(-1);
+    expect(app.indexOf('"/visit-visas/terms"')).toBeLessThan(app.indexOf('"/visit-visas/:slug"'));
+  });
+  it("migration 0080 adds packages + consent columns and has a down file", () => {
+    const up = read("migrations/0080_visit_visa_packages_consent.sql");
+    expect(up).toContain("visit_visa_packages");
+    expect(up).toContain("upload_consent_at");
+    expect(up).toContain("guidance_delivered");
+    expect(read("migrations/0080_visit_visa_packages_consent.down.sql").length).toBeGreaterThan(20);
+  });
+});
+
+describe("C4 — case statuses and payment states come only from the server order", () => {
+  it("payment state mapping", () => {
+    expect(paymentState("paid")).toBe("successful");
+    expect(paymentState("completed")).toBe("successful");
+    expect(paymentState("pending")).toBe("pending");
+    expect(paymentState(null)).toBe("pending");
+    expect(paymentState("failed")).toBe("failed");
+    expect(paymentState("cancelled")).toBe("cancelled");
+    expect(paymentState("expired")).toBe("expired");
+    expect(paymentState("refunded")).toBe("refunded");
+  });
+  it("effective status: paid only after verified payment; refund overrides", () => {
+    expect(effectiveCaseStatus("awaiting_payment", "pending")).toBe("awaiting_payment");
+    expect(effectiveCaseStatus("awaiting_payment", "paid")).toBe("paid");
+    expect(effectiveCaseStatus("in_review", "refunded")).toBe("refunded");
+    expect(CASE_STATUSES).toContain("guidance_delivered");
+    expect(CASE_STEPS[0]).toBe("awaiting_payment");
+    expect(CASE_STEPS[CASE_STEPS.length - 1]).toBe("completed");
+  });
+});
+
+describe("C4 — upload consent and delete-all", () => {
+  const src = read("server/routes/visit-visa-cases.ts");
+  it("uploads blocked until the customer consents; consent text promises no AI training / sharing", () => {
+    expect(src).toContain('code: "UPLOAD_CONSENT_REQUIRED"');
+    expect(src.indexOf('code: "UPLOAD_CONSENT_REQUIRED"')).toBeLessThan(src.indexOf("document_upload_customer"));
+    expect(UPLOAD_CONSENT_TEXT).toMatch(/never shared or used to train AI/);
+    expect(src).toContain('if (req.body?.accept !== true)');
+  });
+  it("delete-all only touches the owner's own customer uploads and is audited", () => {
+    expect(src).toContain('app.delete("/api/visit-visa-cases/:id/documents", isAuthenticated');
+    expect(src).toContain("WHERE case_id = $1 AND uploaded_by = 'customer' AND deleted_at IS NULL");
+    expect(src).toContain('"documents_delete_all_customer"');
+    expect(src).toContain('["awaiting_payment", "closed", "cancelled", "refunded"].includes(status)');
+  });
+  it("customer page shows consent gate, receipt and delete-all", () => {
+    const p = read("client/src/pages/visit-visa-cases.tsx");
+    for (const id of ["vv-upload-consent", "checkbox-vv-upload-consent", "vv-delete-all", "vv-receipt"]) expect(p).toContain(id);
+  });
+});
