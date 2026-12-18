@@ -17,18 +17,21 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest, fetchCsrfToken, queryClient } from "@/lib/queryClient";
 import {
-  ASSISTANCE_SERVICES, CASE_STATUS_LABEL, CASE_STEPS, FILE_RETENTION_DAYS_AFTER_CLOSE, UPLOAD_MAX_BYTES, type AssistanceSlug, type CaseStatus,
+  ASSISTANCE_SERVICES, CASE_STATUS_DISCLAIMER, CASE_STATUS_LABEL, CASE_STEPS, FILE_RETENTION_DAYS_AFTER_CLOSE, PAYMENT_STATE_LABEL, UPLOAD_CONSENT_TEXT, UPLOAD_MAX_BYTES,
+  type AssistanceSlug, type CaseStatus, type PaymentState,
 } from "@shared/visit-visa-facts";
 
 interface CaseRow {
   id: string; reference: string; serviceSlug: AssistanceSlug; serviceName: string | null; status: CaseStatus;
   destination: { name: string; slug: string; flag: string } | null;
-  payment: { orderId: string; amount: number | null; currency: string; status: string; method: string | null; paidAt: string | null; paid: boolean };
+  payment: { orderId: string; amount: number | null; currency: string; status: string; state: PaymentState; method: string | null; paidAt: string | null; paid: boolean };
+  consent: { termsVersion: string; acceptedAt: string } | null;
+  uploadConsentAt: string | null;
   guidanceReady: boolean; createdAt: string; updatedAt: string; unreadMessages?: number;
 }
 interface CaseDetail extends CaseRow {
   messages: { id: string; author: "customer" | "staff" | "system"; body: string; createdAt: string }[];
-  documents: { id: string; kind: "supporting" | "reviewed"; uploadedBy: string; label: string; mimeType: string; sizeBytes: number; createdAt: string }[];
+  documents: { id: string; kind: "supporting" | "reviewed"; uploadedBy: string; label: string; purpose: string | null; mimeType: string; sizeBytes: number; createdAt: string }[];
 }
 
 const fmt = (iso: string | null) => (iso ? new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" }) : "—");
@@ -62,6 +65,7 @@ function CaseList() {
     <main className="max-w-3xl mx-auto px-4 sm:px-6 py-6 space-y-5">
       <Link href="/visit-visas" className="inline-flex items-center gap-1 text-sm text-primary"><ArrowLeft className="h-4 w-4" aria-hidden /> Visit visas</Link>
       <h1 className="text-2xl font-bold">My visit visa requests</h1>
+      <p className="text-xs text-muted-foreground" data-testid="vv-status-disclaimer">{CASE_STATUS_DISCLAIMER}</p>
       {isLoading ? <Skeleton className="h-40" /> : !data?.length ? (
         <div className="rounded-xl border p-6 text-center space-y-3">
           <p>You haven't requested any visit visa help yet.</p>
@@ -77,7 +81,7 @@ function CaseList() {
                     <span className="font-semibold">{c.destination?.flag} {serviceTitle(c.serviceSlug, c.serviceName)}{c.destination ? ` — ${c.destination.name}` : ""}</span>
                     <Badge variant="outline">{CASE_STATUS_LABEL[c.status]}</Badge>
                   </div>
-                  <p className="mt-1 text-xs text-muted-foreground">Ref {c.reference} · opened {fmt(c.createdAt)} · {c.payment.paid ? `paid ${kes(c.payment.amount)}` : "not paid yet"}</p>
+                  <p className="mt-1 text-xs text-muted-foreground">Ref {c.reference} · opened {fmt(c.createdAt)} · {c.payment.paid ? `paid ${kes(c.payment.amount)}` : PAYMENT_STATE_LABEL[c.payment.state] ?? "not paid yet"}</p>
                   {!!c.unreadMessages && <p className="mt-1 text-xs font-semibold text-primary"><MessageSquare className="inline h-3 w-3" aria-hidden /> {c.unreadMessages} new message(s)</p>}
                 </Link>
               </li>
@@ -107,6 +111,8 @@ function CaseView({ id }: { id: string }) {
   const { data: c, isLoading, isError } = useQuery<CaseDetail>({ queryKey: key, refetchInterval: 30_000 });
   const [msg, setMsg] = useState("");
   const [label, setLabel] = useState("");
+  const [purpose, setPurpose] = useState("Proof of funds");
+  const [uploadAgree, setUploadAgree] = useState(false);
   const [busy, setBusy] = useState(false);
   const fileRef = useRef<HTMLInputElement>(null);
   const send = useMutation({
@@ -121,6 +127,7 @@ function CaseView({ id }: { id: string }) {
     try {
       const fd = new FormData();
       fd.append("label", label || f.name.replace(/\.[^.]+$/, ""));
+      fd.append("purpose", purpose);
       fd.append("file", f);
       const csrf = await fetchCsrfToken();
       const r = await fetch(`/api/visit-visa-cases/${id}/documents`, { method: "POST", body: fd, credentials: "include", headers: csrf ? { "X-CSRF-Token": csrf } : {} });
@@ -143,6 +150,15 @@ function CaseView({ id }: { id: string }) {
       window.open(url, "_blank", "noopener,noreferrer");
     } catch { toast({ title: "Could not open the file", variant: "destructive" }); }
   }
+  async function giveUploadConsent() {
+    try { await apiRequest("POST", `/api/visit-visa-cases/${id}/upload-consent`, { accept: true }); queryClient.invalidateQueries({ queryKey: key }); }
+    catch { toast({ title: "Could not save your consent", variant: "destructive" }); }
+  }
+  async function removeAll() {
+    if (!window.confirm("Delete ALL documents you uploaded for this request? This can't be undone.")) return;
+    try { await apiRequest("DELETE", `/api/visit-visa-cases/${id}/documents`); queryClient.invalidateQueries({ queryKey: key }); toast({ title: "All your uploads were deleted" }); }
+    catch { toast({ title: "Could not delete your files", variant: "destructive" }); }
+  }
   async function remove(docId: string) {
     if (!window.confirm("Delete this file? This can't be undone.")) return;
     try { await apiRequest("DELETE", `/api/visit-visa-cases/${id}/documents/${docId}`); queryClient.invalidateQueries({ queryKey: key }); }
@@ -152,8 +168,8 @@ function CaseView({ id }: { id: string }) {
   if (isLoading) return <div className="max-w-3xl mx-auto p-6"><Skeleton className="h-64" /></div>;
   if (isError || !c) return <div className="max-w-md mx-auto p-10 text-center space-y-3"><p>We couldn't find that request.</p><Link href="/visit-visas/my-cases"><Button>My requests</Button></Link></div>;
 
-  const stepIdx = CASE_STEPS.indexOf(c.status === "action_needed" ? "in_review" : c.status === "closed" ? "completed" : c.status);
-  const canUpload = !["awaiting_payment", "closed", "cancelled"].includes(c.status);
+  const stepIdx = CASE_STEPS.indexOf(c.status === "action_needed" || c.status === "in_progress" ? "in_review" : c.status === "closed" ? "completed" : c.status);
+  const canUpload = !["awaiting_payment", "closed", "cancelled", "refunded"].includes(c.status);
   const supporting = c.documents.filter((d) => d.kind === "supporting");
   const reviewed = c.documents.filter((d) => d.kind === "reviewed");
 
@@ -163,6 +179,7 @@ function CaseView({ id }: { id: string }) {
       <div>
         <h1 className="text-xl sm:text-2xl font-bold">{c.destination?.flag} {serviceTitle(c.serviceSlug, c.serviceName)}{c.destination ? ` — ${c.destination.name}` : ""}</h1>
         <p className="text-xs text-muted-foreground">Ref {c.reference}</p>
+        <p className="mt-1 text-xs text-muted-foreground" data-testid="vv-status-disclaimer">{CASE_STATUS_DISCLAIMER}</p>
       </div>
 
       {c.status === "action_needed" && (
@@ -171,7 +188,7 @@ function CaseView({ id }: { id: string }) {
 
       <section aria-labelledby="prog-h" className="rounded-xl border bg-card p-4">
         <h2 id="prog-h" className="font-semibold mb-3">Progress</h2>
-        {c.status === "cancelled" ? <p className="text-sm">This request was cancelled.</p> : (
+        {c.status === "cancelled" || c.status === "refunded" ? <p className="text-sm">{c.status === "refunded" ? "This request was refunded." : "This request was cancelled."}</p> : (
           <ol className="space-y-2" data-testid="vv-case-progress">
             {CASE_STEPS.map((s, i) => (
               <li key={s} className="flex items-center gap-2 text-sm">
@@ -213,15 +230,25 @@ function CaseView({ id }: { id: string }) {
                 <li key={d.id} className="flex items-center gap-2 text-sm">
                   <FileText className="h-4 w-4 shrink-0" aria-hidden />
                   <button onClick={() => open(d.id)} className="underline text-left min-h-11">{d.label}</button>
-                  <span className="text-xs text-muted-foreground">{Math.ceil(d.sizeBytes / 1024)} KB</span>
+                  <span className="text-xs text-muted-foreground">{d.purpose ? `${d.purpose} · ` : ""}{Math.ceil(d.sizeBytes / 1024)} KB</span>
                   {canUpload && <button onClick={() => remove(d.id)} aria-label={`Delete ${d.label}`} className="ml-auto p-2 text-red-700 rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"><Trash2 className="h-4 w-4" /></button>}
                 </li>
               ))}
             </ul>
           )}
         </div>
-        {canUpload ? (
+        {canUpload && !c.uploadConsentAt ? (
+          <div className="rounded-lg border border-sky-200 bg-sky-50 p-3 text-sm space-y-2" data-testid="vv-upload-consent">
+            <p className="font-medium">Before you upload</p>
+            <p>We only need documents that the official checklist asks for, so our team can check them for your request (for example: passport data page, bank statements, employer letter, bookings). Uploading is optional unless you bought a document review.</p>
+            <label className="flex items-start gap-2"><input type="checkbox" className="mt-0.5 h-4 w-4" checked={uploadAgree} onChange={(e) => setUploadAgree(e.target.checked)} data-testid="checkbox-vv-upload-consent" /><span>{UPLOAD_CONSENT_TEXT}</span></label>
+            <Button size="sm" disabled={!uploadAgree} onClick={giveUploadConsent} className="min-h-11">Continue to upload</Button>
+          </div>
+        ) : canUpload ? (
           <div className="flex flex-col sm:flex-row gap-2">
+            <select value={purpose} onChange={(e) => setPurpose(e.target.value)} aria-label="Why are you uploading this?" className="h-11 rounded-md border border-input bg-background px-2 text-sm">
+              {["Passport data page", "Proof of funds", "Employment / business / study evidence", "Travel itinerary or bookings", "Invitation or host documents", "Travel insurance", "Ties to Kenya", "Other (explain in a message)"].map((x) => <option key={x}>{x}</option>)}
+            </select>
             <Input placeholder="What is it? e.g. Bank statement (3 months)" value={label} onChange={(e) => setLabel(e.target.value)} aria-label="Document name" className="h-11" />
             <input ref={fileRef} type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="hidden" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} data-testid="vv-upload-input" />
             <Button onClick={() => fileRef.current?.click()} disabled={busy} className="min-h-11" data-testid="vv-upload-btn">
@@ -229,6 +256,9 @@ function CaseView({ id }: { id: string }) {
             </Button>
           </div>
         ) : c.status === "awaiting_payment" ? <p className="text-sm text-muted-foreground">You can upload once your payment is confirmed.</p> : null}
+        {supporting.length > 0 && (
+          <Button variant="outline" size="sm" onClick={removeAll} className="min-h-11 text-red-700" data-testid="vv-delete-all">Delete all my uploads</Button>
+        )}
       </section>
 
       <section aria-labelledby="msg-h" className="rounded-xl border bg-card p-4 space-y-3">
@@ -250,8 +280,13 @@ function CaseView({ id }: { id: string }) {
       </section>
 
       <section className="rounded-xl border bg-card p-4 text-sm space-y-1">
-        <h2 className="font-semibold">Payment</h2>
-        <p>{c.payment.paid ? `Paid ${kes(c.payment.amount)}${c.payment.method ? ` by ${c.payment.method}` : ""} on ${fmt(c.payment.paidAt)}.` : "Not paid yet."}</p>
+        <h2 className="font-semibold">Receipt</h2>
+        <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5" data-testid="vv-receipt">
+          <dt className="text-muted-foreground">Reference</dt><dd>{c.reference}</dd>
+          <dt className="text-muted-foreground">Service</dt><dd>{serviceTitle(c.serviceSlug, c.serviceName)}</dd>
+          <dt className="text-muted-foreground">Payment</dt><dd>{PAYMENT_STATE_LABEL[c.payment.state]}{c.payment.paid ? ` — ${kes(c.payment.amount)}${c.payment.method ? ` by ${c.payment.method}` : ""} on ${fmt(c.payment.paidAt)}` : ""}</dd>
+          {c.consent && <><dt className="text-muted-foreground">Terms accepted</dt><dd>{c.consent.termsVersion} on {fmt(c.consent.acceptedAt)}</dd></>}
+        </dl>
         <p className="text-xs text-muted-foreground">This is WorkAbroad Hub's service fee. Government visa fees are paid directly to the embassy or visa centre. No one can guarantee a visa.</p>
       </section>
     </main>

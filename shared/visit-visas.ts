@@ -237,7 +237,7 @@ export interface VVCategory {
 export interface VVChecklistItem {
   id: string;
   item: string;
-  requirement: "required" | "conditional";
+  requirement: "required" | "conditional" | "suggestion";
   notes: string | null;
   sourceUrl: string | null;
   lastVerifiedAt: string | null;
@@ -763,7 +763,7 @@ export interface SeedDestination {
     steps: string[]; actions: RouteAction[]; datasetStatus: string; sourceUrls: string[];
     lastVerifiedAt: string; verifiedBy: string;
   };
-  checklist: { item: string; requirement: "required" | "conditional"; sourceUrl: string | null }[];
+  checklist: { item: string; requirement: "required" | "conditional" | "suggestion"; sourceUrl: string | null }[];
   serviceRules: { serviceType: ServiceType; mode: ServiceMode; legalBasis: string; sourceUrl: string | null; approvedBy: string | null; approvedAt: string | null; note: string | null }[];
 }
 

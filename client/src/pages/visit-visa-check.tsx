@@ -14,7 +14,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Skeleton } from "@/components/ui/skeleton";
 import { PURPOSES, REGULATED_CODES, type Purpose, type VVDestination } from "@shared/visit-visas";
-import { defaultAnswer, evaluateEligibility, questionsFor, type CheckLevel } from "@shared/visit-visa-facts";
+import { CHECK_OUTCOME_LABEL, defaultAnswer, evaluateEligibility, questionsFor, type CheckLevel } from "@shared/visit-visa-facts";
 import { ActionButtons, Disclosure, ProfileSelector, useApplicantProfile } from "@/components/visit-visa/visit-visa-ui";
 
 const selectCls =
@@ -37,7 +37,7 @@ export default function VisitVisaCheckPage() {
   const initial = (() => { try { return new URLSearchParams(window.location.search).get("country") ?? ""; } catch { return ""; } })();
   const [profile, setProfile] = useApplicantProfile();
   const [slug, setSlug] = useState(initial);
-  const [purpose, setPurpose] = useState<Purpose>("tourism");
+  const [purpose, setPurpose] = useState<Purpose | "other">("tourism");
   const [days, setDays] = useState("14");
   const [answers, setAnswers] = useState<Record<string, string>>({});
   const [step, setStep] = useState(1);
@@ -99,8 +99,9 @@ export default function VisitVisaCheckPage() {
                 <div className="grid gap-3 sm:grid-cols-2">
                   <div className="space-y-1">
                     <Label htmlFor="vv-check-purpose">Purpose of travel</Label>
-                    <select id="vv-check-purpose" className={selectCls} value={purpose} onChange={(e) => setPurpose(e.target.value as Purpose)} data-testid="select-vv-check-purpose">
+                    <select id="vv-check-purpose" className={selectCls} value={purpose} onChange={(e) => setPurpose(e.target.value as Purpose | "other")} data-testid="select-vv-check-purpose">
                       {PURPOSES.map((p) => <option key={p.value} value={p.value}>{p.label}</option>)}
+                      <option value="other">Something else</option>
                     </select>
                   </div>
                   <div className="space-y-1">
@@ -125,6 +126,8 @@ export default function VisitVisaCheckPage() {
             )}
             {step === 4 && dest && result && (
               <div className="space-y-4" data-testid="vv-check-result">
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">Result</p>
+                <h2 className="text-lg font-semibold -mt-3" data-testid="vv-check-outcome" data-outcome={result.outcome}>{CHECK_OUTCOME_LABEL[result.outcome]}</h2>
                 <div className={`flex gap-2 rounded-lg border p-3 text-sm ${result.routeApplies ? "border-emerald-300 bg-emerald-50 text-emerald-950" : "border-amber-300 bg-amber-50 text-amber-950"}`}>
                   {result.routeApplies ? <CheckCircle2 className="h-5 w-5 shrink-0" aria-hidden /> : <AlertTriangle className="h-5 w-5 shrink-0" aria-hidden />}
                   <p data-testid="vv-check-summary">{result.summary}</p>
@@ -141,6 +144,15 @@ export default function VisitVisaCheckPage() {
                   </ol>
                 )}
                 <ActionButtons actions={result.decision.actions} />
+                <p className="text-xs text-muted-foreground" data-testid="vv-check-rules">
+                  Based on the official route rules we checked{result.rulesCheckedAt ? ` on ${new Date(result.rulesCheckedAt).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}` : ""}
+                  {result.sources.length > 0 && <> — sources: {result.sources.slice(0, 3).map((u, i) => <span key={u}>{i > 0 && ", "}<a href={u} target="_blank" rel="noopener noreferrer" className="underline">{(() => { try { return new URL(u).hostname; } catch { return u; } })()}</a></span>)}</>}.
+                  {" "}Rules can change at any time. Your answers stay in this browser tab — we don't store them unless you ask for help.
+                </p>
+                <div className="flex flex-wrap gap-2 text-sm">
+                  <button type="button" className="underline text-primary min-h-11" onClick={() => setStep(3)} data-testid="vv-check-edit">Change my answers</button>
+                  <Link href={`/visit-visas/request?country=${encodeURIComponent(dest.slug)}`} className="underline text-primary min-h-11 inline-flex items-center" onClick={saveIntake} data-testid="vv-check-human-review">Ask a person to review my situation</Link>
+                </div>
                 <div className="border-t pt-3 flex flex-col sm:flex-row gap-2">
                   <Link href={`/visit-visas/${dest.slug}`}><Button variant="outline" className="w-full sm:w-auto min-h-11">See fees, documents and centres</Button></Link>
                   {result.routeApplies && !REGULATED_CODES.has(dest.code) && (

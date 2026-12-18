@@ -114,6 +114,8 @@ function CaseDialog({ id, onClose }: { id: string; onClose: () => void }) {
           <div className="space-y-4 text-sm">
             <div className="rounded-lg border p-3">
               <p><b>Payment:</b> {c.payment.paid ? `paid ${kes(c.payment.amount)} via ${c.payment.method ?? "?"} on ${fmt(c.payment.paidAt)}` : `not paid (${c.payment.status ?? "no order"})`} · order {c.payment.orderId}</p>
+              <p className="text-xs">Provider reference: {c.payment.providerRef ?? "—"} · state: {c.payment.state}</p>
+              <p className="text-xs">Consent: {c.consent ? `${c.consent.termsVersion} accepted ${fmt(c.consent.acceptedAt)}` : "not recorded (older order)"} · upload consent: {c.uploadConsentAt ? fmt(c.uploadConsentAt) : "not given"}</p>
               <p className="text-xs text-muted-foreground">Payment status comes only from the verified M-Pesa / PayPal order record — it can't be changed here.</p>
               {c.answers && Object.keys(c.answers).length > 0 && <p className="text-xs mt-1"><b>Checker answers:</b> {Object.entries(c.answers).map(([k, v]) => `${k}: ${v}`).join(" · ")}</p>}
             </div>

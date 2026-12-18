@@ -32,7 +32,10 @@ import fs from "node:fs";
 import path from "node:path";
 import crypto from "node:crypto";
 import { z } from "zod";
-import { FACTS, FACTS_SEED_VERSION, OFFICIAL_CHECKLISTS, type RouteFacts } from "../../shared/visit-visa-facts";
+import {
+  activeActionsOnly, DEFAULT_PACKAGES, effectiveLinkStatus, FACTS, VV_TERMS_VERSION, FACTS_SEED_VERSION, LINK_STATUSES, LINK_TYPES, OFFICIAL_CHECKLISTS, seedOfficialLinks,
+  type OfficialLinkRec, type RouteFacts,
+} from "../../shared/visit-visa-facts";
 import { pool } from "../db";
 import {
   buildVisitVisaSeed, canCheckout, classifyLinkCheck, decideRoute, DEFAULT_PROFILE, DEFAULT_REVIEW_THRESHOLD_DAYS,
@@ -90,9 +93,34 @@ async function loadDirectory(admin: boolean): Promise<VVDestination[]> {
 }
 
 let publicCache: { at: number; data: VVDestination[] } | null = null;
+/** Public view: effective link status (stale/broken), inactive links removed from action buttons, staff names hidden. */
+async function withLinkStatuses(dests: VVDestination[]): Promise<VVDestination[]> {
+  const threshold = await reviewThresholdDays();
+  let broken = new Set<string>();
+  try {
+    const { rows } = await pool.query(
+      `SELECT DISTINCT ON (route_id, url) route_id, url, result FROM visit_visa_link_checks ORDER BY route_id, url, checked_at DESC`);
+    broken = new Set(rows.filter((r: any) => r.result === "broken").map((r: any) => `${r.route_id} ${r.url}`));
+  } catch { /* no checks yet */ }
+  const hide = (x: any) => (x && typeof x === "object" ? { ...x, reviewedBy: x.reviewedBy ? "staff" : null } : x);
+  return dests.map((d) => ({
+    ...d,
+    routes: d.routes.map((r: any) => {
+      const facts: RouteFacts = r.facts ?? {};
+      const links = (facts.links ?? []).map((l) => ({ ...hide(l), effective: effectiveLinkStatus(l, { thresholdDays: threshold, broken: broken.has(`${r.id} ${l.url}`) }) }));
+      const publicFacts: RouteFacts = {
+        ...facts, links,
+        fees: facts.fees?.map(hide), kenyaRequirement: hide(facts.kenyaRequirement), biometrics: hide(facts.biometrics),
+        visaCentre: hide(facts.visaCentre), appointment: hide(facts.appointment), maxStay: hide(facts.maxStay),
+      };
+      return { ...r, actions: activeActionsOnly(r.actions, links), facts: publicFacts };
+    }),
+  }));
+}
+
 async function publicDirectory(): Promise<VVDestination[]> {
   if (publicCache && Date.now() - publicCache.at < 60_000) return publicCache.data;
-  const data = await loadDirectory(false);
+  const data = await withLinkStatuses(await loadDirectory(false));
   publicCache = { at: Date.now(), data };
   return data;
 }
@@ -114,6 +142,30 @@ export async function loadServiceRules(): Promise<VVServiceRule[]> {
 }
 
 /** Used by the service-order flow before creating / paying a visit_visa_kit order. */
+// ─── Packages (content in visit_visa_packages, price in services) ──────────
+export interface PackageRow {
+  slug: string; title: string; summary: string; inclusions: string[]; exclusions: string[]; regulatedNote: string | null;
+  turnaround: string | null; termsVersion: string; sortOrder: number; active: boolean; price: number | null; currency: string; onSale: boolean;
+}
+export async function loadPackages(includeInactive = false): Promise<PackageRow[]> {
+  const { rows } = await pool.query(
+    `SELECT p.*, s.price, s.currency, s.is_active AS on_sale FROM visit_visa_packages p
+       LEFT JOIN services s ON (s.slug = p.slug OR s.code = p.slug)
+      ${includeInactive ? "" : "WHERE p.active"} ORDER BY p.sort_order, p.slug`);
+  return rows.map((r: any) => ({
+    slug: r.slug, title: r.title, summary: r.summary, inclusions: r.inclusions ?? [], exclusions: r.exclusions ?? [], regulatedNote: r.regulated_note,
+    turnaround: r.turnaround, termsVersion: r.terms_version, sortOrder: r.sort_order, active: r.active,
+    price: r.price == null ? null : Number(r.price), currency: r.currency || "KES", onSale: r.on_sale !== false && Number(r.price) > 0,
+  }));
+}
+/** Terms version a customer must accept for a package (falls back to the code constant). */
+export async function packageTermsVersion(slug: string): Promise<string> {
+  try {
+    const { rows } = await pool.query(`SELECT terms_version FROM visit_visa_packages WHERE slug = $1`, [slug]);
+    return rows[0]?.terms_version ?? VV_TERMS_VERSION;
+  } catch { return VV_TERMS_VERSION; }
+}
+
 /** Gate for either paid visit-visa service (kit or done-for-you), by order slug. */
 export async function checkVisitVisaService(slug: PaidVisitVisaSlug, countryText: string | null | undefined) {
   let rules: VVServiceRule[] | null = null;
@@ -223,10 +275,24 @@ export async function ensureVisitVisaSeed(): Promise<{ inserted: number; skipped
       [svc.name, svc.description, svc.price, JSON.stringify(svc.features), svc.slug, svc.slug],
     );
   }
+  // 2026-12-18 next phase: package content (inserted once; admin-edited afterwards).
+  try {
+    for (const pk of DEFAULT_PACKAGES) {
+      const r = await pool.query(
+        `INSERT INTO visit_visa_packages (slug, title, summary, inclusions, exclusions, regulated_note, turnaround, terms_version, sort_order, active, updated_by)
+         VALUES ($1,$2,$3,$4::jsonb,$5::jsonb,$6,$7,$8,$9,$10,'seed') ON CONFLICT (slug) DO NOTHING RETURNING slug`,
+        [pk.slug, pk.title, pk.summary, JSON.stringify(pk.inclusions), JSON.stringify(pk.exclusions), pk.regulatedNote, pk.turnaround, pk.termsVersion, pk.sortOrder, pk.active],
+      );
+      if (r.rows[0]) inserted++;
+    }
+  } catch (e: any) { console.warn("[visit-visas] packages seed skipped (run migration 0080?):", e?.message); }
+
   // 2026-12-18: official facts (fees, biometrics, visa centre…) — only into routes whose facts are still empty.
   // Official checklist items are added once each (seed_key), never duplicated or overwritten.
   try {
     for (const [code, facts] of Object.entries(FACTS)) {
+      const raw = ds.destinations.find((x) => x.country_code === code) ?? {};
+      const links = seedOfficialLinks(code, raw, "2026-12-18");
       const { rows: rs } = await pool.query(
         `SELECT r.id FROM visit_visa_routes r JOIN visit_visa_destinations d ON d.id = r.destination_id
           WHERE d.country_code = $1 AND r.nationality = 'KEN' AND r.passport_type = 'ordinary' AND r.residence_country = 'KEN'`,
@@ -234,7 +300,10 @@ export async function ensureVisitVisaSeed(): Promise<{ inserted: number; skipped
       );
       for (const r of rs) {
         const u = await pool.query(`UPDATE visit_visa_routes SET facts = $2::jsonb, updated_at = now() WHERE id = $1 AND facts = '{}'::jsonb RETURNING id`,
-          [r.id, JSON.stringify({ ...facts, seedVersion: FACTS_SEED_VERSION })]);
+          [r.id, JSON.stringify({ ...facts, links, seedVersion: FACTS_SEED_VERSION })]);
+        // Routes seeded before links existed get their link records once (never overwritten).
+        await pool.query(`UPDATE visit_visa_routes SET facts = facts || jsonb_build_object('links', $2::jsonb), updated_at = now() WHERE id = $1 AND NOT (facts ? 'links')`,
+          [r.id, JSON.stringify(links)]);
         if (u.rows[0]) {
           inserted++;
           await pool.query(
@@ -314,13 +383,20 @@ async function auditedUpdate(req: Request, table: string, entity: string, id: st
 const url = z.string().trim().url().refine((u) => isSafeHttpUrl(u), "Must be an http(s) URL").nullable();
 const reasonField = z.string().trim().min(3, "Give a short reason for the change.").max(500);
 const linkSchema = z.object({ label: z.string().trim().min(1).max(120), url: z.string().trim().url() });
+const reviewFields = {
+  reviewedBy: z.string().nullable().optional(), reviewedAt: z.string().nullable().optional(),
+  /** Admin ticks "I reviewed this against the official source" → server records who and when. */
+  markReviewed: z.boolean().optional(),
+};
 const factSchema = z.object({
+  ...reviewFields,
   text: z.string().trim().max(1000),
   status: z.enum(["verified", "awaiting_verification"]),
   sourceUrl: z.string().trim().url().nullable().optional(),
   verifiedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
 }).refine((f) => f.status !== "verified" || (!!f.sourceUrl && !!f.verifiedAt), "A verified fact needs an official source URL and a verified date.");
 const feeSchema = z.object({
+  ...reviewFields,
   label: z.string().trim().min(2).max(160),
   text: z.string().trim().max(1000).default(""),
   status: z.enum(["verified", "awaiting_verification"]),
@@ -331,10 +407,42 @@ const feeSchema = z.object({
   verifiedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
 }).refine((f) => f.status !== "verified" || (f.amount != null && !!f.currency && !!f.sourceUrl && !!f.verifiedAt),
   "A verified fee needs an amount, currency, official source URL and verified date.");
+const linkSchema2 = z.object({
+  type: z.enum(LINK_TYPES), label: z.string().trim().min(2).max(160), url: z.string().trim().url().refine((u) => u.startsWith("https://"), "Official links must use https."),
+  provider: z.enum(["government", "visa_centre", "sponsor"]), status: z.enum(LINK_STATUSES),
+  checkedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(), notes: z.string().trim().max(1000).nullable().optional(),
+  ...reviewFields,
+});
 const factsSchema = z.object({
   kenyaRequirement: factSchema.optional(), fees: z.array(feeSchema).max(8).optional(), biometrics: factSchema.optional(),
   visaCentre: factSchema.optional(), appointment: factSchema.optional(), maxStay: factSchema.optional(), seedVersion: z.number().int().optional(),
+  links: z.array(linkSchema2).max(20).optional(),
 });
+
+/**
+ * Staff review bookkeeping for a facts save. An item keeps its previous
+ * reviewer only if its content is unchanged; "markReviewed" records the
+ * current admin as reviewer today (and makes a link "verified"). Clients can
+ * never set a reviewer name directly.
+ */
+export function applyStaffReview(oldF: any, newF: any, actor: string, today = new Date().toISOString().slice(0, 10)): any {
+  const strip = (x: any) => { if (!x) return x; const { reviewedBy, reviewedAt, markReviewed, ...rest } = x; return JSON.stringify(rest); };
+  const one = (o: any, n: any, isLink = false) => {
+    if (!n) return n;
+    const { markReviewed, ...clean } = n;
+    if (markReviewed) {
+      return { ...clean, reviewedBy: actor, reviewedAt: today, ...(isLink ? { status: "verified", checkedAt: today } : { status: "verified", verifiedAt: clean.verifiedAt || today }) };
+    }
+    const same = o && strip(o) === strip(n);
+    return { ...clean, reviewedBy: same ? o.reviewedBy ?? null : null, reviewedAt: same ? o.reviewedAt ?? null : null,
+      ...(isLink && !same && clean.status === "verified" ? { status: "pending_verification" } : {}) };
+  };
+  const out: any = { ...newF };
+  for (const k of ["kenyaRequirement", "biometrics", "visaCentre", "appointment", "maxStay"]) if (newF[k]) out[k] = one(oldF?.[k], newF[k]);
+  if (newF.fees) out.fees = newF.fees.map((f: any, i: number) => one(oldF?.fees?.[i], f));
+  if (newF.links) out.links = newF.links.map((l: any) => one((oldF?.links ?? []).find((x: any) => x.url === l.url && x.type === l.type), l, true));
+  return out;
+}
 const actionSchema = z.object({
   kind: z.enum(["apply_online", "check_eligibility", "visa_centre", "sponsor", "embassy", "requirements", "submission"]),
   label: z.string().trim().min(3).max(120).refine((l) => !/^apply now$/i.test(l), "Use a label that names the real channel, not 'Apply now'."),
@@ -439,6 +547,53 @@ export function registerVisitVisaRoutes(app: Express, isAuthenticated: RequestHa
     } catch (e) { sendErr(res, e); }
   });
 
+  app.get("/api/visit-visas/packages", async (_req, res) => {
+    try {
+      const pk = await loadPackages();
+      res.set("Cache-Control", "public, max-age=60");
+      res.json(pk.filter((p) => p.onSale));
+    } catch (e) { sendErr(res, e); }
+  });
+
+  app.get("/api/admin/visit-visas/packages", isAuthenticated, isAdmin, async (_req, res) => {
+    try { res.json(await loadPackages(true)); } catch (e) { sendErr(res, e); }
+  });
+
+  app.patch("/api/admin/visit-visas/packages/:slug", isAuthenticated, isAdmin, async (req, res) => {
+    try {
+      const b = z.object({
+        title: z.string().trim().min(3).max(120).optional(), summary: z.string().trim().min(10).max(600).optional(),
+        inclusions: z.array(z.string().trim().min(3).max(240)).min(1).max(12).optional(), exclusions: z.array(z.string().trim().min(3).max(240)).min(1).max(12).optional(),
+        regulatedNote: z.string().trim().max(600).nullable().optional(), turnaround: z.string().trim().max(120).nullable().optional(),
+        termsVersion: z.string().trim().regex(/^[a-z0-9-]{6,60}$/).optional(), sortOrder: z.number().int().min(0).max(1000).optional(),
+        active: z.boolean().optional(), price: z.number().int().min(1).max(1_000_000).optional(), reason: reasonField,
+      }).parse(req.body);
+      const slug = req.params.slug;
+      const out = await tx(async (client) => {
+        const old = await client.query(`SELECT * FROM visit_visa_packages WHERE slug = $1 FOR UPDATE`, [slug]);
+        if (!old.rows[0]) throw new HttpError(404, "Package not found.");
+        const map: Record<string, string> = { title: "title", summary: "summary", inclusions: "inclusions", exclusions: "exclusions", regulatedNote: "regulated_note", turnaround: "turnaround", termsVersion: "terms_version", sortOrder: "sort_order", active: "active" };
+        const cols = Object.entries(b).filter(([k, v]) => k in map && v !== undefined);
+        if (cols.length) {
+          const sets = cols.map(([k], i) => `${map[k]} = $${i + 2}${k === "inclusions" || k === "exclusions" ? "::jsonb" : ""}`).join(", ");
+          await client.query(`UPDATE visit_visa_packages SET ${sets}, updated_by = $${cols.length + 2}, updated_at = now() WHERE slug = $1`,
+            [slug, ...cols.map(([k, v]) => (k === "inclusions" || k === "exclusions" ? JSON.stringify(v) : v)), actorOf(req).email ?? actorOf(req).id]);
+        }
+        let oldPrice: number | null = null;
+        if (b.price !== undefined) {
+          const sp = await client.query(`SELECT price FROM services WHERE slug = $1 OR code = $1 LIMIT 1 FOR UPDATE`, [slug]);
+          if (!sp.rows[0]) throw new HttpError(404, "No services row for this package — it isn't on sale.");
+          oldPrice = Number(sp.rows[0].price);
+          await client.query(`UPDATE services SET price = $2 WHERE slug = $1 OR code = $1`, [slug, b.price]);
+        }
+        const { reason, ...newVals } = b;
+        await audit(client, req, "package", slug, "update", { ...old.rows[0], price: oldPrice }, newVals, reason);
+        return (await client.query(`SELECT * FROM visit_visa_packages WHERE slug = $1`, [slug])).rows[0];
+      });
+      res.json(out);
+    } catch (e) { sendErr(res, e); }
+  });
+
   app.get("/api/visit-visas/kit-check", async (req, res) => {
     const d = await checkVisitVisaKit(String(req.query.country ?? ""));
     res.json(d);
@@ -452,11 +607,15 @@ export function registerVisitVisaRoutes(app: Express, isAuthenticated: RequestHa
       let rules: VVServiceRule[] | null = null;
       try { rules = await loadServiceRules(); } catch { /* fail closed below */ }
       const ruleFor = (t: ServiceType) => rules?.find((r) => r.destinationCode === dest.code && r.serviceType === t) ?? null;
+      let pkgs: PackageRow[] = [];
+      try { pkgs = await loadPackages(); } catch { /* table not migrated yet */ }
       const offer = async (slug: PaidVisitVisaSlug) => {
         const g = rules ? canCheckout(ruleFor(SLUG_TO_SERVICE_TYPE[slug])) : paidServiceDecision(SLUG_TO_SERVICE_TYPE[slug], dest.name, null);
-        if (!g.allowed) return { allowed: false, price: null, reason: g.reason };
+        const pkg = pkgs.find((p) => p.slug === slug) ?? null;
+        if (!g.allowed) return { allowed: false, price: null, reason: g.reason, package: pkg };
+        if (pkgs.length && !pkg) return { allowed: false, price: null, reason: "This package is not offered right now.", package: null };
         const price = await servicePrice(slug);
-        return price ? { allowed: true, price, reason: "" } : { allowed: false, price: null, reason: "Paid help is not on sale right now." };
+        return price ? { allowed: true, price, currency: "KES", reason: "", package: pkg } : { allowed: false, price: null, reason: "Paid help is not on sale right now.", package: pkg };
       };
       const [kit, dfy, assessment, review] = await Promise.all([
         offer("visit_visa_kit"), offer("visit_visa_done_for_you"), offer("visit_visa_assessment"), offer("visit_visa_document_review"),
@@ -654,6 +813,7 @@ export function registerVisitVisaRoutes(app: Express, isAuthenticated: RequestHa
         patch.approved_by = actorOf(req).email ?? actorOf(req).id;
         patch.published_at = new Date().toISOString();
       }
+      if (patch.facts) patch.facts = applyStaffReview(cur.facts ?? {}, patch.facts, actorOf(req).email ?? actorOf(req).id ?? "admin");
       const out = await auditedUpdate(req, "visit_visa_routes", "route", req.params.id, patch, b.reason);
       res.json(mapRoute(out, true));
     } catch (e) { sendErr(res, e); }

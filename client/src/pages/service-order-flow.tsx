@@ -198,7 +198,13 @@ function ServiceOrderFlowInner() {
   const [extraInput, setExtraInput] = useState("");
   // 2026-12-17: visit visa services — destination list from the directory (regulated countries excluded).
   const isVisitVisa = ["visit_visa_kit", "visit_visa_done_for_you", "visit_visa_assessment", "visit_visa_document_review"].includes(slug);
-  const [vvAgree, setVvAgree] = useState(false);
+  // 2026-12-18: four explicit acceptances (scope, terms, privacy, refund) — sent to and recorded by the server.
+  const [vvConsent, setVvConsent] = useState({ scope: false, terms: false, privacy: false, refund: false });
+  const vvAgree = vvConsent.scope && vvConsent.terms && vvConsent.privacy && vvConsent.refund;
+  const { data: vvPackages } = useQuery<{ slug: string; title: string; summary: string; inclusions: string[]; exclusions: string[]; regulatedNote: string | null; turnaround: string | null; termsVersion: string; price: number | null; currency: string }[]>({
+    queryKey: ["/api/visit-visas/packages"], enabled: isVisitVisa,
+  });
+  const vvPackage = vvPackages?.find((p) => p.slug === slug) ?? null;
   const { data: vvDir } = useQuery<{ destinations: VVDestination[] }>({ queryKey: ["/api/visit-visas"], enabled: isVisitVisa });
   const vvOptions = (vvDir?.destinations ?? []).filter((d) => !REGULATED_CODES.has(d.code));
   useEffect(() => {
@@ -561,7 +567,7 @@ function ServiceOrderFlowInner() {
       return;
     }
     if (isVisitVisa && !vvAgree) {
-      toast({ title: "Please confirm", description: "Tick the box to confirm you understand the fees and refund policy.", variant: "destructive" });
+      toast({ title: "Please confirm", description: "Accept the service scope, terms, privacy notice and refund policy to continue.", variant: "destructive" });
       return;
     }
     if (meta.needsJobDescription && !jobDescription.trim()) {
@@ -602,6 +608,7 @@ function ServiceOrderFlowInner() {
       // 2026-12-18: answers from the eligibility checker (passport, residence, purpose, days) → the case.
       if (isVisitVisa) {
         try { const intake = sessionStorage.getItem("wah_vv_intake"); if (intake) form.append("vvIntake", intake); } catch { /* ignore */ }
+        form.append("vvConsent", JSON.stringify({ ...vvConsent, termsVersion: vvPackage?.termsVersion ?? "" }));
       }
       if (extraInput)     form.append("extraInput", extraInput);
       // Guest fields.
@@ -1341,14 +1348,34 @@ function ServiceOrderFlowInner() {
               </div>
 
               {isVisitVisa && (
-                <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 space-y-1.5" data-testid="visit-visa-terms">
-                  <p><strong>This is WorkAbroad Hub's service fee only.</strong> {FEES_NOTE}</p>
-                  {slug === "visit_visa_done_for_you" && <p>{REFUND_POLICY}</p>}
-                  <p>{NO_GUARANTEE_NOTE} WorkAbroad Hub is not a government agency, embassy or visa centre.</p>
-                  <label className="flex items-start gap-2 pt-1 text-sm">
-                    <input type="checkbox" checked={vvAgree} onChange={(e) => setVvAgree(e.target.checked)} className="mt-0.5 h-4 w-4" data-testid="checkbox-visit-visa-terms" />
-                    <span>I understand the government fee is separate, approval is decided only by the authorities{slug === "visit_visa_done_for_you" ? ", and the refund policy above" : ""}.</span>
-                  </label>
+                <div className="space-y-3" data-testid="visit-visa-terms">
+                  {vvPackage && (
+                    <div className="rounded-lg border p-3 text-xs space-y-1.5" data-testid="visit-visa-package-scope">
+                      <p className="text-sm font-semibold">{vvPackage.title}{vvPackage.price ? ` — KES ${Number(vvPackage.price).toLocaleString("en-KE")}` : ""}</p>
+                      <p>{vvPackage.summary}</p>
+                      <p className="font-medium">Included</p>
+                      <ul className="list-disc pl-5">{vvPackage.inclusions.map((i) => <li key={i}>{i}</li>)}</ul>
+                      <p className="font-medium">Not included</p>
+                      <ul className="list-disc pl-5">{vvPackage.exclusions.map((i) => <li key={i}>{i}</li>)}</ul>
+                      {vvPackage.regulatedNote && <p className="text-muted-foreground">{vvPackage.regulatedNote}</p>}
+                    </div>
+                  )}
+                  <div className="rounded-lg border border-amber-300 bg-amber-50 p-3 text-xs text-amber-950 space-y-1.5">
+                    <p><strong>This is WorkAbroad Hub's service fee only.</strong> {FEES_NOTE}</p>
+                    <p>{REFUND_POLICY}</p>
+                    <p>{NO_GUARANTEE_NOTE} WorkAbroad Hub is not a government agency, embassy or visa centre. Only the immigration authority decides your visa.</p>
+                    {([
+                      ["scope", <>I've read what this package includes and does not include.</>],
+                      ["terms", <>I accept the <a href="/visit-visas/terms" target="_blank" rel="noopener noreferrer" className="underline">Visit Visa Assistance terms</a>{vvPackage ? ` (${vvPackage.termsVersion})` : ""}.</>],
+                      ["privacy", <>I've read the <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="underline">privacy notice</a>.</>],
+                      ["refund", <>I accept the <a href="/refund-policy" target="_blank" rel="noopener noreferrer" className="underline">cancellation and refund policy</a>.</>],
+                    ] as const).map(([k, text]) => (
+                      <label key={k} className="flex items-start gap-2 pt-1 text-sm">
+                        <input type="checkbox" checked={vvConsent[k]} onChange={(e) => setVvConsent({ ...vvConsent, [k]: e.target.checked })} className="mt-0.5 h-4 w-4" data-testid={`checkbox-visit-visa-${k}`} />
+                        <span>{text}</span>
+                      </label>
+                    ))}
+                  </div>
                 </div>
               )}
 

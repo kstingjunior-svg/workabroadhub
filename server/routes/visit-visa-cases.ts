@@ -34,7 +34,7 @@ import { z } from "zod";
 import { pool } from "../db";
 import { getSupabaseAdmin } from "../supabaseClient";
 import {
-  ASSISTANCE_SLUGS, CASE_STATUSES, effectiveCaseStatus, FILE_RETENTION_DAYS_AFTER_CLOSE, safeDocLabel, sniffFileType,
+  ASSISTANCE_SLUGS, CASE_STATUSES, effectiveCaseStatus, FILE_RETENTION_DAYS_AFTER_CLOSE, paymentState, safeDocLabel, sniffFileType, UPLOAD_CONSENT_TEXT,
   UPLOAD_MAX_BYTES, UPLOAD_MAX_PER_CASE, type AssistanceSlug, type CaseStatus,
 } from "../../shared/visit-visa-facts";
 import { normalizeCountry, sanitizeProfile } from "../../shared/visit-visas";
@@ -76,6 +76,7 @@ export function ensureCaseBucket(): Promise<boolean> {
 /** Creates the tracking case for a new assistance order. Idempotent per order. */
 export async function createCaseForOrder(opts: {
   orderId: string; userId: string; slug: AssistanceSlug; targetCountry: string | null; intake?: Record<string, unknown> | null;
+  consent?: Record<string, unknown> | null;
 }): Promise<string | null> {
   const code = normalizeCountry(opts.targetCountry);
   const dest = code ? (await pool.query(`SELECT id FROM visit_visa_destinations WHERE country_code = $1`, [code])).rows[0] : null;
@@ -86,10 +87,10 @@ export async function createCaseForOrder(opts: {
   const answers = typeof (i as any).answers === "object" && (i as any).answers ? (i as any).answers : {};
   const reference = "VC-" + crypto.randomBytes(4).toString("hex").toUpperCase();
   const { rows } = await pool.query(
-    `INSERT INTO visit_visa_cases (reference, user_id, service_order_id, service_slug, destination_id, nationality, passport_type, residence_country, purpose, duration_days, answers)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb)
+    `INSERT INTO visit_visa_cases (reference, user_id, service_order_id, service_slug, destination_id, nationality, passport_type, residence_country, purpose, duration_days, answers, consent)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11::jsonb,$12::jsonb)
      ON CONFLICT (service_order_id) DO NOTHING RETURNING id`,
-    [reference, opts.userId, opts.orderId, opts.slug, dest?.id ?? null, profile.nationality, profile.passportType, profile.residence, purpose, dur, JSON.stringify(answers).slice(0, 4000)],
+    [reference, opts.userId, opts.orderId, opts.slug, dest?.id ?? null, profile.nationality, profile.passportType, profile.residence, purpose, dur, JSON.stringify(answers).slice(0, 4000), JSON.stringify(opts.consent ?? {})],
   );
   if (rows[0]) {
     await pool.query(
@@ -105,7 +106,7 @@ export async function createCaseForOrder(opts: {
 const CASE_SELECT = `
   SELECT c.*, d.name AS destination_name, d.slug AS destination_slug, d.flag AS destination_flag,
          o.status AS order_status, o.amount AS order_amount, o.currency AS order_currency, o.payment_method,
-         o.paid_at, o.created_at AS order_created_at, o.service_name, o.completed_at AS order_completed_at
+         o.paid_at, o.created_at AS order_created_at, o.service_name, o.completed_at AS order_completed_at, o.payment_ref
     FROM visit_visa_cases c
     LEFT JOIN visit_visa_destinations d ON d.id = c.destination_id
     LEFT JOIN service_orders o ON o.id::text = c.service_order_id`;
@@ -119,9 +120,12 @@ function mapCase(r: any, admin = false) {
     profile: { nationality: r.nationality, passportType: r.passport_type, residence: r.residence_country },
     payment: {
       orderId: r.service_order_id, amount: r.order_amount, currency: r.order_currency || "KES",
-      status: r.order_status, method: r.payment_method, paidAt: iso(r.paid_at),
-      paid: ["paid", "processing", "completed", "awaiting_review"].includes(String(r.order_status)),
+      status: r.order_status, state: paymentState(r.order_status), method: r.payment_method, paidAt: iso(r.paid_at),
+      paid: paymentState(r.order_status) === "successful",
+      providerRef: admin ? r.payment_ref ?? null : undefined,
     },
+    consent: r.consent && Object.keys(r.consent).length ? { termsVersion: r.consent.termsVersion, acceptedAt: r.consent.acceptedAt } : null,
+    uploadConsentAt: iso(r.upload_consent_at),
     guidanceReady: r.service_slug === "visit_visa_kit" && r.order_status === "completed",
     assignedTo: admin ? r.assigned_to : undefined,
     answers: admin ? r.answers : undefined,
@@ -140,12 +144,12 @@ async function caseDetail(id: string, admin: boolean) {
   if (!r) return null;
   const [msgs, docs] = await Promise.all([
     pool.query(`SELECT id, author, body, created_at, read_at FROM visit_visa_case_messages WHERE case_id = $1 ORDER BY created_at`, [id]),
-    pool.query(`SELECT id, kind, uploaded_by, label, mime_type, size_bytes, created_at FROM visit_visa_case_documents WHERE case_id = $1 AND deleted_at IS NULL ORDER BY created_at`, [id]),
+    pool.query(`SELECT id, kind, uploaded_by, label, purpose, mime_type, size_bytes, created_at FROM visit_visa_case_documents WHERE case_id = $1 AND deleted_at IS NULL ORDER BY created_at`, [id]),
   ]);
   return {
     ...mapCase(r, admin),
     messages: msgs.rows.map((m: any) => ({ id: String(m.id), author: m.author, body: m.body, createdAt: iso(m.created_at), read: !!m.read_at })),
-    documents: docs.rows.map((d: any) => ({ id: d.id, kind: d.kind, uploadedBy: d.uploaded_by, label: d.label, mimeType: d.mime_type, sizeBytes: d.size_bytes, createdAt: iso(d.created_at) })),
+    documents: docs.rows.map((d: any) => ({ id: d.id, kind: d.kind, uploadedBy: d.uploaded_by, label: d.label, purpose: d.purpose, mimeType: d.mime_type, sizeBytes: d.size_bytes, createdAt: iso(d.created_at) })),
   };
 }
 
@@ -192,7 +196,7 @@ async function signedLink(req: Request, caseId: string, docId: string, who: "cus
 /** Deletes files of cases closed/cancelled more than 90 days ago. */
 export async function purgeExpiredCaseFiles(): Promise<number> {
   const { rows } = await pool.query(
-    `SELECT id FROM visit_visa_cases WHERE status IN ('closed','cancelled') AND files_purged_at IS NULL
+    `SELECT id FROM visit_visa_cases WHERE status IN ('closed','cancelled','refunded') AND files_purged_at IS NULL
        AND closed_at IS NOT NULL AND closed_at < now() - make_interval(days => $1)`,
     [FILE_RETENTION_DAYS_AFTER_CLOSE],
   );
@@ -272,23 +276,50 @@ export function registerVisitVisaCaseRoutes(app: Express, isAuthenticated: Reque
       if (!c) return res.status(404).json({ message: "Case not found." });
       const row = await loadCase(c.id);
       const status = effectiveCaseStatus(c.status, row?.order_status);
-      if (["awaiting_payment", "closed", "cancelled"].includes(status)) {
+      if (["awaiting_payment", "closed", "cancelled", "refunded"].includes(status)) {
         return res.status(409).json({ message: status === "awaiting_payment" ? "You can upload documents once your payment is confirmed." : "This case is closed." });
       }
       const { rows: cnt } = await pool.query(`SELECT COUNT(*)::int AS n FROM visit_visa_case_documents WHERE case_id = $1 AND deleted_at IS NULL`, [c.id]);
       if (cnt[0].n >= UPLOAD_MAX_PER_CASE) return res.status(409).json({ message: `You can upload up to ${UPLOAD_MAX_PER_CASE} files per case.` });
+      if (!c.upload_consent_at) return res.status(409).json({ code: "UPLOAD_CONSENT_REQUIRED", message: "Please read and accept how we handle your documents before uploading." });
       if (!(await singleFile(req, res))) return;
       const stored = await storeFile(c.id, req.file);
       if ("error" in stored) return res.status(stored.status).json({ message: stored.error });
       const label = safeDocLabel(req.body?.label);
+      const purpose = safeDocLabel(req.body?.purpose || "Supporting document for my visa assistance request").slice(0, 80);
       const { rows } = await pool.query(
-        `INSERT INTO visit_visa_case_documents (case_id, kind, uploaded_by, uploader_id, label, storage_path, mime_type, size_bytes, sha256)
-         VALUES ($1,'supporting','customer',$2,$3,$4,$5,$6,$7) RETURNING id`,
-        [c.id, userIdOf(req), label, stored.path, stored.mime, req.file.size, stored.sha],
+        `INSERT INTO visit_visa_case_documents (case_id, kind, uploaded_by, uploader_id, label, purpose, storage_path, mime_type, size_bytes, sha256)
+         VALUES ($1,'supporting','customer',$2,$3,$4,$5,$6,$7,$8) RETURNING id`,
+        [c.id, userIdOf(req), label, purpose, stored.path, stored.mime, req.file.size, stored.sha],
       );
       await auditCase(req, c.id, "document_upload_customer", null, { docId: rows[0].id, label, size: req.file.size }, null);
       await pool.query(`UPDATE visit_visa_cases SET updated_at = now() WHERE id = $1`, [c.id]);
       res.status(201).json({ id: rows[0].id, label });
+    } catch (e) { sendErr(res, e); }
+  });
+
+  app.post("/api/visit-visa-cases/:id/upload-consent", isAuthenticated, async (req: any, res) => {
+    try {
+      const c = await ownCase(req);
+      if (!c) return res.status(404).json({ message: "Case not found." });
+      if (req.body?.accept !== true) return res.status(400).json({ message: "Tick the box to agree." });
+      await pool.query(`UPDATE visit_visa_cases SET upload_consent_at = COALESCE(upload_consent_at, now()), upload_consent_text = COALESCE(upload_consent_text, $2), updated_at = now() WHERE id = $1`, [c.id, UPLOAD_CONSENT_TEXT]);
+      await auditCase(req, c.id, "upload_consent", null, { text: UPLOAD_CONSENT_TEXT }, null);
+      res.json({ ok: true });
+    } catch (e) { sendErr(res, e); }
+  });
+
+  /** Customer deletes ALL their uploaded documents for a case (immediate, permanent). */
+  app.delete("/api/visit-visa-cases/:id/documents", isAuthenticated, async (req: any, res) => {
+    try {
+      const c = await ownCase(req);
+      if (!c) return res.status(404).json({ message: "Case not found." });
+      const { rows } = await pool.query(
+        `UPDATE visit_visa_case_documents SET deleted_at = now() WHERE case_id = $1 AND uploaded_by = 'customer' AND deleted_at IS NULL RETURNING storage_path`, [c.id]);
+      if (rows.length) await getSupabaseAdmin()?.storage.from(CASE_BUCKET).remove(rows.map((r: any) => r.storage_path));
+      await auditCase(req, c.id, "documents_delete_all_customer", { count: rows.length }, null, null);
+      await pool.query(`INSERT INTO visit_visa_case_messages (case_id, author, body) VALUES ($1,'system',$2)`, [c.id, `You deleted ${rows.length} uploaded document(s).`]);
+      res.json({ ok: true, deleted: rows.length });
     } catch (e) { sendErr(res, e); }
   });
 
@@ -370,7 +401,7 @@ export function registerVisitVisaCaseRoutes(app: Express, isAuthenticated: Reque
       const sets: string[] = []; const vals: unknown[] = [req.params.id];
       if (b.status) {
         vals.push(b.status); sets.push(`status = $${vals.length}`);
-        sets.push(["closed", "cancelled"].includes(b.status) ? "closed_at = COALESCE(closed_at, now())" : "closed_at = NULL");
+        sets.push(["closed", "cancelled", "refunded"].includes(b.status) ? "closed_at = COALESCE(closed_at, now())" : "closed_at = NULL");
       }
       if (b.assignedTo !== undefined) { vals.push(b.assignedTo || null); sets.push(`assigned_to = $${vals.length}`); }
       if (!sets.length) return res.status(400).json({ message: "Nothing to change." });

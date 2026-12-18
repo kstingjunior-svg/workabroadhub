@@ -11,7 +11,7 @@
  * fills facts that are still empty, so admin edits are never overwritten.
  */
 import {
-  decideRoute, GCC_CODES, PROFILE_COUNTRIES, purposeLabel, SCHENGEN_CODES,
+  channelOf, decideRoute, GCC_CODES, PROFILE_COUNTRIES, purposeLabel, SCHENGEN_CODES,
   type ApplicantProfile, type Purpose, type RouteDecision, type VVDestination,
 } from "./visit-visas";
 
@@ -23,7 +23,18 @@ export interface Fact {
   text: string;
   status: FactStatus;
   sourceUrl?: string | null;
-  verifiedAt?: string | null; // YYYY-MM-DD
+  verifiedAt?: string | null; // YYYY-MM-DD — date the official source was checked
+  /** Staff member who reviewed the official source. Only then may the UI say "Verified". */
+  reviewedBy?: string | null;
+  reviewedAt?: string | null; // YYYY-MM-DD
+}
+
+/** Public verification label. "Verified" only after a named staff review (2026-12-18 brief §11). */
+export function factBadge(f: Pick<Fact, "status" | "verifiedAt" | "reviewedBy" | "reviewedAt">): { kind: "staff_verified" | "source_checked" | "awaiting"; text: string } {
+  const d = (x?: string | null) => (x ? new Date(`${x}T12:00:00+03:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "");
+  if (f.status !== "verified") return { kind: "awaiting", text: "Awaiting verification" };
+  if (f.reviewedBy && f.reviewedAt) return { kind: "staff_verified", text: `Verified by WorkAbroad Hub staff ${d(f.reviewedAt)}` };
+  return { kind: "source_checked", text: `Official source checked ${d(f.verifiedAt)} — awaiting staff review` };
 }
 
 export interface FeeLine extends Fact {
@@ -40,6 +51,8 @@ export interface RouteFacts {
   visaCentre?: Fact;
   appointment?: Fact;
   maxStay?: Fact;
+  /** Official links, each with its own type, provider, status and review (seeded once, then admin-managed). */
+  links?: OfficialLinkRec[];
   /** Bumped when the seed's content changes; lets the boot seed add new official items once. */
   seedVersion?: number;
 }
@@ -278,7 +291,8 @@ export const PAY_TO_LABEL: Record<FeeLine["payTo"], string> = {
 export interface EligibilityInput {
   profile: ApplicantProfile;
   destinationCode: string;
-  purpose: Purpose;
+  /** "other" = a purpose not listed → always manual review. */
+  purpose: Purpose | "other";
   durationDays: number;
   /** Answers to destination-specific questions (keys from QUESTIONS). */
   answers: Record<string, string>;
@@ -330,8 +344,23 @@ const MAX_DAYS: Record<string, { days: number; text: string }> = {
 export type CheckLevel = "info" | "warning" | "stop";
 export interface CheckNote { level: CheckLevel; text: string }
 
+/** The six transparent result states (brief §4). Route guidance only — never a visa decision. */
+export type CheckOutcome = "direct_online" | "embassy_or_centre" | "sponsor" | "more_info" | "manual_review" | "official_confirmation";
+export const CHECK_OUTCOME_LABEL: Record<CheckOutcome, string> = {
+  direct_online: "Direct online route appears to apply",
+  embassy_or_centre: "Embassy or visa-centre route required",
+  sponsor: "Sponsor, host or approved-channel route required",
+  more_info: "More information needed",
+  manual_review: "Manual review required",
+  official_confirmation: "Official authority confirmation required",
+};
+
 export interface EligibilityResult {
   decision: RouteDecision;
+  outcome: CheckOutcome;
+  /** Date and official sources of the route rules used for this result. */
+  rulesCheckedAt: string | null;
+  sources: string[];
   notes: CheckNote[];
   /** True only when our checked route applies (profile + purpose + duration + answers). Never means "approved". */
   routeApplies: boolean;
@@ -339,7 +368,8 @@ export interface EligibilityResult {
 }
 
 export function evaluateEligibility(dest: Pick<VVDestination, "code" | "name" | "category" | "routes">, input: EligibilityInput): EligibilityResult {
-  const decision = decideRoute(dest, input.profile, input.purpose);
+  const isOther = input.purpose === "other";
+  const decision = decideRoute(dest, input.profile, isOther ? null : (input.purpose as Purpose));
   const notes: CheckNote[] = [];
   let ok = decision.outcome === "route";
   if (decision.outcome !== "route") notes.push({ level: "warning", text: decision.message });
@@ -364,44 +394,127 @@ export function evaluateEligibility(dest: Pick<VVDestination, "code" | "name" | 
   if (ans.gccResident === "yes" && (dest.code === "OMN" || dest.code === "QAT" || dest.code === "BHR")) {
     notes.push({ level: "info", text: "GCC residents may have different options — answer the official eligibility check with your residence details." });
   }
+  if (isOther) {
+    ok = false;
+    notes.push({ level: "warning", text: "Your purpose isn't one of the listed visitor purposes. A team member or the official authority needs to look at it — visitor visas never allow work." });
+  }
   if (ans.refusedBefore === "yes") {
     notes.push({ level: "info", text: "Declare any previous refusal honestly on the official form. Hiding it is a common reason for refusal or bans." });
   }
   const resName = PROFILE_COUNTRIES.find((c) => c.code === input.profile.residence)?.name ?? "your country";
+  const needsInfo = days <= 0 || (SCHENGEN_CODES.has(dest.code) && ans.schengenMain === "unsure");
+  const channel = decision.route ? channelOf(decision.route.routeType) : null;
+  const outcome: CheckOutcome = isOther ? "manual_review"
+    : needsInfo ? "more_info"
+    : !ok ? "official_confirmation"
+    : channel === "online" ? "direct_online"
+    : channel === "visa_centre" || channel === "embassy" ? "embassy_or_centre"
+    : channel === "sponsor" ? "sponsor"
+    : "official_confirmation"; // live eligibility checks: the official site decides
+  if (ok && needsInfo) ok = false;
   const summary = ok
     ? `The official route below applies to your answers (${purposeLabel(input.purpose).toLowerCase()}, ${days} days, applying from ${resName}). This is not a visa decision — only the official authority decides.`
     : "Your answers don't match the route we've checked. Use the official site for your situation before paying anyone.";
   notes.push({ level: "info", text: "No one can guarantee a visa. WorkAbroad Hub is not a government agency or visa decision-maker." });
   // When our checked route doesn't fit the answers, never show apply / book buttons — only the official requirements.
   const shown = ok ? decision : { ...decision, actions: decision.actions.filter((x) => x.kind === "requirements") };
-  return { decision: shown, notes, routeApplies: ok, summary };
+  return {
+    decision: shown, outcome, notes, routeApplies: ok, summary,
+    rulesCheckedAt: decision.route?.lastVerifiedAt ?? null, sources: decision.route?.sourceUrls ?? [],
+  };
 }
 
 // ─── Cases (paid assistance) ────────────────────────────────────────────────
 
-export const CASE_STATUSES = ["awaiting_payment", "paid", "in_review", "action_needed", "in_progress", "completed", "closed", "cancelled"] as const;
+export const CASE_STATUSES = ["awaiting_payment", "paid", "in_review", "action_needed", "in_progress", "guidance_delivered", "completed", "closed", "cancelled", "refunded"] as const;
 export type CaseStatus = (typeof CASE_STATUSES)[number];
 
 export const CASE_STATUS_LABEL: Record<CaseStatus, string> = {
   awaiting_payment: "Awaiting payment",
-  paid: "Paid — waiting for our team",
-  in_review: "Our team is reviewing",
-  action_needed: "Action needed from you",
+  paid: "Received",
+  in_review: "Under review",
+  action_needed: "Awaiting your information",
   in_progress: "In progress",
+  guidance_delivered: "Guidance delivered",
   completed: "Completed",
   closed: "Closed",
   cancelled: "Cancelled",
+  refunded: "Refunded",
 };
 
 /** The customer-visible progress steps. */
-export const CASE_STEPS: CaseStatus[] = ["awaiting_payment", "paid", "in_review", "in_progress", "completed"];
+export const CASE_STEPS: CaseStatus[] = ["awaiting_payment", "paid", "in_review", "guidance_delivered", "completed"];
+/** These statuses track only WorkAbroad Hub's assistance — never the embassy application. */
+export const CASE_STATUS_DISCLAIMER = "This tracks WorkAbroad Hub's assistance only — not your visa application. Only the embassy or immigration authority can tell you the status of your visa application.";
 
 /** Case status as the customer should see it, given the server-side payment status of its order. */
 export function effectiveCaseStatus(caseStatus: CaseStatus, orderStatus: string | null | undefined): CaseStatus {
-  const paid = ["paid", "processing", "completed", "awaiting_review"].includes(String(orderStatus));
-  if (caseStatus === "awaiting_payment" && paid) return "paid";
+  const ps = paymentState(orderStatus);
+  if (ps === "refunded") return "refunded";
+  if (caseStatus === "awaiting_payment" && ps === "successful") return "paid";
   return caseStatus;
 }
+
+export type PaymentState = "pending" | "successful" | "failed" | "cancelled" | "expired" | "refunded";
+/** Payment state from the server-side order record only (set by the verified M-Pesa / PayPal pipeline). */
+export function paymentState(orderStatus: string | null | undefined): PaymentState {
+  const s = String(orderStatus ?? "").toLowerCase();
+  if (["paid", "processing", "completed", "awaiting_review", "success"].includes(s)) return "successful";
+  if (["refunded", "refund_processed"].includes(s)) return "refunded";
+  if (["failed", "payment_failed"].includes(s)) return "failed";
+  if (["cancelled", "canceled"].includes(s)) return "cancelled";
+  if (["expired", "abandoned"].includes(s)) return "expired";
+  return "pending";
+}
+export const PAYMENT_STATE_LABEL: Record<PaymentState, string> = {
+  pending: "Payment pending", successful: "Paid", failed: "Payment failed", cancelled: "Payment cancelled", expired: "Payment expired", refunded: "Refunded",
+};
+
+// ─── Packages, terms and consent (2026-12-18 next phase §5) ────────────────
+
+/** Version customers accept before paying. Bump when the terms page text changes. */
+export const VV_TERMS_VERSION = "vv-assistance-terms-2026-12-18-v1";
+
+export interface PackageContent {
+  slug: AssistanceSlug; title: string; summary: string; inclusions: string[]; exclusions: string[];
+  regulatedNote: string; turnaround: string | null; termsVersion: string; sortOrder: number; active: boolean;
+}
+const COMMON_EXCLUSIONS = [
+  "Government and visa-centre fees (you pay these directly to the official recipient)",
+  "Any guarantee of visa approval, processing time or outcome",
+  "Signing or submitting the application on your behalf",
+];
+const REGULATED_NOTE = "Not regulated immigration or legal advice. For the UK, Canada, Australia and the USA, paid help must come from a licensed adviser — we don't sell it there.";
+
+/** Initial package content (inserted once; then edited in admin). Prices live in the services table. */
+export const DEFAULT_PACKAGES: PackageContent[] = [
+  { slug: "visit_visa_kit", title: "Application Guidance", summary: "Your official checklist, route walkthrough and general process guidance as a personal document pack.",
+    inclusions: ["Personal checklist based on the official requirements", "Walkthrough of the official route for your destination", "Cover-letter draft and sample itinerary for you to adapt", "Common interview questions to practise"],
+    exclusions: [...COMMON_EXCLUSIONS, "Review of your actual documents"], regulatedNote: REGULATED_NOTE, turnaround: null, termsVersion: VV_TERMS_VERSION, sortOrder: 10, active: true },
+  { slug: "visit_visa_assessment", title: "Document Assessment", summary: "A team member reviews your trip and tells you which documents the official checklist needs from you, and what's missing.",
+    inclusions: ["Review of your trip details and situation", "Personal list of documents required by the official checklist", "What's missing and how to get it", "Answers through your private request page"],
+    exclusions: [...COMMON_EXCLUSIONS, "Checking the documents themselves (see Document Review)"], regulatedNote: REGULATED_NOTE, turnaround: null, termsVersion: VV_TERMS_VERSION, sortOrder: 20, active: true },
+  { slug: "visit_visa_document_review", title: "Document Review", summary: "Upload your supporting documents privately; we check them against the published checklist and point out missing or inconsistent items.",
+    inclusions: ["Private, secure upload", "Each document checked against the published checklist", "Written feedback on missing or inconsistent items", "One re-check after you fix issues"],
+    exclusions: [...COMMON_EXCLUSIONS, "An official assessment — only the authority assesses your application", "Creating or altering documents"], regulatedNote: REGULATED_NOTE, turnaround: null, termsVersion: VV_TERMS_VERSION, sortOrder: 30, active: true },
+  { slug: "visit_visa_done_for_you", title: "Application Preparation Assistance", summary: "Guided help completing the official form and organising your information and documents. You review and approve everything before you submit.",
+    inclusions: ["Guided session to complete the official form with you", "Document organisation and a final check", "Help booking the official appointment", "WhatsApp prep call before your appointment"],
+    exclusions: [...COMMON_EXCLUSIONS], regulatedNote: REGULATED_NOTE, turnaround: null, termsVersion: VV_TERMS_VERSION, sortOrder: 40, active: true },
+];
+
+export interface ConsentInput { scope: boolean; terms: boolean; privacy: boolean; refund: boolean; termsVersion: string }
+/** All four acceptances are required, for the current terms version. */
+export function validateConsent(raw: unknown, expectedVersion: string): { ok: true; value: ConsentInput } | { ok: false; error: string } {
+  const r = (raw ?? {}) as Record<string, unknown>;
+  if (r.scope !== true || r.terms !== true || r.privacy !== true || r.refund !== true) {
+    return { ok: false, error: "Please accept the service scope, terms, privacy notice and refund policy before paying." };
+  }
+  if (r.termsVersion !== expectedVersion) return { ok: false, error: "The terms were updated — please review and accept them again." };
+  return { ok: true, value: { scope: true, terms: true, privacy: true, refund: true, termsVersion: expectedVersion } };
+}
+
+export const UPLOAD_CONSENT_TEXT =
+  "I agree that WorkAbroad Hub staff may view the documents I upload, only to provide the service I bought. They are stored privately, never shared or used to train AI, and deleted 90 days after my request closes (or sooner if I delete them).";
 
 export const ASSISTANCE_SERVICES = {
   visit_visa_kit: { title: "Application guidance pack", short: "Guidance" },
@@ -432,4 +545,119 @@ export function sniffFileType(buf: Uint8Array): (typeof UPLOAD_MIME)[number] | n
 
 export function safeDocLabel(raw: unknown): string {
   return String(raw ?? "").replace(/[^\p{L}\p{N} ,.()'&/-]/gu, " ").replace(/\s+/g, " ").trim().slice(0, 80) || "Document";
+}
+
+// ─── Official links (2026-12-18 next-phase brief §3D, §7, §11) ──────────────
+// Each official link is its own record: type, provider kind, status, checked
+// date, staff review and notes. Government sites are kept visually distinct
+// from private visa-application centres and commercial sponsors.
+
+export const LINK_TYPES = ["requirements", "application", "appointment", "fees", "contact"] as const;
+export type LinkType = (typeof LINK_TYPES)[number];
+export const LINK_TYPE_LABEL: Record<LinkType, string> = {
+  requirements: "Official requirements",
+  application: "Official application / form",
+  appointment: "Appointment, biometrics or submission",
+  fees: "Official fees",
+  contact: "Embassy / consular contact",
+};
+export type LinkProvider = "government" | "visa_centre" | "sponsor";
+export const PROVIDER_LABEL: Record<LinkProvider, string> = {
+  government: "Government website",
+  visa_centre: "Official visa centre (private company appointed by the government)",
+  sponsor: "Sponsor / intermediary",
+};
+export const LINK_STATUSES = ["draft", "pending_verification", "verified", "stale", "broken", "disabled"] as const;
+export type LinkStatus = (typeof LINK_STATUSES)[number];
+
+export interface OfficialLinkRec {
+  type: LinkType;
+  label: string;
+  url: string;
+  provider: LinkProvider;
+  status: LinkStatus;
+  checkedAt?: string | null;   // YYYY-MM-DD the source was last checked
+  reviewedBy?: string | null;  // staff member who reviewed it
+  reviewedAt?: string | null;
+  notes?: string | null;
+}
+
+export function providerOf(url: string): LinkProvider {
+  try {
+    const h = new URL(url).hostname.toLowerCase();
+    if (/vfsglobal\.com$|tlscontact\.com$/.test(h)) return "visa_centre";
+  } catch { /* fall through */ }
+  return "government";
+}
+
+/**
+ * Status shown to the public: a stored status, downgraded to "stale" when the
+ * check is older than the review threshold, or "broken" when the latest link
+ * check failed. Only "verified" and "pending_verification" (source checked,
+ * awaiting staff review) links may be shown as active official actions.
+ */
+export function effectiveLinkStatus(l: Pick<OfficialLinkRec, "status" | "checkedAt" | "reviewedAt">, opts: { now?: Date; thresholdDays?: number; broken?: boolean } = {}): LinkStatus {
+  if (l.status === "disabled" || l.status === "draft") return l.status;
+  if (opts.broken || l.status === "broken") return "broken";
+  const last = l.reviewedAt || l.checkedAt;
+  const t = last ? Date.parse(`${last}T12:00:00+03:00`) : NaN;
+  const days = Number.isNaN(t) ? Infinity : ((opts.now ?? new Date()).getTime() - t) / 86_400_000;
+  if (days > (opts.thresholdDays ?? 30) || l.status === "stale") return "stale";
+  return l.status;
+}
+export const isActiveLinkStatus = (s: LinkStatus) => s === "verified" || s === "pending_verification";
+
+export const LINK_STATUS_LABEL: Record<LinkStatus, string> = {
+  draft: "Draft",
+  pending_verification: "Official source checked — awaiting staff review",
+  verified: "Verified by WorkAbroad Hub staff",
+  stale: "Needs re-checking — use with care",
+  broken: "Link not working — check the official requirements page",
+  disabled: "Not for this applicant profile",
+};
+
+/** Builds the initial link records for a destination from the research dataset (status: pending staff review). */
+export function seedOfficialLinks(code: string, d: Record<string, any>, checkedAt: string): OfficialLinkRec[] {
+  const out: OfficialLinkRec[] = [];
+  const add = (type: LinkType, label: string, url: unknown, extra: Partial<OfficialLinkRec> = {}) => {
+    if (typeof url !== "string" || !/^https:\/\//.test(url) || out.some((x) => x.url === url && x.type === type)) return;
+    out.push({ type, label, url, provider: providerOf(url), status: "pending_verification", checkedAt, reviewedBy: null, reviewedAt: null, notes: null, ...extra });
+  };
+  add("requirements", "Official visitor visa requirements", d.requirements_url);
+  if (code === "TUR") add("application", "Turkish eVisa site", d.application_url, { status: "disabled", notes: "The Turkish MFA says ordinary Kenyan passport holders need a sticker visa through the embassy — not the eVisa." });
+  else if (code === "SAU") add("application", "Saudi tourist eVisa", d.application_url, { status: "disabled", notes: "Kenya is not on the standard tourist eVisa nationality list." });
+  else if (code === "DEU") add("application", "VIDEX application form", d.form_url);
+  else if (code === "AUS") add("application", "ImmiAccount (apply online)", d.account_url);
+  else if (code !== "LUX" && code !== "MLT") add("application", "Official application portal", d.application_url);
+  if (code === "CAN") add("application", "IRCC online account", d.account_url);
+  if (code === "SAU" || code === "TUR") add("contact", code === "SAU" ? "Royal Saudi Embassy, Nairobi" : "Turkish Embassy, Nairobi", d.appointment_or_submission_url);
+  else add("appointment", code === "POL" ? "e-Konsulat appointment booking" : "Appointment / submission", d.appointment_or_submission_url);
+  if (code === "IRL") add("contact", "Embassy of Ireland, Kenya — submission instructions", d.local_instructions_url);
+  if (code === "BHR") add("requirements", "Countries that can apply online", d.eligibility_url);
+  if (code === "KWT") add("requirements", "MOI tourist visa instructions", d.alternative_eligibility_url);
+  if (code === "QAT") add("contact", "Ministry of Interior — visa information", d.authority_information_url);
+  if (code === "LUX") add("contact", "Luxembourg MFA — Kenya representation", d.requirements_url);
+  const fee = FACTS[code]?.fees?.find((f) => f.sourceUrl)?.sourceUrl;
+  if (fee) add("fees", "Official fee information", fee);
+  return out;
+}
+
+/** Plain-language definitions (brief §11). */
+export const GLOSSARY: { term: string; meaning: string }[] = [
+  { term: "Schengen Type C visa", meaning: "A short-stay visa for the Schengen area (incl. Germany, Netherlands, Luxembourg, Malta, Poland): up to 90 days in any 180 days. One visa covers the whole area; apply to your main destination." },
+  { term: "TRV", meaning: "Temporary Resident Visa — Canada's visitor visa." },
+  { term: "B-1/B-2", meaning: "US visitor visas: B-1 for short business visits, B-2 for tourism, family visits or medical treatment." },
+  { term: "Standard Visitor visa", meaning: "The UK's main visitor visa, usually up to 6 months per visit." },
+  { term: "Subclass 600", meaning: "Australia's Visitor visa. The Tourist stream covers holidays and visiting family or friends." },
+  { term: "eVisa", meaning: "A visa you apply for and receive online. Only some nationalities can use each country's eVisa." },
+  { term: "NZeTA / ETA", meaning: "An electronic travel authority for visa-free nationalities — not a visa, and not available to every passport." },
+  { term: "Visa application centre (VFS Global, TLScontact)", meaning: "Private companies appointed by governments to take documents and biometrics. They do not decide visas." },
+  { term: "Biometrics", meaning: "Fingerprints and a photo taken for your application." },
+  { term: "Sponsor", meaning: "A person, hotel, airline or licensed agency that applies for or supports your visa (common in the Gulf)." },
+];
+
+/** Removes action buttons whose link is not active (stale, broken, disabled, draft). */
+export function activeActionsOnly<T extends { url: string }>(actions: T[], links: (OfficialLinkRec & { effective?: LinkStatus })[]): T[] {
+  const inactive = new Set(links.filter((l) => !isActiveLinkStatus(l.effective ?? l.status)).map((l) => l.url));
+  return actions.filter((a) => !inactive.has(a.url));
 }

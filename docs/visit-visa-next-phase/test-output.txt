@@ -1,0 +1,81 @@
+# Raw test output — 2026-12-18T00:06:17Z, branch feature/visit-visa-next @ f5256516
+## tests/api part 1
+ ✓ tests/api/freemium-rules.test.ts (10 tests) 91ms
+ ✓ tests/api/live-visitors.test.ts (16 tests) 685ms
+     ✓ 500 distinct visitors → live = 500, today = 500  442ms
+ ✓ tests/api/audit-20261128-security.test.ts (9 tests) 43ms
+ ✓ tests/api/async-route-errors.test.ts (3 tests) 51ms
+ ✓ tests/api/cv-production-quality.test.ts (12 tests) 24ms
+ ✓ tests/api/intel-engine.test.ts (23 tests) 36ms
+ ✓ tests/api/authentic-data.test.ts (7 tests) 29ms
+ ✓ tests/api/job-freshness-honest.test.ts (3 tests) 19ms
+ ✓ tests/api/admin-digest.test.ts (2 tests) 20ms
+ ✓ tests/api/cv-conversion-funnel.test.ts (15 tests) 13ms
+ ✓ tests/api/local-jobs-marketplace.test.ts (10 tests) 15ms
+ ✓ tests/api/live-activity.test.ts (3 tests) 11ms
+ ✓ tests/api/finance-ledger.test.ts (24 tests) 10ms
+ ✓ tests/api/campaign-links.test.ts (4 tests) 9ms
+ ✓ tests/api/employer-directory.test.ts (14 tests) 10ms
+ ✓ tests/api/firebase-rtdb-auth.test.ts (2 tests) 108363ms
+     ✓ public write still lands when the secret is rejected  108359ms
+ ✓ tests/api/cv-score-compare.test.ts (5 tests) 10ms
+ ✓ tests/api/dashboard-redesign.test.ts (6 tests) 6ms
+ ✓ tests/api/email-typo-and-reminders.test.ts (3 tests) 8ms
+ ✓ tests/api/job-tailoring.test.ts (6 tests) 8ms
+ ✓ tests/api/job-contact-paywall.test.ts (3 tests) 6ms
+ ✓ tests/api/intl-phone.test.ts (6 tests) 7ms
+ ✓ tests/api/conversion-events.test.ts (2 tests) 14ms
+ ✓ tests/api/failure-monitor.test.ts (5 tests) 5ms
+ ✓ tests/api/job-destinations.test.ts (3 tests) 5ms
+ ✓ tests/api/indexnow.test.ts (2 tests) 4ms
+ ✓ tests/api/landing-order.test.ts (2 tests) 4ms
+ ✓ tests/api/health-sweep-20261130.test.ts (2 tests) 5ms
+ ✓ tests/api/documents-no-verification.test.ts (3 tests) 4ms
+ ✓ tests/api/job-unlock-anchor.test.ts (3 tests) 3ms
+ Test Files  30 passed (30)
+      Tests  208 passed (208)
+   Duration  165.63s (transform 1.64s, setup 187ms, import 87.52s, tests 109.52s, environment 4ms)
+## tests/api part 2
+ ✓ tests/api/nanjila-voice.test.ts (12 tests) 307ms
+ ✓ tests/api/no-brand-watermark.test.ts (6 tests) 163ms
+ ✓ tests/api/nanjila-catalogue.test.ts (2 tests) 10986ms
+     ✓ knows every live charge, read from the code that charges it  10978ms
+ ✓ tests/api/name-guard.test.ts (12 tests) 96ms
+ ✓ tests/api/visit-visa-assistance.test.ts (33 tests) 46ms
+ ✓ tests/api/verifyx.test.ts (32 tests) 43ms
+ ✓ tests/api/nanjila-listen.test.ts (6 tests) 45ms
+ ✓ tests/api/visit-visas.test.ts (39 tests) 45ms
+ ✓ tests/api/session-fixation.test.ts (2 tests) 53ms
+ ✓ tests/api/scam-wall-query.test.ts (16 tests) 30ms
+ ✓ tests/api/visit-visa-next-phase.test.ts (22 tests) 30ms
+ ✓ tests/api/visa-jobs-retired.test.ts (2 tests) 20ms
+ ✓ tests/api/services-storefront.test.ts (5 tests) 10ms
+ ✓ tests/api/vacancy-validation.test.ts (22 tests) 10ms
+ ✓ tests/api/referrals.test.ts (11 tests) 10ms
+ ✓ tests/api/seo-shell.test.ts (5 tests) 7ms
+ ✓ tests/api/scam-report-public.test.ts (1 test) 8ms
+ ✓ tests/api/payments.test.ts (10 tests) 11ms
+ ✓ tests/api/nanjila-struggle-nudge.test.ts (7 tests) 6ms
+ ✓ tests/api/payment-fails.test.ts (8 tests) 6ms
+ ✓ tests/api/portal-link-checker.test.ts (7 tests) 7ms
+[Supabase] Client initialised ✓ (service role) — project: pvsxecrqfexgwspuqvlp.supabase.co
+ ✓ tests/api/nanjila-brevity.test.ts (4 tests) 7ms
+ ✓ tests/api/payment-security.test.ts (3 tests) 6ms
+ ✓ tests/api/paypal-return-url.test.ts (4 tests) 6ms
+ ✓ tests/api/signup-phone-default.test.ts (6 tests) 5ms
+[Supabase] Client initialised ✓ (service role) — project: pvsxecrqfexgwspuqvlp.supabase.co
+ ✓ tests/api/otp-paste.test.ts (3 tests) 5ms
+ ✓ tests/api/paypal-capture-audit.test.ts (6 tests) 23ms
+ ✓ tests/api/scam-wall-card.test.ts (2 tests) 6ms
+ ✓ tests/api/wfs-reminder.test.ts (3 tests) 5ms
+ ✓ tests/api/tool-price.test.ts (6 tests) 6ms
+ Test Files  30 passed (30)
+      Tests  297 passed (297)
+   Duration  217.17s (transform 2.61s, setup 233ms, import 296.91s, tests 12.01s, environment 3ms)
+## vite build
+../dist/public/assets/chart-vendor-TIIA_xyr.js                   354.86 kB │ gzip:  87.47 kB
+../dist/public/assets/vendor-9qDuYddY.js                         472.00 kB │ gzip: 156.24 kB
+✓ built in 1m
+vite exit 0
+## server tsc
+server tsc exit 0
