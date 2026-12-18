@@ -25,7 +25,7 @@ import { fileURLToPath } from "node:url";
 // the server uses — so staging can preview the Visit Visa module before
 // production has its API. Rebuild after changing shared/visit-visas.ts:
 //   npx esbuild shared/visit-visas.ts --bundle --platform=node --format=esm --outfile=staging/visit-visas.mjs
-import { buildVisitVisaSeed, canCheckout, PAID_VISIT_VISA_SERVICES, FACTS, FACTS_SEED_VERSION, OFFICIAL_CHECKLISTS, classifyLinkCheck } from "./visit-visas.mjs";
+import { buildVisitVisaSeed, canCheckout, PAID_VISIT_VISA_SERVICES, FACTS, FACTS_SEED_VERSION, OFFICIAL_CHECKLISTS, classifyLinkCheck, seedOfficialLinks, effectiveLinkStatus, activeActionsOnly, DEFAULT_PACKAGES, VV_TERMS_VERSION } from "./visit-visas.mjs";
 
 const UPSTREAM = new URL(process.env.UPSTREAM_ORIGIN || "https://workabroadhub.tech");
 const PORT = Number(process.env.PORT || 10000);
@@ -144,6 +144,8 @@ function vvData() {
   if (vvCache) return vvCache;
   const ds = JSON.parse(fs.readFileSync(DATASET, "utf8"));
   const seed = buildVisitVisaSeed(ds);
+  const rec = (code) => ds.destinations.find((x) => x.country_code === code) || {};
+  const linksFor = (code) => seedOfficialLinks(code, rec(code), "2026-12-18").map((l) => ({ ...l, effective: effectiveLinkStatus(l, { thresholdDays: 30, broken: false }) }));
   const destinations = seed.map((d) => ({
     id: d.code, code: d.code, name: d.name, slug: d.slug, region: d.region, flag: d.flag, isSchengen: d.isSchengen, active: true, displayOrder: d.displayOrder,
     category: { id: d.code + "-c", name: d.category.name, purposes: d.category.purposes, staySummary: null, conditionsSummary: d.category.conditionsSummary, schengenGroup: d.category.schengenGroup },
@@ -151,18 +153,19 @@ function vvData() {
       id: d.code + "-r", categoryId: d.code + "-c", nationality: d.route.nationality, passportType: d.route.passportType, residence: d.route.residence,
       routeType: d.route.routeType, applicationUrl: d.route.applicationUrl, requirementsUrl: d.route.requirementsUrl, appointmentUrl: d.route.appointmentUrl,
       extraLinks: d.route.extraLinks, applicantRoute: d.route.applicantRoute, eligibilityNote: d.route.eligibilityNote, extraCaveat: d.route.extraCaveat,
-      steps: d.route.steps, actions: d.route.actions, status: "published", lastVerifiedAt: d.route.lastVerifiedAt, verifiedBy: null, sourceUrls: d.route.sourceUrls,
+      steps: d.route.steps, actions: activeActionsOnly(d.route.actions, linksFor(d.code)), status: "published", lastVerifiedAt: d.route.lastVerifiedAt, verifiedBy: null, sourceUrls: d.route.sourceUrls,
       checklist: [
         ...d.checklist.map((c, i) => ({ id: d.code + "-k" + i, item: c.item, requirement: c.requirement, notes: null, sourceUrl: c.sourceUrl, lastVerifiedAt: d.route.lastVerifiedAt })),
         ...(OFFICIAL_CHECKLISTS[d.code] || []).map((c, i) => ({ id: d.code + "-o" + i, item: c.item, requirement: c.requirement, notes: null, sourceUrl: c.sourceUrl, lastVerifiedAt: "2026-12-18T00:00:00+03:00" })),
       ],
-      facts: FACTS[d.code] ? { ...FACTS[d.code], seedVersion: FACTS_SEED_VERSION } : {},
+      facts: { ...(FACTS[d.code] || {}), seedVersion: FACTS_SEED_VERSION, links: linksFor(d.code) },
     }],
   }));
   const rules = seed.flatMap((d) => d.serviceRules.map((s) => ({ id: d.code + "-" + s.serviceType, destinationId: d.code, destinationCode: d.code, serviceType: s.serviceType, mode: s.mode, legalBasis: s.legalBasis, sourceUrl: s.sourceUrl, authorisedProvider: null, approvedBy: s.approvedBy, approvedAt: s.approvedAt, note: s.note })));
   vvCache = { seed, destinations, rules };
   return vvCache;
 }
+const packagesPreview = () => DEFAULT_PACKAGES.map((p) => ({ ...p, price: PAID_VISIT_VISA_SERVICES[p.slug]?.price ?? null, currency: "KES", onSale: true }));
 function upstreamUser(req) {
   return new Promise((resolve) => {
     const r = https.request({ protocol: UPSTREAM.protocol, hostname: UPSTREAM.hostname, port: UPSTREAM.port || 443, method: "GET", path: "/api/auth/user", headers: { host: UPSTREAM.host, accept: "application/json", cookie: req.headers.cookie || "", "user-agent": "workabroadhub-staging" }, servername: UPSTREAM.hostname }, (up) => {
@@ -201,14 +204,15 @@ function demoCase(admin) {
     id: "staging-demo", reference: "VC-DEMO0001", serviceSlug: "visit_visa_document_review", serviceName: "Visit Visa Supporting-Document Review",
     destination: { name: "Germany", slug: "germany", flag: "🇩🇪" }, status: "in_review", purpose: "tourism", durationDays: 14,
     profile: { nationality: "KEN", passportType: "ordinary", residence: "KEN" },
-    payment: { orderId: "demo-order", amount: 999, currency: "KES", status: "paid", method: "mpesa", paidAt: now, paid: true },
+    payment: { orderId: "demo-order", amount: 999, currency: "KES", status: "paid", state: "successful", method: "mpesa", paidAt: now, paid: true, ...(admin ? { providerRef: "DEMO-REF" } : {}) },
+    consent: { termsVersion: VV_TERMS_VERSION, acceptedAt: now }, uploadConsentAt: null,
     guidanceReady: false, assignedTo: admin ? "Staff member" : undefined, answers: admin ? { schengenMain: "yes", refusedBefore: "no" } : undefined,
     createdAt: now, updatedAt: now, closedAt: null, filesPurgedAt: null, unreadMessages: 1,
     messages: [
       { id: "1", author: "system", body: "Your request is open. Once payment is confirmed, our team will start and post updates here.", createdAt: now, read: true },
       { id: "2", author: "staff", body: "STAGING DEMO — Thanks! Please upload your last 3 months of bank statements stamped by the bank.", createdAt: now, read: false },
     ],
-    documents: [{ id: "d1", kind: "supporting", uploadedBy: "customer", label: "Passport data page (demo)", mimeType: "application/pdf", sizeBytes: 182000, createdAt: now }],
+    documents: [{ id: "d1", kind: "supporting", uploadedBy: "customer", label: "Passport data page (demo)", purpose: "identity", mimeType: "application/pdf", sizeBytes: 182000, createdAt: now }],
     _staging: true,
   };
 }
@@ -217,6 +221,7 @@ async function visitVisaPreview(req, res, p) {
   try {
     const { destinations, rules } = vvData();
     if (p === "/api/visit-visas") return json(res, 200, { destinations, _staging: true });
+    if (p === "/api/visit-visas/packages") return json(res, 200, packagesPreview());
     if (p === "/api/visit-visas/kit-check") return json(res, 200, { allowed: false, code: null, reason: "Paid help is not on sale right now." });
     if (p.startsWith("/api/visit-visas/")) {
       const slug = decodeURIComponent(p.slice("/api/visit-visas/".length));
@@ -224,7 +229,8 @@ async function visitVisaPreview(req, res, p) {
       if (!destination) return json(res, 404, { message: "Destination not found." });
       const offer = (type, slug) => {
         const g = canCheckout(rules.find((r) => r.destinationCode === destination.code && r.serviceType === type));
-        return g.allowed ? { allowed: true, price: PAID_VISIT_VISA_SERVICES[slug].price, reason: "" } : { allowed: false, price: null, reason: g.reason };
+        const pkg = packagesPreview().find((x) => x.slug === slug) || null;
+        return g.allowed ? { allowed: true, price: PAID_VISIT_VISA_SERVICES[slug].price, currency: "KES", reason: "", package: pkg } : { allowed: false, price: null, reason: g.reason, package: pkg };
       };
       return json(res, 200, { destination, services: {
         visitVisaKit: offer("visit_visa_kit", "visit_visa_kit"), doneForYou: offer("done_for_you", "visit_visa_done_for_you"),
@@ -252,6 +258,7 @@ async function visitVisaPreview(req, res, p) {
         linkChecks: [], linkCheckRunning: false, requestCounts: {}, _staging: true,
       });
     }
+    if (p === "/api/admin/visit-visas/packages") return json(res, 200, packagesPreview());
     if (p === "/api/admin/visit-visas/audit" || p === "/api/admin/visit-visas/requests") return json(res, 200, []);
     if (p === "/api/admin/visit-visa-cases/payments/summary") return json(res, 200, [{ service_slug: "visit_visa_document_review", cases: 1, paid: 1, kes: 999 }]);
     if (p === "/api/admin/visit-visa-cases") return json(res, 200, [{ ...demoCase(true), customer: { name: "Staging demo customer", email: "demo@example.com", phone: null } }]);
