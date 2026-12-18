@@ -4763,16 +4763,13 @@ Crawl-delay: 1`);
       // service, and the amount charged must cover the order's recorded amount.
       if (bodyServiceOrderId) {
         const linked = await storage.getServiceOrderById(bodyServiceOrderId);
-        const linkedSlug = String((linked as any)?.serviceSlug ?? (linked as any)?.serviceId ?? "").toLowerCase();
-        if (!linked || (linked as any).userId !== userId) {
-          return res.status(404).json({ success: false, message: "Order not found." });
-        }
-        if (String((linked as any).status) !== "pending_payment") {
-          return res.status(409).json({ success: false, message: "This order is not awaiting payment.", code: "ORDER_NOT_PAYABLE" });
-        }
-        if (linkedSlug !== String(serviceId).toLowerCase() || !(mpesaAmount >= Number((linked as any).amount ?? 0))) {
-          console.warn(`[/api/payments/initiate][Security] order/service mismatch: order=${bodyServiceOrderId} slug=${linkedSlug} amount=${(linked as any).amount} vs serviceId=${serviceId} amount=${mpesaAmount} user=${userId}`);
-          return res.status(400).json({ success: false, message: "Payment does not match this order. Please refresh and try again.", code: "ORDER_PAYMENT_MISMATCH" });
+        const { checkOrderPaymentBinding } = await import("./lib/order-payment-guard");
+        const g = checkOrderPaymentBinding(
+          linked ? { userId: (linked as any).userId ?? null, status: String((linked as any).status), amount: (linked as any).amount, serviceSlug: String((linked as any).serviceSlug ?? (linked as any).serviceId ?? "") } : null,
+          userId, String(serviceId), mpesaAmount);
+        if (!g.ok) {
+          console.warn(`[/api/payments/initiate][Security] ${g.code}: order=${bodyServiceOrderId} serviceId=${serviceId} amount=${mpesaAmount} user=${userId}`);
+          return res.status(g.status).json({ success: false, code: g.code, message: g.message });
         }
       }
 
@@ -7051,6 +7048,11 @@ Crawl-delay: 1`);
       const { rows } = await pool.query(`SELECT id, status, service_slug, output_text FROM service_orders WHERE id = $1`, [orderId]);
       const order = rows[0];
       if (!order) return res.status(404).json({ message: `Order ${orderId} not found` });
+      // 2026-12-18 (Visit Visa pre-launch): a retry must never turn an UNPAID visit-visa order into a paid one.
+      if (String(order.service_slug || "").startsWith("visit_visa_")) {
+        const { rows: pv } = await pool.query(`SELECT paid_at FROM service_orders WHERE id = $1`, [orderId]);
+        if (!pv[0]?.paid_at) return res.status(409).json({ code: "NOT_PAID", message: "This visit-visa order has no confirmed payment — it can't be retried as paid." });
+      }
       // Force-reset to 'paid' so processOrder will run regardless of current state
       await pool.query(`UPDATE service_orders SET status = 'paid', error_message = NULL, output_text = NULL, updated_at = NOW() WHERE id = $1`, [orderId]);
       const mod = await import("./service-order-routes");
@@ -21582,6 +21584,8 @@ Respond with ONLY a valid JSON object — no markdown, no extra text. Format:
     // the page shows the real USD amount (it showed the item price before).
     const { getPayPalFlatFeeKes } = await import("./paypal");
     const flatFeeKes = getPayPalFlatFeeKes();
+    const { visitVisaPayPalEnabled } = await import("./paypal");
+    const vvPaypalOn = visitVisaPayPalEnabled();
     // 2026-07: expose the KES→USD rate the server actually uses, so the
     // client can display the exact USD amount PayPal will charge. Otherwise
     // the client and server disagree and the fraud gate rejects the payment.
@@ -21593,7 +21597,9 @@ Respond with ONLY a valid JSON object — no markdown, no extra text. Format:
       kesToUsdRate,
       flatFeeKes,
       flatFeeUsd: kesToUsd(flatFeeKes).toFixed(2),
-      exactPriceSlugs: ["cv_fix_lite"],
+      exactPriceSlugs: ["cv_fix_lite", ...(vvPaypalOn ? ["visit_visa_kit", "visit_visa_assessment", "visit_visa_document_review", "visit_visa_done_for_you"] : [])],
+      // 2026-12-18: PayPal is hidden for visit-visa packages until package pricing is switched on.
+      visitVisaPaypal: vvPaypalOn,
     });
   });
 
@@ -21678,6 +21684,13 @@ Respond with ONLY a valid JSON object — no markdown, no extra text. Format:
 
       const { serviceOrderId } = req.body || {};
       let serviceId = rawServiceId || "main_subscription";
+      // 2026-12-18: visit-visa packages can only be paid through their own order (price + case + consent).
+      if (!(typeof serviceOrderId === "string" && serviceOrderId.length > 0)) {
+        const { VISIT_VISA_PAYPAL_SLUGS } = await import("./paypal");
+        if (VISIT_VISA_PAYPAL_SLUGS.has(String(serviceId).toLowerCase())) {
+          return res.status(400).json({ code: "ORDER_REQUIRED", message: "Start from the package page so we can open your request." });
+        }
+      }
 
       // ── Amount + service name resolution ─────────────────────────────────────
       // The backend is always the single source of truth — client-supplied amounts
@@ -21705,6 +21718,27 @@ Respond with ONLY a valid JSON object — no markdown, no extra text. Format:
         verifiedAmount = serviceOrder.amount;
         // Keep the original service slug so downstream logic (order lookup, delivery, etc.) works.
         serviceId = serviceOrder.serviceId;
+
+        // 2026-12-18 (Visit Visa pre-launch): visit-visa packages are never charged
+        // the flat portal fee. PayPal stays OFF for them until VISIT_VISA_PAYPAL_ENABLED=1;
+        // when on, the order must be awaiting payment and its amount must equal the
+        // package's CURRENT price in the services table (never the browser's number).
+        {
+          const { VISIT_VISA_PAYPAL_SLUGS, visitVisaPayPalEnabled } = await import("./paypal");
+          if (VISIT_VISA_PAYPAL_SLUGS.has(String(serviceId).toLowerCase())) {
+            const { rows: pr } = await pool.query<{ price: number; is_active: boolean }>(
+              `SELECT price, is_active FROM services WHERE slug = $1 OR code = $1 LIMIT 1`, [serviceId]);
+            const { checkVisitVisaPayPal } = await import("./lib/order-payment-guard");
+            const g = checkVisitVisaPayPal(visitVisaPayPalEnabled(),
+              { userId: serviceOrder.userId ?? null, status: String((serviceOrder as any).status), amount: verifiedAmount, serviceSlug: String(serviceId) },
+              pr[0] ? { price: pr[0].price, active: pr[0].is_active !== false } : null);
+            if (!g.ok) {
+              if (g.code === "PACKAGE_PRICE_CHANGED") console.error(`[PayPal][Security] visit-visa price check failed: order=${serviceOrderId} order_amount=${verifiedAmount} package_price=${pr[0]?.price}`);
+              return res.status(g.status).json({ code: g.code, message: g.message });
+            }
+            (req as any).vvExactPrice = true;
+          }
+        }
         paypalServiceName = serviceOrder.serviceName ?? serviceId;
 
         // Cross-check the client amount to warn about stale price displays.
@@ -21815,7 +21849,7 @@ Respond with ONLY a valid JSON object — no markdown, no extra text. Format:
       const { getPayPalFlatFeeKes, PAYPAL_EXACT_PRICE_SLUGS } = await import("./paypal");
       // 2026-11 (Tony): CV Revamp is sold on PayPal at its own price (KES 200),
       // like M-Pesa. Everything else keeps the flat full-portal fee.
-      const exactPrice = PAYPAL_EXACT_PRICE_SLUGS.has(String(serviceId).toLowerCase()) && verifiedAmount > 0;
+      const exactPrice = (PAYPAL_EXACT_PRICE_SLUGS.has(String(serviceId).toLowerCase()) || (req as any).vvExactPrice === true) && verifiedAmount > 0;
       const chargedKes = exactPrice ? verifiedAmount : getPayPalFlatFeeKes();
       const requestedKes = verifiedAmount;
       const paypalPlanId = serviceId.startsWith("plan_") ? "pro" : null;

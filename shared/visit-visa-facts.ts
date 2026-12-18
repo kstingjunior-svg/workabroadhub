@@ -133,7 +133,9 @@ export const FACTS: Record<string, RouteFacts> = {
   },
   QAT: {
     kenyaRequirement: v("Use Hayya's nationality check. Do not assume visa on arrival.", "https://hayya.qa/"),
-    fees: [feeAwaiting("Hayya Tourist Visa (A1)", "government", "https://hayya.qa/en/faq?affiliateId=sherpa&tab=a1", "Not yet confirmed on the official page. Hayya shows the fee during the application.")],
+    // 2026-12-18: fee from Qatar Tourism's official visa page (Kenya listed among nationalities that pay). Tourist visa (A1) only.
+    fees: [fee("Hayya Tourist Visa (A1)", 100, "QAR", "government", "https://visitqatar.com/intl-en/plan-your-trip/visas",
+      "The tourist visa (A1) fee Qatar Tourism states for nationalities that must pay, which includes Kenya. Applies to the Hayya tourist visa only; other Hayya visa types can cost differently, and Hayya shows the final fee before you pay.")],
     biometrics: a("Not confirmed on an official page.", null),
     visaCentre: v("No visa centre — apply online on Hayya.", "https://hayya.qa/"),
     appointment: v("No appointment — online application.", "https://hayya.qa/"),
@@ -474,6 +476,26 @@ export const PAYMENT_STATE_LABEL: Record<PaymentState, string> = {
 
 /** Version customers accept before paying. Bump when the terms page text changes. */
 export const VV_TERMS_VERSION = "vv-assistance-terms-2026-12-18-v1";
+
+/**
+ * Published terms versions (newest first). A package can only point at a version
+ * listed here, so the text customers read on /visit-visas/terms always matches the
+ * version they accept. To change the terms: edit the terms page, add a NEW version
+ * here and bump VV_TERMS_VERSION — earlier acceptances keep their own version.
+ */
+export const VV_TERMS_HISTORY: { version: string; publishedAt: string; status: string; summary: string }[] = [
+  { version: VV_TERMS_VERSION, publishedAt: "2026-12-18", status: "Draft v1 — live, pending legal review",
+    summary: "Scope (what we do / don't do), service fees vs government fees, cancellations and refunds, documents and data (90-day deletion, no AI training), status updates, no work on a visitor visa." },
+];
+export const isPublishedTermsVersion = (v: string) => VV_TERMS_HISTORY.some((h) => h.version === v);
+
+/** Packages that may amount to regulated immigration advice somewhere — for legal review (2026-12-18). */
+export const LEGAL_REVIEW_FLAGS: Record<string, { level: "review" | "high"; reason: string }> = {
+  visit_visa_kit: { level: "review", reason: "General guidance pack tailored to a destination. Lowest risk, but it is AI-written for the customer's trip — confirm it stays general information, not advice." },
+  visit_visa_assessment: { level: "high", reason: "Tells a customer which documents THEY need based on their situation — tailored advice. Licensed-only in the UK, Canada, Australia, USA and New Zealand; other destinations and Kenya not yet confirmed." },
+  visit_visa_document_review: { level: "high", reason: "Reviews a customer's own documents and advises on gaps — tailored advice. Same licensing questions as the assessment." },
+  visit_visa_done_for_you: { level: "high", reason: "Helps complete official forms and book appointments — 'preparing an application' is regulated in several countries. Needs a Kenyan advocate's opinion (Advocates Act) and destination checks before scaling." },
+};
 
 export interface PackageContent {
   slug: AssistanceSlug; title: string; summary: string; inclusions: string[]; exclusions: string[];

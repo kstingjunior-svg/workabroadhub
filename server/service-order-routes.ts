@@ -2434,7 +2434,8 @@ export async function onPaymentSuccessForServiceOrder(orderId: string, paid?: { 
   if (paid && Number.isFinite(paid.amount)) {
     const { rows: chk } = await pool.query<{ amount: string | null }>(`SELECT amount FROM service_orders WHERE id = $1`, [orderId]);
     const due = Number(chk[0]?.amount ?? 0);
-    if (chk[0] && due > 0 && paid.amount < due) {
+    const { paidAmountCoversOrder } = await import("./lib/order-payment-guard");
+    if (chk[0] && !paidAmountCoversOrder(paid.amount, due)) {
       console.error(`[ServiceOrder][Security] Underpayment: order ${orderId} due KES ${due}, paid ${paid.amount} (${paid.method ?? "?"}) — NOT advanced`);
       return;
     }
@@ -3585,6 +3586,14 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
         const order = rows[0];
         if (!order) return res.status(404).json({ message: "Order not found" });
 
+        // 2026-12-18 (Visit Visa pre-launch): visit-visa orders are only ever paid by a
+        // verified M-Pesa / PayPal record — no admin key can flip them to paid.
+        if (order.status === "pending_payment") {
+          const { rows: sl } = await pool.query<{ service_slug: string }>(`SELECT service_slug FROM service_orders WHERE id = $1`, [orderId]);
+          if (String(sl[0]?.service_slug || "").startsWith("visit_visa_")) {
+            return res.status(409).json({ code: "NOT_PAID", message: "Visit-visa orders can only be paid through M-Pesa or PayPal." });
+          }
+        }
         // If still pending_payment, flip to paid so processOrder will run.
         // (Idempotent — if already paid/processing/completed, we still kick off.)
         if (order.status === "pending_payment") {

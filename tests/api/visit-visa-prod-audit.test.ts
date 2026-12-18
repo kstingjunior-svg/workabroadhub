@@ -13,19 +13,18 @@ const pipeline = read("server/services/paymentPipeline.ts");
 
 describe("payments — an order can only be paid at its own price, by its owner", () => {
   const init = routes.slice(routes.indexOf('app.post("/api/payments/initiate"'), routes.indexOf('app.post("/api/payments/initiate"') + 20000);
-  it("initiate binds serviceOrderId to user, status, service and amount", () => {
+  it("initiate binds serviceOrderId to user, status, service and amount (rules in order-payment-guard)", () => {
     expect(init).toContain("const linked = await storage.getServiceOrderById(bodyServiceOrderId)");
-    expect(init).toContain("(linked as any).userId !== userId");
-    expect(init).toContain('!== "pending_payment"');
-    expect(init).toContain("linkedSlug !== String(serviceId).toLowerCase()");
-    expect(init).toContain("mpesaAmount >= Number((linked as any).amount ?? 0)");
-    expect(init).toContain('code: "ORDER_PAYMENT_MISMATCH"');
+    expect(init).toContain("checkOrderPaymentBinding(");
+    expect(init).toContain("userId, String(serviceId), mpesaAmount)");
+    const guard = read("server/lib/order-payment-guard.ts");
+    for (const x of ['order.userId !== payerUserId', '!== "pending_payment"', "!(chargeKes >= due)", 'code: "ORDER_PAYMENT_MISMATCH"']) expect(guard).toContain(x);
     // the check runs before the payment row is created
-    expect(init.indexOf("ORDER_PAYMENT_MISMATCH")).toBeLessThan(init.indexOf("storage.createPayment("));
+    expect(init.indexOf("checkOrderPaymentBinding(")).toBeLessThan(init.indexOf("storage.createPayment("));
   });
   it("pipeline passes the paid amount; underpayments never advance an order", () => {
     expect(pipeline).toContain("onPaymentSuccessForServiceOrder(orderId, { amount: Number(payment.amount)");
-    expect(so).toContain("if (chk[0] && due > 0 && paid.amount < due)");
+    expect(so).toContain("if (chk[0] && !paidAmountCoversOrder(paid.amount, due))");
   });
   it("self-heal sweep requires the M-Pesa amount to cover the order", () => {
     expect(so).toContain("AND (p.method IS DISTINCT FROM 'mpesa' OR p.amount >= COALESCE(o.amount, 0))");

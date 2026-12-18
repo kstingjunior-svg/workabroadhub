@@ -368,7 +368,7 @@ async function completePayPalCaptureOnce(
       );
       if (claimed[0]) {
         const { onPaymentSuccessForServiceOrder } = await import("../service-order-routes");
-        onPaymentSuccessForServiceOrder(serviceOrderId).catch((e: any) => console.error(`${logTag} service order start failed:`, e?.message));
+        onPaymentSuccessForServiceOrder(serviceOrderId, { amount: Number(payment.amount), method: "paypal" }).catch((e: any) => console.error(`${logTag} service order start failed:`, e?.message));
         if (meta?.paypalFlatFee === true) {
           // Flat fee = full portal access as advertised.
           await upgradeUserAccount({

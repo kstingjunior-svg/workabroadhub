@@ -187,6 +187,22 @@ export async function runServiceOrderReconciler(): Promise<SweepResult> {
           continue;
         }
 
+        // 2026-12-18 (Visit Visa pre-launch): never unlock an order with a payment
+        // smaller than the order's recorded amount — flag it for a person instead.
+        {
+          const { rows: due } = await pool.query<{ amount: string | null }>(`SELECT amount FROM service_orders WHERE id = $1`, [orderId]);
+          const { paidAmountCoversOrder } = await import("./order-payment-guard");
+          if (due[0] && !paidAmountCoversOrder(Number(row.amount), due[0].amount)) {
+            console.warn(`[service-order-reconciler] UNDERPAID paymentId=${row.payment_id} amount=${row.amount} < order ${orderId} amount=${due[0].amount} — needs review, order NOT unlocked`);
+            await pool.query(
+              `UPDATE payments SET matched = true, matched_user_id = $2, needs_review = true WHERE id = $1`,
+              [row.payment_id, userId]
+            ).catch(() => {});
+            orphaned++;
+            continue;
+          }
+        }
+
         console.warn(
           `[service-order-reconciler] LINK paymentId=${row.payment_id} → orderId=${orderId} ` +
           `userId=${userId} service=${row.service_id} amount=${row.amount}`
