@@ -4755,6 +4755,27 @@ Crawl-delay: 1`);
       if (!resolvedMpesa) return res.status(400).json({ success: false, error: `Service or plan "${mpesaPlanKey}" is not configured for payment.`, message: `Service or plan "${mpesaPlanKey}" is not configured for payment.` });
       const mpesaAmount = resolvedMpesa.finalPrice;
 
+      // 2026-12-18 (Visit Visa production audit): a serviceOrderId from the client
+      // used to be trusted blindly — the amount came from `serviceId`, and the
+      // pipeline then marked `serviceOrderId` paid. Paying a cheap slug with an
+      // expensive order's id (or someone else's order) would unlock it. Bind them:
+      // the order must belong to this user, be awaiting payment, be for this same
+      // service, and the amount charged must cover the order's recorded amount.
+      if (bodyServiceOrderId) {
+        const linked = await storage.getServiceOrderById(bodyServiceOrderId);
+        const linkedSlug = String((linked as any)?.serviceSlug ?? (linked as any)?.serviceId ?? "").toLowerCase();
+        if (!linked || (linked as any).userId !== userId) {
+          return res.status(404).json({ success: false, message: "Order not found." });
+        }
+        if (String((linked as any).status) !== "pending_payment") {
+          return res.status(409).json({ success: false, message: "This order is not awaiting payment.", code: "ORDER_NOT_PAYABLE" });
+        }
+        if (linkedSlug !== String(serviceId).toLowerCase() || !(mpesaAmount >= Number((linked as any).amount ?? 0))) {
+          console.warn(`[/api/payments/initiate][Security] order/service mismatch: order=${bodyServiceOrderId} slug=${linkedSlug} amount=${(linked as any).amount} vs serviceId=${serviceId} amount=${mpesaAmount} user=${userId}`);
+          return res.status(400).json({ success: false, message: "Payment does not match this order. Please refresh and try again.", code: "ORDER_PAYMENT_MISMATCH" });
+        }
+      }
+
       // 2026-06 CRITICAL BUGFIX (Tony's report): a client paid KES 99 for
       // CV Fix Lite and got upgraded to the trial plan with full job-application
       // access. Root cause: the old code wrote "cv_fix_lite" into payment.planId,

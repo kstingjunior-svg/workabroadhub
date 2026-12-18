@@ -29,7 +29,7 @@ import {
   Clock,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { fetchCsrfToken } from "@/lib/queryClient";
+import { fetchCsrfToken, queryClient } from "@/lib/queryClient";
 import { StkReadyModal } from "@/components/stk-ready-modal";
 import { useAuth } from "@/hooks/use-auth";
 import { ShareSuccessModal } from "@/components/share-success-modal";
@@ -742,6 +742,12 @@ function ServiceOrderFlowInner() {
           }
         }
         if (data?.code === "CV_REF_EXPIRED") setStoredCv(null);   // show the uploader again
+        // 2026-12-18 audit: terms changed since the page loaded → untick and reload the package so the
+        // customer reads and accepts the NEW version (never auto-resubmit with old ticks).
+        if (data?.code === "CONSENT_REQUIRED") {
+          setVvConsent({ scope: false, terms: false, privacy: false, refund: false });
+          queryClient.invalidateQueries({ queryKey: ["/api/visit-visas/packages"] });
+        }
         throw new Error(data?.message || "Could not create order.");
       }
 

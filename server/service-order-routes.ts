@@ -2427,7 +2427,18 @@ function escapeHtml(s: string): string {
 }
 
 // ── Public: trigger from payment callback after success ─────────────────────
-export async function onPaymentSuccessForServiceOrder(orderId: string): Promise<void> {
+export async function onPaymentSuccessForServiceOrder(orderId: string, paid?: { amount: number; method?: string | null }): Promise<void> {
+  // 2026-12-18 (Visit Visa production audit): defence in depth — an M-Pesa payment
+  // smaller than the order's recorded amount never advances the order. (PayPal
+  // charges a flat fee ≥ every service price and is verified in paypalCapture.)
+  if (paid && Number.isFinite(paid.amount)) {
+    const { rows: chk } = await pool.query<{ amount: string | null }>(`SELECT amount FROM service_orders WHERE id = $1`, [orderId]);
+    const due = Number(chk[0]?.amount ?? 0);
+    if (chk[0] && due > 0 && paid.amount < due) {
+      console.error(`[ServiceOrder][Security] Underpayment: order ${orderId} due KES ${due}, paid ${paid.amount} (${paid.method ?? "?"}) — NOT advanced`);
+      return;
+    }
+  }
   // 2026-10 (Tony: "CVs never delivered / duplicate emails"): this used to
   // flip ANY order back to 'paid' — including completed ones — so every
   // repeat payment confirmation re-generated the CV (burning AI credits)
@@ -2493,6 +2504,7 @@ export function startStuckOrderSweep(): void {
               SELECT 1 FROM payments p
               WHERE p.status IN ('success','completed')
                 AND p.metadata::text LIKE '%"serviceOrderId":"' || o.id || '"%'
+                AND (p.method IS DISTINCT FROM 'mpesa' OR p.amount >= COALESCE(o.amount, 0))
             )
             AND o.created_at > NOW() - INTERVAL '7 days'
           RETURNING id`,
@@ -2817,10 +2829,21 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
           if (!sessionUserId) {
             return res.status(401).json({ code: "LOGIN_REQUIRED", message: "Please sign in to buy visit visa assistance — your case page and documents are private to your account." });
           }
+          // 2026-12-18 audit: free-text countries ("Toronto", "the States", "Sydney") used to slip past the
+          // regulated-country block for the kit. Only the destinations we cover can be bought.
+          const { normalizeCountry } = await import("../shared/visit-visas");
+          if (!normalizeCountry(targetCountry)) {
+            return res.status(403).json({ code: "VISIT_VISA_KIT_NOT_AVAILABLE", message: "Choose one of the destinations we cover." });
+          }
           const { checkVisitVisaService, packageTermsVersion } = await import("./routes/visit-visas");
           const gate = await checkVisitVisaService(slug, targetCountry);
           if (!gate.allowed) {
             return res.status(403).json({ code: "VISIT_VISA_KIT_NOT_AVAILABLE", message: gate.reason });
+          }
+          // 2026-12-18 audit: a package switched off in admin can't be bought via a direct API call either.
+          const { rows: pkgRows } = await pool.query(`SELECT active FROM visit_visa_packages WHERE slug = $1`, [slug]).catch(() => ({ rows: [] as any[] }));
+          if (pkgRows[0] && pkgRows[0].active === false) {
+            return res.status(403).json({ code: "VISIT_VISA_KIT_NOT_AVAILABLE", message: "This package is not offered right now." });
           }
           // 2026-12-18: explicit acceptance of scope, terms, privacy and refund policy
           // (current terms version) is required BEFORE an order/payment exists; recorded on the case.
@@ -2875,6 +2898,10 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
           });
         }
         const price = priceRows[0]?.price ?? 0;
+        // 2026-12-18 audit: paid visit-visa help is never created without a real price row.
+        if (slug.startsWith("visit_visa_") && !(Number(price) > 0)) {
+          return res.status(403).json({ code: "VISIT_VISA_KIT_NOT_AVAILABLE", message: "Paid help is not on sale right now." });
+        }
 
         const { id: orderId, downloadToken } = await createOrder({
           userId: sessionUserId ?? null,
@@ -2906,6 +2933,11 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
             });
           } catch (e: any) {
             console.warn(`[ServiceOrder] visit-visa case creation failed for ${orderId}:`, e?.message);
+          }
+          // 2026-12-18 audit: no case = no stored consent → never let this order be paid.
+          if (!visitVisaCaseId) {
+            await pool.query(`UPDATE service_orders SET status = 'cancelled', updated_at = NOW(), error_message = 'visit-visa case/consent not recorded' WHERE id = $1 AND status = 'pending_payment'`, [orderId]).catch(() => {});
+            return res.status(500).json({ code: "CASE_NOT_CREATED", message: "We couldn't open your request. Nothing was charged — please try again." });
           }
         }
         console.log(`[ServiceOrder] Created orderId=${orderId} slug=${slug} price=${price} mode=${isGuest ? "GUEST" : "USER"} cvLen=${cvText?.length ?? 0} deferred=${cvRawFile ? "yes" : "no"} in ${Date.now() - t0}ms`);

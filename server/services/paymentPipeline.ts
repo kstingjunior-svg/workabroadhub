@@ -182,7 +182,7 @@ export async function runPaymentPipeline(opts: PaymentPipelineOptions): Promise<
     const orderId: string | undefined = meta?.serviceOrderId;
     if (orderId) {
       const { onPaymentSuccessForServiceOrder } = await import("../service-order-routes");
-      onPaymentSuccessForServiceOrder(orderId).then(() =>
+      onPaymentSuccessForServiceOrder(orderId, { amount: Number(payment.amount), method: payment.method ?? null }).then(() =>
         console.log(`[Pipeline] Step 3b ✓ service-order AI triggered | orderId=${orderId}`)
       ).catch((err: any) =>
         console.error(`[Pipeline] Step 3b FAILED: ${err?.message}`)
