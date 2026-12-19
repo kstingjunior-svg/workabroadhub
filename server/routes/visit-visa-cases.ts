@@ -193,6 +193,34 @@ async function signedLink(req: Request, caseId: string, docId: string, who: "cus
   return data.signedUrl;
 }
 
+/**
+ * Account deletion (2026-12-19): delete the customer's uploaded files and messages now,
+ * close their cases and unlink them from the account. The consent record (terms version,
+ * time, price) and order reference stay as the business record of the sale.
+ */
+export async function deleteVisitVisaDataForUser(userId: string): Promise<{ cases: number; files: number }> {
+  const { rows: cs } = await pool.query(`SELECT id FROM visit_visa_cases WHERE user_id = $1`, [userId]);
+  if (!cs.length) return { cases: 0, files: 0 };
+  const ids = cs.map((c: any) => c.id);
+  const { rows: docs } = await pool.query(`SELECT storage_path FROM visit_visa_case_documents WHERE case_id = ANY($1::text[]) AND deleted_at IS NULL`, [ids]);
+  if (docs.length) {
+    const c = getSupabaseAdmin();
+    if (!c) throw new Error("storage client unavailable — files not deleted");
+    const { error } = await c.storage.from(CASE_BUCKET).remove(docs.map((d: any) => d.storage_path));
+    if (error) throw new Error(`storage remove failed: ${error.message}`);
+  }
+  await pool.query(`UPDATE visit_visa_case_documents SET deleted_at = now() WHERE case_id = ANY($1::text[]) AND deleted_at IS NULL`, [ids]);
+  await pool.query(`DELETE FROM visit_visa_case_messages WHERE case_id = ANY($1::text[])`, [ids]);
+  const crypto2 = await import("node:crypto");
+  const tag = "deleted_user:" + crypto2.createHash("sha256").update(String(userId)).digest("hex").slice(0, 16);
+  await pool.query(
+    `UPDATE visit_visa_cases SET user_id = $2, answers = '{}'::jsonb, upload_consent_text = NULL,
+            status = CASE WHEN status IN ('completed','refunded','cancelled') THEN status ELSE 'closed' END,
+            closed_at = COALESCE(closed_at, now()), files_purged_at = now(), updated_at = now()
+      WHERE id = ANY($1::text[])`, [ids, tag]);
+  return { cases: ids.length, files: docs.length };
+}
+
 /** Deletes files of cases closed/cancelled more than 90 days ago. */
 export async function purgeExpiredCaseFiles(): Promise<number> {
   const { rows } = await pool.query(

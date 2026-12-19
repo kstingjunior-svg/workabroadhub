@@ -2450,12 +2450,9 @@ export class DatabaseStorage implements IStorage {
         db.delete(serviceDeliverables).where(inArray(serviceDeliverables.orderId, orderIds))
       );
     }
-    if (paymentIds.length > 0) {
-      // Must delete payment_retry_logs before payments (FK: NO ACTION)
-      phase1Deletes.push(
-        db.delete(paymentRetryLogs).where(inArray(paymentRetryLogs.paymentId, paymentIds))
-      );
-    }
+    // 2026-12-19: payments (and their retry logs) are KEPT as financial records —
+    // they are anonymised in Phase 3 instead of deleted (see anonymisePaymentsForDeletedUser).
+    void paymentIds;
     if (phase1Deletes.length > 0) {
       await Promise.all(phase1Deletes);
     }
@@ -2491,7 +2488,17 @@ export class DatabaseStorage implements IStorage {
     await db.delete(serviceOrders).where(eq(serviceOrders.userId, userId));
     await db.delete(userSubscriptions).where(eq(userSubscriptions.userId, userId));
     await db.delete(referrals).where(eq(referrals.refCode, refCode));
-    await db.delete(payments).where(eq(payments.userId, userId));
+    // 2026-12-19 (Julius: paid USD 1, deleted his account 9 min later, and the
+    // payment vanished — a refund or dispute then has no record). Keep payments as
+    // financial records but strip who paid: amounts, dates, references and status stay.
+    await anonymisePaymentsForDeletedUser(userId);
+    // Visit-visa case files (passports, bank statements) are deleted now, not left orphaned.
+    try {
+      const { deleteVisitVisaDataForUser } = await import("./routes/visit-visa-cases");
+      await deleteVisitVisaDataForUser(userId);
+    } catch (e: any) {
+      console.error(`[AccountDeletion] visit-visa data cleanup failed for ${userId}:`, e?.message);
+    }
     await db.delete(users).where(eq(users.id, userId));
 
     // Phase 4: Clear sessions
@@ -5555,3 +5562,41 @@ export class DatabaseStorage implements IStorage {
 }
 
 export const storage = new DatabaseStorage();
+
+
+// ── Account deletion: keep payments as anonymised financial records (2026-12-19) ──
+const PAYMENT_METADATA_PII_KEYS = ["phone", "email", "name", "payerName", "payerEmail", "payer", "guestName", "guestEmail", "guestPhone", "msisdn", "firstName", "lastName"];
+
+/** Stable, non-reversible tag so several payments of one deleted user can still be grouped. */
+export function deletedUserTag(userId: string): string {
+  return "deleted_user:" + crypto.createHash("sha256").update(String(userId)).digest("hex").slice(0, 16);
+}
+
+/** Removes personal fields from a payment's JSON metadata; returns the original text if it isn't JSON. */
+export function stripPaymentMetadataPii(metadata: string | null): string | null {
+  if (!metadata) return metadata;
+  try {
+    const m = JSON.parse(metadata);
+    if (!m || typeof m !== "object" || Array.isArray(m)) return metadata;
+    for (const k of PAYMENT_METADATA_PII_KEYS) delete (m as any)[k];
+    (m as any).anonymisedAt = new Date().toISOString();
+    return JSON.stringify(m);
+  } catch {
+    return metadata;
+  }
+}
+
+export async function anonymisePaymentsForDeletedUser(userId: string): Promise<number> {
+  const rows = await db.select({ id: payments.id, metadata: payments.metadata }).from(payments).where(eq(payments.userId, userId));
+  const tag = deletedUserTag(userId);
+  for (const r of rows) {
+    await db.update(payments).set({
+      userId: tag,
+      email: null,
+      phone: null,
+      metadata: stripPaymentMetadataPii(r.metadata as any),
+    } as any).where(eq(payments.id, r.id));
+  }
+  await db.execute(sql`UPDATE payments SET matched_user_id = ${tag} WHERE matched_user_id = ${userId}`);
+  return rows.length;
+}
