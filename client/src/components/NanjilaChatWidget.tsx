@@ -10,6 +10,13 @@ import {
   recognizeOnce, recordTurn, serverListeningAvailable, transcribeTurn, watchForSpeech,
 } from "@/lib/nanjila-listener";
 
+/**
+ * 2026-12-19 (Tony: "hide"): voice is off while the ElevenLabs account has no credits —
+ * every spoken request was failing. Hides the mic, "talk" and "Talk to Nanjila" buttons;
+ * typing to Nanjila is unchanged. Set back to true once ElevenLabs is topped up.
+ */
+const NANJILA_VOICE_UI_ENABLED = false;
+
 const WHATSAPP_NUMBER = "254111467601"; // WorkAbroad Hub support WhatsApp
 // (was Twilio sandbox "14155238886" — real users tapping the link had no way through)
 const WAVE_HEIGHTS = [14, 24, 18, 28, 16, 22, 12];
@@ -602,7 +609,7 @@ export default function NanjilaChatWidget() {
   const levelFrameRef = useRef<number | null>(null);
 
   useEffect(() => {
-    setMicSupported(canRecord() || Boolean(browserRecognizer()));
+    setMicSupported(NANJILA_VOICE_UI_ENABLED && (canRecord() || Boolean(browserRecognizer())));
   }, []);
 
   function stopLevelMeter() {
