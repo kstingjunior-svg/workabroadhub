@@ -200,8 +200,15 @@ export async function verifyPayPalPayment(opts: {
     const capturedUsd = parseFloat(order.amountUSD);
     const capturedKes = Math.round(capturedUsd * KES_TO_USD_RATE);
     const diff = Math.abs(capturedKes - expectedAmountKes);
+    // 2026-12-19 (Julius, ATS check KES 50 paid USD 1.00 by PayPal): PayPal orders are
+    // created with kesToUsd(), which never charges less than USD 1. A KES 50 item is
+    // therefore billed USD 1.00 (~KES 130) and failed the KES comparison below, so the
+    // buyer paid and got nothing. Accept a capture that equals exactly what we asked
+    // PayPal to charge for this amount; anything else still goes through the KES check.
+    const expectedUsd = Math.max(1, Math.round((expectedAmountKes / KES_TO_USD_RATE) * 100) / 100);
+    const matchesChargedUsd = Number.isFinite(capturedUsd) && Math.abs(capturedUsd - expectedUsd) <= 0.01;
 
-    if (diff > AMOUNT_TOLERANCE_KES) {
+    if (diff > AMOUNT_TOLERANCE_KES && !matchesChargedUsd) {
       const note = `Amount mismatch: expected KES ${expectedAmountKes}, got ~KES ${capturedKes} ($${capturedUsd} @ ${KES_TO_USD_RATE})`;
       await stampPayment(paymentId, "mismatch", note, true, `paypal_amount_mismatch:expected=${expectedAmountKes},got=${capturedKes}`);
       await writeAuditLog(paymentId, "verification_mismatch", ip, {
