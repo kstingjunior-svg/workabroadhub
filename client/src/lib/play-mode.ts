@@ -123,6 +123,17 @@ function scrubText(root: Node) {
     }
   }
   hide.forEach((el) => { el.style.setProperty("display", "none", "important"); el.setAttribute("data-play-hidden", "1"); });
+  // React renders `KES {price}` as two text nodes ("KES ", "50"): join an element's own
+  // text pieces and scrub the whole when every child is text.
+  (root as Element).querySelectorAll?.("span,strong,b,em,p,div,small,li,td,label,h1,h2,h3,h4,button,a").forEach((el) => {
+    if (el.childNodes.length < 2 || el.closest("[data-play-notice],textarea,input,[contenteditable]")) return;
+    if (!Array.from(el.childNodes).every((c) => c.nodeType === Node.TEXT_NODE)) return;
+    const v = el.textContent || "";
+    if (PAY_LINE.test(v)) { (el as HTMLElement).style.setProperty("display", "none", "important"); el.setAttribute("data-play-hidden", "1"); return; }
+    if (!/KES\s?\d/i.test(v)) return;
+    const next = v.replace(PRICE, "");
+    if (next !== v) el.textContent = next;
+  });
 }
 
 function installDomGuard() {
