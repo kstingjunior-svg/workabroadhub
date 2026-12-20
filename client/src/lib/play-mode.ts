@@ -70,7 +70,7 @@ const CTA_TEXT = /(M-?Pesa|PayPal|\bpay(bill)?\b|\bpay now\b|\bbuy\b|\bupgrade\b
 const DIALOG_TEXT = /(M-?Pesa|PayPal|\bKES\s?[\d,]+|STK|Paybill)/i;
 const HIDE_SELECTORS = [
   'a[href^="/pricing"]', 'a[href^="/payment"]', 'a[href="/pay"]', 'a[href^="/services/order"]', 'a[href^="/service-order"]',
-  'a[href^="/scout-jobs/post"]', 'a[href="/services"]',
+  'a[href^="/scout-jobs/post"]', 'a[href="/services"]', 'a[href*="#pricing"]', '[data-testid="link-pricing"]', '#pricing',
   '[data-testid="upgrade-prompt"]', '[data-testid="upgrade-prompt-compact"]', '[data-testid="upgrade-btn"]', '[data-testid="button-upgrade-pro"]',
   '[data-testid="pricing-section"]', '[data-testid="plan-cards"]', '[data-testid="payment-methods-banner"]', '[data-testid="price-display"]',
   '[data-testid="tcc-paywall-upgrade"]', '[data-testid="passport-paywall-upgrade"]', '[data-testid="unlock-anchor"]', '[data-testid="upgrade-proof"]',
@@ -106,7 +106,7 @@ function sweep(root: ParentNode) {
 // Prices ("KES 300", "— KES 50 per check", "KES 1,000/mo"), but not loss figures like "KES 30k lost".
 const PRICE = /\s*[—–-]?\s*\bKES\s?\d[\d,]*(?![\d,]*\s?k\b)(\s*(per check|per scan|\/\s?check|\/\s?mo(nth)?|per month|a month|\/\s?year|per year))?/gi;
 // Lines that name a way to pay or a fee — hidden as a whole.
-const PAY_LINE = /(M-?Pesa|PayPal|Pay ?bill|STK push|consultation fee|\bper month\b|\/mo\b)/i;
+const PAY_LINE = /(M-?Pesa|PayPal|Pay ?bill|STK push|consultation fee|\bper month\b|\/mo\b|upgraded to Pro|just (bought|paid|purchased|subscribed))/i;
 
 function scrubText(root: Node) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
