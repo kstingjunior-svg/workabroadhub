@@ -85,6 +85,12 @@ function sweep(root: ParentNode) {
     const t = (el.textContent || "") + " " + (el.getAttribute("aria-label") || "");
     if (CTA_TEXT.test(t)) { el.style.setProperty("display", "none", "important"); el.setAttribute("data-play-hidden", "1"); }
   });
+  // Live-activity chips/toasts announcing purchases ("Upgraded from Kenya", "just upgraded to Pro").
+  root.querySelectorAll<HTMLElement>('[data-testid^="activity-chip-"],[data-testid^="activity-feed"]').forEach((el) => {
+    if (!el.dataset.playHidden && /upgrad|purchas|\bpaid\b|\bbought\b|subscrib/i.test(el.textContent || "")) {
+      el.style.setProperty("display", "none", "important"); el.setAttribute("data-play-hidden", "1");
+    }
+  });
   root.querySelectorAll<HTMLElement>('[role="dialog"]').forEach((dlg) => {
     if (dlg.querySelector("[data-play-notice]")) return;
     if (!DIALOG_TEXT.test(dlg.textContent || "")) return;
