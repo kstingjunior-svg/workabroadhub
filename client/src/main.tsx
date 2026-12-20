@@ -1,4 +1,7 @@
 import "./lib/storage-guard"; // must stay first — see file
+import { initPlayMode } from "./lib/play-mode";
+// 2026-12-20: Google Play consumption-only mode (no buying inside the Android app).
+initPlayMode();
 import { createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
