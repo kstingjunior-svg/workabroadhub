@@ -1,0 +1,123 @@
+/**
+ * 2026-12-20 — Google Play "consumption-only" mode.
+ *
+ * The Android app (tech.workabroadhub.app) is a Trusted Web Activity of this site. Inside
+ * it, nothing can be bought: no prices-with-buy-buttons, no M-Pesa/PayPal, no links to a
+ * payment page. People buy on the website (M-Pesa, PayPal, as today) and sign in to the
+ * app to use what they bought. The website in a normal browser is unchanged.
+ *
+ * Detection: the Play app opens the site with an `android-app://tech.workabroadhub.app`
+ * referrer. `?play=1` turns the mode on for testing (`?play=0` turns it off). It is kept in
+ * sessionStorage only — a TWA shares storage with Chrome, so localStorage would leak the
+ * mode into normal browsing.
+ */
+export const PLAY_PACKAGE = "tech.workabroadhub.app";
+export const PLAY_NOTICE = "Purchases aren't available in the app. You can buy on our website, workabroadhub.tech.";
+const KEY = "wah_play_mode";
+
+let cached: boolean | null = null;
+
+export function isPlayMode(): boolean {
+  if (cached !== null) return cached;
+  let on = false;
+  try {
+    const sp = new URLSearchParams(window.location.search);
+    if (sp.get("play") === "0") sessionStorage.removeItem(KEY);
+    else if (sp.get("play") === "1" || document.referrer.startsWith(`android-app://${PLAY_PACKAGE}`)) sessionStorage.setItem(KEY, "1");
+    on = sessionStorage.getItem(KEY) === "1";
+  } catch { on = false; }
+  cached = on;
+  return on;
+}
+
+/** Routes where buying happens — inside the Play app they show the notice instead. */
+const PURCHASE_ROUTES: RegExp[] = [
+  /^\/pricing\/?$/, /^\/payment\/?$/, /^\/pay\/?$/, /^\/services\/?$/,
+  /^\/services\/order\//, /^\/service-order\//, /^\/scout-jobs\/post/, /^\/upgrade/, /^\/checkout/,
+];
+export function isPurchaseRoute(path: string): boolean {
+  return PURCHASE_ROUTES.some((r) => r.test(path));
+}
+
+/** API calls that START a payment (the server refuses them from the app too). */
+const PURCHASE_API: RegExp[] = [
+  /^\/api\/payments\/initiate$/, /^\/api\/payments\/paybill-intent$/, /^\/api\/payments\/mpesa\/stk-push$/,
+  /^\/api\/mpesa\/stk$/, /^\/api\/paypal\/create-order$/, /^\/api\/tools\/pay(\/paypal)?$/,
+  /^\/api\/services\/order\/[^/]+(\/pay-guest)?$/, /^\/api\/subscriptions\/upgrade$/, /^\/api\/pay$/,
+  /^\/api\/scout-jobs\/(init|paypal-init)$/, /^\/api\/write-from-scratch\/(init|paypal-init)$/,
+];
+
+function installFetchGuard() {
+  const orig = window.fetch.bind(window);
+  window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
+    try {
+      const url = new URL(typeof input === "string" ? input : input instanceof URL ? input.href : input.url, window.location.origin);
+      if (url.origin === window.location.origin && url.pathname.startsWith("/api/")) {
+        const method = (init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
+        if (method === "POST" && PURCHASE_API.some((r) => r.test(url.pathname))) {
+          return Promise.resolve(new Response(JSON.stringify({ code: "PLAY_APP_NO_PURCHASES", message: PLAY_NOTICE }), { status: 403, headers: { "Content-Type": "application/json" } }));
+        }
+        const headers = new Headers(init?.headers || (input instanceof Request ? input.headers : undefined));
+        headers.set("X-App-Channel", "play");
+        return orig(input instanceof Request ? new Request(input, { headers }) : input, { ...init, headers });
+      }
+    } catch { /* fall through */ }
+    return orig(input as any, init);
+  };
+}
+
+const CTA_TEXT = /(M-?Pesa|PayPal|\bpay(bill)?\b|\bpay now\b|\bbuy\b|\bupgrade\b|\bunlock\b|\bsubscribe\b|\bget pro\b|\bgo pro\b|\bcheckout\b|\bKES\s?[\d,]+)/i;
+const DIALOG_TEXT = /(M-?Pesa|PayPal|\bKES\s?[\d,]+|STK|Paybill)/i;
+const HIDE_SELECTORS = [
+  'a[href^="/pricing"]', 'a[href^="/payment"]', 'a[href="/pay"]', 'a[href^="/services/order"]', 'a[href^="/service-order"]',
+  'a[href^="/scout-jobs/post"]', 'a[href="/services"]',
+  '[data-testid="upgrade-prompt"]', '[data-testid="upgrade-prompt-compact"]', '[data-testid="upgrade-btn"]', '[data-testid="button-upgrade-pro"]',
+  '[data-testid="pricing-section"]', '[data-testid="plan-cards"]', '[data-testid="payment-methods-banner"]', '[data-testid="price-display"]',
+  '[data-testid="tcc-paywall-upgrade"]', '[data-testid="passport-paywall-upgrade"]', '[data-testid="unlock-anchor"]', '[data-testid="upgrade-proof"]',
+  '[data-testid="unlock-proof"]', '[data-testid="button-pay-mpesa"]', '[data-testid="button-pay-paypal"]', '[data-testid="input-mpesa-phone"]',
+  '[data-testid="paybill-option-toggle"]', '[data-testid="text-paypal-charge"]',
+].join(",");
+
+function sweep(root: ParentNode) {
+  root.querySelectorAll<HTMLElement>(HIDE_SELECTORS).forEach((el) => { el.style.setProperty("display", "none", "important"); el.setAttribute("data-play-hidden", "1"); });
+  root.querySelectorAll<HTMLElement>("button, a[role=button], [role=button]").forEach((el) => {
+    if (el.dataset.playHidden || el.closest("[data-play-notice]")) return;
+    const t = (el.textContent || "") + " " + (el.getAttribute("aria-label") || "");
+    if (CTA_TEXT.test(t)) { el.style.setProperty("display", "none", "important"); el.setAttribute("data-play-hidden", "1"); }
+  });
+  root.querySelectorAll<HTMLElement>('[role="dialog"]').forEach((dlg) => {
+    if (dlg.querySelector("[data-play-notice]")) return;
+    if (!DIALOG_TEXT.test(dlg.textContent || "")) return;
+    Array.from(dlg.children).forEach((c) => (c as HTMLElement).style.setProperty("display", "none", "important"));
+    const n = document.createElement("div");
+    n.setAttribute("data-play-notice", "1");
+    n.setAttribute("data-testid", "play-notice-dialog");
+    n.style.cssText = "padding:24px;text-align:center;font-size:14px;line-height:1.5";
+    n.innerHTML = `<p style="font-weight:600;margin-bottom:8px">Not available in the app</p><p>${PLAY_NOTICE}</p><p style="margin-top:6px;color:#64748b">Anything you buy there appears here when you sign in with the same account.</p>`;
+    const close = document.createElement("button");
+    close.textContent = "OK";
+    close.style.cssText = "margin-top:14px;padding:8px 20px;border-radius:8px;background:#0f172a;color:#fff";
+    close.onclick = () => document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    n.appendChild(close);
+    dlg.appendChild(n);
+  });
+}
+
+function installDomGuard() {
+  const run = () => sweep(document);
+  let queued = false;
+  const obs = new MutationObserver(() => {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(() => { queued = false; run(); });
+  });
+  const start = () => { run(); obs.observe(document.body, { childList: true, subtree: true, characterData: true }); };
+  if (document.body) start(); else window.addEventListener("DOMContentLoaded", start);
+}
+
+export function initPlayMode() {
+  if (!isPlayMode()) return;
+  try { document.documentElement.classList.add("play-mode"); } catch { /* ignore */ }
+  installFetchGuard();
+  installDomGuard();
+}

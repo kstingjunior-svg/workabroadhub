@@ -1430,6 +1430,14 @@ export async function registerRoutes(
 ): Promise<Server> {
   console.log("🚀 [setupRoutes] STARTING — build tag: VISA-JOBS-V3-2026-05-28");
 
+  // 2026-12-20: Google Play consumption-only mode — no payment can start from the Play app,
+  // and Nanjila never quotes prices or payment methods there. Website unchanged.
+  {
+    const { blockPurchasesFromPlayApp, playSafeNanjila } = await import("./lib/play-mode");
+    app.use(blockPurchasesFromPlayApp);
+    app.use("/api/nanjila/chat", playSafeNanjila);
+  }
+
   // ─── EARLY DIAGNOSTIC PINGS ─────────────────────────────────────────────────
   // Mounted FIRST so they're guaranteed to register even if later setup throws.
   // If /api/early-ping returns 404, registerRoutes itself isn't being called.
