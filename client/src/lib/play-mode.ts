@@ -131,9 +131,16 @@ function installDomGuard() {
   const obs = new MutationObserver(() => {
     if (queued) return;
     queued = true;
-    requestAnimationFrame(() => { queued = false; run(); });
+    // setTimeout, not requestAnimationFrame: rAF pauses in background tabs and a stuck
+    // `queued` flag would stop every later sweep.
+    setTimeout(() => { queued = false; try { run(); } catch { /* keep observing */ } }, 60);
   });
-  const start = () => { run(); obs.observe(document.body, { childList: true, subtree: true, characterData: true }); };
+  const start = () => {
+    obs.observe(document.body, { childList: true, subtree: true, characterData: true });
+    try { run(); } catch { /* keep observing */ }
+    // Safety net for content that changes without DOM mutations we catch (e.g. rotating text).
+    setInterval(() => { try { run(); } catch { /* ignore */ } }, 1500);
+  };
   if (document.body) start(); else window.addEventListener("DOMContentLoaded", start);
 }
 
