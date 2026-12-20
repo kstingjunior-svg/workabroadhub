@@ -1,4 +1,5 @@
 import { Switch, Route, useLocation } from "wouter";
+import { ContinuePurchaseBanner } from "@/components/continue-purchase-banner";
 import { PlayPurchaseGate } from "@/components/play-purchase-gate";
 import { queryClient } from "./lib/queryClient";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -1253,6 +1254,8 @@ function App() {
                   calls; this ensures they see a clear message + one-tap
                   resend instead of confusing 403 toasts everywhere. */}
               <EmailVerifyBanner />
+              {/* 2026-12-21: website only — continue the paid service picked in the Play app */}
+              <ContinuePurchaseBanner />
               <NetworkStatus />
               <Toaster />
               <JobUnlockHost />

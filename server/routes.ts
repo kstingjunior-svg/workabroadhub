@@ -1447,6 +1447,11 @@ export async function registerRoutes(
   console.log("✅ [setupRoutes] /api/early-ping registered");
 
   await setupAuth(app);
+  // 2026-12-21: remember the paid service a user tapped in the Play app; the website offers "Continue".
+  {
+    const { registerPurchaseIntentRoutes } = await import("./routes/purchase-intent");
+    registerPurchaseIntentRoutes(app, isAuthenticated);
+  }
   registerAuthRoutes(app);
 
   // 2026-12-15 (Tony): campaign links /go/:source[/:dest] for TikTok, Facebook…

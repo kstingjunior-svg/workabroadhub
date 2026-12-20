@@ -47,6 +47,47 @@ const PURCHASE_API: RegExp[] = [
   /^\/api\/scout-jobs\/(init|paypal-init)$/, /^\/api\/write-from-scratch\/(init|paypal-init)$/,
 ];
 
+/** Friendly names for paid pages, shown on the website's "Continue" banner. */
+const SERVICE_LABELS: Record<string, string> = {
+  cv_fix_lite: "CV Quick Fix", ats_cover_bundle: "ATS CV + Cover Letter", motivation_letter: "Motivation Letter",
+  sop_writing: "Statement of Purpose", visit_visa_kit: "Visit Visa Document Pack", visit_visa_assessment: "Visit Visa Document Assessment",
+  visit_visa_document_review: "Visit Visa Document Review", visit_visa_done_for_you: "Visit Visa Application Help",
+};
+const PAGE_LABELS: [RegExp, string][] = [
+  [/^\/pricing/, "Pro plan"], [/^\/payment|^\/pay\b|^\/upgrade|^\/checkout/, "Pro plan"],
+  [/^\/tools\/ats-cv-checker/, "ATS CV check"], [/^\/tools\/offer-check/, "Offer letter check"], [/^\/tools\/visa-check/, "Visa check"],
+  [/^\/tools\/job-scam-checker/, "Job scam check"], [/^\/tools\/ielts-verify/, "IELTS result check"],
+  [/^\/tools\/write-from-scratch/, "Write a CV / cover letter"], [/^\/scout-jobs\/post/, "Post a job"], [/^\/services\/?$/, "Career services"],
+];
+export function intentLabel(path: string): string {
+  const m = path.match(/^\/(?:services\/order|service-order)\/([^/?#]+)/);
+  if (m) return SERVICE_LABELS[m[1]] ?? m[1].replace(/_/g, " ");
+  for (const [re, label] of PAGE_LABELS) if (re.test(path)) return label;
+  const t = (document.title || "").split(/\s[|—–-]\s/)[0].trim();
+  return t.slice(0, 80) || "the service you were looking at";
+}
+
+const recorded = new Set<string>();
+let lastSaved: boolean | null = null;
+/**
+ * Remembers (for a signed-in user) the paid page they were on, so the website can offer
+ * "Continue" next time they sign in there. Returns true when saved.
+ */
+export async function recordPurchaseIntent(path = window.location.pathname + window.location.search): Promise<boolean> {
+  if (!isPlayMode()) return false;
+  if (recorded.has(path)) return lastSaved ?? false;
+  recorded.add(path);
+  try {
+    const r = await fetch("/api/purchase-intent", {
+      method: "POST", credentials: "include", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ path, label: intentLabel(path) }),
+    });
+    lastSaved = r.ok;
+  } catch { lastSaved = false; }
+  try { window.dispatchEvent(new CustomEvent("wah:intent-saved", { detail: { saved: lastSaved } })); } catch { /* ignore */ }
+  return lastSaved;
+}
+
 function installFetchGuard() {
   const orig = window.fetch.bind(window);
   window.fetch = (input: RequestInfo | URL, init?: RequestInit) => {
@@ -55,6 +96,7 @@ function installFetchGuard() {
       if (url.origin === window.location.origin && url.pathname.startsWith("/api/")) {
         const method = (init?.method || (input instanceof Request ? input.method : "GET")).toUpperCase();
         if (method === "POST" && PURCHASE_API.some((r) => r.test(url.pathname))) {
+          void recordPurchaseIntent();
           return Promise.resolve(new Response(JSON.stringify({ code: "PLAY_APP_NO_PURCHASES", message: PLAY_NOTICE }), { status: 403, headers: { "Content-Type": "application/json" } }));
         }
         const headers = new Headers(init?.headers || (input instanceof Request ? input.headers : undefined));
@@ -99,7 +141,11 @@ function sweep(root: ParentNode) {
     n.setAttribute("data-play-notice", "1");
     n.setAttribute("data-testid", "play-notice-dialog");
     n.style.cssText = "padding:24px;text-align:center;font-size:14px;line-height:1.5";
-    n.innerHTML = `<p style="font-weight:600;margin-bottom:8px">Not available in the app</p><p>${PLAY_NOTICE}</p><p style="margin-top:6px;color:#64748b">Anything you buy there appears here when you sign in with the same account.</p>`;
+    n.innerHTML = noticeHtml();
+    void recordPurchaseIntent().then((saved) => {
+      const el = n.querySelector("[data-play-saved]") as HTMLElement | null;
+      if (el && saved) el.style.display = "block";
+    });
     const close = document.createElement("button");
     close.textContent = "OK";
     close.style.cssText = "margin-top:14px;padding:8px 20px;border-radius:8px;background:#0f172a;color:#fff";
@@ -146,6 +192,19 @@ function scrubText(root: Node) {
     texts[0].nodeValue = next;
     texts.slice(1).forEach((t) => { t.nodeValue = ""; });
   });
+}
+
+/**
+ * The website name is plain bold text — deliberately NOT a link (Google Play forbids in-app
+ * links that lead to another payment method in Kenya).
+ */
+export const SITE_NAME = "workabroadhub.tech";
+function noticeHtml(): string {
+  return `<p style="font-weight:700;font-size:16px;margin-bottom:10px">Buy this on our website</p>`
+    + `<p style="margin-bottom:6px">Purchases aren't available in the app. Open your browser and go to:</p>`
+    + `<p data-testid="play-site-name" style="font-size:24px;font-weight:800;color:#047857;letter-spacing:0.3px;margin:8px 0 10px;user-select:all">${SITE_NAME}</p>`
+    + `<p style="color:#475569">Sign in there with the same account.</p>`
+    + `<p data-play-saved style="display:none;margin-top:8px;font-weight:600;color:#0f172a">We've saved what you picked — you'll see it waiting there.</p>`;
 }
 
 function installDomGuard() {
