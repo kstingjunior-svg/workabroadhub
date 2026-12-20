@@ -120,13 +120,58 @@ const HIDE_SELECTORS = [
   '[data-testid="paybill-option-toggle"]', '[data-testid="text-paypal-charge"]',
 ].join(",");
 
+/** Full-screen notice opened from a "How to get this" button (inside the Play app only). */
+function openNoticeOverlay() {
+  if (document.querySelector("[data-play-overlay]")) return;
+  const wrap = document.createElement("div");
+  wrap.setAttribute("data-play-overlay", "1");
+  wrap.setAttribute("data-play-notice", "1");
+  wrap.setAttribute("data-testid", "play-notice-overlay");
+  wrap.style.cssText = "position:fixed;inset:0;z-index:2147483000;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px";
+  const card = document.createElement("div");
+  card.setAttribute("role", "dialog");
+  card.setAttribute("aria-modal", "true");
+  card.style.cssText = "background:#fff;border-radius:16px;max-width:380px;width:100%;padding:24px;text-align:center;font-size:14px;line-height:1.5;color:#0f172a";
+  card.innerHTML = noticeHtml();
+  const ok = document.createElement("button");
+  ok.textContent = "OK";
+  ok.style.cssText = "margin-top:16px;padding:10px 28px;border-radius:10px;background:#0f172a;color:#fff;font-weight:600";
+  const close = () => wrap.remove();
+  ok.onclick = close;
+  wrap.onclick = (e) => { if (e.target === wrap) close(); };
+  card.appendChild(ok);
+  wrap.appendChild(card);
+  document.body.appendChild(wrap);
+  void recordPurchaseIntent().then((saved) => {
+    const el = card.querySelector("[data-play-saved]") as HTMLElement | null;
+    if (el && saved) el.style.display = "block";
+  });
+}
+
+/** Put a "How to get this" button where a buy button was hidden, so the page never dead-ends. */
+function addAltButton(btn: HTMLElement) {
+  if (btn.tagName !== "BUTTON" || btn.closest("[role=dialog],[data-play-notice],nav,header")) return;
+  const next = btn.nextElementSibling as HTMLElement | null;
+  if (next && next.dataset.playAlt) return;
+  const alt = document.createElement("button");
+  alt.type = "button";
+  alt.setAttribute("data-play-alt", "1");
+  alt.setAttribute("data-testid", "play-how-to-get");
+  alt.className = btn.className;
+  alt.style.removeProperty("display");
+  alt.textContent = "How to get this";
+  alt.onclick = (e) => { e.preventDefault(); e.stopPropagation(); openNoticeOverlay(); };
+  btn.insertAdjacentElement("afterend", alt);
+}
+
 function sweep(root: ParentNode) {
   root.querySelectorAll<HTMLElement>(HIDE_SELECTORS).forEach((el) => { el.style.setProperty("display", "none", "important"); el.setAttribute("data-play-hidden", "1"); });
   root.querySelectorAll<HTMLElement>("button, a[role=button], [role=button]").forEach((el) => {
-    if (el.dataset.playHidden || el.closest("[data-play-notice]")) return;
+    if (el.dataset.playHidden || el.dataset.playAlt || el.closest("[data-play-notice]")) return;
     const t = (el.textContent || "") + " " + (el.getAttribute("aria-label") || "");
     if (CTA_TEXT.test(t)) { el.style.setProperty("display", "none", "important"); el.setAttribute("data-play-hidden", "1"); }
   });
+  root.querySelectorAll<HTMLElement>('button[data-play-hidden="1"]').forEach(addAltButton);
   // Live-activity chips/toasts announcing purchases ("Upgraded from Kenya", "just upgraded to Pro").
   root.querySelectorAll<HTMLElement>('[data-testid^="activity-chip-"],[data-testid^="activity-feed"]').forEach((el) => {
     if (!el.dataset.playHidden && /upgrad|purchas|\bpaid\b|\bbought\b|subscrib/i.test(el.textContent || "")) {
