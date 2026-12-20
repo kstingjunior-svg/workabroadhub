@@ -103,8 +103,30 @@ function sweep(root: ParentNode) {
   });
 }
 
+// Prices ("KES 300", "— KES 50 per check", "KES 1,000/mo"), but not loss figures like "KES 30k lost".
+const PRICE = /\s*[—–-]?\s*\bKES\s?\d[\d,]*(?![\d,]*\s?k\b)(\s*(per check|per scan|\/\s?check|\/\s?mo(nth)?|per month|a month|\/\s?year|per year))?/gi;
+// Lines that name a way to pay or a fee — hidden as a whole.
+const PAY_LINE = /(M-?Pesa|PayPal|Pay ?bill|STK push|consultation fee|\bper month\b|\/mo\b)/i;
+
+function scrubText(root: Node) {
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const hide: HTMLElement[] = [];
+  let node: Node | null;
+  while ((node = walker.nextNode())) {
+    const parent = (node as Text).parentElement;
+    if (!parent || parent.closest("script,style,textarea,input,[data-play-notice],[contenteditable]")) continue;
+    const v = node.nodeValue || "";
+    if (PAY_LINE.test(v)) { hide.push(parent); continue; }
+    if (/KES\s?\d/i.test(v)) {
+      const next = v.replace(PRICE, "");
+      if (next !== v) node.nodeValue = next;
+    }
+  }
+  hide.forEach((el) => { el.style.setProperty("display", "none", "important"); el.setAttribute("data-play-hidden", "1"); });
+}
+
 function installDomGuard() {
-  const run = () => sweep(document);
+  const run = () => { sweep(document); if (document.body) scrubText(document.body); };
   let queued = false;
   const obs = new MutationObserver(() => {
     if (queued) return;
