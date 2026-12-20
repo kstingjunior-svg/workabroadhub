@@ -106,7 +106,7 @@ function sweep(root: ParentNode) {
 // Prices ("KES 300", "— KES 50 per check", "KES 1,000/mo"), but not loss figures like "KES 30k lost".
 const PRICE = /\s*[—–-]?\s*\bKES\s?\d[\d,]*(?![\d,]*\s?k\b)(\s*(per check|per scan|\/\s?check|\/\s?mo(nth)?|per month|a month|\/\s?year|per year))?/gi;
 // Lines that name a way to pay or a fee — hidden as a whole.
-const PAY_LINE = /(M-?Pesa|PayPal|Pay ?bill|STK push|consultation fee|\bper month\b|\/mo\b|upgraded to Pro|just (bought|paid|purchased|subscribed))/i;
+const PAY_LINE = /(M-?Pesa|PayPal|Pay ?bill|STK push|consultation fee|\bper month\b|\/mo\b|upgraded to Pro|upgraded from|upgrade to Pro|sign up & upgrade|payment page|just (bought|paid|purchased|subscribed))/i;
 
 function scrubText(root: Node) {
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
@@ -126,13 +126,19 @@ function scrubText(root: Node) {
   // React renders `KES {price}` as two text nodes ("KES ", "50"): join an element's own
   // text pieces and scrub the whole when every child is text.
   (root as Element).querySelectorAll?.("span,strong,b,em,p,div,small,li,td,label,h1,h2,h3,h4,button,a").forEach((el) => {
-    if (el.childNodes.length < 2 || el.closest("[data-play-notice],textarea,input,[contenteditable]")) return;
-    if (!Array.from(el.childNodes).every((c) => c.nodeType === Node.TEXT_NODE)) return;
-    const v = el.textContent || "";
+    if (el.closest("[data-play-notice],textarea,input,[contenteditable]")) return;
+    const kids = Array.from(el.childNodes);
+    // Only text pieces plus decorative icons (svg/img/i) — never nested content.
+    if (!kids.every((c) => c.nodeType === Node.TEXT_NODE || (c.nodeType === Node.ELEMENT_NODE && /^(svg|img|i)$/i.test((c as Element).tagName)))) return;
+    const texts = kids.filter((c) => c.nodeType === Node.TEXT_NODE) as Text[];
+    if (texts.length < 2) return;
+    const v = texts.map((t) => t.nodeValue || "").join("");
     if (PAY_LINE.test(v)) { (el as HTMLElement).style.setProperty("display", "none", "important"); el.setAttribute("data-play-hidden", "1"); return; }
     if (!/KES\s?\d/i.test(v)) return;
     const next = v.replace(PRICE, "");
-    if (next !== v) el.textContent = next;
+    if (next === v) return;
+    texts[0].nodeValue = next;
+    texts.slice(1).forEach((t) => { t.nodeValue = ""; });
   });
 }
 
