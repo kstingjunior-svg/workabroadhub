@@ -193,10 +193,38 @@ async function signedLink(req: Request, caseId: string, docId: string, who: "cus
   return data.signedUrl;
 }
 
+/**
+ * Account deletion (2026-12-19): delete the customer's uploaded files and messages now,
+ * close their cases and unlink them from the account. The consent record (terms version,
+ * time, price) and order reference stay as the business record of the sale.
+ */
+export async function deleteVisitVisaDataForUser(userId: string): Promise<{ cases: number; files: number }> {
+  const { rows: cs } = await pool.query(`SELECT id FROM visit_visa_cases WHERE user_id = $1`, [userId]);
+  if (!cs.length) return { cases: 0, files: 0 };
+  const ids = cs.map((c: any) => c.id);
+  const { rows: docs } = await pool.query(`SELECT storage_path FROM visit_visa_case_documents WHERE case_id = ANY($1::text[]) AND deleted_at IS NULL`, [ids]);
+  if (docs.length) {
+    const c = getSupabaseAdmin();
+    if (!c) throw new Error("storage client unavailable — files not deleted");
+    const { error } = await c.storage.from(CASE_BUCKET).remove(docs.map((d: any) => d.storage_path));
+    if (error) throw new Error(`storage remove failed: ${error.message}`);
+  }
+  await pool.query(`UPDATE visit_visa_case_documents SET deleted_at = now() WHERE case_id = ANY($1::text[]) AND deleted_at IS NULL`, [ids]);
+  await pool.query(`DELETE FROM visit_visa_case_messages WHERE case_id = ANY($1::text[])`, [ids]);
+  const crypto2 = await import("node:crypto");
+  const tag = "deleted_user:" + crypto2.createHash("sha256").update(String(userId)).digest("hex").slice(0, 16);
+  await pool.query(
+    `UPDATE visit_visa_cases SET user_id = $2, answers = '{}'::jsonb, upload_consent_text = NULL,
+            status = CASE WHEN status IN ('completed','refunded','cancelled') THEN status ELSE 'closed' END,
+            closed_at = COALESCE(closed_at, now()), files_purged_at = now(), updated_at = now()
+      WHERE id = ANY($1::text[])`, [ids, tag]);
+  return { cases: ids.length, files: docs.length };
+}
+
 /** Deletes files of cases closed/cancelled more than 90 days ago. */
 export async function purgeExpiredCaseFiles(): Promise<number> {
   const { rows } = await pool.query(
-    `SELECT id FROM visit_visa_cases WHERE status IN ('closed','cancelled','refunded') AND files_purged_at IS NULL
+    `SELECT id FROM visit_visa_cases WHERE status IN ('completed','closed','cancelled','refunded') AND files_purged_at IS NULL
        AND closed_at IS NOT NULL AND closed_at < now() - make_interval(days => $1)`,
     [FILE_RETENTION_DAYS_AFTER_CLOSE],
   );
@@ -204,6 +232,8 @@ export async function purgeExpiredCaseFiles(): Promise<number> {
   let n = 0;
   for (const r of rows) {
     const { rows: docs } = await pool.query(`SELECT id, storage_path FROM visit_visa_case_documents WHERE case_id = $1 AND deleted_at IS NULL`, [r.id]);
+    // 2026-12-18 audit: never mark files deleted when storage isn't reachable.
+    if (docs.length && !c) { console.warn("[visit-visa-cases] purge skipped: storage client unavailable"); continue; }
     if (docs.length && c) {
       const { error } = await c.storage.from(CASE_BUCKET).remove(docs.map((d: any) => d.storage_path));
       if (error) { console.warn("[visit-visa-cases] purge failed:", error.message); continue; }
@@ -278,6 +308,10 @@ export function registerVisitVisaCaseRoutes(app: Express, isAuthenticated: Reque
       const status = effectiveCaseStatus(c.status, row?.order_status);
       if (["awaiting_payment", "closed", "cancelled", "refunded"].includes(status)) {
         return res.status(409).json({ message: status === "awaiting_payment" ? "You can upload documents once your payment is confirmed." : "This case is closed." });
+      }
+      // 2026-12-18 audit: uploads only once the server-side order record says paid.
+      if (paymentState(row?.order_status) !== "successful") {
+        return res.status(409).json({ message: "You can upload documents once your payment is confirmed." });
       }
       const { rows: cnt } = await pool.query(`SELECT COUNT(*)::int AS n FROM visit_visa_case_documents WHERE case_id = $1 AND deleted_at IS NULL`, [c.id]);
       if (cnt[0].n >= UPLOAD_MAX_PER_CASE) return res.status(409).json({ message: `You can upload up to ${UPLOAD_MAX_PER_CASE} files per case.` });
@@ -396,12 +430,20 @@ export function registerVisitVisaCaseRoutes(app: Express, isAuthenticated: Reque
         status: z.enum(CASE_STATUSES).optional(), assignedTo: z.string().trim().max(200).nullable().optional(),
         reason: z.string().trim().min(3, "Give a short reason.").max(500),
       }).parse(req.body);
-      const before = (await pool.query(`SELECT status, assigned_to FROM visit_visa_cases WHERE id = $1`, [req.params.id])).rows[0];
+      const before = (await pool.query(
+        `SELECT c.status, c.assigned_to, o.status AS order_status FROM visit_visa_cases c LEFT JOIN service_orders o ON o.id::text = c.service_order_id WHERE c.id = $1`, [req.params.id])).rows[0];
       if (!before) return res.status(404).json({ message: "Case not found." });
+      // 2026-12-18 audit: staff can't mark an unpaid case as being worked on — payment
+      // comes only from the verified M-Pesa / PayPal order record.
+      const WORK_STATUSES = ["paid", "in_review", "action_needed", "in_progress", "guidance_delivered", "completed"];
+      if (b.status && WORK_STATUSES.includes(b.status) && paymentState(before.order_status) !== "successful") {
+        return res.status(409).json({ code: "NOT_PAID", message: "This order has no confirmed payment, so the case can't be moved to a working status." });
+      }
       const sets: string[] = []; const vals: unknown[] = [req.params.id];
       if (b.status) {
         vals.push(b.status); sets.push(`status = $${vals.length}`);
-        sets.push(["closed", "cancelled", "refunded"].includes(b.status) ? "closed_at = COALESCE(closed_at, now())" : "closed_at = NULL");
+        // 2026-12-18 audit: "completed" also starts the 90-day file-retention clock.
+        sets.push(["completed", "closed", "cancelled", "refunded"].includes(b.status) ? "closed_at = COALESCE(closed_at, now())" : "closed_at = NULL");
       }
       if (b.assignedTo !== undefined) { vals.push(b.assignedTo || null); sets.push(`assigned_to = $${vals.length}`); }
       if (!sets.length) return res.status(400).json({ message: "Nothing to change." });

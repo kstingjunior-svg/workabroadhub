@@ -47,6 +47,15 @@ export function getPayPalFlatFeeKes(): number { return PAYPAL_FLAT_FEE_KES; }
  */
 export const PAYPAL_EXACT_PRICE_SLUGS = new Set<string>(["cv_fix_lite"]);
 
+/**
+ * 2026-12-18 (Visit Visa pre-launch): the four visit-visa assistance packages
+ * must NEVER be charged the flat portal fee. PayPal is OFF for them until the
+ * owner sets VISIT_VISA_PAYPAL_ENABLED=1; when on, they are charged their own
+ * package price, re-validated server-side against the services table.
+ */
+export const VISIT_VISA_PAYPAL_SLUGS = new Set<string>(["visit_visa_kit", "visit_visa_assessment", "visit_visa_document_review", "visit_visa_done_for_you"]);
+export function visitVisaPayPalEnabled(): boolean { return String(process.env.VISIT_VISA_PAYPAL_ENABLED || "").trim() === "1"; }
+
 // ─── Client factory ──────────────────────────────────────────────────────────
 // Never cache the client — tokens expire. Always call this fresh per request.
 

@@ -35,6 +35,7 @@ import { z } from "zod";
 import {
   activeActionsOnly, DEFAULT_PACKAGES, effectiveLinkStatus, FACTS, VV_TERMS_VERSION, FACTS_SEED_VERSION, LINK_STATUSES, LINK_TYPES, OFFICIAL_CHECKLISTS, seedOfficialLinks,
   type OfficialLinkRec, type RouteFacts,
+  isPublishedTermsVersion as isPublishedTermsVersionFn, LEGAL_REVIEW_FLAGS as LEGAL_FLAGS, VV_TERMS_HISTORY as TERMS_HISTORY,
 } from "../../shared/visit-visa-facts";
 import { pool } from "../db";
 import {
@@ -559,6 +560,25 @@ export function registerVisitVisaRoutes(app: Express, isAuthenticated: RequestHa
     try { res.json(await loadPackages(true)); } catch (e) { sendErr(res, e); }
   });
 
+  // 2026-12-18: administrative record of the terms — published versions, which version
+  // each package requires, and how many customers accepted each version. Accepted
+  // records are never edited (stored once on the case at order time).
+  app.get("/api/admin/visit-visas/terms", isAuthenticated, isAdmin, async (_req, res) => {
+    try {
+      const pk = await pool.query(`SELECT slug, terms_version FROM visit_visa_packages ORDER BY sort_order, slug`);
+      const acc = await pool.query(
+        `SELECT consent->>'termsVersion' AS version, COUNT(*)::int AS accepted, MIN(consent->>'acceptedAt') AS first_at, MAX(consent->>'acceptedAt') AS last_at
+           FROM visit_visa_cases WHERE consent ? 'termsVersion' GROUP BY 1 ORDER BY 1`);
+      const noConsent = await pool.query(`SELECT COUNT(*)::int AS n FROM visit_visa_cases WHERE NOT (consent ? 'termsVersion')`);
+      res.json({
+        current: TERMS_HISTORY[0], history: TERMS_HISTORY,
+        packages: pk.rows.map((r: any) => ({ slug: r.slug, termsVersion: r.terms_version, published: isPublishedTermsVersionFn(r.terms_version), legal: LEGAL_FLAGS[r.slug] ?? null })),
+        acceptances: acc.rows.map((r: any) => ({ version: r.version, accepted: r.accepted, firstAt: r.first_at, lastAt: r.last_at })),
+        casesWithoutConsent: noConsent.rows[0]?.n ?? 0,
+      });
+    } catch (e) { sendErr(res, e); }
+  });
+
   app.patch("/api/admin/visit-visas/packages/:slug", isAuthenticated, isAdmin, async (req, res) => {
     try {
       const b = z.object({
@@ -569,6 +589,10 @@ export function registerVisitVisaRoutes(app: Express, isAuthenticated: RequestHa
         active: z.boolean().optional(), price: z.number().int().min(1).max(1_000_000).optional(), reason: reasonField,
       }).parse(req.body);
       const slug = req.params.slug;
+      // Only a PUBLISHED terms version can be required, so customers always accept the text they can read.
+      if (b.termsVersion !== undefined && !isPublishedTermsVersionFn(b.termsVersion)) {
+        throw new HttpError(400, "That terms version isn't published. Publish the new terms text first, then switch packages to it.");
+      }
       const out = await tx(async (client) => {
         const old = await client.query(`SELECT * FROM visit_visa_packages WHERE slug = $1 FOR UPDATE`, [slug]);
         if (!old.rows[0]) throw new HttpError(404, "Package not found.");

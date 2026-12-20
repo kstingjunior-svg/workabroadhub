@@ -29,7 +29,7 @@ import {
   Clock,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
-import { fetchCsrfToken } from "@/lib/queryClient";
+import { fetchCsrfToken, queryClient } from "@/lib/queryClient";
 import { StkReadyModal } from "@/components/stk-ready-modal";
 import { useAuth } from "@/hooks/use-auth";
 import { ShareSuccessModal } from "@/components/share-success-modal";
@@ -225,7 +225,7 @@ function ServiceOrderFlowInner() {
   const [amount, setAmount] = useState<number>(0);
   // 2026-11: show the real PayPal charge before redirecting. CV Revamp is
   // charged its own price; other services use the flat full-portal fee.
-  const [paypalCfg, setPaypalCfg] = useState<{ flatFeeUsd?: string; flatFeeKes?: number; kesToUsdRate?: number; exactPriceSlugs?: string[] } | null>(null);
+  const [paypalCfg, setPaypalCfg] = useState<{ flatFeeUsd?: string; flatFeeKes?: number; kesToUsdRate?: number; exactPriceSlugs?: string[]; visitVisaPaypal?: boolean } | null>(null);
   useEffect(() => {
     fetch("/api/paypal/config", { credentials: "include" }).then((r) => r.ok ? r.json() : null).then((d) => d && setPaypalCfg(d)).catch(() => {});
   }, []);
@@ -742,6 +742,12 @@ function ServiceOrderFlowInner() {
           }
         }
         if (data?.code === "CV_REF_EXPIRED") setStoredCv(null);   // show the uploader again
+        // 2026-12-18 audit: terms changed since the page loaded → untick and reload the package so the
+        // customer reads and accepts the NEW version (never auto-resubmit with old ticks).
+        if (data?.code === "CONSENT_REQUIRED") {
+          setVvConsent({ scope: false, terms: false, privacy: false, refund: false });
+          queryClient.invalidateQueries({ queryKey: ["/api/visit-visas/packages"] });
+        }
         throw new Error(data?.message || "Could not create order.");
       }
 
@@ -1448,6 +1454,13 @@ function ServiceOrderFlowInner() {
                 You stay on this page — the document downloads here once it's ready.
               </p>
 
+              {/* 2026-12-18: PayPal is hidden for visit-visa packages until package-specific
+                  PayPal pricing is switched on (server refuses it as well). */}
+              {isVisitVisa && !paypalCfg?.visitVisaPaypal ? (
+                <p className="text-[11px] text-center text-muted-foreground" data-testid="text-paypal-unavailable-vv">
+                  PayPal isn't available for visit visa help yet — please pay with M-Pesa.
+                </p>
+              ) : (<>
               {/* ─── PayPal (any country) ─────────────────────────────────── */}
               <div className="flex items-center gap-3 pt-2">
                 <div className="flex-1 h-px bg-border" />
@@ -1482,6 +1495,7 @@ function ServiceOrderFlowInner() {
               <p className="text-[11px] text-center text-muted-foreground">
                 You'll be redirected to PayPal to complete payment, then brought back here automatically.
               </p>
+              </>)}
             </CardContent>
           )}
 
@@ -1491,10 +1505,10 @@ function ServiceOrderFlowInner() {
               <h3 className="font-semibold text-lg">Payment received — {serviceName || meta.name}</h3>
               <p className="text-sm text-muted-foreground max-w-sm mx-auto">
                 {slug === "visit_visa_document_review"
-                  ? "Next: upload your documents on your private case page. Our team will review them and reply there within 24 hours."
+                  ? "Next: upload your documents on your private case page. Our team will review them and reply there."
                   : slug === "visit_visa_assessment"
-                  ? "Our team will review your trip and post your personal document list on your case page within 24 hours."
-                  : "Our team will contact you on WhatsApp within 24 hours to start your application together."}
+                  ? "Our team will review your trip and post your personal document list on your case page."
+                  : "Our team will contact you to start your application together — updates appear on your case page."}
                 We will never ask you to pay a government fee to us — you pay it directly on the official site or at the visa centre.
               </p>
               <p className="text-xs text-muted-foreground">Order reference: {orderId}</p>

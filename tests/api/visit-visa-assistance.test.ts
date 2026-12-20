@@ -30,7 +30,8 @@ const dest = (code: string): VVDestination => {
 /** Official government / embassy / appointed visa-centre hosts only — no blogs or agents. */
 const OFFICIAL = [/\.gov\.uk$/, /^gov\.uk$/, /canada\.ca$/, /vfsglobal\.com$/, /homeaffairs\.gov\.au$/, /immi\.gov\.au$/, /u\.ae$/, /visitsaudi\.com$/, /saudiembassy\.sa$/,
   /diplo\.de$/, /tlscontact\.com$/, /state\.gov$/, /hayya\.qa$/, /mfa\.gov\.tr$/, /irishimmigration\.ie$/, /ireland\.ie$/, /netherlandsworldwide\.nl$/,
-  /mfaservices\.nl$/, /immigration\.govt\.nz$/, /gouvernement\.lu$/, /ec\.europa\.eu$/, /evisa\.gov\.bh$/, /e\.gov\.kw$/, /moi\.gov\.kw$/, /rop\.gov\.om$/, /gov\.pl$/];
+  /mfaservices\.nl$/, /immigration\.govt\.nz$/, /gouvernement\.lu$/, /ec\.europa\.eu$/, /evisa\.gov\.bh$/, /e\.gov\.kw$/, /moi\.gov\.kw$/, /rop\.gov\.om$/, /gov\.pl$/,
+  /visitqatar\.com$/ /* Qatar Tourism — the state tourism authority (2026-12-18 Qatar fee) */];
 const isOfficial = (u: string) => { const h = new URL(u).hostname.replace(/^www\./, ""); return u.startsWith("https://") && OFFICIAL.some((r) => r.test(h)); };
 
 describe("Phase 1 — official facts for all 18 destinations", () => {
@@ -68,7 +69,8 @@ describe("Phase 1 — official facts for all 18 destinations", () => {
     expect(fee("DEU", 1)).toMatchObject({ amount: 28.5, payTo: "visa_centre" });
     expect([fee("NZL").amount, fee("NZL").currency]).toEqual([441, "NZD"]);
     expect([fee("IRL").amount, fee("IRL", 1).amount]).toEqual([60, 100]);
-    for (const c of ["AUS", "ARE", "SAU", "TUR", "QAT", "BHR", "KWT", "OMN"]) expect(fee(c).status, c).toBe("awaiting_verification");
+    expect(fee("QAT")).toMatchObject({ amount: 100, currency: "QAR", label: "Hayya Tourist Visa (A1)" }); // 2026-12-18, tourist visa (A1) only
+    for (const c of ["AUS", "ARE", "SAU", "TUR", "BHR", "KWT", "OMN"]) expect(fee(c).status, c).toBe("awaiting_verification");
   });
   it("'Verified' is shown only after a named staff review; imported facts say 'source checked — awaiting staff review'", () => {
     const imported = FACTS.GBR.fees![0];
