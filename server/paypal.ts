@@ -184,7 +184,8 @@ export async function createPayPalOrder(
     ],
     application_context: {
       brand_name: "WorkAbroad Hub",
-      locale: "en-US",
+      // 2026-12-22: no forced locale — "en-US" made the card form default to
+      // United States; PayPal now uses the buyer's own browser/country.
       user_action: "PAY_NOW",
       shipping_preference: "NO_SHIPPING",
       // 2026-12-22 (Tony): open PayPal's card form first. Without this PayPal
