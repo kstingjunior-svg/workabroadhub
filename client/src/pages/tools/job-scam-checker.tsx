@@ -179,9 +179,17 @@ export default function JobScamCheckerPage() {
       // client/src/lib/tool-scan-poll.ts for why (Render's ~30s proxy
       // timeout was silently eating already-paid-for results).
       const data = await pollToolScanResult(res);
+      // 2026-12-21 audit: never render a report without findings (it crashed the page).
+      if (!data || !Array.isArray((data as any).findings)) {
+        throw new ToolScanError((data as any)?.message && typeof (data as any).message === "string"
+          ? (data as any).message
+          : "We couldn't complete this check. Please try again. No charge has been kept.");
+      }
       setResult(data);
     } catch (err: any) {
       if (err instanceof ToolScanError) {
+        // 2026-12-21 audit: the server gave the credit back — let the customer retry without paying.
+        if (/no charge has been kept/i.test(err.message)) pay.restoreToken(token);
         toast({ title: "Couldn't complete the check", description: err.message, variant: "destructive" });
       } else {
         toast({ title: "Network issue", description: "Check your connection and try again.", variant: "destructive" });

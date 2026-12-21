@@ -7,7 +7,7 @@
  */
 
 import type { Express, Request, Response } from "express";
-import { requireToolCredit } from "../tools/tool-pay";
+import { requireToolCredit, releaseToolCredit } from "../tools/tool-pay";
 import { createToolScanJob, markToolScanJobDone, markToolScanJobError } from "../tools/tool-scan-jobs";
 import multer from "multer";
 import rateLimit from "express-rate-limit";
@@ -44,13 +44,15 @@ export function registerScamCheckRoute(app: Express): void {
     "/api/tools/job-scam-check",
     scamLimiter,
     requireToolCredit("job_scam_check"),
-    (req: any, res, next) => upload.single("file")(req, res, (err: any) => {
+    (req: any, res, next) => upload.single("file")(req, res, async (err: any) => {
       if (!err) return next();
+      // 2026-12-21 audit: the credit was already taken — hand it back on a rejected upload.
+      if (req.toolPaymentId) await releaseToolCredit(req.toolPaymentId, "job_scam_check").catch(() => {});
       const isSize = err?.code === "LIMIT_FILE_SIZE";
       return res.status(400).json({
-        message: isSize
+        message: (isSize
           ? "That file is larger than 10 MB. Please upload a smaller image."
-          : "We couldn't process that upload. Please try a JPG, PNG or WEBP.",
+          : "We couldn't process that upload. Please try a JPG, PNG or WEBP.") + " No charge has been kept.",
       });
     }),
     async (req: any, res: Response) => {
@@ -64,14 +66,18 @@ export function registerScamCheckRoute(app: Express): void {
       // validate + extract text synchronously (fast, non-AI), then hand off
       // to a background job and respond 202 immediately so the client can
       // poll — same pattern already proven on /api/tools/ats-check.
+      // 2026-12-21 audit: every failure after the credit was taken hands it back, and says so.
+      const paymentToken: string | undefined = req.toolPaymentId;
+      const giveBack = async () => { if (paymentToken) await releaseToolCredit(paymentToken, "job_scam_check").catch(() => {}); };
       try {
         let text = String(req.body?.text ?? "").trim();
         const file = req.file as Express.Multer.File | undefined;
 
         if (!text && !file) {
+          await giveBack();
           return res.status(400).json({
             ok: false,
-            message: "Please paste the chat/email text OR upload a screenshot / document (or both).",
+            message: "Please paste the chat/email text OR upload a screenshot / document (or both). No charge has been kept.",
           });
         }
 
@@ -93,15 +99,17 @@ export function registerScamCheckRoute(app: Express): void {
             const { extractTextFromBuffer } = await import("../utils/extract-text");
             const extracted = await extractTextFromBuffer(file.buffer, file.mimetype, file.originalname);
             if (!extracted?.text || extracted.text.trim().length < 20) {
+              await giveBack();
               return res.status(400).json({
                 ok: false,
-                message: "We couldn't read enough text from that file. If it's a scanned PDF, please upload a clear photo (JPG/PNG) instead — our vision engine handles those.",
+                message: "We couldn't read enough text from that file. If it's a scanned PDF, please upload a clear photo (JPG/PNG) instead — our vision engine handles those. No charge has been kept.",
               });
             }
             const joiner = text ? "\n\n---FROM UPLOADED DOCUMENT---\n" : "";
             text = (text + joiner + extracted.text.trim()).slice(0, 15_000);
           } else {
-            return res.status(400).json({ ok: false, message: "Please upload an image, PDF, or Word document." });
+            await giveBack();
+            return res.status(400).json({ ok: false, message: "Please upload an image, PDF, or Word document. No charge has been kept." });
           }
         }
 
@@ -119,7 +127,9 @@ export function registerScamCheckRoute(app: Express): void {
             const report = await analyzeScam({ text: finalText, imageDataUrl: finalImageDataUrl });
 
             if (report.ok === false) {
-              await markToolScanJobError(jobId, report.message);
+              await giveBack();
+              const m = String(report.message ?? "We couldn't complete the analysis right now. Please try again shortly.");
+              await markToolScanJobError(jobId, /no charge has been kept/i.test(m) ? m : m + " No charge has been kept.");
               return;
             }
 
@@ -154,14 +164,16 @@ export function registerScamCheckRoute(app: Express): void {
             });
           } catch (err: any) {
             console.error(`[JobScamCheck] job=${jobId} background error:`, err?.message);
-            await markToolScanJobError(jobId, "We couldn't complete the analysis right now. Please try again shortly.");
+            await giveBack();
+            await markToolScanJobError(jobId, "We couldn't complete the analysis right now. Please try again shortly. No charge has been kept.");
           }
         })();
       } catch (err: any) {
         console.error("[JobScamCheck] endpoint error:", err?.message);
+        await giveBack();
         res.status(500).json({
           ok: false,
-          message: "We couldn't complete the analysis right now. Please try again shortly.",
+          message: "We couldn't complete the analysis right now. Please try again shortly. No charge has been kept.",
         });
       }
     },

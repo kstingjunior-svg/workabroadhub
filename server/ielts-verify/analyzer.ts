@@ -151,16 +151,23 @@ export async function analyzeIelts(
           },
         ];
 
-    const completion = await openai.chat.completions.create({
+    // 2026-12-21 audit: a busy TRF could run past 1,500 tokens; the JSON was then cut off and
+    // the paid check failed. Retry once with more room before giving up.
+    const ask = (maxTokens: number) => openai.chat.completions.create({
       model: "gpt-4o",
       response_format: { type: "json_object" },
       temperature: 0.1,
-      max_tokens: 1500,
+      max_tokens: maxTokens,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: userContent },
       ],
     });
+    let completion = await ask(1500);
+    if (completion.choices[0]?.finish_reason === "length") {
+      console.warn("[ielts-analyzer] output hit 1500 tokens — retrying with 4000");
+      completion = await ask(4000);
+    }
     const raw = completion.choices[0]?.message?.content ?? "{}";
     vision = JSON.parse(raw);
   } catch (err: any) {
