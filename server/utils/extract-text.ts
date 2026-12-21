@@ -194,6 +194,15 @@ async function tryPdfJs(buf: Buffer, pageMarkers = false): Promise<string> {
  * a scanned PDF; user saw the generic "couldn't read enough text" error.
  * This path makes that scenario recover instead of hard-failing.
  */
+/** True when a model's "extraction" is really a refusal / apology rather than document text. */
+export function isExtractionRefusal(text: string): boolean {
+  const t = (text || "").trim();
+  if (!t || t.length > 800) return false;
+  return /\b(I'?m|I am|I'?m sorry|sorry,? (but )?I)\b[^.]{0,80}\b(unable|can(?:'|no)t|not able)\b[^.]{0,80}\b(extract|read|transcribe|process|access|view)/i.test(t)
+    || /\bcontains? images? of text\b/i.test(t)
+    || /\bI can (?:provide|offer) a summary\b/i.test(t);
+}
+
 async function tryOpenAIPdfExtract(buf: Buffer, filename?: string): Promise<string> {
   try {
     if (!process.env.OPENAI_API_KEY) return "";
@@ -235,6 +244,14 @@ async function tryOpenAIPdfExtract(buf: Buffer, filename?: string): Promise<stri
 
       const text = (resp.choices?.[0]?.message?.content ?? "").toString().trim();
       console.log(`[extractText] OpenAI PDF extract returned ${text.length} chars`);
+      // 2026-12-21: the model sometimes answers with a refusal ("I'm unable to extract
+      // text…") instead of the document. That sentence used to be analysed as the
+      // letter itself, giving a paid customer an empty report. Treat it as no text,
+      // so the check fails cleanly and the credit is given back.
+      if (isExtractionRefusal(text)) {
+        console.warn("[extractText] OpenAI PDF extract returned a refusal, not document text — ignoring");
+        return "";
+      }
       return text;
     } finally {
       // Best-effort cleanup — don't let a delete failure block the extract

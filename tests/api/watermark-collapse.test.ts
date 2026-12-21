@@ -29,3 +29,13 @@ describe("collapseRepeatedText (tiled watermark)", () => {
     expect(collapseRepeatedText("short text")).toBe("short text");
   });
 });
+
+import { isExtractionRefusal } from "../../server/utils/extract-text";
+describe("isExtractionRefusal", () => {
+  it("spots model refusals (real 24 Nov case) and keeps real text", () => {
+    expect(isExtractionRefusal("I'm unable to extract text verbatim from the document as it contains images of text. However, I can provide a summary or answer questions about the document. If you need specific information, please let me know!")).toBe(true);
+    expect(isExtractionRefusal("Sorry, I can't read this document.")).toBe(true);
+    expect(isExtractionRefusal("ACME Ltd\nOffer of employment\nWe are unable to offer relocation, but salary is EUR 2,000.")).toBe(false);
+    expect(isExtractionRefusal("")).toBe(false);
+  });
+});
