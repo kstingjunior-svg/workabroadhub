@@ -187,6 +187,12 @@ export async function createPayPalOrder(
       locale: "en-US",
       user_action: "PAY_NOW",
       shipping_preference: "NO_SHIPPING",
+      // 2026-12-22 (Tony): open PayPal's card form first. Without this PayPal
+      // showed its login page, and customers without a PayPal account (most of
+      // ours) left — 139 orders started, none approved. PayPal-account holders
+      // can still log in from the card page; if guest cards aren't available
+      // PayPal falls back to its login page.
+      landing_page: "BILLING",
       // 2026-11: full-page checkout. Without return_url PayPal has nowhere
       // to send the buyer after approving on its own page, so every
       // redirect flow (service orders, Scout, Write-From-Scratch) dead-ended.
