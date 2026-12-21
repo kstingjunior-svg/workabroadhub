@@ -156,6 +156,10 @@ function ServiceOrderFlowInner() {
   const meta = SERVICE_META[slug];
 
   const [stage, setStage] = useState<Stage>("upload");
+  // 2026-12-22: true from the moment the M-Pesa prompt is sent until the server
+  // confirms payment — the page then says "approve the prompt on your phone"
+  // instead of "Generating… DO NOT CLOSE" (which showed even when nothing was paid).
+  const [awaitingPayment, setAwaitingPayment] = useState(false);
   const [orderId, setOrderId] = useState<string | null>(null);
   const [serviceName, setServiceName] = useState<string>("");
   const [estSeconds, setEstSeconds] = useState<number>(60);
@@ -479,6 +483,7 @@ function ServiceOrderFlowInner() {
         const res = await fetch(statusUrl, { credentials: "include" });
         if (!res.ok) return;
         const data = await res.json();
+        setAwaitingPayment(data.status === "pending_payment" && !data.error);
         // 2026-12-17: human-delivered services have nothing to download — once paid, show "our team will contact you".
         if (data.manual && ["paid", "processing", "completed"].includes(data.status)) {
           if (pollRef.current) window.clearInterval(pollRef.current);
@@ -915,6 +920,7 @@ function ServiceOrderFlowInner() {
       }
 
       setStkSent(true);
+      setAwaitingPayment(true);
       toast({
         title: "STK push sent to your phone",
         description: "Check your phone now — enter your M-Pesa PIN to complete payment.",
@@ -1042,7 +1048,7 @@ function ServiceOrderFlowInner() {
   // banner's 4-state model. Users must NEVER see the banner during the
   // upload / paying stages — it only appears once processing starts.
   const bannerStage: DeliveryBannerStage =
-    stage === "processing" ? "processing"
+    stage === "processing" && !awaitingPayment ? "processing"
     : stage === "done"     ? "done"
     : stage === "failed"   ? "failed"
     : "idle";
@@ -1521,15 +1527,25 @@ function ServiceOrderFlowInner() {
           {stage === "processing" && (
             <CardContent className="text-center py-12 space-y-3">
               <Loader2 className="h-12 w-12 animate-spin text-primary mx-auto" />
+              {awaitingPayment ? (<>
+              <h3 className="font-semibold text-lg">Waiting for your M-Pesa payment…</h3>
+              <p className="text-sm text-muted-foreground max-w-sm mx-auto">
+                Check your phone and enter your M-Pesa PIN to approve the payment. This page updates by itself once it's confirmed.
+              </p>
+              </>) : isVisitVisa ? (<>
+              <h3 className="font-semibold text-lg">Confirming your payment…</h3>
+              <p className="text-sm text-muted-foreground">Your case page opens in a moment.</p>
+              </>) : (<>
               <h3 className="font-semibold text-lg">Generating your {serviceName || meta.name}…</h3>
               <p className="text-sm text-muted-foreground">
                 <Clock className="inline h-3.5 w-3.5 mr-1" />
                 Usually takes under {Math.ceil(estSeconds / 60) || 1} minute. Keep this tab open.
               </p>
+              </>)}
               {/* 2026-06 RESILIENCE: tell users they can safely close the tab —
                   the server's recovery sweep keeps retrying and we'll notify
                   them. No more "infinite spinner" panic. */}
-              <p className="text-xs text-muted-foreground/80 pt-3 max-w-xs mx-auto">
+              {!awaitingPayment && !isVisitVisa && <p className="text-xs text-muted-foreground/80 pt-3 max-w-xs mx-auto">
                 Safe to close — we'll email you and post it to your{" "}
                 <button
                   onClick={() => navigate("/my-documents")}
@@ -1538,7 +1554,7 @@ function ServiceOrderFlowInner() {
                   My Documents
                 </button>{" "}
                 page the moment it's ready.
-              </p>
+              </p>}
             </CardContent>
           )}
 

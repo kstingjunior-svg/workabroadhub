@@ -3294,6 +3294,17 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
   // GET /api/services/order/:orderId/status
   // 2026-08 (guest orders): auth EITHER via session cookie OR ?token=xxx.
   // Constant-time compare on the token to avoid timing oracles.
+  /** Plain-language reason for a failed M-Pesa prompt (nothing was charged). */
+  function friendlyStkFailure(reason: string | null): string {
+    const r = String(reason ?? "").toLowerCase();
+    const tail = " Nothing was charged — tap Pay to try again.";
+    if (/cancel/.test(r)) return "The M-Pesa prompt was cancelled." + tail;
+    if (/no response|timeout|timed out|cannot be reached|ds timeout/.test(r)) return "The M-Pesa prompt timed out before the PIN was entered." + tail;
+    if (/insufficient|balance/.test(r)) return "Your M-Pesa balance wasn't enough for this payment." + tail;
+    if (/pin/.test(r)) return "The M-Pesa PIN was not accepted." + tail;
+    return "The M-Pesa payment didn't go through." + tail;
+  }
+
   app.get("/api/services/order/:orderId/status", async (req: any, res: Response) => {
     const sessionUserId: string | undefined = req.user?.claims?.sub ?? req.user?.id;
     const tokenParam = String(req.query?.token ?? "").trim();
@@ -3329,8 +3340,29 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
     if (!isOwner && !tokenValid) {
       return res.status(sessionUserId ? 403 : 401).json({ message: sessionUserId ? "Not your order." : "Missing or invalid download token." });
     }
+    // 2026-12-22 (Tony's KES 499 test): when the M-Pesa prompt was cancelled or
+    // timed out, only the PAYMENT row was marked failed — the order stayed
+    // "pending_payment" with no error, so the page sat on "Generating… DO NOT
+    // CLOSE" forever. Report the latest attempt's failure so the page sends the
+    // customer back to the Pay button.
+    let paymentError: string | null = null;
+    if (order.status === "pending_payment" && !order.error_message) {
+      try {
+        const { rows: pr } = await pool.query<{ status: string; fail_reason: string | null }>(
+          `SELECT status, fail_reason FROM payments
+            WHERE metadata LIKE '%"serviceOrderId":"' || $1 || '"%'
+              AND created_at > NOW() - INTERVAL '2 days'
+            ORDER BY created_at DESC LIMIT 1`,
+          [order.id],
+        );
+        if (pr[0] && ["failed", "cancelled"].includes(pr[0].status)) {
+          paymentError = friendlyStkFailure(pr[0].fail_reason);
+        }
+      } catch { /* status must never fail because of this lookup */ }
+    }
     res.json({
       orderId: order.id,
+      paymentFailed: !!paymentError,
       serviceSlug: order.service_slug,
       serviceName: order.service_name,
       status: order.status, // pending_payment | paid | processing | completed | failed
@@ -3339,7 +3371,7 @@ export function registerServiceOrderRoutes(app: Express, isAuthenticated: Reques
       // billing details..." to a paying user. That kills trust instantly.
       // mapErrorForUser() translates known raw errors into warm, reassuring
       // messages that make it clear the user's payment is safe.
-      error: order.error_message ? mapErrorForUser(order.error_message) : null,
+      error: order.error_message ? mapErrorForUser(order.error_message) : paymentError,
       createdAt: order.created_at,
       completedAt: order.completed_at,
       downloadAvailable: order.status === "completed",
