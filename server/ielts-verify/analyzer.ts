@@ -19,6 +19,7 @@
  */
 
 import { openai } from "../lib/openai";
+import { collapseRepeatedText } from "../verifyx/guards";
 import { findProvider, SHARED_INSTITUTION_VERIFICATION, type IeltsProvider } from "./providers";
 import { runIeltsRules, scoreIeltsRules, type RuleCheck, type ExtractedIeltsFields, computeExpectedOverallBand } from "./rules";
 
@@ -146,7 +147,7 @@ export async function analyzeIelts(
               "score combinations, wrong test-centre code, missing required fields). Do NOT fabricate visual " +
               "observations like 'edited photograph edges'.\n\n" +
               "---BEGIN TRF TEXT---\n" +
-              normalized.text.slice(0, 12_000) +
+              collapseRepeatedText(normalized.text).slice(0, 12_000) +
               "\n---END TRF TEXT---\n\nReturn the JSON only.",
           },
         ];

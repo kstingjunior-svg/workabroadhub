@@ -26,6 +26,7 @@
  */
 
 import { openai } from "../lib/openai";
+import { collapseRepeatedText } from "../verifyx/guards";
 import { findCountry, type CountryVisaResources } from "../visa-verify/countries";
 import { getSalaryTable, classifyJobTitle } from "../offer-verify/salary-benchmarks";
 import { detectFraudPatterns, type ExtractedOfferFields } from "../offer-verify/fraud-patterns";
@@ -165,7 +166,7 @@ export async function analyzeScam(input: { text?: string; imageDataUrl?: string 
       vision = JSON.parse(completion.choices[0]?.message?.content ?? "{}");
     } else if (input.text) {
       // 2026-12-21 audit: retry once with more room if the JSON was cut off.
-      const textIn = input.text;
+      const textIn = collapseRepeatedText(input.text);
       const askT = (t: number) => openai.chat.completions.create({
         model: "gpt-4o-mini", // text-only is fine on mini
         response_format: { type: "json_object" },

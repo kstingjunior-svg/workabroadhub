@@ -10,6 +10,7 @@ import type { Express, Request, Response } from "express";
 import { requireToolCredit, releaseToolCredit } from "../tools/tool-pay";
 import { createToolScanJob, markToolScanJobDone, markToolScanJobError } from "../tools/tool-scan-jobs";
 import multer from "multer";
+import { collapseRepeatedText } from "../verifyx/guards";
 import rateLimit from "express-rate-limit";
 
 // 2026-08 (Tony): accept PDF + Word too — WhatsApp/Facebook job forwards
@@ -106,7 +107,7 @@ export function registerScamCheckRoute(app: Express): void {
               });
             }
             const joiner = text ? "\n\n---FROM UPLOADED DOCUMENT---\n" : "";
-            text = (text + joiner + extracted.text.trim()).slice(0, 15_000);
+            text = (text + joiner + collapseRepeatedText(extracted.text.trim())).slice(0, 15_000);
           } else {
             await giveBack();
             return res.status(400).json({ ok: false, message: "Please upload an image, PDF, or Word document. No charge has been kept." });
