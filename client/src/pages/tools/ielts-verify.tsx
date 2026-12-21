@@ -96,10 +96,20 @@ export default function IeltsVerifyPage() {
   });
 
   const { toast } = useToast();
-  const pay = useToolPayment("ielts_verify");
+  // 2026-12-22: after a PayPal trip the TRF kept in this browser comes back and the check starts by itself.
+  const pay = useToolPayment("ielts_verify", {
+    onResume: (t, stash) => {
+      const f = stash.files[0];
+      if (!f) return;
+      setFile(f);
+      setPreview(f.type.startsWith("image/") ? URL.createObjectURL(f) : null);
+      void handleVerify(t, f);
+    },
+  });
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [file, setFile] = useState<File | null>(null);
+  const fileState = file;
   const [preview, setPreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<VerifyResponse | null>(null);
@@ -131,7 +141,8 @@ export default function IeltsVerifyPage() {
     setPreview(f.type.startsWith("image/") ? URL.createObjectURL(f) : null);
   }
 
-  async function handleVerify(freshToken?: string) {
+  async function handleVerify(freshToken?: string, fileOverride?: File) {
+    const file = fileOverride ?? fileState;
     if (!file) return;
     // 2026-09 (Tony's monetisation directive): KES 100 per scan. If no paid
     // credit is held, collect payment first — handleVerify re-runs
@@ -141,7 +152,7 @@ export default function IeltsVerifyPage() {
     // into asking for payment again.
     const token: string = freshToken ?? pay.scanToken ?? "";
     if (!token) {
-      pay.requestScan((t) => handleVerify(t));
+      pay.requestScan((t) => handleVerify(t, file), { files: [file] });
       return;
     }
     setLoading(true);
@@ -283,7 +294,7 @@ export default function IeltsVerifyPage() {
                       className="flex-1 h-12 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white font-semibold"
                       data-testid="button-verify-ielts"
                     >
-                      {loading ? <><Loader2 className="h-5 w-5 mr-2 animate-spin" /> Verifying…</> : <><ShieldCheck className="h-5 w-5 mr-2" /> Verify this TRF</>}
+                      {loading ? <><Loader2 className="h-5 w-5 mr-2 animate-spin" /> Verifying…</> : <><ShieldCheck className="h-5 w-5 mr-2" /> {pay.hasCredit ? "Verify this TRF — paid ✓" : "Verify this TRF"}</>}
                     </Button>
                     <Button variant="outline" onClick={handleReset} disabled={loading} data-testid="button-change-ielts">Change</Button>
                   </div>

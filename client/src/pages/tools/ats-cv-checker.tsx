@@ -124,7 +124,19 @@ export default function ATSCVChecker() {
   const { toast } = useToast();
   // 2026-12-09 (Tony): KES 50 per check (M-Pesa or PayPal); a paid check
   // returns the full report. The server gate is requireToolCredit("ats_check").
-  const pay = useToolPayment("ats_check");
+  // 2026-12-22: after a PayPal trip the CV kept in this browser comes back and
+  // the check starts by itself (see useToolPayment / ToolStash).
+  const pay = useToolPayment("ats_check", {
+    onResume: (t, stash) => {
+      const f = stash.files[0];
+      if (!f) return;
+      setFile(f);
+      if (typeof stash.fields?.jobDescription === "string") setJobDescription(stash.fields.jobDescription);
+      if (typeof stash.fields?.targetCountry === "string") setTargetCountry(stash.fields.targetCountry);
+      // Let the restored fields render first so the request includes them.
+      setTimeout(() => { void runCheck(f, false, t); }, 300);
+    },
+  });
   const fileRef = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
 
@@ -301,7 +313,7 @@ export default function ATSCVChecker() {
     const token = freshToken ?? pay.scanToken ?? "";
     if (!token) {
       const pinned = await pinFileInMemory(f).catch(() => f);
-      pay.requestScan((t) => { void runCheck(pinned, forceAnalyze, t); });
+      pay.requestScan((t) => { void runCheck(pinned, forceAnalyze, t); }, { files: [pinned], fields: { jobDescription, targetCountry } });
       return;
     }
     checkCV({ file: f, forceAnalyze, token });
@@ -372,7 +384,7 @@ export default function ATSCVChecker() {
             <p className="text-slate-200 text-xs">Is your CV getting ignored? Let's find out.</p>
           </div>
           <Badge className="ml-auto bg-white/20 text-white border-white/30 text-xs">
-            <Sparkles className="h-3 w-3 mr-1" /> KES {pay.price}
+            <Sparkles className="h-3 w-3 mr-1" /> {pay.hasCredit ? "Paid ✓" : `KES ${pay.price}`}
           </Badge>
         </div>
       </div>
@@ -525,7 +537,7 @@ export default function ATSCVChecker() {
               ) : (
                 <>
                   <Sparkles className="h-4 w-4 mr-2" />
-                  Check My CV — KES {pay.price}
+                  {pay.hasCredit ? "Check My CV — paid ✓" : `Check My CV — KES ${pay.price}`}
                 </>
               )}
             </Button>

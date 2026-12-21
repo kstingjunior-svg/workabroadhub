@@ -30,10 +30,21 @@ export default function VisaCheckPage() {
   });
 
   const { toast } = useToast();
-  const pay = useToolPayment("visa_check");
+  // 2026-12-22: after a PayPal trip the document kept in this browser comes back and the check starts by itself.
+  const pay = useToolPayment("visa_check", {
+    onResume: (t, stash) => {
+      const f = stash.files[0];
+      if (!f) return;
+      setFile(f);
+      setPreview(f.type.startsWith("image/") ? URL.createObjectURL(f) : null);
+      setConsent(true); // consent was given before paying
+      void handleVerify(t, f);
+    },
+  });
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [file, setFile] = useState<File | null>(null);
+  const fileState = file;
   const [preview, setPreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<VxReport | null>(null);
@@ -80,11 +91,13 @@ export default function VisaCheckPage() {
     setPreview(f.type.startsWith("image/") ? URL.createObjectURL(f) : null);
   }
 
-  async function handleVerify(freshToken?: string) {
-    if (!file || !consent) return;
+  async function handleVerify(freshToken?: string, fileOverride?: File) {
+    // fileOverride = the document brought back after PayPal (consent was given before paying).
+    const file = fileOverride ?? fileState;
+    if (!file || (!consent && !fileOverride)) return;
     const token: string = freshToken ?? pay.scanToken ?? "";
     if (!token) {
-      pay.requestScan((t) => handleVerify(t));
+      pay.requestScan((t) => handleVerify(t, file), { files: [file] });
       return;
     }
     setLoading(true);
@@ -223,7 +236,7 @@ export default function VisaCheckPage() {
                       className="flex-1 h-12 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white font-semibold"
                       data-testid="button-verify"
                     >
-                      {loading ? <><Loader2 className="h-5 w-5 mr-2 animate-spin" /> Checking (up to a minute)…</> : <><ShieldCheck className="h-5 w-5 mr-2" /> Check this document</>}
+                      {loading ? <><Loader2 className="h-5 w-5 mr-2 animate-spin" /> Checking (up to a minute)…</> : <><ShieldCheck className="h-5 w-5 mr-2" /> {pay.hasCredit ? "Check this document — paid ✓" : "Check this document"}</>}
                     </Button>
                     <Button variant="outline" onClick={handleReset} disabled={loading} data-testid="button-change">Change</Button>
                   </div>
