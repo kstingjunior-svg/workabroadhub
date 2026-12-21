@@ -127,13 +127,22 @@ export function parseMrz(ocrText: string): MrzParseResult {
     .filter((l) => l.length > 0);
 
   const mrzChar = /^[A-Z0-9<]+$/;
+  // 2026-12-21 audit: AI transcriptions often add or drop a few '<' fillers
+  // at the end of a line (a real 44-char line came back as 47), which made
+  // the whole MRZ check silently skip. Accept up to 50 and trim surplus
+  // trailing filler back to 44 — the check-digit fields are all near the start.
+  const normMrz = (s: string) => {
+    let t = s.replace(/\s+/g, "");
+    if (t.length > 44 && /^<+$/.test(t.slice(44))) t = t.slice(0, 44);
+    return t;
+  };
   const isMrzLine = (s: string) =>
-    s.length >= 30 && s.length <= 46 && mrzChar.test(s.replace(/\s+/g, ""));
+    s.length >= 30 && s.length <= 46 && mrzChar.test(s);
 
   // Walk pairs of adjacent lines from the bottom up.
   for (let i = lines.length - 1; i >= 1; i--) {
-    const l2 = lines[i].replace(/\s+/g, "");
-    const l1 = lines[i - 1].replace(/\s+/g, "");
+    const l2 = normMrz(lines[i]);
+    const l1 = normMrz(lines[i - 1]);
     if (isMrzLine(l1) && isMrzLine(l2)) {
       return decodeMrzTypeV(l1, l2) ?? empty;
     }

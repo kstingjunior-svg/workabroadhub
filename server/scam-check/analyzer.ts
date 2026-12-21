@@ -261,9 +261,14 @@ export async function analyzeScam(input: { text?: string; imageDataUrl?: string 
 
   // Deduplicate findings by id (some detectors may overlap with fraud-patterns)
   const seen = new Set<string>();
+  // 2026-12-21: also drop a second finding with the same label (the offer
+  // rules and the email detector both flagged "free email", with different wording).
+  const seenLabels = new Set<string>();
   const dedupedFindings = findings.filter((f) => {
-    if (seen.has(f.id)) return false;
+    const lbl = String(f.label || "").toLowerCase().trim();
+    if (seen.has(f.id) || (lbl && seenLabels.has(lbl))) return false;
     seen.add(f.id);
+    if (lbl) seenLabels.add(lbl);
     return true;
   });
 

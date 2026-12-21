@@ -238,6 +238,17 @@ export function buildVisaFindings(inp: VisaEvidenceInput): Finding[] {
           method: "deterministic", check: { name: "mrz_vs_visual_dob", version: 1, result: { mrzDob, printed: f.dateOfBirth } },
         }));
       }
+    } else {
+      // 2026-12-21: MRZ lines were read but could not be decoded — say so
+      // instead of silently skipping the check.
+      out.push(makeFinding({
+        code: "mrz_not_readable", status: "unable_to_verify", priority: "low", checkedAt: at,
+        title: "Machine-readable zone could not be checked",
+        examined: "Machine-readable zone (MRZ).",
+        evidenceSays: "MRZ lines were read from the document, but not in a layout we could decode, so the check digits were not tested.",
+        howToVerify: "Upload a close, sharp photo of the bottom of the document, or type the two MRZ lines exactly using “Correct details”.",
+        method: "deterministic", check: { name: "mrz_present", version: 1, result: "undecodable" },
+      }));
     }
   } else if (f.hasMrz) {
     out.push(makeFinding({

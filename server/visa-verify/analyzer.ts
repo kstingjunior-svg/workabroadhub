@@ -31,7 +31,7 @@ Return ONLY a JSON object with exactly these keys:
   "documentKind": one of "visa_label" (sticker/foil in a passport), "evisa_or_grant_notice" (electronic visa or grant notice/letter), "residence_card" (card such as a BRP or residence permit card), "work_permit", "approval_letter" (approval, introduction or in-principle letter that is not itself the visa/permit), "entry_permit", "other", or null,
   "visaNumber": string or null,
   "passportNumber": string or null,
-  "applicantName": string or null,
+  "applicantName": the holder's FULL name — given names AND surname/family name (when printed in separate fields, combine them, e.g. "AMINA WAMBUI TESTER"), or null,
   "dateOfBirth": "YYYY-MM-DD" or null,
   "nationality": string or null,
   "employer": sponsor / employer name exactly as printed, or null,

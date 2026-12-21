@@ -119,6 +119,34 @@ const OVERPROMISE_PHRASES = [
 ];
 
 /**
+ * 2026-12-21 audit: the phrase lists above only matched exact wording, so
+ * "No interview needed", "100% guaranteed visa" and "only 3 slots left" were
+ * missed. These patterns catch the common variations.
+ */
+const OVERPROMISE_PATTERNS: RegExp[] = [
+  /\bguaranteed\s+(?:visa|job|jobs|employment|placement|work\s*permit|pr\b|permanent\s+residency|residency|citizenship)/,
+  /\b(?:visa|job|placement|employment|work\s*permit)\s+(?:is\s+)?(?:100\s*%\s*)?guaranteed/,
+  /\b100\s*%\s*(?:guaranteed|guarantee|success|visa|approval)/,
+  /\bno\s+interview(?:s)?\s*(?:needed|required|necessary)?\b/,
+  /\bno\s+(?:experience|qualifications?|papers?|ielts)\s+(?:needed|required|necessary)\b/,
+];
+const PRESSURE_PATTERNS: RegExp[] = [
+  /\bonly\s+\d+\s+(?:slots?|positions?|places?|seats?|vacanc(?:y|ies)|chances?)\s+(?:left|remaining|available)\b/,
+  /\blimited\s+(?:slots?|positions?|places?|seats?|vacancies)\b/,
+  /\b(?:pay|send|deposit|transfer)\b[^.!?\n]{0,80}\b(?:today|tonight|within\s+\d+\s*(?:hours?|hrs?|days?)|immediately|asap|right\s+away)\b/,
+  /\b(?:last|final)\s+(?:chance|opportunity|day|call)\b/,
+  /\bdeadline\s+(?:is\s+)?today\b/,
+];
+function matchPatterns(text: string, patterns: RegExp[]): string[] {
+  const out: string[] = [];
+  for (const re of patterns) {
+    const m = text.match(re);
+    if (m) out.push(m[0].replace(/\s+/g, " ").trim().slice(0, 60));
+  }
+  return out;
+}
+
+/**
  * Pressure / social-engineering red flags — urgency = coercion tell.
  */
 const PRESSURE_PHRASES = [
@@ -194,7 +222,7 @@ export function detectFraudPatterns(fields: ExtractedOfferFields): FraudFinding[
       id: "email_missing",
       label: "No recruiter email provided",
       severity: "soft",
-      detail: "No recruiter or HR email address could be found in the letter.",
+      detail: "No recruiter or HR email address could be found in the document.",
     });
   }
 
@@ -205,24 +233,24 @@ export function detectFraudPatterns(fields: ExtractedOfferFields): FraudFinding[
       id: "upfront_fee_requested",
       label: "Upfront fee request detected",
       severity: "hard",
-      detail: `The letter mentions: ${feeMatches.slice(0, 3).map((s) => `"${s}"`).join(", ")}. Requests for money before you start work are the most common pattern in overseas job fraud reported to WorkAbroadHub. Some government fees are legitimately paid by applicants, so ask exactly what the fee is for and who receives it.`,
+      detail: `The document mentions: ${feeMatches.slice(0, 3).map((s) => `"${s}"`).join(", ")}. Requests for money before you start work are the most common pattern in overseas job fraud reported to WorkAbroadHub. Some government fees are legitimately paid by applicants, so ask exactly what the fee is for and who receives it.`,
       actionable: "Do not send money until you have confirmed what the fee is, who receives it, and that the recruiter is licensed on the NEA register (neaims.go.ke).",
     });
   }
 
   // ── 3. Over-promise indicators ───────────────────────────────────
-  const overMatches = OVERPROMISE_PHRASES.filter((p) => fullText.includes(p));
+  const overMatches = Array.from(new Set([...OVERPROMISE_PHRASES.filter((p) => fullText.includes(p)), ...matchPatterns(fullText, OVERPROMISE_PATTERNS)]));
   if (overMatches.length > 0) {
     findings.push({
       id: "overpromise_language",
       label: "Unrealistic promises detected",
       severity: "hard",
-      detail: `Promises like ${overMatches.slice(0, 2).map((s) => `"${s}"`).join(", ")} are commonly used to pressure job seekers. Immigration outcomes such as residency are decided by governments, so an employer cannot guarantee them.`,
+      detail: `Promises like ${overMatches.slice(0, 2).map((s) => `"${s}"`).join(", ")} are commonly used to lure job seekers. Visas, permits and residency are decided by governments, so no employer or agent can guarantee them.`,
     });
   }
 
   // ── 4. Pressure / urgency ────────────────────────────────────────
-  const pressureMatches = PRESSURE_PHRASES.filter((p) => fullText.includes(p));
+  const pressureMatches = Array.from(new Set([...PRESSURE_PHRASES.filter((p) => fullText.includes(p)), ...matchPatterns(fullText, PRESSURE_PATTERNS)]));
   if (pressureMatches.length > 0) {
     findings.push({
       id: "pressure_tactics",
@@ -240,7 +268,7 @@ export function detectFraudPatterns(fields: ExtractedOfferFields): FraudFinding[
       id: "personal_payment_account",
       label: "Payment to personal account requested",
       severity: "hard",
-      detail: "The letter mentions a personal M-Pesa number, till/paybill number or a private account. Payments for overseas jobs routed to personal or Kenyan mobile-money accounts are frequently reported in job fraud.",
+      detail: "The document mentions a personal M-Pesa number, till/paybill number or a private account. Payments for overseas jobs routed to personal or Kenyan mobile-money accounts are frequently reported in job fraud.",
       actionable: "Do not pay until you have confirmed, through the employer's official website or the NEA, who the money is for.",
     });
   }
@@ -263,7 +291,7 @@ export function detectFraudPatterns(fields: ExtractedOfferFields): FraudFinding[
       id: "employer_name_missing",
       label: "Employer name missing",
       severity: "hard",
-      detail: "The employing company's name could not be found in the letter, so the employer cannot be checked.",
+      detail: "The employing company's name could not be found in the document, so the employer cannot be checked.",
     });
   }
   if (!fields.companyAddress) {
@@ -271,7 +299,7 @@ export function detectFraudPatterns(fields: ExtractedOfferFields): FraudFinding[
       id: "company_address_missing",
       label: "Company address missing",
       severity: "soft",
-      detail: "No company address could be found in the letter, so it cannot be compared with official records.",
+      detail: "No company address could be found in the document, so it cannot be compared with official records.",
       actionable: "Google the company name + city and confirm the address matches.",
     });
   }
@@ -280,7 +308,7 @@ export function detectFraudPatterns(fields: ExtractedOfferFields): FraudFinding[
       id: "job_title_missing",
       label: "Job title unclear",
       severity: "soft",
-      detail: "The job title could not be found in the letter.",
+      detail: "The job title could not be found in the document.",
     });
   }
   if (!fields.startDate) {
@@ -288,7 +316,7 @@ export function detectFraudPatterns(fields: ExtractedOfferFields): FraudFinding[
       id: "start_date_missing",
       label: "Start date not specified",
       severity: "soft",
-      detail: "No start date could be found in the letter.",
+      detail: "No start date could be found in the document.",
     });
   }
   if (!fields.salaryText && !fields.salaryMonthly) {
@@ -296,7 +324,7 @@ export function detectFraudPatterns(fields: ExtractedOfferFields): FraudFinding[
       id: "salary_missing",
       label: "Salary not specified",
       severity: "hard",
-      detail: "No salary could be found in the letter. Pay should be stated in writing before you accept.",
+      detail: "No salary could be found in the document. Pay should be stated in writing before you accept.",
     });
   }
 

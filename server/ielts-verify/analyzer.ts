@@ -76,7 +76,7 @@ You will be shown a suspected IELTS Test Report Form. Your job:
 Return ONLY valid JSON (no markdown, no code fences):
 
 {
-  "candidateName": string | null,
+  "candidateName": string | null  (FULL name: first name(s) AND family name — the TRF prints them in separate fields; combine them, e.g. "AMINA WAMBUI TESTER"),
   "candidateNumber": string | null,
   "trfNumber": string | null,
   "testCentreNumber": string | null,

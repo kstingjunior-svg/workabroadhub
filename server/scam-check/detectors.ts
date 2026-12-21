@@ -391,7 +391,7 @@ export function analyzeEmail(email: string, claimedEmployer: string | null, comp
       label: "Recruiter uses free email service",
       severity: "hard",
       category: "identity",
-      detail: `The recruiter's email is on ${domain}. Legitimate overseas HR always uses corporate email (@companyname.com).`,
+      detail: `The recruiter's email is on ${domain}. Larger employers usually email from their own domain (e.g. @company.com), so treat this as a reason to double-check.`,
       actionable: "Ask the recruiter to email you from the company's corporate domain and cross-check that domain with the company's real website.",
     });
   }
