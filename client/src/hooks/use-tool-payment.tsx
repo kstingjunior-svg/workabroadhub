@@ -209,6 +209,18 @@ export function useToolPayment(tool: string) {
   // user doesn't get charged again; if it turns out to have failed or already
   // been used, drop the stale local record.
   useEffect(() => {
+    // 2026-12-21: support link — /tools/<tool>?credit=<paymentId> hands a customer back a paid,
+    // unused credit (the server still checks it is paid, unused and for this tool).
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const credit = sp.get("credit");
+      if (credit && /^[0-9a-f-]{20,64}$/i.test(credit)) {
+        writePending(tool, credit, false);
+        sp.delete("credit");
+        const q = sp.toString();
+        window.history.replaceState({}, "", window.location.pathname + (q ? `?${q}` : ""));
+      }
+    } catch { /* ignore */ }
     const pending = readPending(tool);
     if (!pending) return;
     let cancelled = false;
@@ -328,7 +340,9 @@ export function useToolPayment(tool: string) {
   /** One payment = one scan: call after the scan request went through. */
   const consumeToken = useCallback(() => {
     setScanToken(null);
-    clearPending(tool);
+    // 2026-12-21: do NOT forget the paid credit here. If the scan then fails and the page
+    // can't restore it (crash, closed tab), the customer had to pay again. The server says
+    // whether the credit was really used; the next visit's status check clears it then.
   }, [tool]);
 
   /**
