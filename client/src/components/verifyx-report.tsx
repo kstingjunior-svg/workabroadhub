@@ -180,7 +180,7 @@ export function VerifyXReportView({ report, onReportChange, onReset, docNoun }: 
 
   const grouped = useMemo(() => {
     const m = new Map<EvidenceStatus, VxFinding[]>();
-    for (const f of report.findings) m.set(f.status, [...(m.get(f.status) ?? []), f]);
+    for (const f of report.findings ?? []) m.set(f.status, [...(m.get(f.status) ?? []), f]);
     return ORDER.filter((s) => m.has(s)).map((s) => [s, m.get(s)!] as const);
   }, [report.findings]);
 

@@ -70,8 +70,16 @@ export interface OfferExtraction {
   recruiterEmailText?: string | null;
 }
 
+// 2026-12-21: for PDF/Word uploads we already hold the letter's text, so the model must NOT
+// re-type it ("fullText") — a long contract pushed that copy past the output limit on both
+// attempts and the paid check failed (customer paid, no result). Images still need the transcript.
+const TEXT_INPUT_PROMPT = SYSTEM_PROMPT.replace(
+  '"fullText": every word of visible text, keeping line breaks,',
+  '"fullText": null (the letter text is already available — do NOT copy it),',
+);
+
 export async function extractOffer(input: ExtractionInput): Promise<{ extraction: OfferExtraction; usage: ModelUsage }> {
-  const { json: v, usage } = await extractJson(SYSTEM_PROMPT, input, "employment offer letter", 3200);
+  const { json: v, usage } = await extractJson(input.kind === "text" ? TEXT_INPUT_PROMPT : SYSTEM_PROMPT, input, "employment offer letter", 3200);
   const fields: OfferExtraction["fields"] = {
     employerName: str(v.employerName), companyRegistrationNumber: str(v.companyRegistrationNumber),
     companyAddress: str(v.companyAddress), country: str(v.country), jobTitle: str(v.jobTitle),
@@ -84,7 +92,7 @@ export async function extractOffer(input: ExtractionInput): Promise<{ extraction
     recruiterName: str(v.recruiterName), recruiterEmail: str(v.recruiterEmail), recruiterPhone: str(v.recruiterPhone),
     companyWebsite: str(v.companyWebsite), hasSignature: bool(v.hasSignature), hasStamp: bool(v.hasStamp),
     hasLetterhead: bool(v.hasLetterhead), dateIssued: str(v.dateIssued), referenceNumber: str(v.referenceNumber),
-    fullText: typeof v.fullText === "string" ? v.fullText.slice(0, 30_000) : null,
+    fullText: input.kind === "text" ? input.text.slice(0, 30_000) : (typeof v.fullText === "string" ? v.fullText.slice(0, 30_000) : null),
   };
   if (fields.salaryMonthly != null && fields.salaryMonthly <= 0) fields.salaryMonthly = null;
   return {

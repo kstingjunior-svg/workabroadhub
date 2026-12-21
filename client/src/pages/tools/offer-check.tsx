@@ -237,6 +237,15 @@ export default function OfferCheckPage() {
       // timeout was silently eating already-paid-for results).
       try {
         const data = await pollToolScanResult<VxReport>(res);
+        // 2026-12-21: a result without findings crashed the page ("a.findings is not iterable")
+        // and the customer saw nothing. Treat it as a failed read instead.
+        if (!data || !Array.isArray((data as any).findings)) {
+          throw new ToolScanError(
+            (data as any)?.message && typeof (data as any).message === "string"
+              ? (data as any).message
+              : "We couldn't read this document. Please try again — or upload a clear photo of each page. No charge has been kept.",
+          );
+        }
         setResult(data);
       } catch (pollErr: any) {
         // The server returns the credit whenever the failure was on our side.
