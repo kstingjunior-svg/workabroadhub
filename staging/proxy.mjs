@@ -275,7 +275,11 @@ const server = http.createServer((req, res) => {
   if (p === "/__staging/linkcheck" && req.method === "GET") return stagingLinkCheck(res);
   if (req.method === "GET" && (p === "/api/visit-visas" || p.startsWith("/api/visit-visas/") || p === "/api/admin/visit-visas" || p.startsWith("/api/admin/visit-visas/")
       || p === "/api/visit-visa-cases" || p.startsWith("/api/visit-visa-cases/") || p === "/api/admin/visit-visa-cases" || p.startsWith("/api/admin/visit-visa-cases/"))) return visitVisaPreview(req, res, p);
-  if (shouldProxy(p) && READ_ONLY && !["GET", "HEAD", "OPTIONS"].includes(req.method || "GET")) {
+  // 2026-12-22: the JD-CV "Analyse this job" call stores nothing on the live
+  // site (it only reads the advert + the typed details and returns an analysis),
+  // so it may pass through for the review. Orders, payments and saves stay blocked.
+  const READ_ONLY_SAFE_POSTS = new Set(["/api/write-from-scratch/analyze"]);
+  if (shouldProxy(p) && READ_ONLY && !["GET", "HEAD", "OPTIONS"].includes(req.method || "GET") && !(req.method === "POST" && READ_ONLY_SAFE_POSTS.has(p))) {
     return json(res, 403, { ok: false, message: "This is the staging preview — it is read-only, so nothing was sent to the live site." });
   }
   if (shouldProxy(p)) return proxyHttp(req, res);
