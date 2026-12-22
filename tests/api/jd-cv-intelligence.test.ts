@@ -196,3 +196,22 @@ describe("ATS validation", () => {
     expect(atsLint(good, analysis).issues).toEqual([]);
   });
 });
+
+import { normalizeMatchList } from "../../server/services/writeFromScratch/jd-intelligence";
+describe("model answer format variations are read correctly (live-test fix)", () => {
+  it("accepts matches/requirements/object-by-id, numeric ids and capitalised statuses", () => {
+    const shapes = [
+      { matches: [{ id: "r4", status: "Met", evidence: "led the night shift of 5 staff" }] },
+      { requirements: [{ requirementId: "4", status: "partly", evidence: "led the night shift of 5 staff" }] },
+      { r4: { status: "met", evidence: "led the night shift of 5 staff" } },
+      [{ id: "R4", status: "MET", quote: "led the night shift of 5 staff" }],
+    ];
+    for (const raw of shapes) {
+      const m = normalizeMatchList(raw, analysis);
+      expect(m.get("r4")).toBeTruthy();
+      expect(["met", "transferable"]).toContain(m.get("r4").status);
+      const v = verifyMapping(raw, analysis, amina);
+      expect(v.find((x) => x.id === "r4")!.status).not.toBe("not_shown");
+    }
+  });
+});

@@ -192,11 +192,37 @@ For each requirement id decide:
 If the applicant said they do NOT have something, it is not_shown and question is null.
 Return ONLY JSON: {"matches":[{"id":..,"status":..,"evidence":..,"reframe":..,"question":..}]}`;
 
+/** Accept the usual variations in how the model shapes its answer. */
+export function normalizeMatchList(raw: any, analysis: JobAnalysis): Map<string, any> {
+  const list: any[] = Array.isArray(raw) ? raw
+    : Array.isArray(raw?.matches) ? raw.matches
+    : Array.isArray(raw?.requirements) ? raw.requirements
+    : Array.isArray(raw?.results) ? raw.results
+    : raw && typeof raw === "object" && !Array.isArray(raw) && Object.keys(raw).every((k) => /^r\d+$/i.test(k))
+      ? Object.entries(raw).map(([id, v]: [string, any]) => ({ id, ...(v ?? {}) }))
+      : [];
+  const out = new Map<string, any>();
+  list.forEach((m: any, i: number) => {
+    if (!m || typeof m !== "object") return;
+    let id = String(m.id ?? m.requirementId ?? m.requirement_id ?? "").trim().toLowerCase();
+    if (/^\d+$/.test(id)) id = `r${id}`;
+    if (!/^r\d+$/.test(id)) {
+      // fall back to matching by requirement text, then by position
+      const t = String(m.requirement ?? m.text ?? "").toLowerCase();
+      id = analysis.requirements.find((r) => t && r.text.toLowerCase() === t)?.id ?? analysis.requirements[i]?.id ?? "";
+    }
+    const st = String(m.status ?? m.match ?? "").toLowerCase().trim();
+    const status = /^(met|yes|meets|matched|fully)/.test(st) ? "met"
+      : /^(transfer|partly|partial|related|some)/.test(st) ? "transferable" : "not_shown";
+    if (id) out.set(id, { ...m, status, evidence: m.evidence ?? m.quote ?? null, reframe: m.reframe ?? m.rewrite ?? null });
+  });
+  return out;
+}
+
 /** PURE: keep only matches whose evidence is really in the applicant's words. */
 export function verifyMapping(raw: any, analysis: JobAnalysis, input: Record<string, any>, answers: ConfirmedAnswer[] = []): RequirementMatch[] {
   const hay = applicantText(input, answers);
-  const byId = new Map<string, any>();
-  for (const m of Array.isArray(raw?.matches) ? raw.matches : []) if (m && typeof m.id === "string") byId.set(m.id, m);
+  const byId = normalizeMatchList(raw, analysis);
   return analysis.requirements.map((r) => {
     const m = byId.get(r.id) ?? {};
     const ans = answerFor(r, answers);
@@ -224,7 +250,7 @@ export async function mapApplicant(analysis: JobAnalysis, input: Record<string, 
   if (!analysis.requirements.length) return [];
   const reqList = analysis.requirements.map((r) => `${r.id} [${r.importance}] ${r.text}${r.competencies.length ? ` (needs: ${r.competencies.join("; ")})` : ""}`).join("\n");
   const res = await openai.chat.completions.create({
-    model: "gpt-4o-mini",
+    model: "gpt-4o", // matching needs careful reading; mini mislabelled clear evidence (2026-12-22 live test)
     temperature: 0,
     response_format: { type: "json_object" },
     max_tokens: 2600,
@@ -234,8 +260,13 @@ export async function mapApplicant(analysis: JobAnalysis, input: Record<string, 
     ],
   });
   let raw: any = {};
-  try { raw = JSON.parse(res.choices[0]?.message?.content ?? "{}"); } catch { raw = {}; }
-  return verifyMapping(raw, analysis, input, answers);
+  const content = res.choices[0]?.message?.content ?? "{}";
+  try { raw = JSON.parse(content); } catch { raw = {}; }
+  const out = verifyMapping(raw, analysis, input, answers);
+  if (normalizeMatchList(raw, analysis).size === 0) {
+    console.warn(`[jd-intelligence] mapping returned nothing usable; keys=${Object.keys(raw ?? {}).join(",")} sample=${content.slice(0, 300).replace(/\s+/g, " ")}`);
+  }
+  return out;
 }
 
 // ── 4. Gap questions ──────────────────────────────────────────────────────────
