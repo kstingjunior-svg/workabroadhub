@@ -192,6 +192,32 @@ For each requirement id decide:
 If the applicant said they do NOT have something, it is not_shown and question is null.
 Return ONLY JSON: {"matches":[{"id":..,"status":..,"evidence":..,"reframe":..,"question":..}]}`;
 
+// Words a truthful reframe may add (framing, not facts).
+const FRAMING_WORDS = new Set([
+  "supported", "support", "supporting", "managed", "managing", "manage", "maintained", "maintaining", "maintain",
+  "demonstrated", "demonstrating", "ensured", "ensuring", "ensure", "accurate", "accuracy", "effectively", "efficient",
+  "efficiently", "responsible", "handled", "handling", "carried", "performed", "performing", "regular", "regularly",
+  "daily", "weekly", "within", "including", "experience", "experienced", "skills", "skilled", "professional",
+  "operations", "operational", "records", "record", "overseeing", "oversaw", "oversee", "coordinated", "coordinating",
+  "assisted", "assisting", "contributed", "through", "while", "during", "across", "their", "using", "proven",
+]);
+
+/**
+ * PURE: a suggested reframe may only use the applicant's own facts plus the
+ * job's own terms. If it introduces 2+ new activities/facts (e.g. "trained
+ * staff", "managed performance" when she only "led the night shift"), drop it.
+ */
+export function reframeIsSupported(reframe: string, req: JobRequirement, applicant: string): boolean {
+  const allowed = new Set(
+    norm([applicant, req.text, ...req.competencies, ...req.keywords].join(" ")).split(" ").filter(Boolean),
+  );
+  const stem = (w: string) => w.replace(/(ing|ed|es|s)$/, "");
+  const allowedStems = new Set([...allowed].map(stem));
+  const novel = norm(reframe).split(" ")
+    .filter((w) => w.length >= 5 && !FRAMING_WORDS.has(w) && !allowed.has(w) && !allowedStems.has(stem(w)));
+  return new Set(novel).size < 2;
+}
+
 /** Accept the usual variations in how the model shapes its answer. */
 export function normalizeMatchList(raw: any, analysis: JobAnalysis): Map<string, any> {
   const list: any[] = Array.isArray(raw) ? raw
@@ -236,11 +262,12 @@ export function verifyMapping(raw: any, analysis: JobAnalysis, input: Record<str
     if (confirmed && status === "not_shown") {
       return { id: r.id, status: "met", evidence: confirmed.detail || "Confirmed by applicant", reframe: str(m.reframe, 240), question: null };
     }
+    const reframe = status === "not_shown" ? null : str(m.reframe, 240);
     return {
       id: r.id,
       status,
       evidence: status === "not_shown" ? null : evidence,
-      reframe: status === "not_shown" ? null : str(m.reframe, 240),
+      reframe: reframe && reframeIsSupported(reframe, r, hay) ? reframe : null,
       question: status === "not_shown" && !isDenied ? str(m.question, 200) : null,
     };
   });

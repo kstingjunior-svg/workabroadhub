@@ -215,3 +215,17 @@ describe("model answer format variations are read correctly (live-test fix)", ()
     }
   });
 });
+
+import { reframeIsSupported } from "../../server/services/writeFromScratch/jd-intelligence";
+describe("reframes may not add facts (live-test fix)", () => {
+  const hay = "led the night shift of 5 staff helped manage stock and did weekly stock counts received and checked deliveries";
+  const sup = analysis.requirements.find((r) => r.id === "r4")!; // supervise a team
+  const inv = analysis.requirements.find((r) => r.id === "r1")!; // inventory management
+  it("drops a reframe that invents training and performance management", () => {
+    expect(reframeIsSupported("Led a team, trained staff, and managed performance during night shifts.", sup, hay)).toBe(false);
+  });
+  it("keeps a reframe that only restates her facts in the employer's language", () => {
+    expect(reframeIsSupported("Led a night-shift team of 5 staff.", sup, hay)).toBe(true);
+    expect(reframeIsSupported("Supported inventory management, monitored stock movement and kept accurate stock records", inv, hay)).toBe(true);
+  });
+});
