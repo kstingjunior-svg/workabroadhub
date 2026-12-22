@@ -189,6 +189,7 @@ For each requirement id decide:
 "evidence": words COPIED from the applicant's details that prove it (null when not_shown).
 "reframe": for met/transferable, one truthful CV line in the employer's language that does NOT add facts, numbers, tools, employers or years the applicant didn't give (e.g. "Supported inventory management, monitored stock movement and kept accurate stock records"). null when not_shown.
 "question": for not_shown requirements that matter, one short yes/no question that lets the applicant confirm it (e.g. "Have you used SAP or another ERP system? If yes, which one and for how long?"). null otherwise.
+If a requirement names a setting or industry (e.g. warehouse, hospital, GCC country) or a number of years, it is "met" only when the applicant's evidence is in that setting AND covers those years; experience in a different setting (e.g. a supermarket for a warehouse role) is "transferable".
 If the applicant said they do NOT have something, it is not_shown and question is null.
 Return ONLY JSON: {"matches":[{"id":..,"status":..,"evidence":..,"reframe":..,"question":..}]}`;
 
@@ -257,6 +258,9 @@ export function verifyMapping(raw: any, analysis: JobAnalysis, input: Record<str
     const evidence = str(m.evidence, 220);
     if (isDenied) status = "not_shown";
     else if (status !== "not_shown" && !evidenceInInput(evidence, hay)) status = "not_shown";
+    // Years: a requirement for more years than the applicant stated can't be fully met.
+    const statedYears = Number(input?.yearsExperience);
+    if (status === "met" && r.yearsRequired && Number.isFinite(statedYears) && statedYears < r.yearsRequired) status = "transferable";
     // A "yes" answer for this requirement is evidence in itself.
     const confirmed = ans?.answer === "yes" ? ans : undefined;
     if (confirmed && status === "not_shown") {

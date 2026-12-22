@@ -251,3 +251,12 @@ describe("strict job-tailored brief + template cleanup (live-test fixes)", () =>
     expect(applicantFacts(amina, [{ id: "r5", requirement: "Experience with SAP or another ERP", answer: "no", detail: "" }])).toMatch(/does NOT have: Experience with SAP/);
   });
 });
+
+describe("years required vs years stated", () => {
+  it("a requirement for more years than stated is at most 'related experience'", () => {
+    const junior = { ...amina, yearsExperience: 2 };
+    const raw = { matches: [{ id: "r2", status: "met", evidence: "received and checked deliveries" }] }; // r2 needs 3 years
+    expect(verifyMapping(raw, analysis, junior).find((x) => x.id === "r2")!.status).toBe("transferable");
+    expect(verifyMapping(raw, analysis, amina).find((x) => x.id === "r2")!.status).toBe("met"); // 4 ≥ 3
+  });
+});
