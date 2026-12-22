@@ -564,7 +564,8 @@ STRICT FACT RULES (a recruiter will check every line):
 - Use only the facts above. Reword them in the employer's language where they are true, but do not add duties, responsibilities, tools, results, numbers, team sizes, training, promotions or employers that are not in the facts.
 - Keep every job title exactly as the applicant gave it (e.g. "Store Assistant" stays "Store Assistant"). Do not upgrade titles or describe a role as something it was not.
 - Experience in a related setting stays in that setting: say what they did (e.g. "received and checked deliveries at a busy supermarket"), not that they ran a warehouse.
-- Never state more years of experience than stated.
+- Never state more years of experience than stated, and describe those years by the setting they were really in (e.g. "Retail store assistant with 4 years in stock control…", not "Warehouse professional with 4 years").
+- Confirmed qualifications and licences go under Certifications & Licences / Core Competencies — never as a duty at an employer unless the facts say they did it there (holding a forklift licence ≠ "operated forklifts at Naivas").
 - No life story, no "I"/"my", no opening anecdote. Write in standard CV style.
 - Never write a label without its real value (no "Date of Birth: Date of Birth", no "[Add …]"). If a detail isn't given, leave the line out. No notes to the candidate.
 
@@ -595,6 +596,7 @@ Output the CV only.`;
 
 const FACTCHECK_SYSTEM = `You are a strict CV fact-checker. Compare a CV with the applicant's stated facts.
 List every statement in the CV that is NOT supported by the facts: invented duties or responsibilities, training/managing people beyond what was stated, inflated job titles or seniority, more years than stated, tools/licences/certifications/languages not stated, invented numbers or results, life-story or personal claims, and template lines (a label with no real value, notes to the candidate).
+Also flag: a licence/qualification presented as a duty at a specific employer when the facts don't say it was used there; a summary that labels the applicant by the target job's field ("warehouse professional") when their stated experience was in a different setting (e.g. a supermarket).
 Rewording a stated fact in professional language is fine. Describing a supermarket role as running a warehouse is NOT fine.
 Return ONLY JSON: {"unsupported":[{"text":"the exact CV wording","reason":"short reason"}]}. Return an empty list if everything is supported.`;
 
