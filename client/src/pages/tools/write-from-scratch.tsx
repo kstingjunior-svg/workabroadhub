@@ -33,6 +33,7 @@ import { triggerDownload } from "@/components/delivery-banner";
 import { apiRequest } from "@/lib/queryClient";
 import { SeoHead } from "@/components/seo-head";
 import { AiDisclaimer } from "@/components/ai-disclaimer";
+import { JobIntelligencePanel, JobMatchReportCard, CvEditor, type ConfirmedAnswer, type JobMatchReport } from "@/components/job-intelligence";
 import {
   ArrowLeft,
   FileText,
@@ -121,6 +122,8 @@ export default function WriteFromScratchPage() {
   const [needsPhone, setNeedsPhone] = useState(false);
   const [draftId, setDraftId] = useState<string | null>(null);
   const [body, setBody] = useState<string | null>(null);
+  // 2026-12-22: evidence-based Job Match Report for job-tailored CVs.
+  const [matchReport, setMatchReport] = useState<JobMatchReport | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const pollingRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
@@ -238,6 +241,17 @@ export default function WriteFromScratchPage() {
   }, [draftId]);
 
   const meta = useMemo(() => DOC_TYPES.find((d) => d.key === docType) ?? null, [docType]);
+
+  // Load the Job Match Report (if this document was tailored to a job) whenever a result is shown.
+  useEffect(() => {
+    if (state !== "result" || !draftId) return;
+    let off = false;
+    fetch(`/api/write-from-scratch/${draftId}/body`, { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((j) => { if (!off) setMatchReport(j?.matchReport ?? null); })
+      .catch(() => {});
+    return () => { off = true; };
+  }, [state, draftId]);
 
   // Poll payment status while we're waiting for M-Pesa
   useEffect(() => {
@@ -650,6 +664,9 @@ export default function WriteFromScratchPage() {
             onDownloadPdf={() => downloadFile("pdf")}
             onRegenerate={regenerate}
             onStartOver={startOver}
+            draftId={draftId}
+            matchReport={matchReport}
+            onBodySaved={(b, r) => { setBody(b); if (r) setMatchReport(r); }}
           />
         )}
 
@@ -905,7 +922,12 @@ function FillView({
             <Textarea id="field-jobDescription" value={form.jobDescription ?? ""} onChange={(e) => set("jobDescription", e.target.value)}
               rows={6} maxLength={8000} placeholder="Paste the job description here…" data-testid="input-jobDescription" />
             {(form.jobDescription ?? "").trim().length >= 80 && (form.role ?? "").trim() && (
-              <MatchPanel input={buildInput(meta.key, form)} jobDescription={(form.jobDescription ?? "").trim()} />
+              <JobIntelligencePanel
+                input={buildInput(meta.key, form)}
+                jobDescription={(form.jobDescription ?? "").trim()}
+                answers={parseAnswers(form.confirmedAnswers)}
+                onAnswers={(a) => set("confirmedAnswers", JSON.stringify(a))}
+              />
             )}
             {(form.jobDescription ?? "").trim().length >= 80 && !(form.role ?? "").trim() && (
               <p className="text-xs text-muted-foreground">Fill in your target role and skills above to see how well you match.</p>
@@ -1061,9 +1083,15 @@ function ResultView({
   onDownloadPdf,
   onRegenerate,
   onStartOver,
+  draftId,
+  matchReport,
+  onBodySaved,
 }: {
   body: string;
   meta: DocTypeMeta;
+  draftId: string | null;
+  matchReport: JobMatchReport | null;
+  onBodySaved: (body: string, report: JobMatchReport | null) => void;
   canRetailor: boolean;
   onRetailor: (jobDescription: string, via: "mpesa" | "paypal") => Promise<void>;
   matchInput: any | null;
@@ -1077,6 +1105,7 @@ function ResultView({
 }) {
   return (
     <div className="space-y-4">
+      {matchReport && <JobMatchReportCard report={matchReport} />}
       <Card className="bg-emerald-50 border-emerald-200 dark:bg-emerald-950/30 dark:border-emerald-900">
         <CardContent className="p-4 flex items-start gap-3">
           <CheckCircle2 className="h-6 w-6 text-emerald-600 flex-shrink-0 mt-0.5" />
@@ -1108,6 +1137,7 @@ function ResultView({
         <Button variant="ghost" onClick={onStartOver} data-testid="button-start-over">
           Start over
         </Button>
+        {draftId && <CvEditor draftId={draftId} body={body} onSaved={onBodySaved} />}
       </div>
 
       <Card>
@@ -1385,8 +1415,16 @@ function labelFor(name: string): string {
 }
 
 // Convert form key/value strings into the shape the server prompts expect.
+function parseAnswers(raw: string | undefined): ConfirmedAnswer[] {
+  if (!raw) return [];
+  try { const v = JSON.parse(raw); return Array.isArray(v) ? v : []; } catch { return []; }
+}
+
 function buildInput(t: DocType, form: Record<string, string>): any {
   const out: any = { ...form };
+  if (typeof out.confirmedAnswers === "string") out.confirmedAnswers = parseAnswers(out.confirmedAnswers);
+  // 2026-12-22: ask the server for the job-intelligence engine when tailoring to a job.
+  if (String(out.jobDescription ?? "").trim().length >= 80) out.jobIntelligence = true;
   if (out.yearsExperience) out.yearsExperience = Number(out.yearsExperience);
   if (out.yearsWorked) out.yearsWorked = Number(out.yearsWorked);
   return out;
