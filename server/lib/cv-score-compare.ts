@@ -14,7 +14,69 @@
 import type { AtsScore } from "./cv-ai/types";
 
 export const TARGET_LIFT = 5;      // regenerate if the rewrite beats the original by less than this
-export const MAX_ATTEMPTS = 3;     // first rewrite + up to 2 feedback-driven retries
+export const MAX_ATTEMPTS = 4;     // first rewrite + up to 3 feedback-driven retries (run in parallel)
+/** 2026-12-22 (Tony): customers must SEE value. If the best measured lift is
+ *  still below this after MAX_ATTEMPTS, run one more round of retries. */
+export const MIN_VISIBLE_LIFT = 2;
+export const EXTRA_ROUND_ATTEMPTS = 2;
+
+// ── The customer's own check findings (cv_checks.findings) ────────────────────
+// 2026-12-22 (Tony: "the issues raised on the CV check have to be resolved
+// after revamping … and the score should be higher"). The revamp is told the
+// exact issues the customer was shown, and afterwards each one is checked
+// against the same engine's report of the new CV.
+export interface CheckFinding { key: string; title: string; detail?: string; severity?: string }
+
+export function parseCheckFindings(raw: unknown): CheckFinding[] {
+  let v: any = raw;
+  if (typeof v === "string") { try { v = JSON.parse(v); } catch { return []; } }
+  if (!Array.isArray(v)) return [];
+  return v
+    .filter((f) => f && typeof f.title === "string")
+    .map((f) => ({ key: String(f.key ?? "other"), title: String(f.title), detail: f.detail ? String(f.detail) : undefined, severity: f.severity ? String(f.severity) : undefined }))
+    .slice(0, 10);
+}
+
+/** System-prompt block: fix every issue the customer's ATS check reported. */
+export function issuesGuidance(findings: CheckFinding[], checkScore: number | null): string {
+  if (!findings.length) return "";
+  const lines = findings.map((f, i) => `${i + 1}. ${f.title}${f.detail ? ` — "${f.detail}"` : ""}`);
+  return `\n\nTHE CUSTOMER'S ATS CHECK — FIX EVERY ONE OF THESE (they paid to have exactly these fixed${checkScore ? `; their CV scored ${checkScore}/100` : ""}):\n${lines.join("\n")}\n` +
+    `Each issue must be visibly resolved in your rewrite, truthfully: reframe and strengthen what the candidate really did; never invent employers, dates, degrees, certifications or numbers.`;
+}
+
+// Words that show an issue category is still being reported by the engine.
+const ISSUE_PATTERNS: Record<string, RegExp> = {
+  summary:    /\b(summary|profile|objective)\b/i,
+  keywords:   /\bkeyword|\bindustry[- ]specific (terms|skills)/i,
+  experience: /\b(achievement|measurable|metric|quantif|impact|accomplishment)/i,
+  formatting: /\b(format|layout|structure|consisten|capitali[sz]|heading)/i,
+  skills:     /\bskills? section|\bskills? (are|is) (not|missing|limited|vague)/i,
+  education:  /\beducation\b/i,
+  contact:    /\bcontact\b/i,
+};
+
+const STOP_WORDS = new Set(["could", "should", "would", "there", "their", "about", "which", "lacks", "clear", "clearer", "better", "missing", "limited", "section", "sections", "overall"]);
+
+/** Findings from the check that the engine STILL reports for the new CV. */
+export function unresolvedFindings(findings: CheckFinding[], after: AtsScore): CheckFinding[] {
+  const afterText = (after.weaknesses ?? []).join(" | ");
+  return findings.filter((f) => {
+    const re = ISSUE_PATTERNS[f.key];
+    if (re) return re.test(afterText);
+    // "other": still unresolved if the engine repeats the same complaint —
+    // at least two of its key words (5+ letters) appear in one new weakness.
+    const words = new Set(norm(f.detail ?? f.title).split(" ").filter((w) => w.length >= 5 && !STOP_WORDS.has(w)));
+    if (words.size === 0) return false;
+    const need = Math.min(2, words.size);
+    return (after.weaknesses ?? []).some((w) => norm(w).split(" ").filter((x) => words.has(x)).length >= need);
+  });
+}
+
+/** Rank attempts: a clear score lift first, then the fewest unresolved issues. */
+export function attemptRank(score: number, unresolvedCount: number): number {
+  return score - 3 * unresolvedCount;
+}
 
 export interface Improvement { key: string; title: string; detail: string }
 
@@ -83,11 +145,12 @@ export function deriveImprovements(inputText: string, outputText: string, before
 }
 
 /** Feedback for a regeneration, built from the engine's own report on the last attempt. */
-export function liftFeedback(before: AtsScore, last: AtsScore): string {
+export function liftFeedback(before: AtsScore, last: AtsScore, unresolved: CheckFinding[] = []): string {
   const missing = (last.missingKeywords ?? []).slice(0, 12);
   const weak = (last.weaknesses ?? []).slice(0, 6);
   return `\n\nRETRY INSTRUCTION — our ATS checker scored your rewrite ${last.score}/100 versus ${before.score}/100 for the original. The customer paid for a measurable improvement, so improve what the checker flagged — truthfully:\n` +
     (missing.length ? `- Work these missing keywords in where the candidate's real experience supports them: ${missing.join(", ")}\n` : "") +
+    (unresolved.length ? `- These issues from the customer's original check are STILL being flagged — fix them first: ${unresolved.map((f) => f.title + (f.detail ? ` ("${f.detail}")` : "")).join("; ")}\n` : "") +
     (weak.length ? `- Fix these issues the checker reported: ${weak.join("; ")}\n` : "") +
     `- Clear section headings (Professional Summary, Core Skills, Work Experience, Education, Certifications, Languages)\n` +
     `- Achievement bullets: action verb + concrete outcome; reframe what's there, never invent employers, dates, degrees or numbers\n` +
@@ -102,14 +165,28 @@ export interface CompareRecord {
   atsAttempts: number;
   atsEngine: "ats-analysis-engine";
   atsMeasuredAt: string;
+  /** 2026-12-22: the customer's own check issues — which were fixed. */
+  issuesTotal?: number;
+  issuesFixed?: string[];
+  issuesRemaining?: string[];
 }
 
-export function buildCompareRecord(inputText: string, outputText: string, before: AtsScore, after: AtsScore, attempts: number): CompareRecord {
+export function buildCompareRecord(inputText: string, outputText: string, before: AtsScore, after: AtsScore, attempts: number, findings: CheckFinding[] = []): CompareRecord {
+  const remaining = findings.length ? unresolvedFindings(findings, after) : [];
+  const fixed = findings.filter((f) => !remaining.includes(f));
+  const base = deriveImprovements(inputText, outputText, before, after);
+  // Lead with the customer's own issues, marked fixed, then the other measured changes.
+  const fixedItems: Improvement[] = after.score > before.score
+    ? fixed.map((f) => ({ key: `fixed-${f.key}`, title: `Fixed: ${f.title}`, detail: f.detail ? `Your check said: "${f.detail}" — resolved in the new CV.` : "Resolved in the new CV." }))
+    : [];
   return {
+    issuesTotal: findings.length || undefined,
+    issuesFixed: findings.length ? fixed.map((f) => f.title) : undefined,
+    issuesRemaining: findings.length ? remaining.map((f) => f.title) : undefined,
     inputAtsScore: before.score,
     outputAtsScore: after.score,
     atsLift: after.score - before.score,
-    atsImprovements: after.score > before.score ? deriveImprovements(inputText, outputText, before, after) : [],
+    atsImprovements: after.score > before.score ? [...fixedItems, ...base.filter((b) => !(b.key === "fixed" && fixedItems.length))] : [],
     atsAttempts: attempts,
     atsEngine: "ats-analysis-engine",
     atsMeasuredAt: new Date().toISOString(),

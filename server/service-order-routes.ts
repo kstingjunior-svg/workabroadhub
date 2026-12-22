@@ -1606,13 +1606,37 @@ CRITICAL LENGTH REQUIREMENT — READ CAREFULLY (do not violate):
     // Interview Prep, etc.
     const { MASTER_WRITING_STANDARD } = await import("./lib/master-writing-standard");
 
+    // 2026-12-22 (Tony): a revamp ordered from the ATS check must fix exactly
+    // the issues that check showed the customer, and its "before" score is the
+    // score they saw. Loaded via cv_checks.revamp_order_id (set at checkout).
+    let checkFindings: import("./lib/cv-score-compare").CheckFinding[] = [];
+    let checkScore: number | null = null;
+    let issuesBlock = "";
+    if (isCvRevamp) {
+      try {
+        const { rows: ck } = await pool.query<{ score: number | null; findings: unknown }>(
+          `SELECT score, findings FROM cv_checks WHERE revamp_order_id::text = $1 AND status = 'done' ORDER BY created_at DESC LIMIT 1`,
+          [String(orderId)],
+        );
+        if (ck[0]) {
+          const { parseCheckFindings, issuesGuidance } = await import("./lib/cv-score-compare");
+          checkFindings = parseCheckFindings(ck[0].findings);
+          checkScore = Number(ck[0].score) > 0 ? Number(ck[0].score) : null;
+          issuesBlock = issuesGuidance(checkFindings, checkScore);
+          console.log(`[ats-compare] orderId=${orderId} linked check: score=${checkScore} issues=${checkFindings.length}`);
+        }
+      } catch (e: any) {
+        console.warn(`[ats-compare] orderId=${orderId} check lookup failed: ${e?.message}`);
+      }
+    }
+
     const runCompletion = async (extraSystemGuidance = "") => {
       const completion = await openai.chat.completions.create({
         model: modelToUse,
         messages: [
           {
             role: "system",
-            content: MASTER_WRITING_STANDARD + config.systemPrompt + cvLengthGuard + extraSystemGuidance,
+            content: MASTER_WRITING_STANDARD + config.systemPrompt + cvLengthGuard + issuesBlock + extraSystemGuidance,
           },
           { role: "user", content: userMessage },
         ],
@@ -1852,18 +1876,26 @@ CRITICAL LENGTH REQUIREMENT — READ CAREFULLY (do not violate):
         const inputCv = String(order.cv_text ?? "").trim();
         if (inputCv.length >= 200) {
           const { scoreCv } = await import("./lib/cv-ai/ats-scorer");
-          const { TARGET_LIFT, MAX_ATTEMPTS, liftFeedback, buildCompareRecord } = await import("./lib/cv-score-compare");
+          const { TARGET_LIFT, MAX_ATTEMPTS, MIN_VISIBLE_LIFT, EXTRA_ROUND_ATTEMPTS, liftFeedback, buildCompareRecord, unresolvedFindings, attemptRank } = await import("./lib/cv-score-compare");
           const jd = jdForScore;
-          const before = (beforeScorePromise ? await beforeScorePromise : null) ?? await scoreCv(inputCv, jd);
+          const measuredBefore = (beforeScorePromise ? await beforeScorePromise : null) ?? await scoreCv(inputCv, jd);
+          // The customer's check already measured this exact CV with the same
+          // engine — show THAT number as "before" so it matches what they saw.
+          const before = checkScore ? { ...measuredBefore, score: checkScore } : measuredBefore;
           let bestText = output;
           let best = (earlyBestScorePromise && output === outputForEarlyScore ? await earlyBestScorePromise : null) ?? await scoreCv(output, jd);
           let attempts = 1;
-          if (before.score > 0 && best.score > 0 && best.score < Math.min(100, before.score + TARGET_LIFT) && MAX_ATTEMPTS > 1) {
-            // 2026-11-30 speed: the extra attempts run in PARALLEL (was one
-            // after another, ~30 s each). Same feedback, independent drafts;
-            // the best MEASURED one wins — scores are never adjusted.
-            const feedback = liftFeedback(before, best);
-            const results = await Promise.all(Array.from({ length: MAX_ATTEMPTS - 1 }, async (_x, k) => {
+          // 2026-12-22: retry until the score clearly rises AND every issue from
+          // the customer's check is resolved. Attempts run in parallel; the best
+          // MEASURED one wins (score lift first, then fewest unresolved issues).
+          // Scores are never adjusted.
+          let bestUnresolved = unresolvedFindings(checkFindings, best);
+          const needsMore = () =>
+            before.score > 0 && best.score > 0 &&
+            (best.score < Math.min(100, before.score + TARGET_LIFT) || bestUnresolved.length > 0);
+          const runRound = async (n: number, label: string) => {
+            const feedback = liftFeedback(before, best, bestUnresolved);
+            const results = await Promise.all(Array.from({ length: n }, async (_x, k) => {
               try {
                 let retry = await runCompletion(feedback);
                 if (!retry) return null;
@@ -1874,20 +1906,36 @@ CRITICAL LENGTH REQUIREMENT — READ CAREFULLY (do not violate):
                 // Same length guard as above — never trade content for points.
                 if (inputLen > 800 && retry.length / inputLen < 0.65) return null;
                 const sc = await scoreCv(retry, jd);
-                console.log(`[ats-compare] orderId=${orderId} attempt ${k + 2}: ${sc.score} (best ${best.score}, original ${before.score})`);
-                return { sc, retry };
+                const un = unresolvedFindings(checkFindings, sc);
+                console.log(`[ats-compare] orderId=${orderId} ${label} draft ${k + 1}: ${sc.score} (${un.length} issue(s) still flagged; best ${best.score}, original ${before.score})`);
+                return { sc, retry, un };
               } catch { return null; }
             }));
-            attempts = MAX_ATTEMPTS;
+            attempts += n;
             for (const r of results) {
-              if (r && r.sc.score > best.score) { best = r.sc; bestText = r.retry; }
+              if (r && r.sc.score > 0 && attemptRank(r.sc.score, r.un.length) > attemptRank(best.score, bestUnresolved.length)) {
+                best = r.sc; bestText = r.retry; bestUnresolved = r.un;
+              }
             }
+          };
+          if (needsMore() && MAX_ATTEMPTS > 1) await runRound(MAX_ATTEMPTS - 1, "round 1");
+          if (before.score > 0 && best.score > 0 && best.score < Math.min(100, before.score + MIN_VISIBLE_LIFT)) {
+            await runRound(EXTRA_ROUND_ATTEMPTS, "round 2");
           }
           if (before.score > 0 && best.score > 0) {
             output = bestText;
             measuredOutputScore = best.score;
-            if (best.score >= before.score) {
-              Object.assign(aiOutputExtras, buildCompareRecord(inputCv, bestText, before, best, attempts));
+            if (best.score > before.score) {
+              Object.assign(aiOutputExtras, buildCompareRecord(inputCv, bestText, before, best, attempts, checkFindings));
+              if (best.score < before.score + MIN_VISIBLE_LIFT || bestUnresolved.length) {
+                // Shown honestly, but a human should give it a final touch.
+                await pool.query(
+                  `UPDATE service_orders SET needs_human_review = true,
+                          human_review_notes = COALESCE(human_review_notes,'') || $2, updated_at = NOW()
+                    WHERE id = $1`,
+                  [orderId, `\n[ats-compare] small lift ${before.score} → ${best.score}${bestUnresolved.length ? `; still flagged: ${bestUnresolved.map((f) => f.title).join(", ")}` : ""} after ${attempts} attempts — please polish.`],
+                ).catch(() => {});
+              }
             } else {
               // Never show the customer a LOWER score, and never fake a higher
               // one: deliver without a score comparison and flag for a human.

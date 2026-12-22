@@ -95,7 +95,9 @@ describe("revamp speed", () => {
     const so = read("server/service-order-routes.ts");
     expect(so).toContain("const beforeScorePromise");
     expect(so).toContain("const earlyBestScorePromise");
-    expect(so).toContain("await Promise.all(Array.from({ length: MAX_ATTEMPTS - 1 }");
+    // 2026-12-22: retries run as parallel rounds (round 1 = MAX_ATTEMPTS - 1 drafts at once).
+    expect(so).toContain("await Promise.all(Array.from({ length: n }");
+    expect(so).toContain('runRound(MAX_ATTEMPTS - 1, "round 1")');
     expect(so).not.toMatch(/while \(before\.score > 0 && best\.score > 0/);
   });
 });

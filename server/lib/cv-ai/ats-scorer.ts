@@ -78,11 +78,17 @@ export const scoreCv: AtsScorer = async (cvText, jd) => {
       ai = block ? JSON.parse(block[0]) : {};
     }
 
-    const score = clamp(
+    const rawScore = clamp(
       typeof ai.score === "number" ? ai.score : parseInt(String(ai.score ?? "0"), 10) || 0,
       0,
       100,
     );
+    // 2026-12-22: same overall-score formula as the free checker (weighted mean
+    // of the 11 ATS sub-scores, see lib/ats-score.ts) so "before → after" on a
+    // revamp matches what /tools/ats-cv-checker shows for the same text.
+    const { overallFromSubscores } = await import("../ats-score");
+    const fromSubs = overallFromSubscores(ai.report);
+    const score = fromSubs ?? rawScore;
 
     return {
       score,
