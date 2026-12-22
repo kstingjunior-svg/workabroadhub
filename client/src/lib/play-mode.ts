@@ -42,7 +42,7 @@ export function isPurchaseRoute(path: string): boolean {
 /** API calls that START a payment (the server refuses them from the app too). */
 const PURCHASE_API: RegExp[] = [
   /^\/api\/payments\/initiate$/, /^\/api\/payments\/paybill-intent$/, /^\/api\/payments\/mpesa\/stk-push$/,
-  /^\/api\/mpesa\/stk$/, /^\/api\/paypal\/create-order$/, /^\/api\/tools\/pay(\/paypal)?$/,
+  /^\/api\/mpesa\/stk$/, /^\/api\/paypal\/create-order$/, /^\/api\/tools\/pay(\/paypal|\/paystack)?$/,
   /^\/api\/services\/order\/[^/]+(\/pay-guest)?$/, /^\/api\/subscriptions\/upgrade$/, /^\/api\/pay$/,
   /^\/api\/scout-jobs\/(init|paypal-init)$/, /^\/api\/write-from-scratch\/(init|paypal-init)$/,
 ];

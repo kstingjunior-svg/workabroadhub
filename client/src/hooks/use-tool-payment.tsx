@@ -328,7 +328,7 @@ export function useToolPayment(tool: string, opts?: { onResume?: (token: string,
     const clean = () => {
       try {
         const u = new URL(window.location.href);
-        ["paypalReturn", "paypalCancel", "toolPid", "token", "PayerID", "pid"].forEach((k) => u.searchParams.delete(k));
+        ["paypalReturn", "paypalCancel", "paystackReturn", "toolPid", "token", "PayerID", "pid", "reference", "trxref"].forEach((k) => u.searchParams.delete(k));
         window.history.replaceState({}, "", u.pathname + u.search);
       } catch { /* ignore */ }
     };
@@ -338,12 +338,13 @@ export function useToolPayment(tool: string, opts?: { onResume?: (token: string,
       return;
     }
     const pid = params.get("toolPid");
-    if (params.get("paypalReturn") !== "1" || !pid) return;
+    const viaPaystack = params.get("paystackReturn") === "1";
+    if ((params.get("paypalReturn") !== "1" && !viaPaystack) || !pid) return;
     clean();
     (async () => {
       try {
         const csrf = await fetchCsrfToken().catch(() => "");
-        const res = await fetch("/api/tools/pay/paypal/capture", {
+        const res = await fetch(viaPaystack ? "/api/tools/pay/paystack/verify" : "/api/tools/pay/paypal/capture", {
           method: "POST", credentials: "include",
           headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
           body: JSON.stringify({ paymentId: pid }),
@@ -356,10 +357,10 @@ export function useToolPayment(tool: string, opts?: { onResume?: (token: string,
           const stash = optsRef.current?.onResume ? await takeToolStash(tool) : null;
           if (stash && (stash.files.length || Object.keys(stash.fields ?? {}).length) && optsRef.current?.onResume) {
             resumedRef.current = true;
-            toast({ title: "PayPal payment received", description: `Running your ${label} now — no need to pay or upload again.` });
+            toast({ title: viaPaystack ? "Payment received" : "PayPal payment received", description: `Running your ${label} now — no need to pay or upload again.` });
             optsRef.current.onResume(pid, stash);
           } else if (!resumedRef.current) {
-            toast({ title: "PayPal payment received", description: `Your ${label} is paid for. Choose your document again and tap Check — no extra charge.` });
+            toast({ title: viaPaystack ? "Payment received" : "PayPal payment received", description: `Your ${label} is paid for. Choose your document again and tap Check — no extra charge.` });
           }
         } else if (data?.code === "PAYPAL_CAPTURE_PENDING") {
           writePending(tool, pid);
@@ -373,6 +374,41 @@ export function useToolPayment(tool: string, opts?: { onResume?: (token: string,
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tool]);
+
+  // 2026-12-22: Paystack (Airtel Money, local cards, PesaLink, Apple/Google Pay) —
+  // only shown when the server says it's switched on.
+  const [paystackOn, setPaystackOn] = useState(false);
+  const [paystackBusy, setPaystackBusy] = useState(false);
+  useEffect(() => {
+    let off = false;
+    fetch("/api/tools/pay/options", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (!off) setPaystackOn(!!d?.paystack); })
+      .catch(() => {});
+    return () => { off = true; };
+  }, []);
+  const startPaystack = useCallback(async () => {
+    setPayError(null);
+    setPaystackBusy(true);
+    try {
+      const csrf = await fetchCsrfToken().catch(() => "");
+      const here = new URL(window.location.href);
+      ["paypalReturn", "paypalCancel", "paystackReturn", "toolPid", "token", "PayerID", "reference", "trxref"].forEach((k) => here.searchParams.delete(k));
+      const res = await fetch("/api/tools/pay/paystack", {
+        method: "POST", credentials: "include",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+        body: JSON.stringify({ tool, returnUrl: here.toString() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.authorizationUrl) throw new Error(data?.message || "Could not start this payment. Please try M-Pesa.");
+      writePending(tool, data.paymentId);
+      if (stashRef.current) await saveToolStash(tool, stashRef.current);
+      window.location.href = data.authorizationUrl;
+    } catch (e: any) {
+      setPayError(e?.message || "Could not start this payment.");
+      setPaystackBusy(false);
+    }
   }, [tool]);
 
   const [paypalBusy, setPaypalBusy] = useState(false);
@@ -538,13 +574,13 @@ export function useToolPayment(tool: string, opts?: { onResume?: (token: string,
   // ref (refreshed on every render, before PayModal itself is rendered as a
   // child) keeps the component's output current without ever changing its
   // identity, so React just updates it in place and focus is preserved.
-  const liveRef = useRef({ open, phone, phase, payError, busy, label, price, setPhone, startPayment, closeModal, startPayPal, paypalBusy });
-  liveRef.current = { open, phone, phase, payError, busy, label, price, setPhone, startPayment, closeModal, startPayPal, paypalBusy };
+  const liveRef = useRef({ open, phone, phase, payError, busy, label, price, setPhone, startPayment, closeModal, startPayPal, paypalBusy, paystackOn, startPaystack, paystackBusy });
+  liveRef.current = { open, phone, phase, payError, busy, label, price, setPhone, startPayment, closeModal, startPayPal, paypalBusy, paystackOn, startPaystack, paystackBusy };
 
   const payModalRef = useRef<(() => JSX.Element) | null>(null);
   if (!payModalRef.current) {
     payModalRef.current = function PayModal() {
-      const { open, phone, phase, payError, busy, label, price, setPhone, startPayment, closeModal, startPayPal, paypalBusy } = liveRef.current;
+      const { open, phone, phase, payError, busy, label, price, setPhone, startPayment, closeModal, startPayPal, paypalBusy, paystackOn, startPaystack, paystackBusy } = liveRef.current;
       return (
         <Dialog open={open} onOpenChange={(o) => { if (!o) closeModal(); }}>
           <DialogContent className="sm:max-w-md">
@@ -607,9 +643,21 @@ export function useToolPayment(tool: string, opts?: { onResume?: (token: string,
 
               <div className="flex items-center gap-3 pt-1">
                 <div className="flex-1 h-px bg-border" />
-                <span className="text-xs text-muted-foreground">or pay from anywhere</span>
+                <span className="text-xs text-muted-foreground">{paystackOn ? "other ways to pay" : "or pay from anywhere"}</span>
                 <div className="flex-1 h-px bg-border" />
               </div>
+              {paystackOn && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full min-h-[48px] font-semibold"
+                  onClick={startPaystack}
+                  disabled={busy || paypalBusy || paystackBusy}
+                  data-testid="button-tool-pay-paystack"
+                >
+                  {paystackBusy ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Opening secure checkout…</> : <>Airtel Money / card / bank — KES {price}</>}
+                </Button>
+              )}
               <Button
                 type="button"
                 className="w-full min-h-[48px] bg-[#0070ba] hover:bg-[#005ea6] text-white font-semibold"

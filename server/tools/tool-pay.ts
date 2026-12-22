@@ -35,6 +35,7 @@ import type { Express, Request, Response, NextFunction } from "express";
 import { pool } from "../db";
 import { storage } from "../storage";
 import { stkPush } from "../mpesa";
+import { registerPaystackWebhook } from "../paystack";
 
 // 2026-11 (Tony): KES 100 → KES 300 per check, on M-Pesa AND PayPal.
 export const TOOL_SCAN_PRICE_KES = 300;
@@ -243,6 +244,72 @@ export function registerToolPayRoutes(app: Express): void {
       return res.status(500).json({ message: "Couldn't confirm the PayPal payment yet. If PayPal took the money it will be confirmed automatically." });
     }
   });
+
+  // ── 5. Paystack: Airtel Money, local cards, PesaLink, Apple/Google Pay (2026-12-22) ──
+  // OFF unless PAYSTACK_ENABLED=1 + PAYSTACK_SECRET_KEY are set. Same pattern as
+  // PayPal: our payments.id is the Paystack reference; the server verifies with
+  // Paystack (KES, exact amount) before the credit counts.
+  app.get("/api/tools/pay/options", async (_req: any, res: Response) => {
+    const { isPaystackConfigured } = await import("../paystack");
+    res.json({ paystack: isPaystackConfigured() });
+  });
+
+  app.post("/api/tools/pay/paystack", async (req: any, res: Response) => {
+    try {
+      const tool = String(req.body?.tool ?? "").trim();
+      if (!PAID_TOOLS[tool]) return res.status(400).json({ message: "Unknown tool.", code: "INVALID_TOOL" });
+      const { isPaystackConfigured, initializePaystack } = await import("../paystack");
+      if (!isPaystackConfigured()) return res.status(503).json({ message: "This payment option isn't available right now. Please use M-Pesa." });
+      const { safePayPalUrl } = await import("../paypal");
+      const userId: string = req.user?.claims?.sub ?? req.user?.id ?? "guest_tool_scan";
+      const payment = await storage.createPayment({
+        userId,
+        amount:      toolPriceKes(tool),
+        currency:    "KES",
+        method:      "paystack",
+        status:      "pending",
+        serviceId:   `tool_${tool}`,
+        serviceName: `${PAID_TOOLS[tool]} (per-scan)`,
+        metadata:    JSON.stringify({ isToolScan: true, tool, chargedKes: toolPriceKes(tool) }),
+      } as any);
+      const pid = String(payment.id);
+      // Paystack requires an email. Use the signed-in customer's, or the one they
+      // typed; guests without one get a receipt address on our own domain.
+      const typed = String(req.body?.email ?? "").trim().toLowerCase();
+      const sessionEmail = String(req.user?.claims?.email ?? req.user?.email ?? "").trim().toLowerCase();
+      const email = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(typed) ? typed
+        : /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(sessionEmail) ? sessionEmail
+        : `checks+${pid.slice(0, 8)}@workabroadhub.tech`;
+      const init = await initializePaystack({
+        amountKes: toolPriceKes(tool),
+        email,
+        reference: pid,
+        callbackUrl: safePayPalUrl(req.body?.returnUrl, "/tools", { paystackReturn: "1", toolPid: pid }),
+        metadata: { tool, paymentId: pid },
+      });
+      console.log(`[ToolPay] Paystack init: tool=${tool} paymentId=${pid}`);
+      return res.json({ paymentId: pid, authorizationUrl: init.authorizationUrl, amountKes: toolPriceKes(tool) });
+    } catch (err: any) {
+      console.error("[ToolPay] Paystack init failed:", err?.message);
+      return res.status(500).json({ message: "Could not start this payment. Please try again or use M-Pesa.", code: "PAY_INIT_FAILED" });
+    }
+  });
+
+  app.post("/api/tools/pay/paystack/verify", async (req: any, res: Response) => {
+    try {
+      const pid = String(req.body?.paymentId ?? "").trim();
+      const { rows } = await pool.query(`SELECT 1 FROM payments WHERE id::text = $1 AND method = 'paystack' AND service_id LIKE 'tool_%'`, [pid]);
+      if (!rows.length) return res.status(404).json({ message: "Payment not found." });
+      const { completePaystackPayment } = await import("../paystack");
+      const r = await completePaystackPayment(pid, "client");
+      return r.paid ? res.json({ paid: true, paymentId: pid }) : res.status(402).json({ paid: false, message: r.message });
+    } catch (err: any) {
+      console.error("[ToolPay] Paystack verify failed:", err?.message);
+      return res.status(500).json({ message: "Couldn't confirm the payment yet. If you were charged it will be confirmed automatically." });
+    }
+  });
+
+  registerPaystackWebhook(app);
 
   console.log(`[ToolPay] ✓ /api/tools/pay (M-Pesa + PayPal) registered (KES ${TOOL_SCAN_PRICE_KES}/scan; ATS KES ${toolPriceKes("ats_check")})`);
 }
