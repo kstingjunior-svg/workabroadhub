@@ -521,3 +521,120 @@ export async function analyseForApplicant(input: Record<string, any>, jobDescrip
   const matches = await mapApplicant(analysis, input, answers);
   return { analysis, matches, questions: gapQuestions(analysis, matches, answers) };
 }
+
+// ── 2026-12-22 (live test): strict writing brief + independent fact-check ─────
+// The classic Write-from-Scratch prompt asks for a "warm, concrete fact from the
+// candidate's life" and achievement-shaped bullets — on a job-tailored CV that
+// produced an invented childhood story, inflated duties ("managed warehouse
+// operations" for a store assistant) and "trained staff / managed performance".
+// Job-tailored CVs therefore use this fact-bound brief, then a fact-check pass.
+
+/** The applicant's facts, exactly as given, for the writer and the fact-checker. */
+export function applicantFacts(input: Record<string, any>, answers: ConfirmedAnswer[] = []): string {
+  const yes = answers.filter((a) => a.answer === "yes");
+  const no = answers.filter((a) => a.answer === "no");
+  return [
+    `Full name: ${input.fullName ?? ""}`,
+    input.location ? `Location: ${input.location}` : "",
+    input.phone ? `Phone: ${input.phone}` : "",
+    input.email ? `Email: ${input.email}` : "",
+    `Target role: ${input.role ?? ""}`,
+    `Total years of experience (as stated): ${input.yearsExperience ?? "not stated"}`,
+    `Skills (as stated): ${input.keySkills ?? ""}`,
+    `Work history (as stated): ${input.workHistory ?? "not given"}`,
+    `Education (as stated): ${input.education ?? "not given"}`,
+    `Certifications / languages / extras (as stated): ${input.extras ?? "none"}`,
+    yes.length ? `Confirmed by the applicant: ${yes.map((a) => `${a.requirement} — ${a.detail || "yes"}`).join("; ")}` : "",
+    no.length ? `The applicant does NOT have: ${no.map((a) => a.requirement).join("; ")}` : "",
+  ].filter(Boolean).join("\n");
+}
+
+export function buildJdCvPrompt(input: Record<string, any>, analysis: JobAnalysis, matches: RequirementMatch[], answers: ConfirmedAnswer[], countryBlock: string): string {
+  const contact = [input.location, input.phone, input.email].filter(Boolean).join(" · ");
+  return `Write a job-specific, ATS-friendly CV for the applicant below, tailored to the job analysed below.
+
+THE APPLICANT'S FACTS (the ONLY facts you may use):
+"""
+${applicantFacts(input, answers)}
+"""
+
+${tailoringPrompt(analysis, matches, answers, input)}
+
+STRICT FACT RULES (a recruiter will check every line):
+- Use only the facts above. Reword them in the employer's language where they are true, but do not add duties, responsibilities, tools, results, numbers, team sizes, training, promotions or employers that are not in the facts.
+- Keep every job title exactly as the applicant gave it (e.g. "Store Assistant" stays "Store Assistant"). Do not upgrade titles or describe a role as something it was not.
+- Experience in a related setting stays in that setting: say what they did (e.g. "received and checked deliveries at a busy supermarket"), not that they ran a warehouse.
+- Never state more years of experience than stated.
+- No life story, no "I"/"my", no opening anecdote. Write in standard CV style.
+- Never write a label without its real value (no "Date of Birth: Date of Birth", no "[Add …]"). If a detail isn't given, leave the line out. No notes to the candidate.
+
+FORMAT (exact headings, single column, plain text):
+# ${input.fullName ?? ""}
+${contact}
+
+## Professional Summary
+(3–4 lines for THIS job, built only from the facts.)
+
+## Core Competencies
+(6–10 short lines, ordered by the employer's priorities, each backed by the facts.)
+
+## Work Experience
+(For each role: "Employer — Job Title, Years" exactly as given, then 3–5 bullets built only from what they said they did, most relevant to this job first.)
+
+## Education
+
+## Certifications & Licences
+(Only what the applicant gave or confirmed. Omit the section if none.)
+
+## Languages
+(Only if given.)
+${countryBlock ? `\nCOUNTRY CONVENTIONS (apply only with details the applicant actually gave):\n${countryBlock}` : ""}
+
+Output the CV only.`;
+}
+
+const FACTCHECK_SYSTEM = `You are a strict CV fact-checker. Compare a CV with the applicant's stated facts.
+List every statement in the CV that is NOT supported by the facts: invented duties or responsibilities, training/managing people beyond what was stated, inflated job titles or seniority, more years than stated, tools/licences/certifications/languages not stated, invented numbers or results, life-story or personal claims, and template lines (a label with no real value, notes to the candidate).
+Rewording a stated fact in professional language is fine. Describing a supermarket role as running a warehouse is NOT fine.
+Return ONLY JSON: {"unsupported":[{"text":"the exact CV wording","reason":"short reason"}]}. Return an empty list if everything is supported.`;
+
+export async function factCheckCv(cvText: string, input: Record<string, any>, answers: ConfirmedAnswer[] = []): Promise<{ text: string; reason: string }[]> {
+  const res = await openai.chat.completions.create({
+    model: "gpt-4o",
+    temperature: 0,
+    response_format: { type: "json_object" },
+    max_tokens: 1500,
+    messages: [
+      { role: "system", content: FACTCHECK_SYSTEM },
+      { role: "user", content: `APPLICANT'S FACTS:\n"""\n${applicantFacts(input, answers)}\n"""\n\nCV:\n"""\n${cvText.slice(0, 12000)}\n"""` },
+    ],
+  });
+  let raw: any = {};
+  try { raw = JSON.parse(res.choices[0]?.message?.content ?? "{}"); } catch { raw = {}; }
+  return (Array.isArray(raw?.unsupported) ? raw.unsupported : [])
+    .map((u: any) => ({ text: str(u?.text, 300) ?? "", reason: str(u?.reason, 160) ?? "" }))
+    .filter((u: any) => u.text)
+    .slice(0, 15);
+}
+
+/** PURE: remove template lines ("Date of Birth: Date of Birth", "[Add …]", notes to the candidate). */
+export function stripTemplateLines(cv: string): string {
+  return cv
+    .split("\n")
+    .filter((line) => {
+      const t = line.trim();
+      if (/^\(?\s*note\s*:/i.test(t)) return false;
+      if (/\[(add|insert|your|enter)[^\]]*\]/i.test(t)) return false;
+      const m = t.match(/^([A-Za-z][A-Za-z ./]{1,30}):\s*(.*)$/);
+      if (m) {
+        const label = m[1].trim().toLowerCase();
+        const value = m[2].trim().toLowerCase().replace(/[.\s]+$/, "");
+        if (!value) return false;
+        if (value === label || value.startsWith(label) || /^(n\/a|not provided|to be (added|provided)|tbd|details?)$/.test(value)) return false;
+      }
+      return true;
+    })
+    .join("\n")
+    .replace(/\n{3,}/g, "\n\n")
+    .trim();
+}

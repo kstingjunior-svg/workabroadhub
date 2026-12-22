@@ -81,12 +81,28 @@ async function generateWithJobIntelligence(request: WriteFromScratchInput): Prom
   }
   if (!analysis.requirements.length) return null;
 
-  const work = input?.workHistory ? `\n\nWORK HISTORY (from user, use these real employers and roles; do not add others):\n${String(input.workHistory).slice(0, 3000)}` : "";
-  const brief = ji.tailoringPrompt(analysis, matches, answers, input);
-  const prompt = `${basePromptFor(request)}${work}\n\n${brief}\n\nOutput the document only.`;
-  const write = async (p: string) => cleanPlaceholders(stripAiTells((await askGPT(p, { model: "gpt-4o", temperature: 0.4, maxTokens: 3400, system: SYSTEM_WRITER })).trim())).text;
+  let prompt: string;
+  if (request.docType === "cover_letter") {
+    const work = input?.workHistory ? `\n\nWORK HISTORY (from user, use these real employers and roles; do not add others):\n${String(input.workHistory).slice(0, 3000)}` : "";
+    prompt = `${basePromptFor(request)}${work}\n\nTHE APPLICANT'S FACTS (the only facts you may use):\n${ji.applicantFacts(input, answers)}\n\n${ji.tailoringPrompt(analysis, matches, answers, input)}\n\nNo invented duties, numbers or life story. Output the document only.`;
+  } else {
+    const { countryConventionsBlock } = await import("../../lib/country-cv-conventions");
+    const country = request.docType === "recruitment_cv" ? input.destinationCountry : input.targetCountry;
+    prompt = ji.buildJdCvPrompt(input, analysis, matches, answers, countryConventionsBlock(country, "cv"));
+  }
+  const write = async (p: string) => ji.stripTemplateLines(cleanPlaceholders(stripAiTells((await askGPT(p, { model: "gpt-4o", temperature: 0.2, maxTokens: 3400, system: SYSTEM_WRITER })).trim())).text);
 
   let body = await write(prompt);
+  // Independent fact-check: a second reader lists anything the applicant didn't say.
+  try {
+    const unsupported = await ji.factCheckCv(body, input, answers);
+    if (unsupported.length) {
+      console.warn(`[write-from-scratch] fact-check found ${unsupported.length} unsupported statement(s); correcting`);
+      body = await write(`${prompt}\n\nFACT-CHECK CORRECTION — a reviewer found these statements in your previous draft are NOT supported by the applicant's facts. Rewrite the CV so none of them appear (reword to only what the facts say, or remove):\n${unsupported.map((u) => `- "${u.text}" (${u.reason})`).join("\n")}`);
+    }
+  } catch (err: any) {
+    console.warn("[write-from-scratch] fact-check failed (continuing with code checks):", err?.message);
+  }
   // Quality control: never ship a claim the applicant didn't make.
   let claims = ji.findUnsupportedClaims(body, analysis, matches, input, answers);
   if (claims.length) {

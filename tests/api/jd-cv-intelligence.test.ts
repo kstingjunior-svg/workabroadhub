@@ -229,3 +229,25 @@ describe("reframes may not add facts (live-test fix)", () => {
     expect(reframeIsSupported("Supported inventory management, monitored stock movement and kept accurate stock records", inv, hay)).toBe(true);
   });
 });
+
+import { stripTemplateLines, buildJdCvPrompt, applicantFacts } from "../../server/services/writeFromScratch/jd-intelligence";
+describe("strict job-tailored brief + template cleanup (live-test fixes)", () => {
+  it("removes 'Label: Label' lines, [Add …] gaps and notes to the candidate, keeps real details", () => {
+    const cv = "# Amina\n## Personal Details\nNationality: Kenyan\nDate of Birth: Date of Birth\nVisa Status: Visa Status\nPassport: Passport Details\nDriving Licence: Kenya forklift class G\nEmail: [Add email]\n\n(Note: The placeholders should be filled in by the candidate.)\n## Education\nKCSE 2019";
+    const out = stripTemplateLines(cv);
+    expect(out).toContain("Nationality: Kenyan");
+    expect(out).toContain("Driving Licence: Kenya forklift class G");
+    expect(out).not.toMatch(/Date of Birth|Visa Status|Passport: Passport|\[Add|Note:/);
+    expect(out).toContain("KCSE 2019");
+  });
+  it("the brief forbids backstory, title upgrades and invented duties, and lists only her facts", () => {
+    const m = verifyMapping(aminaRawMatches, analysis, amina);
+    const p = buildJdCvPrompt(amina, analysis, m, [], "");
+    expect(p).toMatch(/No life story, no "I"/);
+    expect(p).toMatch(/Keep every job title exactly/);
+    expect(p).toMatch(/do not add duties/i);
+    expect(p).toContain("Naivas Supermarket, Store Assistant");
+    expect(p).not.toMatch(/Open with a specific fact from the candidate's life/);
+    expect(applicantFacts(amina, [{ id: "r5", requirement: "Experience with SAP or another ERP", answer: "no", detail: "" }])).toMatch(/does NOT have: Experience with SAP/);
+  });
+});
