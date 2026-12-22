@@ -41,6 +41,7 @@ import { stkPush, isMpesaAvailable } from "../mpesa";
 import { createPayPalOrder, capturePayPalOrder, isPayPalConfigured, safePayPalUrl } from "../paypal";
 import { renderDocx, renderPdf } from "../services/document-renderer";
 import { safaricomIpGuard } from "../middleware/safaricomIpGuard";
+import { sanitizeAnswers } from "../services/writeFromScratch/jd-intelligence";
 
 // 2026-11-27 (Tony): document services must work WITHOUT an account and WITHOUT
 // email verification. "If they put a fake email, that is their own business —
@@ -109,6 +110,13 @@ function sanitizeTailoring(input: any): any {
   else delete out.jobDescription;
   if (typeof out.workHistory === "string") out.workHistory = out.workHistory.trim().slice(0, 3000) || undefined;
   else delete out.workHistory;
+  // 2026-12-22: the new job-intelligence engine is requested by the new page.
+  if (out.jobIntelligence !== undefined) out.jobIntelligence = out.jobIntelligence === true;
+  // 2026-12-22: answers to the gap questions ("Have you used SAP?") — validated.
+  if (out.confirmedAnswers !== undefined) {
+    const ans = sanitizeAnswers(out.confirmedAnswers);
+    if (ans.length) out.confirmedAnswers = ans; else delete out.confirmedAnswers;
+  }
   return out;
 }
 
@@ -132,7 +140,9 @@ async function resolveRetailor(userId: string | null, parentDraftId: unknown, jo
   if (!TAILORABLE.includes(p.doc_type)) return { ok: false, status: 400, error: "Only CVs and cover letters can be tailored." };
   if (Date.now() - new Date(p.created_at).getTime() > 180 * 86400_000) return { ok: false, status: 400, error: "That document is more than 6 months old — please create a new one." };
   const parentInput = typeof p.input_json === "string" ? JSON.parse(p.input_json) : p.input_json;
-  return { ok: true, docType: p.doc_type, input: { ...parentInput, jobDescription: jd.slice(0, 8000) } };
+  // Gap answers belonged to the previous job's requirements — never carry them over.
+  const { confirmedAnswers: _oldAnswers, ...baseInput } = parentInput ?? {};
+  return { ok: true, docType: p.doc_type, input: { ...baseInput, jobDescription: jd.slice(0, 8000) } };
 }
 
 // Simple per-user rate limit for the free match panel (it costs a model call).
@@ -251,9 +261,11 @@ async function runGenerationForDraft(draftId: string): Promise<GenerationOutcome
         SET output_body   = $1,
             status        = 'generated',
             generated_at  = NOW(),
-            error_message = NULL
+            error_message = NULL,
+            match_report  = $3,
+            body_edited_at = NULL
       WHERE id = $2`,
-    [result.body, row.id],
+    [result.body, row.id, result.matchReport ? JSON.stringify({ ...result.matchReport, _intelligence: result.intelligence ?? null }) : null],
   );
 
   emailCopyOnce(row.id).catch(() => {});
@@ -855,6 +867,69 @@ export function registerWriteFromScratchRoutes(app: Express): void {
    * 2026-11: free "How well you match this job" panel, shown before payment.
    * Body: { input, jobDescription } → MatchReport. Signed-in users only.
    */
+  /**
+   * 2026-12-22: "Analyse this job" — free, before payment. Job intelligence +
+   * evidence mapping + gap questions. Body: { input, jobDescription, answers? }.
+   * Rate-limited with the match panel's limiter.
+   */
+  app.post("/api/write-from-scratch/analyze", async (req: Request, res: Response) => {
+    try {
+      const userId = currentUserId(req);
+      const rateKey = userId ?? `ip:${String(req.headers["x-forwarded-for"] ?? req.ip ?? "").split(",")[0].trim() || "unknown"}`;
+      const jd = typeof req.body?.jobDescription === "string" ? req.body.jobDescription.trim() : "";
+      if (jd.length < 80) return res.status(400).json({ error: "Paste the full job description (at least a few sentences) so we can analyse it." });
+      const input = sanitizeTailoring(req.body?.input && typeof req.body.input === "object" ? req.body.input : {});
+      if (!input.role && !input.keySkills && !input.workHistory) return res.status(400).json({ error: "Fill in your target role, skills and work history first." });
+      if (!allowMatch(rateKey)) return res.status(429).json({ error: "You've analysed a lot of jobs in the last hour. Please try again a bit later." });
+      const answers = sanitizeAnswers(req.body?.answers);
+      const { analyseForApplicant, buildJobMatchReport } = await import("../services/writeFromScratch/jd-intelligence");
+      const ji = await analyseForApplicant(input, jd, answers);
+      // Preview score from evidence only (no CV yet).
+      const preview = buildJobMatchReport("", ji.analysis, ji.matches);
+      return res.json({
+        analysis: ji.analysis,
+        matches: ji.matches,
+        questions: ji.questions,
+        preview: { score: preview.score, essentials: preview.essentials, preferred: preview.preferred, scoreReasons: preview.scoreReasons },
+      });
+    } catch (err: any) {
+      console.error("[write-from-scratch/analyze] error:", err?.message);
+      return res.status(500).json({ error: "Could not analyse this job right now. You can still generate your CV." });
+    }
+  });
+
+  /**
+   * 2026-12-22: save the customer's own edits to the generated text, so the
+   * Word/PDF downloads use their version. Same access rule as /body.
+   * The keyword-coverage part of the match report is refreshed for the edit.
+   */
+  app.put("/api/write-from-scratch/:id/body", async (req: Request, res: Response) => {
+    try {
+      const body = typeof req.body?.body === "string" ? req.body.body.replace(/\r\n/g, "\n").trim() : "";
+      if (body.length < 40) return res.status(400).json({ error: "The document is too short to save." });
+      if (body.length > 30000) return res.status(400).json({ error: "The document is too long." });
+      const { rows } = await pool.query(`SELECT user_id, status, match_report FROM write_from_scratch_drafts WHERE id = $1`, [req.params.id]);
+      const row = rows[0];
+      if (!row) return res.status(404).json({ error: "Not found" });
+      if (row.user_id && row.user_id !== currentUserId(req)) return res.status(403).json({ error: "Not yours" });
+      if (row.status !== "generated") return res.status(409).json({ error: "This document isn't ready yet." });
+      let report = row.match_report;
+      const intel = report?._intelligence;
+      if (intel?.analysis && intel?.matches) {
+        const { buildJobMatchReport } = await import("../services/writeFromScratch/jd-intelligence");
+        report = { ...buildJobMatchReport(body, intel.analysis, intel.matches), _intelligence: intel };
+      }
+      await pool.query(
+        `UPDATE write_from_scratch_drafts SET output_body = $2, body_edited_at = NOW(), match_report = COALESCE($3, match_report) WHERE id = $1`,
+        [req.params.id, body, report ? JSON.stringify(report) : null],
+      );
+      return res.json({ ok: true, matchReport: publicReport(report) });
+    } catch (err: any) {
+      console.error("[write-from-scratch/body PUT] error:", err?.message);
+      return res.status(500).json({ error: "Could not save your edits." });
+    }
+  });
+
   app.post("/api/write-from-scratch/match", async (req: Request, res: Response) => {
     try {
       // 2026-11-27: open to guests too (rate-limited per user, or per IP for guests).
@@ -912,7 +987,7 @@ export function registerWriteFromScratchRoutes(app: Express): void {
   app.get("/api/write-from-scratch/:id/body", async (req: Request, res: Response) => {
     try {
       const { rows } = await pool.query(
-        `SELECT id, user_id, doc_type, status, output_body, error_message
+        `SELECT id, user_id, doc_type, status, output_body, error_message, match_report
            FROM write_from_scratch_drafts
           WHERE id = $1`,
         [req.params.id],
@@ -939,6 +1014,7 @@ export function registerWriteFromScratchRoutes(app: Express): void {
         docType: row.doc_type,
         body:    row.output_body,
         error:   row.error_message,
+        matchReport: publicReport(row.match_report),
       });
     } catch (err: any) {
       console.error("[write-from-scratch/body] error:", err?.message);
@@ -948,6 +1024,15 @@ export function registerWriteFromScratchRoutes(app: Express): void {
 }
 
 // ─── helpers ────────────────────────────────────────────────────────────────
+
+/** The stored report minus internal analysis data. */
+function publicReport(raw: any): any {
+  if (!raw) return null;
+  const r = typeof raw === "string" ? (() => { try { return JSON.parse(raw); } catch { return null; } })() : raw;
+  if (!r || typeof r !== "object") return null;
+  const { _intelligence, ...rest } = r;
+  return rest;
+}
 
 function docTypeLabel(t: WriteFromScratchDocType): string {
   switch (t) {

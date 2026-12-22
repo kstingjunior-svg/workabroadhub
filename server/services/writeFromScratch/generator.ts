@@ -28,6 +28,7 @@ import {
   type ReferenceLetterInput,
 } from "./prompts";
 import { tailoringBlock } from "./job-match";
+import type { JobMatchReport, JobAnalysis, RequirementMatch } from "./jd-intelligence";
 
 export type WriteFromScratchDocType =
   | "cv"
@@ -45,6 +46,66 @@ export interface GenerationResult {
   body: string;             // plain text, "# " / "## " heading markers
   title: string;            // used as the docx/pdf filename
   wordCount: number;
+  /** 2026-12-22: present when the CV was tailored to a job description. */
+  matchReport?: JobMatchReport;
+  intelligence?: { analysis: JobAnalysis; matches: RequirementMatch[] };
+}
+
+const SYSTEM_WRITER = "You are a senior international recruiter and professional CV writer with 15+ years placing candidates in the UK, Europe, North America, Australia and the Gulf. You write polished, complete, employer-ready documents in current hiring conventions. You never leave template gaps or placeholders and never invent facts.";
+
+/**
+ * 2026-12-22 (Tony's JD-based CV brief): when a job description is supplied for
+ * a CV / recruitment CV / cover letter, run the job-intelligence stages first
+ * (analyse job → map applicant evidence → build a truthful brief), then check
+ * the generated document for unsupported claims (one correction pass) and ATS
+ * layout, and build an evidence-based Job Match Report.
+ * Returns null when there is no job description (old path is used unchanged).
+ */
+async function generateWithJobIntelligence(request: WriteFromScratchInput): Promise<GenerationResult | null> {
+  if (request.docType === "reference_letter") return null;
+  const input: any = request.input;
+  const jd = String(input?.jobDescription ?? "").trim();
+  if (jd.length < 80) return null;
+  // Release switch: the new engine runs for requests from the new page
+  // (input.jobIntelligence === true) or for everyone once WFS_JD_INTELLIGENCE=1.
+  if (input?.jobIntelligence !== true && process.env.WFS_JD_INTELLIGENCE !== "1") return null;
+  const ji = await import("./jd-intelligence");
+  const answers = ji.sanitizeAnswers(input?.confirmedAnswers);
+  let analysis: JobAnalysis, matches: RequirementMatch[];
+  try {
+    analysis = await ji.analyzeJob(jd);
+    matches = await ji.mapApplicant(analysis, input, answers);
+  } catch (err: any) {
+    console.warn("[write-from-scratch] job intelligence failed — using basic tailoring:", err?.message);
+    return null;
+  }
+  if (!analysis.requirements.length) return null;
+
+  const work = input?.workHistory ? `\n\nWORK HISTORY (from user, use these real employers and roles; do not add others):\n${String(input.workHistory).slice(0, 3000)}` : "";
+  const brief = ji.tailoringPrompt(analysis, matches, answers, input);
+  const prompt = `${basePromptFor(request)}${work}\n\n${brief}\n\nOutput the document only.`;
+  const write = async (p: string) => cleanPlaceholders(stripAiTells((await askGPT(p, { model: "gpt-4o", temperature: 0.4, maxTokens: 3400, system: SYSTEM_WRITER })).trim())).text;
+
+  let body = await write(prompt);
+  // Quality control: never ship a claim the applicant didn't make.
+  let claims = ji.findUnsupportedClaims(body, analysis, matches, input, answers);
+  if (claims.length) {
+    console.warn(`[write-from-scratch] unsupported claims, correcting: ${claims.join(" | ")}`);
+    body = await write(`${prompt}\n\nCORRECTION: your previous draft claimed things the applicant never stated: ${claims.join("; ")}. Write the document again WITHOUT these claims (do not mention them at all).`);
+    claims = ji.findUnsupportedClaims(body, analysis, matches, input, answers);
+    if (claims.length) console.warn(`[write-from-scratch] claims still present after correction: ${claims.join(" | ")}`);
+  }
+  if (request.docType !== "cover_letter") {
+    const lint = ji.atsLint(body, analysis);
+    if (lint.issues.some((i) => /Missing a|stuffing|table/.test(i))) {
+      body = await write(`${prompt}\n\nATS FIX: ${lint.issues.join("; ")}. Fix these while keeping every fact.`);
+    }
+  }
+  if (!body || body.length < 40) throw new WriteFromScratchGenerationError("The AI returned an empty document. Please try again.", "EMPTY_OUTPUT");
+  const matchReport = ji.buildJobMatchReport(body, analysis, matches);
+  const remaining = ji.findUnsupportedClaims(body, analysis, matches, input, answers);
+  if (remaining.length) matchReport.recommendations.unshift(`Please check these lines before sending — they are not backed by your details: ${remaining.join(", ")}.`);
+  return { body, title: buildTitleFor(request), wordCount: body.split(/\s+/).filter(Boolean).length, matchReport, intelligence: { analysis, matches } };
 }
 
 export class WriteFromScratchGenerationError extends Error {
@@ -57,6 +118,15 @@ export class WriteFromScratchGenerationError extends Error {
 export async function generateDocument(
   request: WriteFromScratchInput,
 ): Promise<GenerationResult> {
+  // 2026-12-22: job-description intelligence path (falls back to the classic path).
+  try {
+    const smart = await generateWithJobIntelligence(request);
+    if (smart) return smart;
+  } catch (err: any) {
+    if (err instanceof WriteFromScratchGenerationError) throw err;
+    console.warn("[write-from-scratch] smart path failed, using classic:", err?.message);
+  }
+
   const prompt = buildPromptFor(request);
 
   let body: string;
@@ -73,7 +143,7 @@ export async function generateDocument(
       model: "gpt-4o",
       temperature: 0.45,
       maxTokens: 3000,
-      system: "You are a senior international recruiter and professional CV writer with 15+ years placing candidates in the UK, Europe, North America, Australia and the Gulf. You write polished, complete, employer-ready documents in current hiring conventions. You never leave template gaps or placeholders and never invent facts.",
+      system: SYSTEM_WRITER,
     });
     body = cleanPlaceholders(stripAiTells(raw.trim())).text;
   } catch (err: any) {
