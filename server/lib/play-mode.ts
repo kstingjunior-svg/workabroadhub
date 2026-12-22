@@ -22,7 +22,7 @@ const PURCHASE_START: RegExp[] = [
   /^\/api\/payments\/paybill-intent$/,
   /^\/api\/mpesa\/stk$/,
   /^\/api\/paypal\/create-order$/,
-  /^\/api\/tools\/pay(\/paypal)?$/,
+  /^\/api\/tools\/pay(\/paypal|\/paystack)?$/,
   /^\/api\/services\/order\/[^/]+$/,
   /^\/api\/services\/order\/[^/]+\/pay-guest$/,
   /^\/api\/subscriptions\/upgrade$/,

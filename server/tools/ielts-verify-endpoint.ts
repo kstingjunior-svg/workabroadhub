@@ -28,7 +28,7 @@
  */
 
 import type { Express, Request, Response } from "express";
-import { requireToolCredit } from "./tool-pay";
+import { requireToolCredit, releaseToolCredit } from "./tool-pay";
 import { createToolScanJob, markToolScanJobDone, markToolScanJobError } from "./tool-scan-jobs";
 import multer from "multer";
 import crypto from "crypto";
@@ -457,13 +457,15 @@ export function registerIeltsVerifyRoute(app: Express): void {
   app.post(
     "/api/tools/ielts-verify-ai",
     requireToolCredit("ielts_verify"),
-    (req: any, res, next) => upload.single("file")(req, res, (err: any) => {
+    (req: any, res, next) => upload.single("file")(req, res, async (err: any) => {
       if (!err) return next();
+      // 2026-12-21 audit: the credit was already taken — hand it back on a rejected upload.
+      if (req.toolPaymentId) await releaseToolCredit(req.toolPaymentId, "ielts_verify").catch(() => {});
       const isSize = err?.code === "LIMIT_FILE_SIZE";
       return res.status(400).json({
-        message: isSize
+        message: (isSize
           ? "That file is larger than 8 MB. Please upload a smaller image or PDF."
-          : "We couldn't process that upload. Please try a JPG, PNG, WEBP or PDF.",
+          : "We couldn't process that upload. Please try a JPG, PNG, WEBP or PDF.") + " No charge has been kept.",
       });
     }),
     async (req: any, res: Response) => {
@@ -477,8 +479,12 @@ export function registerIeltsVerifyRoute(app: Express): void {
       // synchronously (fast, non-AI), then hand off to a background job and
       // respond 202 immediately so the client can poll — same pattern
       // already proven on /api/tools/ats-check.
+      // 2026-12-21 audit: every failure after the credit was taken hands it back, and says so,
+      // so the customer can retry without paying again (offer/visa/ATS already did this).
+      const paymentToken: string | undefined = req.toolPaymentId;
+      const giveBack = async () => { if (paymentToken) await releaseToolCredit(paymentToken, "ielts_verify").catch(() => {}); };
       try {
-        if (!req.file) return res.status(400).json({ message: "Please attach the IELTS TRF." });
+        if (!req.file) { await giveBack(); return res.status(400).json({ message: "Please attach the IELTS TRF. No charge has been kept." }); }
 
         const mt = req.file.mimetype;
         const isImage = mt.startsWith("image/");
@@ -486,7 +492,8 @@ export function registerIeltsVerifyRoute(app: Express): void {
         const isDocx  = mt === "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
         const isDoc   = mt === "application/msword";
         if (!isImage && !isPdf && !isDocx && !isDoc) {
-          return res.status(400).json({ message: "Please upload an image (JPG, PNG, WEBP), PDF, or Word document." });
+          await giveBack();
+          return res.status(400).json({ message: "Please upload an image (JPG, PNG, WEBP), PDF, or Word document. No charge has been kept." });
         }
 
         // 2026-08 (Tony): PDF + Word via text-extraction path.
@@ -499,8 +506,9 @@ export function registerIeltsVerifyRoute(app: Express): void {
           const { extractTextFromBuffer } = await import("../utils/extract-text");
           const extracted = await extractTextFromBuffer(req.file.buffer, mt, req.file.originalname);
           if (!extracted?.text || extracted.text.trim().length < 50) {
+            await giveBack();
             return res.status(400).json({
-              message: "We couldn't read enough text from that file. If it's a scanned PDF, please upload a clear photo (JPG/PNG) instead — our OCR handles those.",
+              message: "We couldn't read enough text from that file. If it's a scanned PDF, please upload a clear photo (JPG/PNG) instead — our OCR handles those. No charge has been kept.",
             });
           }
           analyzerInput = { kind: "text", text: extracted.text, sourceFilename: req.file.originalname };
@@ -517,7 +525,9 @@ export function registerIeltsVerifyRoute(app: Express): void {
             const report = await analyzeIelts(analyzerInput);
 
             if (!report.ok) {
-              await markToolScanJobError(jobId, (report as any).message ?? "We couldn't check this certificate right now. Please try again.");
+              await giveBack();
+              const m = String((report as any).message ?? "We couldn't check this certificate right now. Please try again.");
+              await markToolScanJobError(jobId, /no charge has been kept/i.test(m) ? m : m + " No charge has been kept.");
               return;
             }
 
@@ -552,17 +562,16 @@ export function registerIeltsVerifyRoute(app: Express): void {
             });
           } catch (err: any) {
             console.error(`[IeltsVerifyAI] job=${jobId} background error:`, err?.message);
-            await markToolScanJobError(
-              jobId,
-              "We couldn't verify this TRF right now. Please try again shortly, or use the classic verifier at /api/tools/ielts-verify.",
-            );
+            await giveBack();
+            await markToolScanJobError(jobId, "We couldn't verify this TRF right now. Please try again shortly. No charge has been kept.");
           }
         })();
       } catch (err: any) {
         console.error("[IeltsVerifyAI] endpoint error:", err?.message);
+        await giveBack();
         res.status(500).json({
           ok: false,
-          message: "We couldn't verify this TRF right now. Please try again shortly, or use the classic verifier at /api/tools/ielts-verify.",
+          message: "We couldn't verify this TRF right now. Please try again shortly. No charge has been kept.",
         });
       }
     },

@@ -639,6 +639,21 @@ export function registerToolsRoutes(
       aiResult.score = Math.max(0, Math.min(100, aiResult.score));
       if (!aiResult.grade) aiResult.grade = "Average";
 
+      // 2026-12-21: overall = weighted mean of the ATS sub-scores (the AI's own
+      // overall number sat on 78 for most CVs). See server/lib/ats-score.ts.
+      try {
+        const { overallFromSubscores, gradeForScore } = await import("./lib/ats-score");
+        const computed = overallFromSubscores(aiResult.report);
+        if (computed !== null) {
+          if (computed !== aiResult.score) console.log(`[ATS] Overall from sub-scores: ${computed} (AI said ${aiResult.score})`);
+          aiResult.score = computed;
+          aiResult.grade = gradeForScore(computed);
+          if (aiResult.report?.atsCompatibility) aiResult.report.atsCompatibility.overall = computed;
+        }
+      } catch (e: any) {
+        console.warn("[ATS] sub-score overall failed, keeping AI score:", e?.message);
+      }
+
       console.log(`[ATS] GPT result: score=${aiResult.score} grade=${aiResult.grade} model=gpt-4o`);
     } catch (parseErr) {
       console.error("[ATS] JSON parse failed:", parseErr, "| raw:", completion.choices[0]?.message?.content?.slice(0, 300));

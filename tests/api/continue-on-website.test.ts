@@ -51,3 +51,16 @@ describe("Play app notice and website banner", () => {
     expect(read("client/src/App.tsx")).toContain("<ContinuePurchaseBanner />");
   });
 });
+
+describe("no dead ends in the app", () => {
+  const lib = read("client/src/lib/play-mode.ts");
+  it("every hidden buy button gets a 'How to get this' button that opens the notice and saves the service", () => {
+    expect(lib).toContain(`root.querySelectorAll<HTMLElement>('button[data-play-hidden="1"]').forEach(addAltButton);`);
+    expect(lib).toContain('alt.textContent = "How to get this";');
+    expect(lib).toContain("openNoticeOverlay()");
+    const overlay = lib.slice(lib.indexOf("function openNoticeOverlay"), lib.indexOf("function addAltButton"));
+    expect(overlay).toContain("card.innerHTML = noticeHtml();");
+    expect(overlay).toContain("recordPurchaseIntent()");
+    expect(overlay).not.toMatch(/window\.open|location\.href|<a /);
+  });
+});

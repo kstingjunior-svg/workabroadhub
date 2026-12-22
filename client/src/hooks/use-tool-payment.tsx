@@ -182,7 +182,58 @@ export function friendlyMpesaFailure(reason: string | null | undefined): string 
   return "The M-Pesa payment failed or was cancelled. Please try again.";
 }
 
-export function useToolPayment(tool: string) {
+// ── PayPal redirect: keep the customer's document across the trip (2026-12-22) ──
+// Tony: after paying by PayPal he had to pick his CV again and the button still
+// said "KES 50". PayPal is a full-page redirect, so the picked File is lost. We
+// keep it in this browser's IndexedDB just before the redirect and hand it back
+// on return so the check starts by itself — the same as M-Pesa. Kept at most
+// 2 hours, only in the customer's own browser, deleted as soon as it is used.
+export type ToolStash = { files: File[]; fields?: Record<string, string | boolean> };
+const STASH_DB = "wah_tool_stash";
+const STASH_TTL_MS = 2 * 60 * 60 * 1000;
+function stashDb(): Promise<IDBDatabase> {
+  return new Promise((resolve, reject) => {
+    try {
+      const req = indexedDB.open(STASH_DB, 1);
+      req.onupgradeneeded = () => { req.result.createObjectStore("stash"); };
+      req.onsuccess = () => resolve(req.result);
+      req.onerror = () => reject(req.error);
+    } catch (e) { reject(e); }
+  });
+}
+export async function saveToolStash(tool: string, stash: ToolStash): Promise<void> {
+  try {
+    const db = await stashDb();
+    await new Promise<void>((res, rej) => {
+      const tx = db.transaction("stash", "readwrite");
+      tx.objectStore("stash").put({ ...stash, at: Date.now() }, tool);
+      tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error);
+    });
+  } catch { /* private mode etc. — fall back to re-picking the file */ }
+}
+export async function takeToolStash(tool: string): Promise<ToolStash | null> {
+  try {
+    const db = await stashDb();
+    const v: any = await new Promise((res, rej) => {
+      const tx = db.transaction("stash", "readwrite");
+      const st = tx.objectStore("stash");
+      const g = st.get(tool);
+      g.onsuccess = () => { st.delete(tool); res(g.result ?? null); };
+      g.onerror = () => rej(g.error);
+    });
+    if (!v || !Array.isArray(v.files) || Date.now() - (v.at ?? 0) > STASH_TTL_MS) return null;
+    return { files: v.files, fields: v.fields };
+  } catch { return null; }
+}
+
+export function useToolPayment(tool: string, opts?: { onResume?: (token: string, stash: ToolStash) => void }) {
+  // Latest onResume from the page (re-assigned every render so it never sees stale state).
+  const optsRef = useRef(opts);
+  optsRef.current = opts;
+  const stashRef = useRef<ToolStash | null>(null);
+  // Set once a kept document has been handed back, so the two return paths
+  // (PayPal capture + "earlier payment found") never both announce it.
+  const resumedRef = useRef(false);
   const [open, setOpen] = useState(false);
   const [phone, setPhone] = useState("");
   const [phase, setPhase] = useState<PayPhase>("idle");
@@ -209,6 +260,18 @@ export function useToolPayment(tool: string) {
   // user doesn't get charged again; if it turns out to have failed or already
   // been used, drop the stale local record.
   useEffect(() => {
+    // 2026-12-21: support link — /tools/<tool>?credit=<paymentId> hands a customer back a paid,
+    // unused credit (the server still checks it is paid, unused and for this tool).
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const credit = sp.get("credit");
+      if (credit && /^[0-9a-f-]{20,64}$/i.test(credit)) {
+        writePending(tool, credit, false);
+        sp.delete("credit");
+        const q = sp.toString();
+        window.history.replaceState({}, "", window.location.pathname + (q ? `?${q}` : ""));
+      }
+    } catch { /* ignore */ }
     const pending = readPending(tool);
     if (!pending) return;
     let cancelled = false;
@@ -221,7 +284,17 @@ export function useToolPayment(tool: string) {
         const s = await sRes.json();
         if (cancelled) return;
         if (s.paid && !s.consumed) {
+          if (resumedRef.current) return; // already running from the PayPal return
           setScanToken(pending.paymentId);
+          // A document kept from a PayPal trip? Run the check straight away.
+          const stash = optsRef.current?.onResume ? await takeToolStash(tool) : null;
+          if (stash && (stash.files.length || Object.keys(stash.fields ?? {}).length) && optsRef.current?.onResume) {
+            if (!pending.paid) writePending(tool, pending.paymentId, true);
+            resumedRef.current = true;
+            toast({ title: "Payment received", description: `Running your ${label} now — no need to pay or upload again.` });
+            optsRef.current.onResume(pending.paymentId, stash);
+            return;
+          }
           // Keep the record (marked paid) until the scan is actually sent —
           // consumeToken() clears it. If this attempt fails too, the next
           // visit still finds the credit.
@@ -255,7 +328,7 @@ export function useToolPayment(tool: string) {
     const clean = () => {
       try {
         const u = new URL(window.location.href);
-        ["paypalReturn", "paypalCancel", "toolPid", "token", "PayerID", "pid"].forEach((k) => u.searchParams.delete(k));
+        ["paypalReturn", "paypalCancel", "paystackReturn", "toolPid", "token", "PayerID", "pid", "reference", "trxref"].forEach((k) => u.searchParams.delete(k));
         window.history.replaceState({}, "", u.pathname + u.search);
       } catch { /* ignore */ }
     };
@@ -265,21 +338,30 @@ export function useToolPayment(tool: string) {
       return;
     }
     const pid = params.get("toolPid");
-    if (params.get("paypalReturn") !== "1" || !pid) return;
+    const viaPaystack = params.get("paystackReturn") === "1";
+    if ((params.get("paypalReturn") !== "1" && !viaPaystack) || !pid) return;
     clean();
     (async () => {
       try {
         const csrf = await fetchCsrfToken().catch(() => "");
-        const res = await fetch("/api/tools/pay/paypal/capture", {
+        const res = await fetch(viaPaystack ? "/api/tools/pay/paystack/verify" : "/api/tools/pay/paypal/capture", {
           method: "POST", credentials: "include",
           headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
           body: JSON.stringify({ paymentId: pid }),
         });
         const data = await res.json().catch(() => ({}));
         if (res.ok && data?.paid) {
+          if (resumedRef.current) return; // the check already started from the kept document
           writePending(tool, pid, true);
           setScanToken(pid);
-          toast({ title: "PayPal payment received", description: `Your ${label} is paid for. Choose your document again and tap Check — no extra charge.` });
+          const stash = optsRef.current?.onResume ? await takeToolStash(tool) : null;
+          if (stash && (stash.files.length || Object.keys(stash.fields ?? {}).length) && optsRef.current?.onResume) {
+            resumedRef.current = true;
+            toast({ title: viaPaystack ? "Payment received" : "PayPal payment received", description: `Running your ${label} now — no need to pay or upload again.` });
+            optsRef.current.onResume(pid, stash);
+          } else if (!resumedRef.current) {
+            toast({ title: viaPaystack ? "Payment received" : "PayPal payment received", description: `Your ${label} is paid for. Choose your document again and tap Check — no extra charge.` });
+          }
         } else if (data?.code === "PAYPAL_CAPTURE_PENDING") {
           writePending(tool, pid);
           toast({ title: "PayPal is still processing your payment", description: "Your check unlocks automatically once PayPal releases it — please don't pay again." });
@@ -292,6 +374,41 @@ export function useToolPayment(tool: string) {
       }
     })();
     // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tool]);
+
+  // 2026-12-22: Paystack (Airtel Money, local cards, PesaLink, Apple/Google Pay) —
+  // only shown when the server says it's switched on.
+  const [paystackOn, setPaystackOn] = useState(false);
+  const [paystackBusy, setPaystackBusy] = useState(false);
+  useEffect(() => {
+    let off = false;
+    fetch("/api/tools/pay/options", { credentials: "include" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((d) => { if (!off) setPaystackOn(!!d?.paystack); })
+      .catch(() => {});
+    return () => { off = true; };
+  }, []);
+  const startPaystack = useCallback(async () => {
+    setPayError(null);
+    setPaystackBusy(true);
+    try {
+      const csrf = await fetchCsrfToken().catch(() => "");
+      const here = new URL(window.location.href);
+      ["paypalReturn", "paypalCancel", "paystackReturn", "toolPid", "token", "PayerID", "reference", "trxref"].forEach((k) => here.searchParams.delete(k));
+      const res = await fetch("/api/tools/pay/paystack", {
+        method: "POST", credentials: "include",
+        headers: { "Content-Type": "application/json", "X-CSRF-Token": csrf },
+        body: JSON.stringify({ tool, returnUrl: here.toString() }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data?.authorizationUrl) throw new Error(data?.message || "Could not start this payment. Please try M-Pesa.");
+      writePending(tool, data.paymentId);
+      if (stashRef.current) await saveToolStash(tool, stashRef.current);
+      window.location.href = data.authorizationUrl;
+    } catch (e: any) {
+      setPayError(e?.message || "Could not start this payment.");
+      setPaystackBusy(false);
+    }
   }, [tool]);
 
   const [paypalBusy, setPaypalBusy] = useState(false);
@@ -310,6 +427,7 @@ export function useToolPayment(tool: string) {
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.approvalUrl) throw new Error(data?.message || "Could not start PayPal. Please try M-Pesa.");
       writePending(tool, data.paymentId);
+      if (stashRef.current) await saveToolStash(tool, stashRef.current);
       window.location.href = data.approvalUrl;
     } catch (e: any) {
       setPayError(e?.message || "Could not start PayPal.");
@@ -318,8 +436,9 @@ export function useToolPayment(tool: string) {
   }, [tool]);
 
   /** Open the pay modal; `run(token)` fires automatically once payment confirms. */
-  const requestScan = useCallback((run: (token: string) => void) => {
+  const requestScan = useCallback((run: (token: string) => void, stash?: ToolStash) => {
     onPaidRef.current = run;
+    stashRef.current = stash ?? null;
     setPayError(null);
     setPhase("idle");
     setOpen(true);
@@ -328,7 +447,9 @@ export function useToolPayment(tool: string) {
   /** One payment = one scan: call after the scan request went through. */
   const consumeToken = useCallback(() => {
     setScanToken(null);
-    clearPending(tool);
+    // 2026-12-21: do NOT forget the paid credit here. If the scan then fails and the page
+    // can't restore it (crash, closed tab), the customer had to pay again. The server says
+    // whether the credit was really used; the next visit's status check clears it then.
   }, [tool]);
 
   /**
@@ -453,13 +574,13 @@ export function useToolPayment(tool: string) {
   // ref (refreshed on every render, before PayModal itself is rendered as a
   // child) keeps the component's output current without ever changing its
   // identity, so React just updates it in place and focus is preserved.
-  const liveRef = useRef({ open, phone, phase, payError, busy, label, price, setPhone, startPayment, closeModal, startPayPal, paypalBusy });
-  liveRef.current = { open, phone, phase, payError, busy, label, price, setPhone, startPayment, closeModal, startPayPal, paypalBusy };
+  const liveRef = useRef({ open, phone, phase, payError, busy, label, price, setPhone, startPayment, closeModal, startPayPal, paypalBusy, paystackOn, startPaystack, paystackBusy });
+  liveRef.current = { open, phone, phase, payError, busy, label, price, setPhone, startPayment, closeModal, startPayPal, paypalBusy, paystackOn, startPaystack, paystackBusy };
 
   const payModalRef = useRef<(() => JSX.Element) | null>(null);
   if (!payModalRef.current) {
     payModalRef.current = function PayModal() {
-      const { open, phone, phase, payError, busy, label, price, setPhone, startPayment, closeModal, startPayPal, paypalBusy } = liveRef.current;
+      const { open, phone, phase, payError, busy, label, price, setPhone, startPayment, closeModal, startPayPal, paypalBusy, paystackOn, startPaystack, paystackBusy } = liveRef.current;
       return (
         <Dialog open={open} onOpenChange={(o) => { if (!o) closeModal(); }}>
           <DialogContent className="sm:max-w-md">
@@ -522,9 +643,21 @@ export function useToolPayment(tool: string) {
 
               <div className="flex items-center gap-3 pt-1">
                 <div className="flex-1 h-px bg-border" />
-                <span className="text-xs text-muted-foreground">or pay from anywhere</span>
+                <span className="text-xs text-muted-foreground">{paystackOn ? "other ways to pay" : "or pay from anywhere"}</span>
                 <div className="flex-1 h-px bg-border" />
               </div>
+              {paystackOn && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  className="w-full min-h-[48px] font-semibold"
+                  onClick={startPaystack}
+                  disabled={busy || paypalBusy || paystackBusy}
+                  data-testid="button-tool-pay-paystack"
+                >
+                  {paystackBusy ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Opening secure checkout…</> : <>Airtel Money / card / bank — KES {price}</>}
+                </Button>
+              )}
               <Button
                 type="button"
                 className="w-full min-h-[48px] bg-[#0070ba] hover:bg-[#005ea6] text-white font-semibold"
@@ -535,7 +668,7 @@ export function useToolPayment(tool: string) {
                 {paypalBusy ? <><Loader2 className="h-4 w-4 mr-2 animate-spin" /> Opening PayPal…</> : <>Pay with PayPal / card — USD {Math.max(1, Math.round((price / 130) * 100) / 100).toFixed(2)}</>}
               </Button>
               <p className="text-[11px] text-center text-muted-foreground">
-                You'll go to PayPal, then come back here. Pick your document again and tap Check — no extra charge.
+                You'll go to PayPal, then come back here — your check starts by itself. No need to upload again.
               </p>
             </div>
           </DialogContent>
@@ -544,5 +677,5 @@ export function useToolPayment(tool: string) {
     };
   }
 
-  return { scanToken, requestScan, consumeToken, restoreToken, handle402, PayModal: payModalRef.current, payOpen: open, price };
+  return { scanToken, hasCredit: !!scanToken, requestScan, consumeToken, restoreToken, handle402, PayModal: payModalRef.current, payOpen: open, price };
 }

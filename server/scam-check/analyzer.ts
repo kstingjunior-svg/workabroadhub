@@ -26,6 +26,7 @@
  */
 
 import { openai } from "../lib/openai";
+import { collapseRepeatedText } from "../verifyx/guards";
 import { findCountry, type CountryVisaResources } from "../visa-verify/countries";
 import { getSalaryTable, classifyJobTitle } from "../offer-verify/salary-benchmarks";
 import { detectFraudPatterns, type ExtractedOfferFields } from "../offer-verify/fraud-patterns";
@@ -158,25 +159,26 @@ export async function analyzeScam(input: { text?: string; imageDataUrl?: string 
           ],
         },
       ];
-      const completion = await openai.chat.completions.create({
-        model: "gpt-4o",
-        response_format: { type: "json_object" },
-        temperature: 0.1,
-        max_tokens: 2000,
-        messages,
-      });
+      // 2026-12-21 audit: retry once with more room if the JSON was cut off.
+      const askV = (t: number) => openai.chat.completions.create({ model: "gpt-4o", response_format: { type: "json_object" }, temperature: 0.1, max_tokens: t, messages });
+      let completion = await askV(2000);
+      if (completion.choices[0]?.finish_reason === "length") completion = await askV(4500);
       vision = JSON.parse(completion.choices[0]?.message?.content ?? "{}");
     } else if (input.text) {
-      const completion = await openai.chat.completions.create({
+      // 2026-12-21 audit: retry once with more room if the JSON was cut off.
+      const textIn = collapseRepeatedText(input.text);
+      const askT = (t: number) => openai.chat.completions.create({
         model: "gpt-4o-mini", // text-only is fine on mini
         response_format: { type: "json_object" },
         temperature: 0.1,
-        max_tokens: 1200,
+        max_tokens: t,
         messages: [
           { role: "system", content: TEXT_SYSTEM },
-          { role: "user", content: input.text.slice(0, 8000) },
+          { role: "user", content: textIn.slice(0, 8000) },
         ],
       });
+      let completion = await askT(1200);
+      if (completion.choices[0]?.finish_reason === "length") completion = await askT(3500);
       vision = JSON.parse(completion.choices[0]?.message?.content ?? "{}");
       vision.imageObserved = "text-only input";
     }
@@ -259,9 +261,14 @@ export async function analyzeScam(input: { text?: string; imageDataUrl?: string 
 
   // Deduplicate findings by id (some detectors may overlap with fraud-patterns)
   const seen = new Set<string>();
+  // 2026-12-21: also drop a second finding with the same label (the offer
+  // rules and the email detector both flagged "free email", with different wording).
+  const seenLabels = new Set<string>();
   const dedupedFindings = findings.filter((f) => {
-    if (seen.has(f.id)) return false;
+    const lbl = String(f.label || "").toLowerCase().trim();
+    if (seen.has(f.id) || (lbl && seenLabels.has(lbl))) return false;
     seen.add(f.id);
+    if (lbl) seenLabels.add(lbl);
     return true;
   });
 

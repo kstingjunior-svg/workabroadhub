@@ -194,6 +194,15 @@ async function tryPdfJs(buf: Buffer, pageMarkers = false): Promise<string> {
  * a scanned PDF; user saw the generic "couldn't read enough text" error.
  * This path makes that scenario recover instead of hard-failing.
  */
+/** True when a model's "extraction" is really a refusal / apology rather than document text. */
+export function isExtractionRefusal(text: string): boolean {
+  const t = (text || "").trim();
+  if (!t || t.length > 800) return false;
+  return /\b(I'?m|I am|I'?m sorry|sorry,? (but )?I)\b[^.]{0,80}\b(unable|can(?:'|no)t|not able)\b[^.]{0,80}\b(extract|read|transcribe|process|access|view)/i.test(t)
+    || /\bcontains? images? of text\b/i.test(t)
+    || /\bI can (?:provide|offer) a summary\b/i.test(t);
+}
+
 async function tryOpenAIPdfExtract(buf: Buffer, filename?: string): Promise<string> {
   try {
     if (!process.env.OPENAI_API_KEY) return "";
@@ -235,6 +244,14 @@ async function tryOpenAIPdfExtract(buf: Buffer, filename?: string): Promise<stri
 
       const text = (resp.choices?.[0]?.message?.content ?? "").toString().trim();
       console.log(`[extractText] OpenAI PDF extract returned ${text.length} chars`);
+      // 2026-12-21: the model sometimes answers with a refusal ("I'm unable to extract
+      // text…") instead of the document. That sentence used to be analysed as the
+      // letter itself, giving a paid customer an empty report. Treat it as no text,
+      // so the check fails cleanly and the credit is given back.
+      if (isExtractionRefusal(text)) {
+        console.warn("[extractText] OpenAI PDF extract returned a refusal, not document text — ignoring");
+        return "";
+      }
       return text;
     } finally {
       // Best-effort cleanup — don't let a delete failure block the extract
@@ -328,6 +345,27 @@ export async function extractTextFast(
   return r && typeof r.text === "string" ? { ...r, text: r.text.replace(/\u0000/g, "") } : r;
 }
 
+/**
+ * 2026-12-21 audit: old binary Word (.doc, OLE "D0 CF 11 E0") files can't be read by mammoth,
+ * so every .doc upload failed instantly. Pull the readable text runs out of the file instead
+ * (Word stores body text as UTF-16LE or 8-bit runs). Rough, but enough for the AI to read a
+ * letter; returns "" when nothing readable is found.
+ */
+export function extractLegacyDocText(buf: Buffer): string {
+  if (!buf || buf.length < 8 || !(buf[0] === 0xd0 && buf[1] === 0xcf && buf[2] === 0x11 && buf[3] === 0xe0)) return "";
+  const runs = (src: string) => (src.match(/[A-Za-z0-9\u00C0-\u024F .,;:'"()\-\/@&%$#!?+*=\r\n\t]{6,}/g) ?? [])
+    .map((r) => r.replace(/\s+/g, " ").trim())
+    .filter((r) => (r.match(/[A-Za-z]/g) ?? []).length >= 4 && !/^[A-Z0-9_ ]+$/.test(r) || r.split(" ").length >= 3);
+  const u16 = runs(buf.toString("utf16le"));
+  const ansi = runs(buf.toString("latin1"));
+  const pick = u16.join(" ").length >= ansi.join(" ").length ? u16 : ansi;
+  // Word's internal stream / style names, not document text.
+  const STRUCTURAL = /^(Root Entry|WordDocument|1Table|0Table|Data|CompObj|ObjectPool|SummaryInformation|DocumentSummaryInformation|Normal|Heading( \d)?|Body Text|caption|Preformatted Text|Default Paragraph Font|Table Normal|No List|Times New Roman|Arial|Calibri|Symbol|Microsoft Word.*|MSWordDoc|Word\.Document\.\d+)$/i;
+  const seen = new Set<string>();
+  const out = pick.filter((r) => !STRUCTURAL.test(r) && (seen.has(r) ? false : (seen.add(r), true)));
+  return out.join("\n").slice(0, 60_000).trim();
+}
+
 async function extractTextFastRaw(
   buffer:    Buffer,
   mimeType:  string,
@@ -364,9 +402,12 @@ async function extractTextFastRaw(
   if (isDocx) {
     try {
       const text = await tryMammoth(buffer);
-      return { text, method: "mammoth-fast" };
+      if (text.trim().length >= 20) return { text, method: "mammoth-fast" };
+      const legacy = extractLegacyDocText(buffer);
+      return legacy ? { text: legacy, method: "legacy-doc-fast" } : { text, method: "mammoth-fast" };
     } catch {
-      return { text: "", method: "mammoth-fast-error" };
+      const legacy = extractLegacyDocText(buffer);
+      return legacy ? { text: legacy, method: "legacy-doc-fast" } : { text: "", method: "mammoth-fast-error" };
     }
   }
   if (isTxt) {
@@ -466,8 +507,12 @@ async function extractTextFromBufferRaw(
   if (isDocx) {
     try {
       const text = await tryMammoth(buffer);
-      return { text, method: "mammoth" };
+      if (text.trim().length >= 20) return { text, method: "mammoth" };
+      const legacy = extractLegacyDocText(buffer);
+      return legacy ? { text: legacy, method: "legacy-doc" } : { text, method: "mammoth" };
     } catch (err) {
+      const legacy = extractLegacyDocText(buffer);
+      if (legacy) return { text: legacy, method: "legacy-doc" };
       console.warn("[extractText] mammoth failed:", err instanceof Error ? err.message : err);
       return { text: "", method: "mammoth-error" };
     }

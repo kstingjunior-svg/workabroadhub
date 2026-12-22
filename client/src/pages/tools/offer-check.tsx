@@ -37,7 +37,20 @@ export default function OfferCheckPage() {
   });
 
   const { toast } = useToast();
-  const pay = useToolPayment("offer_check");
+  // 2026-12-22: after a PayPal trip the letter (and recruiter email) kept in
+  // this browser come back and the check starts by itself.
+  const pay = useToolPayment("offer_check", {
+    onResume: (t, stash) => {
+      const f = stash.files[0];
+      if (!f) return;
+      const email = typeof stash.fields?.recruiterEmail === "string" ? stash.fields.recruiterEmail : "";
+      setFile(f);
+      setPreview(f.type.startsWith("image/") ? URL.createObjectURL(f) : null);
+      setConsent(true); // consent was given before paying
+      if (email) setRecruiterEmail(email);
+      void handleVerify(t, f, { recruiterEmail: email });
+    },
+  });
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [file, setFile] = useState<File | null>(null);
@@ -134,7 +147,8 @@ export default function OfferCheckPage() {
     }
   }
 
-  async function handleVerify(freshToken?: string, fileOverride?: File) {
+  async function handleVerify(freshToken?: string, fileOverride?: File, resumed?: { recruiterEmail: string }) {
+    const recruiterEmailUsed = resumed ? resumed.recruiterEmail : recruiterEmail;
     const token: string = freshToken ?? pay.scanToken ?? paidCreditReady ?? "";
     const upload = fileOverride ?? file;
 
@@ -154,7 +168,7 @@ export default function OfferCheckPage() {
       return;
     }
     if (!upload) return;
-    if (!consent) {
+    if (!consent && !resumed) {
       toast({ title: "Please confirm", description: "Tick the consent box to run the check.", variant: "destructive" });
       return;
     }
@@ -166,7 +180,7 @@ export default function OfferCheckPage() {
     // at its pre-payment value inside this closure) so it can't loop back
     // into asking for payment again.
     if (!token) {
-      pay.requestScan((t) => handleVerify(t, upload));
+      pay.requestScan((t) => handleVerify(t, upload), { files: [upload], fields: { recruiterEmail } });
       return;
     }
     // We're about to actually fire the scan with this credit — clear the
@@ -183,7 +197,7 @@ export default function OfferCheckPage() {
     async function postOnce(): Promise<Response> {
       const form = new FormData();
       form.append("file", upload!);
-      if (recruiterEmail.trim()) form.append("recruiterEmail", recruiterEmail.trim().slice(0, 20000));
+      if (recruiterEmailUsed.trim()) form.append("recruiterEmail", recruiterEmailUsed.trim().slice(0, 20000));
       const csrf = await fetchCsrfToken();
       return fetch("/api/tools/offer-verify", {
         method: "POST",
@@ -237,6 +251,15 @@ export default function OfferCheckPage() {
       // timeout was silently eating already-paid-for results).
       try {
         const data = await pollToolScanResult<VxReport>(res);
+        // 2026-12-21: a result without findings crashed the page ("a.findings is not iterable")
+        // and the customer saw nothing. Treat it as a failed read instead.
+        if (!data || !Array.isArray((data as any).findings)) {
+          throw new ToolScanError(
+            (data as any)?.message && typeof (data as any).message === "string"
+              ? (data as any).message
+              : "We couldn't read this document. Please try again — or upload a clear photo of each page. No charge has been kept.",
+          );
+        }
         setResult(data);
       } catch (pollErr: any) {
         // The server returns the credit whenever the failure was on our side.
@@ -392,7 +415,7 @@ export default function OfferCheckPage() {
                       {loading ? (
                         <><Loader2 className="h-5 w-5 mr-2 animate-spin" /> Checking (up to a minute)…</>
                       ) : (
-                        <><ShieldCheck className="h-5 w-5 mr-2" /> Check this offer</>
+                        <><ShieldCheck className="h-5 w-5 mr-2" /> {pay.hasCredit || paidCreditReady ? "Check this offer — paid ✓" : "Check this offer"}</>
                       )}
                     </Button>
                     <Button variant="outline" onClick={handleReset} disabled={loading} data-testid="button-change-offer">

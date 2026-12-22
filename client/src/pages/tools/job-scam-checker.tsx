@@ -98,11 +98,23 @@ export default function JobScamCheckerPage() {
   });
 
   const { toast } = useToast();
-  const pay = useToolPayment("job_scam_check");
+  // 2026-12-22: after a PayPal trip the pasted text / screenshot kept in this
+  // browser comes back and the check starts by itself.
+  const pay = useToolPayment("job_scam_check", {
+    onResume: (t, stash) => {
+      const f = stash.files[0] ?? null;
+      const tx = typeof stash.fields?.text === "string" ? stash.fields.text : "";
+      if (tx) setText(tx);
+      if (f) { setFile(f); setPreview(f.type.startsWith("image/") ? URL.createObjectURL(f) : null); }
+      void handleCheck(t, { text: tx, file: f });
+    },
+  });
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [text, setText] = useState("");
   const [file, setFile] = useState<File | null>(null);
+  const textState = text;
+  const fileState = file;
   const [preview, setPreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<CheckResponse | null>(null);
@@ -134,7 +146,9 @@ export default function JobScamCheckerPage() {
     setPreview(f.type.startsWith("image/") ? URL.createObjectURL(f) : null);
   }
 
-  async function handleCheck(freshToken?: string) {
+  async function handleCheck(freshToken?: string, override?: { text: string; file: File | null }) {
+    const text = override ? override.text : textState;
+    const file = override ? override.file : fileState;
     if (!text.trim() && !file) {
       toast({ title: "Nothing to check", description: "Paste the chat text OR upload a screenshot (or both).", variant: "destructive" });
       return;
@@ -148,7 +162,7 @@ export default function JobScamCheckerPage() {
     // again.
     const token: string = freshToken ?? pay.scanToken ?? "";
     if (!token) {
-      pay.requestScan((t) => handleCheck(t));
+      pay.requestScan((t) => handleCheck(t, { text, file }), { files: file ? [file] : [], fields: { text } });
       return;
     }
     setLoading(true);
@@ -179,9 +193,17 @@ export default function JobScamCheckerPage() {
       // client/src/lib/tool-scan-poll.ts for why (Render's ~30s proxy
       // timeout was silently eating already-paid-for results).
       const data = await pollToolScanResult(res);
+      // 2026-12-21 audit: never render a report without findings (it crashed the page).
+      if (!data || !Array.isArray((data as any).findings)) {
+        throw new ToolScanError((data as any)?.message && typeof (data as any).message === "string"
+          ? (data as any).message
+          : "We couldn't complete this check. Please try again. No charge has been kept.");
+      }
       setResult(data);
     } catch (err: any) {
       if (err instanceof ToolScanError) {
+        // 2026-12-21 audit: the server gave the credit back — let the customer retry without paying.
+        if (/no charge has been kept/i.test(err.message)) pay.restoreToken(token);
         toast({ title: "Couldn't complete the check", description: err.message, variant: "destructive" });
       } else {
         toast({ title: "Network issue", description: "Check your connection and try again.", variant: "destructive" });
@@ -294,7 +316,7 @@ export default function JobScamCheckerPage() {
                 className="w-full h-12 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white font-semibold"
                 data-testid="button-run-scam-check"
               >
-                {loading ? <><Loader2 className="h-5 w-5 mr-2 animate-spin" /> Investigating (up to 30 sec)…</> : <><ShieldCheck className="h-5 w-5 mr-2" /> Check this job</>}
+                {loading ? <><Loader2 className="h-5 w-5 mr-2 animate-spin" /> Investigating (up to 30 sec)…</> : <><ShieldCheck className="h-5 w-5 mr-2" /> {pay.hasCredit ? "Check this job — paid ✓" : "Check this job"}</>}
               </Button>
 
               <div className="text-[11px] text-muted-foreground dark:text-gray-400 flex items-start gap-1.5 leading-relaxed pt-2 border-t border-border/60 dark:border-gray-800">

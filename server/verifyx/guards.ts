@@ -84,9 +84,64 @@ export function scanForInjection(text: string | null | undefined): InjectionScan
  * cannot fake the closing marker. The system prompt tells the model that
  * anything between the markers is data, never instructions.
  */
-export function wrapUntrusted(text: string, maxChars = 12_000): { block: string; nonce: string } {
+/**
+ * Collapse tiled watermark / background text. Some PDFs (e.g. offer letters
+ * personalised with the applicant's name tiled across every page) put tens of
+ * thousands of characters of the same phrase into the text layer BEFORE the
+ * real letter. Without this, the length cap below cut the document off and the
+ * model saw only the watermark (all fields "not found").
+ *
+ * A phrase counts as a watermark when one word 3-gram makes up a large share
+ * of the text. Runs of ≥ 6 consecutive watermark tokens (whole words or
+ * truncated fragments of them) are replaced with a single marker; short,
+ * genuine mentions inside sentences are kept.
+ */
+export function collapseRepeatedText(text: string): string {
+  if (!text || text.length < 2_000) return text;
+  const words = text.split(/\s+/).filter(Boolean);
+  if (words.length < 60) return text;
+  const counts = new Map<string, number>();
+  for (let i = 0; i + 2 < words.length; i++) {
+    const k = `${words[i]} ${words[i + 1]} ${words[i + 2]}`;
+    counts.set(k, (counts.get(k) ?? 0) + 1);
+  }
+  let top = "";
+  let topN = 0;
+  counts.forEach((n, k) => { if (n > topN) { top = k; topN = n; } });
+  // Needs to be both frequent and a large share of the document.
+  if (topN < 25 || (topN * 3) / words.length < 0.2) return text;
+  const wm = new Set(top.split(" "));
+  const wmList = Array.from(wm);
+  const isWm = (t: string) => wm.has(t) || (t.length >= 1 && wmList.some((w) => w.startsWith(t)));
+  // Walk the original text token-by-token (keeping separators) and drop long runs.
+  const parts = text.split(/(\s+)/);
+  const out: string[] = [];
+  let run: string[] = [];
+  let runTokens = 0;
+  let removed = 0;
+  const flush = () => {
+    if (runTokens >= 6) { out.push(" [repeated background text omitted] "); removed += runTokens; }
+    else out.push(...run);
+    run = []; runTokens = 0;
+  };
+  for (const p of parts) {
+    if (p === "") continue;
+    if (/^\s+$/.test(p)) {
+      if (runTokens > 0 && !p.includes("\n")) { run.push(p); continue; }
+      flush(); out.push(p); continue;
+    }
+    if (isWm(p)) { run.push(p); runTokens++; continue; }
+    flush(); out.push(p);
+  }
+  flush();
+  if (removed === 0) return text;
+  const note = `[Note: the document's text layer repeats "${top}" about ${topN} times — likely a tiled watermark/background; repetitions omitted.]\n`;
+  return note + out.join("").replace(/(\s*\[repeated background text omitted\]\s*)+/g, " [repeated background text omitted] ");
+}
+
+export function wrapUntrusted(text: string, maxChars = 16_000): { block: string; nonce: string } {
   const nonce = randomBytes(6).toString("hex");
-  const clean = text.slice(0, maxChars).replace(new RegExp(`DOC-${nonce}`, "g"), "");
+  const clean = collapseRepeatedText(text).slice(0, maxChars).replace(new RegExp(`DOC-${nonce}`, "g"), "");
   return {
     nonce,
     block: `<<<BEGIN UNTRUSTED DOCUMENT DOC-${nonce}>>>\n${clean}\n<<<END UNTRUSTED DOCUMENT DOC-${nonce}>>>`,

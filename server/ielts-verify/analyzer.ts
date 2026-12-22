@@ -19,6 +19,7 @@
  */
 
 import { openai } from "../lib/openai";
+import { collapseRepeatedText } from "../verifyx/guards";
 import { findProvider, SHARED_INSTITUTION_VERIFICATION, type IeltsProvider } from "./providers";
 import { runIeltsRules, scoreIeltsRules, type RuleCheck, type ExtractedIeltsFields, computeExpectedOverallBand } from "./rules";
 
@@ -75,7 +76,7 @@ You will be shown a suspected IELTS Test Report Form. Your job:
 Return ONLY valid JSON (no markdown, no code fences):
 
 {
-  "candidateName": string | null,
+  "candidateName": string | null  (FULL name: first name(s) AND family name — the TRF prints them in separate fields; combine them, e.g. "AMINA WAMBUI TESTER"),
   "candidateNumber": string | null,
   "trfNumber": string | null,
   "testCentreNumber": string | null,
@@ -146,21 +147,28 @@ export async function analyzeIelts(
               "score combinations, wrong test-centre code, missing required fields). Do NOT fabricate visual " +
               "observations like 'edited photograph edges'.\n\n" +
               "---BEGIN TRF TEXT---\n" +
-              normalized.text.slice(0, 12_000) +
+              collapseRepeatedText(normalized.text).slice(0, 12_000) +
               "\n---END TRF TEXT---\n\nReturn the JSON only.",
           },
         ];
 
-    const completion = await openai.chat.completions.create({
+    // 2026-12-21 audit: a busy TRF could run past 1,500 tokens; the JSON was then cut off and
+    // the paid check failed. Retry once with more room before giving up.
+    const ask = (maxTokens: number) => openai.chat.completions.create({
       model: "gpt-4o",
       response_format: { type: "json_object" },
       temperature: 0.1,
-      max_tokens: 1500,
+      max_tokens: maxTokens,
       messages: [
         { role: "system", content: SYSTEM_PROMPT },
         { role: "user", content: userContent },
       ],
     });
+    let completion = await ask(1500);
+    if (completion.choices[0]?.finish_reason === "length") {
+      console.warn("[ielts-analyzer] output hit 1500 tokens — retrying with 4000");
+      completion = await ask(4000);
+    }
     const raw = completion.choices[0]?.message?.content ?? "{}";
     vision = JSON.parse(raw);
   } catch (err: any) {
