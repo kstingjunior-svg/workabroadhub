@@ -103,12 +103,13 @@ export function buildLiveActivity(payments: RawPaymentRow[], anon: RawAnonRow[],
 
 export async function loadLiveActivity(): Promise<{ items: LiveActivityItem[]; counts: Record<string, number> }> {
   const [pay, ats, tpl, rep, counts] = await Promise.all([
+    // 2026-12-23 (audit): the public feed always shows "Someone" (no names or
+    // places), so the per-payment users lookup — a full scan of ~20k users by
+    // lower(email), 172× per request, 1.3 s and timing out under load — is gone.
     pool.query<RawPaymentRow>(`
       SELECT p.id::text AS id, COALESCE(p.service_id, CASE WHEN p.plan_id IS NOT NULL THEN 'plan_' || p.plan_id END) AS service,
-             CASE WHEN COALESCE(u.show_in_activity, TRUE) THEN u.first_name END AS first_name,
-             CASE WHEN COALESCE(u.show_in_activity, TRUE) THEN u.last_name END AS last_name,
-             COALESCE(u.country_iso, u.country, CASE WHEN p.phone LIKE '254%' OR p.phone LIKE '+254%' OR p.phone LIKE '07%' OR p.phone LIKE '01%' THEN 'KE' END) AS country,
-             COALESCE(u.id, p.phone, p.email, p.id::text) AS payer,
+             NULL::text AS first_name, NULL::text AS last_name, NULL::text AS country,
+             COALESCE(p.user_id::text, p.phone, p.email, p.id::text) AS payer,
              p.created_at AS at
         FROM (
           -- one event per receipt: duplicate callbacks / duplicate rows collapse to the first
@@ -117,11 +118,6 @@ export async function loadLiveActivity(): Promise<{ items: LiveActivityItem[]; c
            WHERE status IN ('completed','success') AND created_at > NOW() - INTERVAL '31 days'
            ORDER BY COALESCE(receipt_norm, upper(mpesa_receipt_number), transaction_ref, id::text), created_at
         ) p
-        LEFT JOIN LATERAL (
-          SELECT id, first_name, last_name, country, country_iso, show_in_activity FROM users x
-           WHERE x.id = p.user_id OR (p.user_id IS NULL AND p.email IS NOT NULL AND lower(x.email) = lower(p.email))
-           ORDER BY (x.id = p.user_id) DESC NULLS LAST LIMIT 1
-        ) u ON TRUE
        WHERE p.status IN ('completed','success')
          AND p.created_at > NOW() - INTERVAL '30 days'
          AND COALESCE(p.reconciliation_status, '') NOT IN ('duplicate','admin_grant')

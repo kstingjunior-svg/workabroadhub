@@ -307,6 +307,11 @@ function RedirectToDestinations() {
   if (typeof window !== "undefined") window.location.replace("/dashboard#job-destinations");
   return null;
 }
+// 2026-12-23 (audit): short addresses people type from ads/WhatsApp showed "Page not found".
+function RedirectTo({ to }: { to: string }) {
+  if (typeof window !== "undefined") window.location.replace(to);
+  return null;
+}
 const CVTemplates = lazyWithRetry(() => import("@/pages/tools/cv-templates"));
 const JobApplicationAssistant = lazyWithRetry(() => import("@/pages/tools/job-application-assistant"));
 const ToolReport = lazyWithRetry(() => import("@/pages/tools/tool-report"));
@@ -870,6 +875,8 @@ function AuthenticatedRoutes() {
       <Route path="/agency-portal" component={LazyAgencyPortal} />
       <Route path="/privacy-policy" component={LazyPrivacyPolicy} />
       <Route path="/terms-of-service" component={LazyTermsOfService} />
+      <Route path="/terms">{() => <RedirectTo to="/terms-of-service" />}</Route>
+      <Route path="/jobs">{() => <RedirectTo to="/direct-hire/jobs" />}</Route>
       <Route path="/refund-policy" component={LazyRefundPolicy} />
       <Route path="/verify-us" component={LazyVerifyUs} />
       <Route path="/guides/:slug" component={LazyGuidePage} />
@@ -1018,6 +1025,8 @@ function Router() {
         <Route path="/" component={LazyLanding} />
         <Route path="/privacy-policy" component={LazyPrivacyPolicy} />
         <Route path="/terms-of-service" component={LazyTermsOfService} />
+        <Route path="/terms">{() => <RedirectTo to="/terms-of-service" />}</Route>
+        <Route path="/jobs">{() => <RedirectTo to="/direct-hire/jobs" />}</Route>
         <Route path="/refund-policy" component={LazyRefundPolicy} />
         <Route path="/about" component={LazyAboutPage} />
         <Route path="/contact" component={LazyContactPage} />

@@ -103,6 +103,11 @@ export async function runServiceOrderReconciler(): Promise<SweepResult> {
         AND p.service_id IS NOT NULL
         AND p.service_id <> ''
         AND p.service_id NOT IN (${tierList})
+        -- 2026-12-23 (audit): pay-per-check credits (tool_*) and plan payments
+        -- (plan_monthly, plan_yearly…) never have a service order; they were all
+        -- being flagged "ORPHAN — needs review" (32 false alarms in 7 days).
+        AND p.service_id NOT LIKE 'tool\\_%'
+        AND p.service_id NOT LIKE 'plan\\_%'
         AND p.created_at < NOW() - INTERVAL '${SETTLE_DELAY_MIN} minutes'
         AND p.created_at > NOW() - INTERVAL '${MAX_LOOKBACK_DAYS} days'
       ORDER BY p.created_at ASC
