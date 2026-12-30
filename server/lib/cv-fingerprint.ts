@@ -201,3 +201,110 @@ export const CV_OUTPUT_SLUGS = new Set<string>([
   "cv_rewrite",
   "ats_cover_bundle",  // ATS-optimised CV is half the bundle
 ]);
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 2026-12-30 (Tony: "once a CV has been revamped, if it's checked again it
+// should be fixed — if we bring up other issues it's like we're stealing"):
+// recognise our revamped CV even when the exact hash misses (PDF re-export,
+// a changed date, a new template), and also spot when someone re-checks their
+// ORIGINAL CV instead of the revamped one (the real cause of most "the score
+// went down after the revamp" cases — e.g. 72 shown again for the old file).
+// ─────────────────────────────────────────────────────────────────────────────
+
+/** Words of 3+ letters/digits — formatting, punctuation and layout ignored. PURE. */
+export function cvWordSet(text: string): Set<string> {
+  return new Set(String(text ?? "").toLowerCase().match(/[a-z0-9]{3,}/g) ?? []);
+}
+
+/** Jaccard overlap of the two word sets (0–1). PURE. */
+export function cvSimilarity(a: string, b: string): number {
+  const A = cvWordSet(a), B = cvWordSet(b);
+  if (A.size < 30 || B.size < 30) return 0; // too short to compare honestly
+  let inter = 0;
+  for (const w of A) if (B.has(w)) inter++;
+  return inter / (A.size + B.size - inter);
+}
+
+/** Same CV, just re-saved / lightly edited. */
+export const SAME_CV_SIMILARITY = 0.9;
+
+export interface RevampRecognition {
+  /** "revamped" = the CV we delivered; "original" = the CV they gave us before the revamp. */
+  kind: "revamped" | "original";
+  orderId: string;
+  serviceSlug: string;
+  completedAt: Date;
+  similarity: number;
+  /** Score our engine measured for the delivered CV (null if not measured). */
+  deliveredScore: number | null;
+  /** Score our engine measured for their original CV (null if not measured). */
+  originalScore: number | null;
+  /** What the revamp changed, as shown to the customer at delivery. */
+  fixed: { title: string; detail?: string }[];
+}
+
+function fixedFromAiOutput(ai: any): { title: string; detail?: string }[] {
+  const imps = Array.isArray(ai?.atsImprovements) ? ai.atsImprovements : [];
+  const out = imps
+    .filter((i: any) => i && typeof i.title === "string" && i.title.trim())
+    .map((i: any) => ({ title: String(i.title).slice(0, 160), ...(typeof i.detail === "string" ? { detail: String(i.detail).slice(0, 300) } : {}) }));
+  if (!out.length && Array.isArray(ai?.issuesFixed)) {
+    for (const t of ai.issuesFixed) if (typeof t === "string" && t.trim()) out.push({ title: `Fixed: ${t}`.slice(0, 160) });
+  }
+  return out.slice(0, 8);
+}
+function num(v: any): number | null {
+  const n = Number(v);
+  return Number.isFinite(n) && n > 0 ? Math.round(n) : null;
+}
+
+/** Choose the best match among candidate orders. PURE — unit tested. */
+export function pickRecognition(
+  cvText: string,
+  orders: { id: string; service_slug: string; completed_at: Date; output_text: string | null; cv_text: string | null; ai_output: any }[],
+): RevampRecognition | null {
+  let best: RevampRecognition | null = null;
+  for (const o of orders) {
+    for (const kind of ["revamped", "original"] as const) {
+      const other = kind === "revamped" ? o.output_text : o.cv_text;
+      if (!other || other.length < 200) continue;
+      const sim = cvSimilarity(cvText, other);
+      if (sim < SAME_CV_SIMILARITY) continue;
+      // Prefer the delivered CV on a tie (a revamp that changed almost nothing).
+      if (!best || sim > best.similarity + 0.01 || (Math.abs(sim - best.similarity) <= 0.01 && kind === "revamped" && best.kind === "original")) {
+        best = {
+          kind, orderId: o.id, serviceSlug: o.service_slug, completedAt: o.completed_at, similarity: Math.round(sim * 1000) / 1000,
+          deliveredScore: num(o.ai_output?.outputAtsScore), originalScore: num(o.ai_output?.inputAtsScore),
+          fixed: fixedFromAiOutput(o.ai_output),
+        };
+      }
+    }
+  }
+  return best;
+}
+
+/**
+ * Is this upload a CV we revamped (or the original we revamped)? Looks at the
+ * uploader's own orders first, then recent CV orders from anyone (guest
+ * checkouts have no account). Never throws.
+ */
+export async function recogniseRevampedCv(cvText: string, userId?: string | null): Promise<RevampRecognition | null> {
+  if (!cvText || cvText.trim().length < 200) return null;
+  try {
+    const { rows } = await pool.query(
+      `SELECT id::text AS id, service_slug, completed_at, output_text, cv_text, ai_output
+         FROM service_orders
+        WHERE status = 'completed'
+          AND service_slug = ANY($1::text[])
+          AND output_text IS NOT NULL
+          AND completed_at > NOW() - INTERVAL '365 days'
+        ORDER BY (user_id::text = $2) DESC NULLS LAST, completed_at DESC
+        LIMIT 250`,
+      [Array.from(CV_OUTPUT_SLUGS), userId ?? null],
+    );
+    return pickRecognition(cvText, rows as any);
+  } catch (err: any) {
+    console.error("[cv-fingerprint] recogniseRevampedCv failed:", err?.message ?? err);
+    return null;
+  }
+}

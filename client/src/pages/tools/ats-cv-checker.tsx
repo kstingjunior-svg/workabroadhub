@@ -69,6 +69,16 @@ interface ATSResult {
   // Rendered by <ATSFullReport /> for paid users. Null on free tier or
   // when parse failed.
   report?: import("@/components/ats-full-report").ATSFullReportData | null;
+  // 2026-12-30: set when the upload is a CV we revamped ("revamped") or the
+  // customer's original CV from before the revamp ("original").
+  revampRecognition?: {
+    kind: "revamped" | "original";
+    revampedAt: string;
+    deliveredScore: number | null;
+    originalScore: number | null;
+    fixed: { title: string; detail?: string }[];
+    freeCheck: boolean;
+  };
   // 2026-11-30 CV conversion funnel (server: lib/cv-funnel finalizeCheck).
   checkId?: string;
   band?: string;
@@ -562,8 +572,21 @@ export default function ATSCVChecker() {
         {/* Results */}
         {result && (
           <div className="space-y-4" data-testid="section-ats-results">
-            {/* CV we delivered — show the honoured score, no sales pitch. */}
-            {result.deliveredCv ? (
+            {/* 2026-12-30: their ORIGINAL CV (before our revamp) was uploaded. */}
+            {result.revampRecognition?.kind === "original" && (
+              <div className="rounded-lg border border-amber-300 bg-amber-50 p-4 text-sm text-amber-900" data-testid="banner-original-cv">
+                <p className="font-semibold">This looks like your original CV — the one from before we revamped it on{" "}
+                  {new Date(result.revampRecognition.revampedAt).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}.</p>
+                <p className="mt-1 text-xs leading-relaxed">
+                  The issues below are in the old file. Your revamped CV
+                  {typeof result.revampRecognition.deliveredScore === "number" ? <> scored <strong>{result.revampRecognition.deliveredScore}%</strong></> : null}
+                  {" "}— upload that one (from the download link we sent you by email/WhatsApp) to check it.
+                  {result.revampRecognition.freeCheck ? " This check was free: your KES 50 credit is still available." : ""}
+                </p>
+              </div>
+            )}
+            {/* CV we delivered — show the honoured score and what we fixed, no sales pitch. */}
+            {result.deliveredCv || result.revampRecognition?.kind === "revamped" ? (
               <Card>
                 <CardContent className="p-6 text-center">
                   <ScoreRing score={result.score} grade={result.grade} />
@@ -571,11 +594,27 @@ export default function ATSCVChecker() {
                   <div className="mt-4 inline-flex items-center gap-2 px-3 py-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-left max-w-md mx-auto" data-testid="badge-delivered-cv-honoured">
                     <CheckCircle className="h-4 w-4 text-emerald-600 dark:text-emerald-400 shrink-0" />
                     <div className="text-[11px] leading-snug text-emerald-800 dark:text-emerald-200">
-                      <strong>We recognise this CV</strong> — we delivered it on{" "}
-                      {new Date((result.deliveredCv as any).at).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}
-                      . Our checker measured it at <strong>{(result.deliveredCv as any).score}%</strong> on delivery, so the same file always shows the same score here.
+                      <strong>We recognise this CV</strong> — WorkAbroad Hub revamped it on{" "}
+                      {new Date(result.deliveredCv ? (result.deliveredCv as any).at : result.revampRecognition!.revampedAt).toLocaleDateString("en-KE", { day: "numeric", month: "short", year: "numeric" })}.
+                      {result.deliveredCv
+                        ? <> Our checker measured it at <strong>{(result.deliveredCv as any).score}%</strong> on delivery, so the same file always shows the same score here.</>
+                        : <> You've made some changes since, so this is a fresh score for the current version.</>}
+                      {result.revampRecognition?.freeCheck ? <> <strong>This check was free</strong> — your KES 50 credit is still available.</> : null}
                     </div>
                   </div>
+                  {result.revampRecognition?.fixed && result.revampRecognition.fixed.length > 0 && (
+                    <div className="mt-4 text-left max-w-md mx-auto" data-testid="list-revamp-fixed">
+                      <p className="text-xs font-semibold mb-2">What we fixed in your CV</p>
+                      <ul className="space-y-1.5">
+                        {result.revampRecognition.fixed.map((f, i) => (
+                          <li key={i} className="flex items-start gap-2 text-xs">
+                            <CheckCircle className="h-3.5 w-3.5 text-emerald-600 shrink-0 mt-0.5" />
+                            <span><strong>{f.title}</strong>{f.detail ? <span className="text-muted-foreground"> — {f.detail}</span> : null}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
                 </CardContent>
               </Card>
             ) : (
@@ -584,7 +623,7 @@ export default function ATSCVChecker() {
               <CvAssessmentConversion result={result} cvRef={cvRef} />
             )}
 
-            {result.summary && !result.deliveredCv && (
+            {result.summary && !result.deliveredCv && result.revampRecognition?.kind !== "revamped" && (
               <p className="text-xs text-muted-foreground text-center max-w-md mx-auto">{result.summary}</p>
             )}
 
@@ -638,8 +677,33 @@ export default function ATSCVChecker() {
                   </Card>
                 )}
 
+                {/* 2026-12-30: a CV we revamped — extra ideas are optional polish, not errors. */}
+                {isPaid && (result.deliveredCv || result.revampRecognition?.kind === "revamped") &&
+                  ((result.suggestions?.length ?? 0) > 0 || (result.missingKeywords?.length ?? 0) > 0) && (
+                  <details className="rounded-lg border border-border bg-card" data-testid="details-optional-polish">
+                    <summary className="cursor-pointer p-3 text-xs font-semibold select-none">
+                      Optional extra polish (not errors — your revamped CV is ready to use)
+                    </summary>
+                    <div className="px-3 pb-3 space-y-3 text-xs text-muted-foreground">
+                      {(result.missingKeywords?.length ?? 0) > 0 && (
+                        <div>
+                          <p className="mb-1">Keywords you could add, only if they are true for you and match the job:</p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {result.missingKeywords!.map((k, i) => <Badge key={i} variant="outline" className="text-[11px]">{k}</Badge>)}
+                          </div>
+                        </div>
+                      )}
+                      {(result.suggestions?.length ?? 0) > 0 && (
+                        <ul className="list-disc pl-4 space-y-1">
+                          {result.suggestions!.map((s, i) => <li key={i}>{s}</li>)}
+                        </ul>
+                      )}
+                    </div>
+                  </details>
+                )}
+
                 {/* Paid plans keep the complete deep report. */}
-                {isPaid && (
+                {isPaid && !(result.deliveredCv || result.revampRecognition?.kind === "revamped") && (
                   <>
                     {result.missingKeywords && result.missingKeywords.length > 0 && (
                       <Card>

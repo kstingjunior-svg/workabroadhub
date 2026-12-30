@@ -96,7 +96,11 @@ export async function loadFileForRef(ref: unknown): Promise<{ buffer: Buffer; mi
 export async function finalizeCheck(id: string, ai: { score?: number; weaknesses?: unknown; missingKeywords?: unknown }, opts: { deliveredCv?: boolean; userId?: string | null } = {}): Promise<{ band: string; findings: any[]; issuesCount: number; variant: Variant } | null> {
   const score = Math.max(0, Math.min(100, Math.round(Number(ai.score) || 0)));
   const band = bandFor(score).key;
-  const { findings, issuesCount } = categorizeFindings(ai.weaknesses, ai.missingKeywords);
+  // 2026-12-30 (Tony): a CV we revamped is not re-listed as "N issues" — its
+  // fixes are shown instead; any further ideas are optional polish.
+  const { findings, issuesCount } = opts.deliveredCv
+    ? { findings: [] as any[], issuesCount: 0 }
+    : categorizeFindings(ai.weaknesses, ai.missingKeywords);
   const { rows } = await pool.query(
     `UPDATE cv_checks SET status='done', score=$2, band=$3, findings=$4, issues_count=$5, delivered_cv=$6,
             user_id = COALESCE(user_id, $7), updated_at=NOW()

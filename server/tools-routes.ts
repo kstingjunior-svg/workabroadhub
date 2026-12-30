@@ -418,6 +418,23 @@ export function registerToolsRoutes(
         const isLoggedIn = !!req.user?.id;
         const userId = req.user?.claims?.sub ?? req.user?.id;
 
+        // 2026-12-30 (Tony: "once a CV has been revamped, checking it again
+        // must not look like we're stealing"): if this is a CV we revamped —
+        // or the ORIGINAL CV we revamped — the KES 50 credit goes back to the
+        // customer. They already paid for that work.
+        let recognition: import("./lib/cv-fingerprint").RevampRecognition | null = null;
+        try {
+          const { recogniseRevampedCv } = await import("./lib/cv-fingerprint");
+          recognition = await recogniseRevampedCv(cvText, userId ?? null);
+        } catch (e: any) {
+          console.warn("[ATS Check] revamp recognition failed:", e?.message);
+        }
+        let freeCheck = false;
+        if (recognition && toolPaymentId) {
+          freeCheck = await releaseToolCredit(toolPaymentId, "ats_check").catch(() => false);
+          console.log(`[ATS Check] Recognised ${recognition.kind} CV from order ${recognition.orderId} (sim ${recognition.similarity}) — credit returned: ${freeCheck}`);
+        }
+
         // 2026-09 (Tony: "CV checker has an issue — make sure any CV, they
         // can see their score"): the gpt-4o analysis below routinely takes
         // 20-35s for the full 20-phase/18-section report. Render's edge
@@ -457,8 +474,8 @@ export function registerToolsRoutes(
 
         // Everything below runs AFTER the response has already been sent.
         // It writes its outcome to ats_check_jobs instead of to `res`.
-        runAtsAnalysis({ jobId, cvText, userId, isLoggedIn, req, paidCheck: Boolean(toolPaymentId) }).catch((err: any) => {
-          giveCreditBack();
+        runAtsAnalysis({ jobId, cvText, userId, isLoggedIn, req, paidCheck: Boolean(toolPaymentId), recognition, freeCheck }).catch((err: any) => {
+          if (!freeCheck) giveCreditBack();
           import("./lib/cv-funnel").then((m) => m.markCheckError(jobId)).catch(() => {});
           const { message } = categorizeAtsError(err);
           pool.query(
@@ -541,7 +558,7 @@ export function registerToolsRoutes(
   // logic that used to run inline inside the request — only the "where does
   // the result go" part changed (pool.query instead of res.json).
   // ════════════════════════════════════════════════════════════════════════════
-  async function runAtsAnalysis({ jobId, cvText, userId, isLoggedIn, req, paidCheck = false }: {
+  async function runAtsAnalysis({ jobId, cvText, userId, isLoggedIn, req, paidCheck = false, recognition = null, freeCheck = false }: {
     jobId: string;
     cvText: string;
     userId: string | undefined;
@@ -549,6 +566,10 @@ export function registerToolsRoutes(
     req: any;
     /** 2026-12-09: the visitor paid KES 50 for this check → full report, no gate. */
     paidCheck?: boolean;
+    /** 2026-12-30: this upload is a CV we revamped (or its original). */
+    recognition?: import("./lib/cv-fingerprint").RevampRecognition | null;
+    /** 2026-12-30: the KES 50 credit was returned because it's our revamp. */
+    freeCheck?: boolean;
   }): Promise<void> {
     // 2026-08 v3.0 (Tony's ATS Career Intelligence Engine spec): replaced
     // the earlier 12-line recruiter prompt with a comprehensive 20-phase
@@ -685,6 +706,13 @@ export function registerToolsRoutes(
     } catch (e: any) {
       console.warn("[ATS] Delivered-CV lookup failed:", e?.message);
     }
+    // 2026-12-30: the hash misses after a PDF re-export / re-save. When the
+    // words are (almost) all the same as the CV we delivered, it IS that CV —
+    // show the score we measured for it. A CV the customer has since edited
+    // (similarity below 0.97) keeps this run's own score: nothing is inflated.
+    if (!deliveryMatch && recognition?.kind === "revamped" && recognition.deliveredScore && recognition.similarity >= 0.97) {
+      deliveryMatch = { deliveredScore: recognition.deliveredScore, deliveredAt: recognition.completedAt, serviceSlug: recognition.serviceSlug, matchType: "structural" };
+    }
     // 2026-11 (no fake scores): this used to RAISE the score to a promised
     // floor. Now, for the exact CV we delivered, we show the score our engine
     // MEASURED for that same text at delivery — up or down — so the same file
@@ -702,7 +730,7 @@ export function registerToolsRoutes(
     let funnel: { band: string; findings: any[]; issuesCount: number; variant: string } | null = null;
     try {
       const { finalizeCheck } = await import("./lib/cv-funnel");
-      funnel = await finalizeCheck(jobId, aiResult, { deliveredCv: !!deliveryMatch, userId: userId ?? null });
+      funnel = await finalizeCheck(jobId, aiResult, { deliveredCv: !!deliveryMatch || recognition?.kind === "revamped", userId: userId ?? null });
     } catch (e: any) {
       console.warn("[ATS] finalizeCheck failed (funnel only):", e?.message);
     }
@@ -814,6 +842,16 @@ export function registerToolsRoutes(
     }
 
     finalResult = { ...finalResult, ...funnelFields };
+    if (recognition) {
+      finalResult.revampRecognition = {
+        kind: recognition.kind,
+        revampedAt: recognition.completedAt,
+        deliveredScore: recognition.deliveredScore,
+        originalScore: recognition.originalScore,
+        fixed: recognition.fixed,
+        freeCheck,
+      };
+    }
 
     await pool.query(
       `UPDATE ats_check_jobs SET status = 'done', result = $2, updated_at = NOW() WHERE id = $1`,
