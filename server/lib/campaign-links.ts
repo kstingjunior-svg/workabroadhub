@@ -31,6 +31,14 @@ export const CAMPAIGN_DESTINATIONS: Record<string, string> = {
   pricing: "/pricing",
   services: "/services",
   referral: "/referrals",
+  // 2026-12-31 (Tony: WhatsApp Business catalogue — tap a service, land on it).
+  revamp: "/services/order/cv_fix_lite",
+  "write-cv": "/tools/write-from-scratch",
+  "cover-letter": "/services/order/ats_cover_bundle",
+  motivation: "/services/order/motivation_letter",
+  sop: "/services/order/sop_writing",
+  ielts: "/tools/ielts-verify",
+  "visit-visa": "/visit-visas",
 };
 
 const COOKIE = "wah_src";
