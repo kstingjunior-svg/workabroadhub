@@ -18,6 +18,8 @@ const CSRF_EXEMPT = new Set([
   "/api/webhooks/resend",
   // 2026-12-22: Paystack charge.success webhook (HMAC-SHA512 signed, no session).
   "/api/webhooks/paystack",
+  // 2026-12-31: Meta WhatsApp Cloud API webhook (X-Hub-Signature-256 signed, no session).
+  "/api/webhooks/whatsapp-cloud",
   // 2026-09 (Tony's Paybill 4153025 C2B auto-activation): Safaricom
   // POSTs the receipt to these two URLs the moment a customer pays
   // via Lipa Na M-Pesa Paybill. Safaricom does not send a CSRF token

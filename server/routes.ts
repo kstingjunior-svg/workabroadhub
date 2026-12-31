@@ -1454,6 +1454,13 @@ export async function registerRoutes(
   }
   registerAuthRoutes(app);
 
+  // 2026-12-31 (Tony): Nanjila answers WhatsApp clients via Meta Cloud API.
+  // Dormant until WA_CLOUD_* env vars are set (see server/whatsapp-cloud.ts).
+  {
+    const { registerWhatsAppCloud } = await import("./whatsapp-cloud");
+    registerWhatsAppCloud(app);
+  }
+
   // 2026-12-15 (Tony): campaign links /go/:source[/:dest] for TikTok, Facebook…
   // + once-per-user attribution so the weekly report shows clicks → accounts → payments.
   {
