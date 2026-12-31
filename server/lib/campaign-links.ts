@@ -15,7 +15,7 @@
 import type { Express, Request, Response, NextFunction } from "express";
 import { pool } from "../db";
 
-export const CAMPAIGN_SOURCES = ["tiktok", "facebook", "instagram", "whatsapp", "youtube", "x", "poster", "nanjila"] as const;
+export const CAMPAIGN_SOURCES = ["tiktok", "facebook", "instagram", "whatsapp", "youtube", "x", "poster", "nanjila", "google"] as const;
 export type CampaignSource = (typeof CAMPAIGN_SOURCES)[number];
 
 export const CAMPAIGN_DESTINATIONS: Record<string, string> = {
