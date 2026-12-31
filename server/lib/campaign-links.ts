@@ -62,6 +62,11 @@ export function resolveCampaign(source: string, dest = ""): { source: CampaignSo
   const d = String(dest || "").toLowerCase();
   if (!(CAMPAIGN_SOURCES as readonly string[]).includes(s)) return null;
   if (!(d in CAMPAIGN_DESTINATIONS)) return null;
+  // 2026-12-31: the Google Business how-to video sells the KES 300 cover letter
+  // (Write From Scratch), not the 700 CV + cover bundle the WhatsApp catalogue uses.
+  if (s === "google" && d === "cover-letter") {
+    return { source: "google", path: "/tools/write-from-scratch", dest: d };
+  }
   return { source: s as CampaignSource, path: CAMPAIGN_DESTINATIONS[d], dest: d || "home" };
 }
 
