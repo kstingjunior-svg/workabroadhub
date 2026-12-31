@@ -608,6 +608,13 @@ app.use(
   })
 );
 
+// 2026-12: marketing/tutorial stills are loaded by outside video renderers
+// (vidIQ). Helmet's CORP same-origin blocks that, so relax it for /tutorials only.
+app.use("/tutorials", (_req, res, next) => {
+  res.setHeader("Cross-Origin-Resource-Policy", "cross-origin");
+  next();
+});
+
 // ─────────────────────────────────────────────────────────────────────────────
 // COMPRESSION
 // ─────────────────────────────────────────────────────────────────────────────
