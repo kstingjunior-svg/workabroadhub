@@ -1,7 +1,7 @@
 /**
  * Landing — "Watch how it works" (2026-12-31, Tony).
  *
- * Six 25–30 s vertical how-to videos (real site screens + voiceover), free to
+ * Seven 25–36 s vertical how-to videos (real site screens + voiceover), free to
  * watch without logging in. Tap a card → the video plays in a pop-up, with a
  * button to the matching page underneath.
  *
@@ -17,6 +17,8 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from "@/compone
 const CDN = "https://assets.vidiq.com/compositions/7a20f4d1-0014-47e5-ae59-13bd751c2c89/";
 
 const VIDEOS = [
+  // 2026-12-31 (Tony): the "start here" video — register, pay KES 4,500, open the job portals.
+  { id: "register", title: "Register & start applying", price: "KES 4,500 / year", poster: "/tutorials/c7-intro.png", src: `${CDN}afgi90zg8qb0xdf7xvk762a9.mp4`, secs: 36, href: "/signup", cta: "Create my free account" },
   { id: "check-cv", title: "Check your CV", price: "KES 50", poster: "/tutorials/c1-intro.png", src: `${CDN}eywo4x0ewycv7znqzqp6l66x.mp4`, secs: 28, href: "/tools/ats-cv-checker", cta: "Check my CV" },
   { id: "revamp-cv", title: "Revamp your CV", price: "KES 200", poster: "/tutorials/c2-intro.png", src: `${CDN}h56olkolb59z72gb0lue5x2c.mp4`, secs: 29, href: "/services/order/cv_fix_lite", cta: "Revamp my CV" },
   { id: "write-cv", title: "Write a CV from scratch", price: "KES 300", poster: "/tutorials/c3-intro.png", src: `${CDN}vrqt4rgzlb3n3stlqf7unvaw.mp4`, secs: 29, href: "/tools/write-from-scratch", cta: "Write my CV" },
@@ -39,7 +41,7 @@ export function LandingHowToVideos() {
           <p className="mt-2 text-slate-600 max-w-2xl mx-auto">Tap a video to see exactly how each service works on WorkAbroad Hub.</p>
         </div>
 
-        <div className="flex sm:grid sm:grid-cols-3 lg:grid-cols-6 gap-4 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-2 -mx-4 px-4 sm:mx-0 sm:px-0">
+        <div className="flex sm:grid sm:grid-cols-3 lg:grid-cols-7 gap-4 overflow-x-auto sm:overflow-visible snap-x snap-mandatory pb-2 -mx-4 px-4 sm:mx-0 sm:px-0">
           {VIDEOS.map((v) => (
             <button
               key={v.id}
