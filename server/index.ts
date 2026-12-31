@@ -598,6 +598,8 @@ app.use(
           "https://www.google.com",
           "https://maps.google.com",
         ],
+        // 2026-12-31: landing-page how-to videos stream from vidIQ's CDN.
+        mediaSrc: ["'self'", "blob:", "https://assets.vidiq.com"],
         workerSrc: ["'self'", "blob:"],
         objectSrc: ["'none'"],
         baseUri: ["'self'"],

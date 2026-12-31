@@ -21,6 +21,7 @@ import { AdvisorsSection } from "@/components/advisors-section";
 import { PlatformStatsSection } from "@/components/platform-stats-section";
 import { LiveActivityPanel } from "@/components/live-activity-feed";
 import { LandingToolkit } from "@/components/landing-toolkit";
+import { LandingHowToVideos } from "@/components/landing-how-to-videos";
 import { LandingCareerServices } from "@/components/landing-career-services";
 import { LandingAgencyCta } from "@/components/landing-agency-cta";
 import { usePlatformNumbers } from "@/lib/platform-numbers";
@@ -740,6 +741,9 @@ export default function Landing() {
           </div>
         </section>
 
+
+        {/* HOW-TO VIDEOS — 2026-12-31 (Tony): 30-second guides, no login needed. */}
+        <LandingHowToVideos />
 
         {/* CAREER SERVICES — 2026-11-30 (Tony): moved ABOVE the toolkit. 16,900+
             free CV checks but few revamps — paid documents come first now. */}
