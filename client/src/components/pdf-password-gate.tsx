@@ -50,6 +50,8 @@ export function PdfPasswordGate({ file, onReadyChange }: { file: File | null; on
   const [state, setState] = useState<State>("idle");
   const [pw, setPw] = useState("");
   const [show, setShow] = useState(false);
+  // Unlocking keeps the box on screen (so the cursor stays in the field after a wrong try).
+  const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
@@ -70,8 +72,8 @@ export function PdfPasswordGate({ file, onReadyChange }: { file: File | null; on
   }, [state, onReadyChange]);
 
   async function unlock() {
-    if (!file || !pw) return;
-    setState("checking");
+    if (!file || !pw || busy) return;
+    setBusy(true);
     try {
       const r = await askServer(file, pw);
       if (!r.locked || r.passwordOk) {
@@ -82,6 +84,8 @@ export function PdfPasswordGate({ file, onReadyChange }: { file: File | null; on
       }
     } catch {
       setState("wrong");
+    } finally {
+      setBusy(false);
     }
   }
 
@@ -130,6 +134,7 @@ export function PdfPasswordGate({ file, onReadyChange }: { file: File | null; on
             type={show ? "text" : "password"}
             value={pw}
             onChange={(e) => { setPw(e.target.value); if (state === "wrong") setState("locked"); }}
+            onFocus={(e) => { if (state === "wrong") e.currentTarget.select(); }}
             autoComplete="off"
             maxLength={200}
             placeholder="PDF password"
@@ -145,8 +150,8 @@ export function PdfPasswordGate({ file, onReadyChange }: { file: File | null; on
             {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
           </button>
         </div>
-        <Button type="submit" disabled={!pw} className="h-10 bg-amber-600 hover:bg-amber-700 text-white" data-testid="button-pdf-unlock">
-          Unlock
+        <Button type="submit" disabled={!pw || busy} className="h-10 bg-amber-600 hover:bg-amber-700 text-white" data-testid="button-pdf-unlock">
+          {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : "Unlock"}
         </Button>
       </form>
       {state === "wrong" && (
