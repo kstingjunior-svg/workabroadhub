@@ -39,6 +39,8 @@ export const CAMPAIGN_DESTINATIONS: Record<string, string> = {
   sop: "/services/order/sop_writing",
   ielts: "/tools/ielts-verify",
   "visit-visa": "/visit-visas",
+  // 2026-12-31 (Tony): "Register & start applying" how-to video → sign-up page.
+  signup: "/signup",
 };
 
 const COOKIE = "wah_src";
