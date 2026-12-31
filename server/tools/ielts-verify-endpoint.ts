@@ -507,8 +507,9 @@ export function registerIeltsVerifyRoute(app: Express): void {
           const extracted = await extractTextFromBuffer(req.file.buffer, mt, req.file.originalname);
           if (!extracted?.text || extracted.text.trim().length < 50) {
             await giveBack();
+            const { lockedPdfMessage } = await import("../lib/pdf-password");
             return res.status(400).json({
-              message: "We couldn't read enough text from that file. If it's a scanned PDF, please upload a clear photo (JPG/PNG) instead — our OCR handles those. No charge has been kept.",
+              message: lockedPdfMessage((extracted as any)?.method) ?? "We couldn't read enough text from that file. If it's a scanned PDF, please upload a clear photo (JPG/PNG) instead — our OCR handles those. No charge has been kept.",
             });
           }
           analyzerInput = { kind: "text", text: extracted.text, sourceFilename: req.file.originalname };

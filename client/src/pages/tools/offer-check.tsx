@@ -23,6 +23,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useToolPayment, TOOL_SCAN_PRICE_KES } from "@/hooks/use-tool-payment";
 import { fetchCsrfToken } from "@/lib/queryClient";
+import { PdfPasswordGate, pdfPasswordHeaders } from "@/components/pdf-password-gate";
 import { pollToolScanResult, ToolScanError } from "@/lib/tool-scan-poll";
 import { VerifyXReportView, type VxReport } from "@/components/verifyx-report";
 import { VerifyXConsent } from "@/components/verifyx-consent";
@@ -54,6 +55,7 @@ export default function OfferCheckPage() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [file, setFile] = useState<File | null>(null);
+  const [pdfReady, setPdfReady] = useState(true);
   const [preview, setPreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<VxReport | null>(null);
@@ -202,7 +204,7 @@ export default function OfferCheckPage() {
       return fetch("/api/tools/offer-verify", {
         method: "POST",
         credentials: "include",
-        headers: { "X-CSRF-Token": csrf, "x-scan-token": token },
+        headers: { "X-CSRF-Token": csrf, "x-scan-token": token, ...pdfPasswordHeaders(upload) },
         body: form,
       });
     }
@@ -388,6 +390,7 @@ export default function OfferCheckPage() {
                       </div>
                     </div>
                   )}
+                  <PdfPasswordGate file={file} onReadyChange={setPdfReady} />
                   <div className="rounded-lg border border-border dark:border-gray-800 p-3 bg-card dark:bg-gray-900/40">
                     {!showEmail ? (
                       <button type="button" onClick={() => setShowEmail(true)} className="text-sm font-semibold text-teal-700 dark:text-teal-400 hover:underline text-left" data-testid="button-add-recruiter-email">
@@ -408,7 +411,7 @@ export default function OfferCheckPage() {
                   <div className="flex gap-2">
                     <Button
                       onClick={() => handleVerify()}
-                      disabled={loading || !consent}
+                      disabled={loading || !consent || !pdfReady}
                       className="flex-1 h-12 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white font-semibold"
                       data-testid="button-verify-offer"
                     >

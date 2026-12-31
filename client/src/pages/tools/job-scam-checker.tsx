@@ -25,6 +25,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useToolPayment, TOOL_SCAN_PRICE_KES } from "@/hooks/use-tool-payment";
 import { fetchCsrfToken } from "@/lib/queryClient";
+import { PdfPasswordGate, pdfPasswordHeaders } from "@/components/pdf-password-gate";
 import { pollToolScanResult, ToolScanError } from "@/lib/tool-scan-poll";
 
 interface SubScore { key: string; label: string; score: number; detail: string; }
@@ -115,6 +116,7 @@ export default function JobScamCheckerPage() {
   const [file, setFile] = useState<File | null>(null);
   const textState = text;
   const fileState = file;
+  const [pdfReady, setPdfReady] = useState(true);
   const [preview, setPreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState<CheckResponse | null>(null);
@@ -176,7 +178,7 @@ export default function JobScamCheckerPage() {
       const res = await fetch("/api/tools/job-scam-check", {
         method: "POST",
         credentials: "include",
-        headers: { "X-CSRF-Token": csrf, "x-scan-token": token },
+        headers: { "X-CSRF-Token": csrf, "x-scan-token": token, ...pdfPasswordHeaders(file) },
         body: form,
       });
       if (res.status === 402) {
@@ -303,6 +305,7 @@ export default function JobScamCheckerPage() {
                         </div>
                       </div>
                     )}
+                    <PdfPasswordGate file={file} onReadyChange={setPdfReady} />
                     <Button type="button" variant="outline" size="sm" onClick={() => { setFile(null); setPreview(null); if (inputRef.current) inputRef.current.value = ""; }}>
                       Remove file
                     </Button>
@@ -312,7 +315,7 @@ export default function JobScamCheckerPage() {
 
               <Button
                 onClick={() => handleCheck()}
-                disabled={loading || (!text.trim() && !file)}
+                disabled={loading || (!text.trim() && !file) || (!!file && !pdfReady)}
                 className="w-full h-12 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white font-semibold"
                 data-testid="button-run-scam-check"
               >

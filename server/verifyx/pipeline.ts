@@ -52,7 +52,8 @@ export async function runVerification(a: PipelineArgs): Promise<void> {
       const paged = a.fileKind === "pdf" ? await extractPdfTextWithPages(a.buffer).catch(() => "") : "";
       const extracted = paged ? { text: paged } : await extractTextFromBuffer(a.buffer, a.mime, a.fileName);
       if (!extracted?.text || extracted.text.trim().length < 50) {
-        await fail("We couldn't read enough text from this file — no charge has been kept. Try a clearer scan, or upload a photo (JPG/PNG) of each page.", true);
+        const { lockedPdfMessage } = await import("../lib/pdf-password");
+        await fail(lockedPdfMessage((extracted as any)?.method) ?? "We couldn't read enough text from this file — no charge has been kept. Try a clearer scan, or upload a photo (JPG/PNG) of each page.", true);
         return;
       }
       input = { kind: "text", text: extracted.text, sourceFilename: a.fileName };

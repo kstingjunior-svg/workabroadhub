@@ -19,7 +19,17 @@
  * surface an appropriate user message.
  */
 
+import { pdfPasswordFor, recordPdfLock, pdfLockCodeFor } from "../lib/pdf-password";
+
 export const MIN_CV_LENGTH = 50; // characters — below this the extraction is considered empty
+
+/** 2026-12-31: after tryPdfJs, say why a locked PDF gave no text (skips the paid OpenAI fallback, which can't open it either). */
+function lockedResult(buf: Buffer): ExtractionResult | null {
+  const code = pdfLockCodeFor(buf);
+  if (code === 1) return { text: "", method: "pdf-password-required" };
+  if (code === 2) return { text: "", method: "pdf-password-wrong" };
+  return null;
+}
 
 /**
  * Parse the ATS score that the AI bakes into the structured CV output.
@@ -163,8 +173,21 @@ async function tryPdfJs(buf: Buffer, pageMarkers = false): Promise<string> {
     }
 
     const data        = new Uint8Array(buf);
-    const loadingTask = pdfjs.getDocument({ data, useWorkerFetch: false, isEvalSupported: false });
-    const pdf         = await loadingTask.promise;
+    // 2026-12-31: password-locked PDFs — use the owner's password if they gave one
+    // (see server/lib/pdf-password.ts; never logged or stored).
+    const password    = pdfPasswordFor(buf);
+    const loadingTask = pdfjs.getDocument({ data, password, useWorkerFetch: false, isEvalSupported: false });
+    let pdf;
+    try {
+      pdf = await loadingTask.promise;
+    } catch (e) {
+      if (e?.name === "PasswordException") {
+        recordPdfLock(buf, e.code === 2 ? 2 : 1);
+        console.warn(`[extractText] PDF is password-locked (${password ? "wrong password given" : "no password given"})`);
+        return "";
+      }
+      throw e;
+    }
 
     const pageTexts: string[] = [];
     for (let p = 1; p <= pdf.numPages; p++) {
@@ -383,6 +406,8 @@ async function extractTextFastRaw(
     // Only try the two fast paths; skip Tesseract + OpenAI.
     try {
       const pdfjsText = await tryPdfJs(buffer);
+      const locked = lockedResult(buffer);
+      if (locked) return locked;
       if (pdfjsText.length >= MIN_CV_LENGTH && isReadableText(pdfjsText)) {
         return { text: pdfjsText, method: "pdfjs-fast" };
       }
@@ -463,6 +488,16 @@ async function extractTextFromBufferRaw(
         console.warn("[extractText] pdfjs-dist returned low-quality text — keeping as fallback");
       }
     } catch { /* handled inside tryPdfJs */ }
+
+    // 2026-12-31: locked PDF with no / wrong password — say so. The raw BT/ET
+    // and OpenAI fallbacks can't read encrypted content (and the OpenAI one costs money).
+    const locked = lockedResult(buffer);
+    if (locked) return locked;
+    // Unlocked with the owner's password, but no text layer (a scan): the OpenAI
+    // fallback would get the encrypted file and fail, so ask for photos instead.
+    if (pdfPasswordFor(buffer) && !lowQualityFallback && /\/Encrypt\b/.test(buffer.toString("latin1"))) {
+      return { text: "", method: "pdf-password-scanned" };
+    }
 
     // Attempt 2: BT/ET operator extraction (only returns readable text or "")
     const raw = extractRawPdfText(buffer);

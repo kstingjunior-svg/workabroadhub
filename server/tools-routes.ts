@@ -407,8 +407,12 @@ export function registerToolsRoutes(
           // causes "Internal Server Error" responses — use a clear 422 instead.
           console.warn(`[ATS Check] Text extraction failed (method=${extractMethod}) — returning 422`);
           giveCreditBack();
+          const { lockedPdfMessage } = await import("./lib/pdf-password");
+          const lockedMsg = /^pdf-password-/.test(extractMethod)
+            ? "This CV PDF is locked with a password. Open it, use Print → Save as PDF to save an unlocked copy (or upload the Word file), then try again. No charge has been kept."
+            : lockedPdfMessage(extractMethod);
           return res.status(422).json({
-            message:
+            message: lockedMsg ??
               "We couldn't extract text from your CV. " +
               "Please ensure it is a text-based PDF (not scanned) or upload a Word (.docx) file instead.",
           });

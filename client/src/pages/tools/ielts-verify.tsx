@@ -23,6 +23,7 @@ import {
 import { useToast } from "@/hooks/use-toast";
 import { useToolPayment, TOOL_SCAN_PRICE_KES } from "@/hooks/use-tool-payment";
 import { fetchCsrfToken } from "@/lib/queryClient";
+import { PdfPasswordGate, pdfPasswordHeaders } from "@/components/pdf-password-gate";
 import { pollToolScanResult, ToolScanError } from "@/lib/tool-scan-poll";
 import { pinFileInMemory } from "@/lib/pin-file";
 
@@ -109,6 +110,7 @@ export default function IeltsVerifyPage() {
   const inputRef = useRef<HTMLInputElement>(null);
 
   const [file, setFile] = useState<File | null>(null);
+  const [pdfReady, setPdfReady] = useState(true);
   const fileState = file;
   const [preview, setPreview] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
@@ -166,7 +168,7 @@ export default function IeltsVerifyPage() {
       const res = await fetch("/api/tools/ielts-verify-ai", {
         method: "POST",
         credentials: "include",
-        headers: { "X-CSRF-Token": csrf, "x-scan-token": token },
+        headers: { "X-CSRF-Token": csrf, "x-scan-token": token, ...pdfPasswordHeaders(file) },
         body: form,
       });
       uploaded = true;
@@ -287,10 +289,11 @@ export default function IeltsVerifyPage() {
                       </div>
                     </div>
                   )}
+                  <PdfPasswordGate file={file} onReadyChange={setPdfReady} />
                   <div className="flex gap-2">
                     <Button
                       onClick={() => handleVerify()}
-                      disabled={loading}
+                      disabled={loading || !pdfReady}
                       className="flex-1 h-12 bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white font-semibold"
                       data-testid="button-verify-ielts"
                     >

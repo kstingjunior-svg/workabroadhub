@@ -101,9 +101,10 @@ export function registerScamCheckRoute(app: Express): void {
             const extracted = await extractTextFromBuffer(file.buffer, file.mimetype, file.originalname);
             if (!extracted?.text || extracted.text.trim().length < 20) {
               await giveBack();
+              const { lockedPdfMessage } = await import("../lib/pdf-password");
               return res.status(400).json({
                 ok: false,
-                message: "We couldn't read enough text from that file. If it's a scanned PDF, please upload a clear photo (JPG/PNG) instead — our vision engine handles those. No charge has been kept.",
+                message: lockedPdfMessage((extracted as any)?.method) ?? "We couldn't read enough text from that file. If it's a scanned PDF, please upload a clear photo (JPG/PNG) instead — our vision engine handles those. No charge has been kept.",
               });
             }
             const joiner = text ? "\n\n---FROM UPLOADED DOCUMENT---\n" : "";
