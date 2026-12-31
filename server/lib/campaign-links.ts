@@ -93,7 +93,9 @@ async function logEvent(type: string, source: string, data: Record<string, unkno
 export function registerCampaignRoutes(app: Express): void {
   const handler = (req: Request, res: Response) => {
     const c = resolveCampaign(req.params.source, (req.params as any).dest ?? "");
-    if (!c) return res.redirect(302, "/");
+    // no-store here too: a browser that hit a link before its destination existed
+    // must not keep sending the visitor home once it does.
+    if (!c) { res.setHeader("Cache-Control", "no-store"); return res.redirect(302, "/"); }
     const campaign = String(req.query.c ?? "").replace(/[^a-z0-9_-]/gi, "").slice(0, 40) || "organic";
     void logEvent("campaign_click", c.source, { dest: c.dest, path: c.path, campaign }, req, userIdOf(req));
     res.cookie(COOKIE, `${c.source}|${campaign}|${Date.now()}`, { maxAge: 30 * 86_400_000, sameSite: "lax", secure: process.env.NODE_ENV === "production", httpOnly: false, path: "/" });
